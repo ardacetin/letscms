@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Controllers\Twill;
+
+use A17\Twill\Http\Controllers\Admin\ModuleController;
+use A17\Twill\Models\Contracts\TwillModelContract;
+use A17\Twill\Services\Forms\Fields\Input;
+use A17\Twill\Services\Forms\Form;
+use A17\Twill\Services\Listings\Columns\Text;
+use A17\Twill\Services\Listings\TableColumns;
+
+class RedirectController extends ModuleController
+{
+    protected $moduleName = 'redirects';
+
+    protected $modelTitle = 'Yönlendirme';
+
+    protected function setUpController(): void
+    {
+        $this->setTitleColumnKey('from_path');
+        $this->setTitleColumnLabel('Eski adres');
+        $this->setTitleFormLabel('Eski adres (ör. /eski-sayfa)');
+        $this->setSearchColumns(['from_path', 'to_path']);
+        $this->disablePermalink();
+        $this->enableEditInModal();
+    }
+
+    public function getForm(TwillModelContract $model): Form
+    {
+        return parent::getForm($model)->add($this->targetField());
+    }
+
+    public function getCreateForm(): Form
+    {
+        return Form::make()->add($this->targetField());
+    }
+
+    private function targetField(): Input
+    {
+        return Input::make()
+            ->name('to_path')
+            ->label('Yeni adres')
+            ->placeholder('/yeni-sayfa')
+            ->note('Site içi bir adres yazın. Ziyaretçi tek adımda (301) yeni adrese gider.')
+            ->required();
+    }
+
+    protected function additionalIndexTableColumns(): TableColumns
+    {
+        return parent::additionalIndexTableColumns()->add(
+            Text::make()->field('to_path')->title('Yeni adres'),
+        );
+    }
+}

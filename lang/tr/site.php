@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'skip_to_content' => 'İçeriğe geç',
+    'menu' => 'Menü',
+    'close_menu' => 'Menüyü kapat',
+    'main_navigation' => 'Ana menü',
+    'footer_navigation' => 'Alt menü',
+    'language' => 'Dil',
+    'language_name' => 'Türkçe',
+    'opens_external' => 'dış bağlantı',
+    'preview' => 'Önizleme. Bu görünüm henüz yayımlanmamış değişiklikler içerebilir.',
+    'page_number' => 'Sayfa :number',
+    'article_types' => [
+        'news' => 'Haber',
+        'announcement' => 'Duyuru',
+    ],
+    'news' => [
+        'empty' => 'Henüz yayımlanmış bir haber veya duyuru yok.',
+        'all' => 'Tüm haberler',
+        'pagination' => 'Sayfalar',
+        'newer' => 'Daha yeni',
+        'older' => 'Daha eski',
+    ],
+    'footer' => [
+        'contact' => 'İletişim',
+        'social' => 'Sosyal medya',
+    ],
+    'contact' => [
+        'form_title' => 'Bize yazın',
+        'name' => 'Ad soyad',
+        'email' => 'E-posta',
+        'message' => 'Mesaj',
+        'required' => 'Tüm alanlar zorunludur.',
+        'send' => 'Mesajı gönder',
+        'sent' => 'Mesajınız gönderildi. En kısa sürede dönüş yapacağız.',
+        'failed' => 'Mesajınız gönderilemedi. Yazdıklarınız aşağıda duruyor; biraz sonra yeniden deneyin.',
+        'invalid' => 'Mesaj gönderilmedi. İşaretli alanları düzeltin.',
+        'phone' => 'Telefon',
+        'address' => 'Adres',
+    ],
+    'errors' => [
+        'home' => 'Ana sayfaya dön',
+        '403' => ['title' => 'Bu sayfaya erişiminiz yok', 'text' => 'Bu işlem için yetkiniz bulunmuyor.'],
+        '404' => ['title' => 'Sayfa bulunamadı', 'text' => 'Aradığınız sayfa taşınmış veya kaldırılmış olabilir.'],
+        '419' => ['title' => 'Oturum süresi doldu', 'text' => 'Önceki sayfaya dönüp sayfayı yenileyin ve yeniden deneyin.'],
+        '429' => ['title' => 'Çok fazla deneme', 'text' => 'Kısa sürede çok fazla istek gönderdiniz. Birkaç dakika sonra yeniden deneyin.'],
+        '500' => ['title' => 'Bir sorun oluştu', 'text' => 'İşlem tamamlanamadı. Biraz sonra yeniden deneyin.'],
+        '503' => ['title' => 'Kısa bir bakım molası', 'text' => 'Site birazdan yeniden açılacak.'],
+    ],
+];

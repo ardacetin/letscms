@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Requests\Twill;
+
+use A17\Twill\Http\Requests\Admin\Request;
+use App\Support\SitePath;
+use Closure;
+use Illuminate\Support\Str;
+
+/** Sayfa ve haberlerin ortak alan kuralları. */
+abstract class ContentRequest extends Request
+{
+    public function rulesForCreate(): array
+    {
+        return $this->rulesForTranslatedFields([], [
+            'title' => ['required', 'string', 'max:200'],
+            'slug' => $this->slugRules(),
+        ]);
+    }
+
+    public function rulesForUpdate(): array
+    {
+        return $this->rulesForTranslatedFields($this->ownRules(), [
+            'title' => ['required', 'string', 'max:200'],
+            'slug' => $this->slugRules(),
+            'summary' => ['nullable', 'string', 'max:300'],
+            'seo_title' => ['nullable', 'string', 'max:200'],
+            'seo_description' => ['nullable', 'string', 'max:320'],
+        ]);
+    }
+
+    protected function ownRules(): array
+    {
+        return [];
+    }
+
+    protected function slugRules(): array
+    {
+        return ['nullable', 'string', 'max:200'];
+    }
+
+    protected function reservedSlugRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) {
+            if (in_array(Str::slug((string) $value), SitePath::reservedSlugs(), true)) {
+                $fail('Bu adres sistem tarafından kullanılıyor. Başka bir adres yazın.');
+            }
+        };
+    }
+
+    public function attributes(): array
+    {
+        $attributes = ['template' => 'Sayfa düzeni', 'type' => 'Tür'];
+
+        foreach (['title' => 'Başlık', 'slug' => 'Adres', 'summary' => 'Özet', 'seo_title' => 'SEO başlığı', 'seo_description' => 'SEO açıklaması'] as $field => $label) {
+            foreach (getLocales() as $locale) {
+                $attributes["$field.$locale"] = $label.' ('.strtoupper($locale).')';
+            }
+        }
+
+        return $attributes;
+    }
+}

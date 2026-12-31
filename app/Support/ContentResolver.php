@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Support;
+
+use A17\Twill\Models\Contracts\TwillModelContract;
+use App\Enums\PageTemplate;
+use App\Models\Article;
+use App\Models\Page;
+use App\Repositories\ArticleRepository;
+use App\Repositories\PageRepository;
+use App\Site\Site;
+
+/**
+ * Yolu yayındaki kayda çevirir. Taslak, ileri tarihli veya o dilde kapalı
+ * kayıtlar bulunmaz. Eski (pasif) adresler kaydı bulur; güncel adres
+ * Resolution::$path içindedir, denetleyici tek 301 üretir.
+ */
+class ContentResolver
+{
+    public function __construct(
+        private readonly Site $site,
+        private readonly SiteUrls $urls,
+        private readonly PageRepository $pages,
+        private readonly ArticleRepository $articles,
+    ) {}
+
+    /** @return array{0: string, 1: list<string>} */
+    public function splitLocale(string $path): array
+    {
+        $segments = array_values(array_filter(explode('/', $path), fn ($s) => $s !== ''));
+        $locale = $this->site->defaultLocale();
+
+        if (in_array($segments[0] ?? null, $this->site->secondaryLocales(), true)) {
+            $locale = array_shift($segments);
+        }
+
+        return [$locale, $segments];
+    }
+
+    public function resolve(string $path): ?Resolution
+    {
+        [$locale, $segments] = $this->splitLocale($path);
+
+        // Twill'in adres sorguları uygulama diline göre çalışır.
+        $previous = app()->getLocale();
+        app()->setLocale($locale);
+
+        try {
+            $item = match (count($segments)) {
+                0 => $this->homePage(),
+                1 => $this->pages->forSlug($segments[0], ['medias', 'blocks']),
+                2 => $this->isNewsBase($segments[0], $locale)
+                    ? $this->articles->forSlug($segments[1], ['medias', 'blocks'])
+                    : null,
+                default => null,
+            };
+
+            $current = $item ? $this->urls->for($item, $locale) : null;
+
+            return $current === null ? null : new Resolution($item, $locale, $current);
+        } finally {
+            app()->setLocale($previous);
+        }
+    }
+
+    private function homePage(): Page|TwillModelContract|null
+    {
+        return Page::query()
+            ->published()
+            ->where('template', PageTemplate::Home->value)
+            ->withActiveTranslations()
+            ->with(['slugs', 'medias', 'blocks'])
+            ->first();
+    }
+
+    /** Güncel haber tabanını ve haber sayfasının önceki adreslerini kabul eder. */
+    private function isNewsBase(string $segment, string $locale): bool
+    {
+        if ($segment === $this->urls->newsBase($locale) || $segment === config("site.news_base.$locale")) {
+            return true;
+        }
+
+        return Page::query()
+            ->where('template', PageTemplate::News->value)
+            ->forInactiveSlug($segment)
+            ->exists();
+    }
+
+    /** @return array<string, string> dil => yol; yalnızca yayında olan çeviriler */
+    public function alternates(Page|Article $item): array
+    {
+        $alternates = [];
+
+        foreach ($this->site->locales() as $locale) {
+            if ($item->hasActiveTranslation($locale) && $path = $this->urls->for($item, $locale)) {
+                $alternates[$locale] = $path;
+            }
+        }
+
+        return $alternates;
+    }
+}

@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'skip_to_content' => 'Skip to content',
+    'menu' => 'Menu',
+    'close_menu' => 'Close menu',
+    'main_navigation' => 'Main menu',
+    'footer_navigation' => 'Footer menu',
+    'language' => 'Language',
+    'language_name' => 'English',
+    'opens_external' => 'external link',
+    'preview' => 'Preview. This view may include changes that are not published yet.',
+    'page_number' => 'Page :number',
+    'article_types' => [
+        'news' => 'News',
+        'announcement' => 'Announcement',
+    ],
+    'news' => [
+        'empty' => 'No news or announcements have been published yet.',
+        'all' => 'All news',
+        'pagination' => 'Pages',
+        'newer' => 'Newer',
+        'older' => 'Older',
+    ],
+    'footer' => [
+        'contact' => 'Contact',
+        'social' => 'Social media',
+    ],
+    'contact' => [
+        'form_title' => 'Write to us',
+        'name' => 'Full name',
+        'email' => 'Email',
+        'message' => 'Message',
+        'required' => 'All fields are required.',
+        'send' => 'Send message',
+        'sent' => 'Your message was sent. We will reply as soon as we can.',
+        'failed' => 'Your message could not be sent. Your text is still below; try again in a moment.',
+        'invalid' => 'The message was not sent. Correct the marked fields.',
+        'phone' => 'Phone',
+        'address' => 'Address',
+    ],
+    'errors' => [
+        'home' => 'Go to the home page',
+        '403' => ['title' => 'You cannot open this page', 'text' => 'You do not have permission for this action.'],
+        '404' => ['title' => 'Page not found', 'text' => 'The page may have been moved or removed.'],
+        '419' => ['title' => 'Your session expired', 'text' => 'Go back, reload the page and try again.'],
+        '429' => ['title' => 'Too many attempts', 'text' => 'You sent too many requests in a short time. Try again in a few minutes.'],
+        '500' => ['title' => 'Something went wrong', 'text' => 'The request could not be completed. Try again in a moment.'],
+        '503' => ['title' => 'Down for maintenance', 'text' => 'The site will be back shortly.'],
+    ],
+];

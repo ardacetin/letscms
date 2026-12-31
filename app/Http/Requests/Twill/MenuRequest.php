@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Requests\Twill;
+
+use A17\Twill\Http\Requests\Admin\Request;
+use App\Support\ExternalUrl;
+use App\Support\MenuBuilder;
+use Illuminate\Validation\Validator;
+
+class MenuRequest extends Request
+{
+    public function rulesForUpdate(): array
+    {
+        return [
+            'repeaters.items' => ['nullable', 'array', 'max:20'],
+            'repeaters.items.*.label.*' => ['nullable', 'string', 'max:60'],
+        ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            foreach ($this->input('repeaters.items') ?? [] as $index => $item) {
+                if (MenuBuilder::pageId($item) !== null) {
+                    continue;
+                }
+
+                $number = $index + 1;
+
+                if (blank($item['url'] ?? null)) {
+                    $validator->errors()->add("repeaters.items.$index", "$number. bağlantı için bir iç sayfa seçin veya dış adres yazın.");
+                } elseif (ExternalUrl::clean($item['url']) === null) {
+                    $validator->errors()->add("repeaters.items.$index", "$number. bağlantının dış adresi https:// ile başlamalı.");
+                } elseif (collect($item['label'] ?? [])->filter()->isEmpty()) {
+                    $validator->errors()->add("repeaters.items.$index", "$number. bağlantı için menü metni yazın.");
+                }
+            }
+        });
+    }
+
+    public function attributes(): array
+    {
+        return ['repeaters.items' => 'Bağlantılar', 'repeaters.items.*.label.*' => 'Menü metni'];
+    }
+}

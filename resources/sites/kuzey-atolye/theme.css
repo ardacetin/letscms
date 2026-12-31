@@ -1,0 +1,18 @@
+/* Kuzey Atölye (kurmaca deneme sitesi): arduvaz mavisi, Bitter, keskin köşeler. */
+@import '@fontsource-variable/bitter/index.css';
+@import '../../css/app.css';
+@source './views';
+
+@theme {
+    --color-ink: #1c2730;
+    --color-muted: #53626e;
+    --color-line: #c3ced6;
+    --color-tint: #eaf0f4;
+    --color-brand: #22384a;
+    --color-on-brand: #fff;
+    --color-accent: #a9d3e8;
+    --color-on-accent: #1c2730;
+
+    --font-display: 'Bitter Variable', Georgia, serif;
+    --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
