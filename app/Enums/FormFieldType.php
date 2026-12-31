@@ -15,13 +15,13 @@ enum FormFieldType: string
     public function label(): string
     {
         return match ($this) {
-            self::Name => 'Ad soyad',
-            self::Text => 'Tek satır metin',
+            self::Name => __('Ad soyad'),
+            self::Text => __('Tek satır metin'),
             self::Email => 'E-posta',
-            self::Phone => 'Telefon',
-            self::Message => 'Uzun metin',
-            self::Select => 'Açılır liste',
-            self::Checkbox => 'Onay kutusu',
+            self::Phone => __('Telefon'),
+            self::Message => __('Uzun metin'),
+            self::Select => __('Açılır liste'),
+            self::Checkbox => __('Onay kutusu'),
         };
     }
 

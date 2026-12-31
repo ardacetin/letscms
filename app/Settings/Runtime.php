@@ -38,6 +38,8 @@ class Runtime
             'site.default_locale' => $this->site->defaultLocale(),
             'site.timezone' => $general['timezone'],
             'translatable.locales' => $this->site->locales(),
+            'translatable.fallback_locale' => $this->site->defaultLocale(),
+            'twill.locale' => $general['panel_language'],
             'mail.from.address' => $this->settings->get('eposta.from_address') ?? $this->base['from']['address'],
             'mail.from.name' => $this->settings->get('eposta.from_name') ?? $general['name'],
         ]);

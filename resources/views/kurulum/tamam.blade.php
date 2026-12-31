@@ -1,12 +1,12 @@
 @extends('kurulum.duzen')
-@section('title', $update ? 'Sürüm yüklendi' : 'Kurulum tamamlandı')
-@section('lead', $update ? 'Site yeni sürümle açık. İçerik ve ayarlar değişmedi.' : 'Yönetici hesabınız hazır. Bu ekran bir daha açılmaz.')
+@section('title', $update ? __('Sürüm yüklendi') : __('Kurulum tamamlandı'))
+@section('lead', $update ? __('Site yeni sürümle açık. İçerik ve ayarlar değişmedi.') : __('Yönetici hesabınız hazır. Bu ekran bir daha açılmaz.'))
 @section('content')
     <div class="sheet">
         @unless ($update)
-            <p>Panelde önce Genel ayarlar bölümünü doldurun, sonra düzeni “Ana sayfa” olan bir sayfa yayımlayın. O zamana kadar ana sayfa boş görünür.</p>
-            <p>Sunucudaki <code>.env</code> dosyasının bir kopyasını parola yöneticinizde saklayın. İçindeki <code>APP_KEY</code> kaybolursa kayıtlı servis parolaları okunamaz.</p>
+            <p>{{ __('Panelde önce Genel ayarlar bölümünü doldurun, sonra düzeni “Ana sayfa” olan bir sayfa yayımlayın. O zamana kadar ana sayfa boş görünür.') }}</p>
+            <p>{{ __('Sunucudaki .env dosyasının bir kopyasını parola yöneticinizde saklayın. İçindeki APP_KEY kaybolursa kayıtlı servis parolaları okunamaz.') }}</p>
         @endunless
-        <a class="button" href="{{ $panel }}">Panele gir</a>
+        <a class="button" href="{{ $panel }}">{{ __('Panele gir') }}</a>
     </div>
 @endsection

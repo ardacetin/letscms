@@ -27,7 +27,7 @@ trait EditsContent
         $this->modelTitle = $singular;
         // Yayındaki kaydın üstüne, siteyi değiştirmeyen taslak sürüm kaydedilebilir.
         $this->enableDraftRevisions = true;
-        $this->setTitleColumnLabel('Başlık');
+        $this->setTitleColumnLabel(__('Başlık'));
         $this->setTitleFormLabel($titleLabel);
         $this->setSearchColumns(['title']);
         // Sitede varsayılan dilin adresinde dil ön eki yoktur.
@@ -44,9 +44,9 @@ trait EditsContent
         $form->add(
             Medias::make()
                 ->name('cover')
-                ->label('Kapak görseli')
+                ->label(__('Kapak görseli'))
                 ->note($coverNote)
-                ->fieldNote('En az 1200 piksel genişlik. Görsel bilgi taşıyorsa alternatif metin yazın.')
+                ->fieldNote(__('En az 1200 piksel genişlik. Görsel bilgi taşıyorsa alternatif metin yazın.'))
                 ->withoutVideoUrl()
                 ->max(1),
         );
@@ -57,32 +57,32 @@ trait EditsContent
         );
 
         $form->addFieldset(
-            Fieldset::make()->title('Arama motoru ve paylaşım')->id('seo')->closed()->fields([
+            Fieldset::make()->title(__('Arama motoru ve paylaşım'))->id('seo')->closed()->fields([
                 Input::make()
                     ->name('seo_title')
-                    ->label('SEO başlığı')
+                    ->label(__('SEO başlığı'))
                     ->maxLength(60)
-                    ->note('Boş bırakılırsa başlık ve site adı kullanılır.')
+                    ->note(__('Boş bırakılırsa başlık ve site adı kullanılır.'))
                     ->translatable(),
                 Input::make()
                     ->name('seo_description')
-                    ->label('SEO açıklaması')
+                    ->label(__('SEO açıklaması'))
                     ->type('textarea')
                     ->rows(3)
                     ->maxLength(160)
-                    ->note('Boş bırakılırsa özet kullanılır.')
+                    ->note(__('Boş bırakılırsa özet kullanılır.'))
                     ->translatable(),
                 Medias::make()
                     ->name('share')
-                    ->label('Paylaşım görseli')
-                    ->note('Boş bırakılırsa kapak görseli, o da yoksa site ayarlarındaki görsel kullanılır.')
+                    ->label(__('Paylaşım görseli'))
+                    ->note(__('Boş bırakılırsa kapak görseli, o da yoksa site ayarlarındaki görsel kullanılır.'))
                     ->withoutVideoUrl()
                     ->withoutCaption()
                     ->max(1),
                 Checkbox::make()
                     ->name('noindex')
-                    ->label('Arama motorlarında görünmesin')
-                    ->note('Sayfa yayında kalır; arama sonuçlarına ve site haritasına girmez.'),
+                    ->label(__('Arama motorlarında görünmesin'))
+                    ->note(__('Sayfa yayında kalır; arama sonuçlarına ve site haritasına girmez.')),
             ]),
         );
 

@@ -13,10 +13,10 @@ enum Family: string
     public function label(): string
     {
         return match ($this) {
-            self::Header => 'Üst menü',
-            self::Footer => 'Alt bilgi',
-            self::Hero => 'Açılış alanı',
-            self::Card => 'Haber kartı',
+            self::Header => __('Üst menü'),
+            self::Footer => __('Alt bilgi'),
+            self::Hero => __('Açılış alanı'),
+            self::Card => __('Haber kartı'),
         };
     }
 

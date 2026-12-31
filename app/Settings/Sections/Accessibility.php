@@ -21,12 +21,12 @@ class Accessibility extends Tool
 
     public function title(): string
     {
-        return 'Erişilebilirlik';
+        return __('Erişilebilirlik');
     }
 
     public function description(): string
     {
-        return 'Ziyaretçinin kendi tarayıcısında metin boyutu, kontrast ve hareket gibi tercihleri değiştirdiği pencere. Bu araç tek başına erişilebilirlik uygunluğu sağlamaz; sitenin kendisi araç kapalıyken de erişilebilir olmalıdır.';
+        return __('Ziyaretçinin kendi tarayıcısında metin boyutu, kontrast ve hareket gibi tercihleri değiştirdiği pencere. Bu araç tek başına erişilebilirlik uygunluğu sağlamaz; sitenin kendisi araç kapalıyken de erişilebilir olmalıdır.');
     }
 
     protected function groups(): array
@@ -52,7 +52,7 @@ class Accessibility extends Tool
         $problems = parent::problems($content, $all);
 
         if ($content['enabled'] && $content['controls'] === []) {
-            $problems[] = new Problem('Araç açıkken en az bir kontrol sunulmalı.');
+            $problems[] = new Problem(__('Araç açıkken en az bir kontrol sunulmalı.'));
         }
 
         return $problems;

@@ -1,8 +1,8 @@
 @extends('kurulum.duzen')
-@section('title', $update ? 'Sürümü tamamlayın' : 'Siteyi kurun')
+@section('title', $update ? __('Sürümü tamamlayın') : __('Siteyi kurun'))
 @section('lead', $update
-    ? 'Yeni sürümün dosyaları yüklendi. Veritabanı güncellenince site açılır; içerik ve ayarlar değişmez.'
-    : 'Sunucu ve veritabanı hazır. Formu gönderince tablolar ve yönetici hesabı oluşturulur.')
+    ? __('Yeni sürümün dosyaları yüklendi. Veritabanı güncellenince site açılır; içerik ve ayarlar değişmez.')
+    : __('Sunucu ve veritabanı hazır. Formu gönderince tablolar ve yönetici hesabı oluşturulur.'))
 
 @php
     // Alan türü ve tarayıcının otomatik doldurma ipucu.
@@ -29,20 +29,21 @@
 
     <form class="sheet" method="post" action="{{ $action }}">
         @csrf
+        <input type="hidden" name="dil" value="{{ app()->getLocale() }}">
         @foreach (array_filter($groups) as $title => $names)
             <div class="group">
-                <h2>{{ $title }}</h2>
+                <h2>{{ __($title) }}</h2>
                 @foreach ($names as $name)
                     @include('kurulum.alan')
                 @endforeach
             </div>
         @endforeach
         <div class="group">
-            <h2>Sunucu sahibi olduğunuzu doğrulayın</h2>
-            <p>Sunucudaki <code>.env</code> dosyasına yazdığınız <code>DB_PASSWORD</code> değerini girin. Yalnızca karşılaştırılır, kaydedilmez.</p>
+            <h2>{{ __('Sunucu sahibi olduğunuzu doğrulayın') }}</h2>
+            <p>{{ __('Sunucudaki .env dosyasına yazdığınız DB_PASSWORD değerini girin. Yalnızca karşılaştırılır, kaydedilmez.') }}</p>
             @include('kurulum.alan', ['name' => 'database_password'])
         </div>
-        <button class="button" type="submit">{{ $update ? 'Veritabanını güncelle' : 'Kur' }}</button>
+        <button class="button" type="submit">{{ $update ? __('Veritabanını güncelle') : __('Kur') }}</button>
     </form>
     <script>
         document.getElementById('uyari')?.focus();
@@ -50,7 +51,7 @@
             const button = event.target.querySelector('button');
             if (button.hasAttribute('aria-disabled')) return event.preventDefault();
             button.setAttribute('aria-disabled', 'true');
-            button.textContent = 'Kuruluyor, sayfayı kapatmayın…';
+            button.textContent = @json(__('Kuruluyor, sayfayı kapatmayın…'));
         });
     </script>
 @endsection

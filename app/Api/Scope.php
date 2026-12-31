@@ -14,11 +14,11 @@ enum Scope: string
     public function label(): string
     {
         return match ($this) {
-            self::ReadContent => 'Sayfa, haber ve görselleri okur (taslaklar dahil)',
-            self::WriteContent => 'Taslak oluşturur ve değiştirir, görsel yükler',
-            self::PublishContent => 'Yayımlar, yayından kaldırır, yayındaki içeriği değiştirir',
-            self::ReadSettings => 'Site ayarlarını okur (parolalar hariç)',
-            self::DraftSettings => 'Site ayarlarının taslağını değiştirir; yayımlayamaz',
+            self::ReadContent => __('Sayfa, haber ve görselleri okur (taslaklar dahil)'),
+            self::WriteContent => __('Taslak oluşturur ve değiştirir, görsel yükler'),
+            self::PublishContent => __('Yayımlar, yayından kaldırır, yayındaki içeriği değiştirir'),
+            self::ReadSettings => __('Site ayarlarını okur (parolalar hariç)'),
+            self::DraftSettings => __('Site ayarlarının taslağını değiştirir; yayımlayamaz'),
         };
     }
 }

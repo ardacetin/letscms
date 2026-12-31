@@ -3,7 +3,7 @@
 // Yalnızca Twill varsayılanlarından ayrılan değerler. Kalanı pakette tanımlıdır.
 return [
     'admin_app_path' => trim(env('ADMIN_APP_PATH', 'admin'), '/'),
-    'admin_app_title_suffix' => 'Yönetim',
+    'admin_app_title_suffix' => '',
 
     // Panel dili. İçerik dili için config/translatable.php ve site.json'a bakın.
     'locale' => 'tr',

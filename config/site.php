@@ -18,6 +18,9 @@ return [
     // İçerik dili. Panel dili değildir; panel dili config/twill.php içindedir.
     'default_locale' => 'tr',
 
+    // Panelin ilk dili. Kurulum ekranının dili yazılır; sonrası panelde, Genel ayarlar bölümündedir.
+    'panel_language' => 'tr',
+
     // Ziyaretçiye gösterilen saatler. Panelden değiştirilir; kayıtlar app.timezone ile durur.
     'timezone' => 'Europe/Istanbul',
 

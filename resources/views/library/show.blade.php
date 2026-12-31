@@ -3,7 +3,7 @@
 @section('class', 'ayrinti')
 
 @section('content')
-    <aside aria-label="Seçenekler">
+    <aside aria-label="{{ __('Seçenekler') }}">
         @include('library.filter')
         <ul class="satirlar">
             @foreach ($items as $key => $other)
@@ -24,26 +24,26 @@
             </div>
             <div class="eylem">
                 @if ($item['family'] !== 'block')
-                    <button type="button" data-kopyala="{{ $id }}" data-bildir="Kimlik kopyalandı: {{ $id }}"><code>{{ $id }}</code> Kimliği kopyala</button>
+                    <button type="button" data-kopyala="{{ $id }}" data-bildir="{{ __('Kimlik kopyalandı: :id', ['id' => $id]) }}"><code>{{ $id }}</code> {{ __('Kimliği kopyala') }}</button>
                 @endif
-                <button type="button" data-kopyala="{{ route('twill.kutuphane.show', $id) }}" data-bildir="Bağlantı kopyalandı.">Bağlantıyı kopyala</button>
+                <button type="button" data-kopyala="{{ route('twill.kutuphane.show', $id) }}" data-bildir="{{ __('Bağlantı kopyalandı.') }}">{{ __('Bağlantıyı kopyala') }}</button>
                 @if ($item['family'] !== 'block')
-                    <a href="{{ route('twill.kutuphane.builder', [$item['family'] => $id], false) }}">Sayfada dene</a>
+                    <a href="{{ route('twill.kutuphane.builder', [$item['family'] => $id], false) }}">{{ __('Sayfada dene') }}</a>
                 @endif
             </div>
         </div>
-        @include('library.frame', ['frameTitle' => $item['name'].' önizlemesi'])
+        @include('library.frame', ['frameTitle' => __(':name önizlemesi', ['name' => $item['name']])])
         @if ($item['family'] !== 'block')
             @if ($missing)
-                <p class="eksik">Bu görünümün {{ collect($missing)->map(fn ($service) => mb_strtolower($labels[$service]))->join(', ', ' ve ') }} bölümü örnek veriyle gösteriliyor. Sitenizde görünmesi için <a href="{{ route('twill.ayar.edit', 'entegrasyonlar', false) }}">Bağlı servisler</a> bölümünde adresini tanımlayın.</p>
+                <p class="eksik">{{ __('Örnek veriyle gösterilen bölüm: :services. Sitenizde görünmesi için adresini tanımlayın:', ['services' => collect($missing)->map(fn ($service) => mb_strtolower($labels[$service]))->join(', ')]) }} <a href="{{ route('twill.ayar.edit', 'entegrasyonlar', false) }}">{{ __('Bağlı servisler') }}</a></p>
             @endif
             <dl class="bilgi">
-                <div><dt>Beslendiği içerik</dt><dd>{{ $item['content'] }}</dd></div>
-                <div><dt>Kullandığı alanlar</dt><dd>
-                    <ul>@foreach ($item['fields'] as $field)<li>{{ $labels[$field] }}@if (in_array($field, $item['required'], true)) <b>gerekli</b>@endif</li>@endforeach</ul>
+                <div><dt>{{ __('Beslendiği içerik') }}</dt><dd>{{ $item['content'] }}</dd></div>
+                <div><dt>{{ __('Kullandığı alanlar') }}</dt><dd>
+                    <ul>@foreach ($item['fields'] as $field)<li>{{ $labels[$field] }}@if (in_array($field, $item['required'], true)) <b>{{ __('gerekli') }}</b>@endif</li>@endforeach</ul>
                 </dd></div>
-                <div><dt>Alan boş kalırsa</dt><dd>{{ $item['empty'] }}</dd></div>
-                <div><dt>Seçimi kim yapar?</dt><dd>{{ App\Design\Family::from($item['family'])->chosenByEditor() ? 'Yönetici varsayılanı belirler ve editöre açar; editör blokta veya haber sayfasında seçer.' : 'Yönetici, Tema ayarları bölümünde seçer.' }}</dd></div>
+                <div><dt>{{ __('Alan boş kalırsa') }}</dt><dd>{{ $item['empty'] }}</dd></div>
+                <div><dt>{{ __('Seçimi kim yapar?') }}</dt><dd>{{ App\Design\Family::from($item['family'])->chosenByEditor() ? __('Yönetici varsayılanı belirler ve editöre açar; editör blokta veya haber sayfasında seçer.') : __('Yönetici, Tema ayarları bölümünde seçer.') }}</dd></div>
             </dl>
         @endif
     </main>

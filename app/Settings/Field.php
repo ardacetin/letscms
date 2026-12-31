@@ -42,6 +42,8 @@ final class Field
 
     private ?string $note = null;
 
+    private array $noteValues = [];
+
     private ?string $placeholder = null;
 
     private array|Closure $options = [];
@@ -60,7 +62,12 @@ final class Field
 
     private float $ratio = 0;
 
-    private function __construct(public readonly string $type, public readonly string $name, public readonly string $label) {}
+    /** Panel dilindeki ad. Alan, oturumdaki kullanıcı bilinmeden kurulabildiği için okunurken çevrilir. */
+    public string $label {
+        get => __($this->text);
+    }
+
+    private function __construct(public readonly string $type, public readonly string $name, private readonly string $text) {}
 
     public static function text(string $name, string $label, int $max = 190): self
     {
@@ -170,9 +177,11 @@ final class Field
         return $this;
     }
 
-    public function note(string $note): self
+    /** @param array<string, string> $values metindeki :ad yerlerine gelecek değerler */
+    public function note(string $note, array $values = []): self
     {
         $this->note = $note;
+        $this->noteValues = $values;
 
         return $this;
     }
@@ -224,7 +233,7 @@ final class Field
     /** @return array<string, string> */
     public function options(): array
     {
-        return $this->options instanceof Closure ? ($this->options)() : $this->options;
+        return array_map(__(...), $this->options instanceof Closure ? ($this->options)() : $this->options);
     }
 
     public function mediaParams(): array
@@ -253,7 +262,7 @@ final class Field
             'color' => Color::make(),
             'date' => DatePicker::make()->time24h()->allowClear(),
             'media' => Medias::make()->withoutVideoUrl()->withoutCaption()->max(1),
-            'repeater' => InlineRepeater::make()->triggerText($this->trigger ?? $this->label.' ekle')
+            'repeater' => InlineRepeater::make()->triggerText($this->trigger === null ? __(':name ekle', ['name' => $this->label]) : __($this->trigger))
                 ->titleField($this->titleField)->hideTitlePrefix()->max($this->max)
                 ->fields(array_map(fn (self $child) => $child->toTwill(true), $this->fields)),
         };
@@ -261,7 +270,7 @@ final class Field
         $field->name($named($this->name))->label(self::safe($this->label));
 
         if ($this->note !== null) {
-            $this->type === 'media' ? $field->fieldNote(self::safe($this->note)) : $field->note(self::safe($this->note));
+            $this->type === 'media' ? $field->fieldNote(self::safe(__($this->note, $this->noteValues))) : $field->note(self::safe(__($this->note, $this->noteValues)));
         }
 
         // Twill boş değerli seçeneğin adını kapalı listede göstermez.
@@ -270,7 +279,7 @@ final class Field
         }
 
         if ($this->placeholder !== null) {
-            $field->placeholder($this->placeholder);
+            $field->placeholder(__($this->placeholder));
         }
 
         if ($this->translatable) {
@@ -419,25 +428,25 @@ final class Field
         if ($this->translatable) {
             $parts = array_filter(array_intersect_key((array) $value, array_flip(app(Site::class)->locales())));
 
-            return $parts === [] ? 'boş' : implode("\n", count($parts) === 1
+            return $parts === [] ? __('boş') : implode("\n", count($parts) === 1
                 ? $parts
                 : array_map(fn (string $text, string $locale) => strtoupper($locale).': '.$text, $parts, array_keys($parts)));
         }
 
         if ($this->type === 'toggle') {
-            return $value ? 'açık' : 'kapalı';
+            return $value ? __('açık') : __('kapalı');
         }
 
         if (blank($value)) {
-            return $this->type === 'choices' || $this->type === 'repeater' ? 'yok' : 'boş';
+            return $this->type === 'choices' || $this->type === 'repeater' ? __('yok') : __('boş');
         }
 
         return match ($this->type) {
             'select' => $this->options()[$value] ?? (string) $value,
             'choices' => implode(', ', array_map(fn (string $item) => $this->options()[$item] ?? $item, $value)),
-            'date' => SiteTime::local($value)?->translatedFormat('j F Y H:i') ?? 'boş',
-            'media' => 'görsel no '.$value[0]['id'],
-            'secret' => 'kayıtlı ('.Secrets::mask($value).')',
+            'date' => SiteTime::local($value)?->translatedFormat('j F Y H:i') ?? __('boş'),
+            'media' => __('görsel no :id', ['id' => $value[0]['id']]),
+            'secret' => __('kayıtlı (:mask)', ['mask' => Secrets::mask($value)]),
             'repeater' => implode("\n", array_map($this->describeRow(...), $value)),
             default => (string) $value,
         };

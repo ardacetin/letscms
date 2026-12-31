@@ -32,7 +32,7 @@ class PackageController
 
     public function inspect(Request $request, SectionRegistry $sections): View
     {
-        $request->validate(['paket' => ['required', 'file', 'max:512']], attributes: ['paket' => 'Paket dosyası']);
+        $request->validate(['paket' => ['required', 'file', 'max:512']], attributes: ['paket' => __('Paket dosyası')]);
         $json = (string) $request->file('paket')->get();
         $result = $this->package->inspect($json);
         $request->session()->put(self::PENDING, $json);
@@ -54,7 +54,7 @@ class PackageController
         }
 
         return $sections === []
-            ? redirect()->route('twill.paket.index')->withErrors(['paket' => 'Hiçbir bölüm seçilmedi; paketi yeniden yükleyin.'])
-            : redirect()->route('twill.dashboard')->with('durum', count($sections).' bölümün taslağı oluşturuldu. Site değişmedi; her bölümü yayın ekranından yayımlayın.');
+            ? redirect()->route('twill.paket.index')->withErrors(['paket' => __('Hiçbir bölüm seçilmedi; paketi yeniden yükleyin.')])
+            : redirect()->route('twill.dashboard')->with('durum', __(':sections bölümün taslağı oluşturuldu. Site değişmedi; her bölümü yayın ekranından yayımlayın.', ['sections' => count($sections)]));
     }
 }

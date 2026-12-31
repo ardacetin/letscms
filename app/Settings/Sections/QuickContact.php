@@ -14,12 +14,12 @@ class QuickContact extends Tool
 
     public function title(): string
     {
-        return 'Hızlı iletişim';
+        return __('Hızlı iletişim');
     }
 
     public function description(): string
     {
-        return 'Telefon, e-posta ve WhatsApp bağlantıları. Ziyaretçi bağlantıya basmadan hiçbir dış hizmete istek gitmez.';
+        return __('Telefon, e-posta ve WhatsApp bağlantıları. Ziyaretçi bağlantıya basmadan hiçbir dış hizmete istek gitmez.');
     }
 
     protected function groups(): array
@@ -63,7 +63,7 @@ class QuickContact extends Tool
         $problems = parent::problems($content, $all);
 
         if ($content['enabled'] && self::channels($content, $all('genel'), config('site.default_locale')) === []) {
-            $problems[] = new Problem('Araç açıkken en az bir kanal açık olmalı ve numarası veya adresi bulunmalı.');
+            $problems[] = new Problem(__('Araç açıkken en az bir kanal açık olmalı ve numarası veya adresi bulunmalı.'));
         }
 
         return $problems;

@@ -17,7 +17,7 @@ class Mail extends Section
 
     public function title(): string
     {
-        return 'E-posta gönderimi';
+        return __('E-posta gönderimi');
     }
 
     public function area(): PanelArea
@@ -27,7 +27,7 @@ class Mail extends Section
 
     public function description(): string
     {
-        return 'Form bildirimlerinin göndericisi, SMTP hesabı ve bildirim şablonu. Alıcılar her formun kendi sayfasındadır.';
+        return __('Form bildirimlerinin göndericisi, SMTP hesabı ve bildirim şablonu. Alıcılar her formun kendi sayfasındadır.');
     }
 
     protected function groups(): array
@@ -62,7 +62,7 @@ class Mail extends Section
         }
 
         return blank($content['smtp_host']) || blank($content['from_address'])
-            ? [new Problem('SMTP hesabı açıkken sunucu ve gönderici adresi dolu olmalı.')]
+            ? [new Problem(__('SMTP hesabı açıkken sunucu ve gönderici adresi dolu olmalı.'))]
             : [];
     }
 }

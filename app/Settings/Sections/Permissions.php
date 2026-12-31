@@ -20,7 +20,7 @@ class Permissions extends Section
 
     public function title(): string
     {
-        return 'Roller ve yetkiler';
+        return __('Roller ve yetkiler');
     }
 
     public function area(): PanelArea
@@ -30,7 +30,7 @@ class Permissions extends Section
 
     public function description(): string
     {
-        return 'Hangi rolün hangi bölümde ne yapabileceği. Denetim sunucudadır; adresi bilen yetkisiz kullanıcı da engellenir. Kullanıcı ve yetki yönetimi yalnızca yöneticidedir ve devredilemez.';
+        return __('Hangi rolün hangi bölümde ne yapabileceği. Denetim sunucudadır; adresi bilen yetkisiz kullanıcı da engellenir. Kullanıcı ve yetki yönetimi yalnızca yöneticidedir ve devredilemez.');
     }
 
     protected function groups(): array

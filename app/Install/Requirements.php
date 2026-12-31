@@ -36,12 +36,12 @@ class Requirements
         $manifest = Release::manifest();
 
         return [
-            $missing === [] ? null : 'Hosting panelinden şu PHP eklentilerini açın: '.implode(', ', $missing).'.',
-            $image ? null : 'Görselleri işlemek için PHP\'nin gd (WebP ve JPEG destekli) veya imagick eklentisini açın.',
-            $locked === [] ? null : 'PHP şu dizinlere yazamıyor: '.implode(', ', $locked).'. Dizinlerin sahibi hosting kullanıcısı, izinleri 755 olmalıdır.',
-            is_file(public_path('assets/twill/twill-manifest.json')) ? null : 'Panel dosyaları eksik. Paketi yeniden yükleyin.',
+            $missing === [] ? null : __('Hosting panelinden şu PHP eklentilerini açın: :missing.', ['missing' => implode(', ', $missing)]),
+            $image ? null : __('Görselleri işlemek için PHP\'nin gd (WebP ve JPEG destekli) veya imagick eklentisini açın.'),
+            $locked === [] ? null : __('PHP şu dizinlere yazamıyor: :locked. Dizinlerin sahibi hosting kullanıcısı, izinleri 755 olmalıdır.', ['locked' => implode(', ', $locked)]),
+            is_file(public_path('assets/twill/twill-manifest.json')) ? null : __('Panel dosyaları eksik. Paketi yeniden yükleyin.'),
             (Release::build()['site'] ?? null) === $this->site->key() && ($manifest === null || ($manifest['site'] ?? null) === $this->site->key())
-                ? null : 'Yüklenen paket bu SITE_KEY değeri için üretilmemiş. Doğru paketi yükleyin veya .env içindeki SITE_KEY değerini düzeltin.',
+                ? null : __('Yüklenen paket bu SITE_KEY değeri için üretilmemiş. Doğru paketi yükleyin veya .env içindeki SITE_KEY değerini düzeltin.'),
         ];
     }
 
@@ -52,32 +52,32 @@ class Requirements
 
         return [
             $open || $request->isSecure() ? null
-                : 'Bu sayfayı https:// ile açın. Adres açılmıyorsa hosting panelinden SSL sertifikasını etkinleştirin.',
+                : __('Bu sayfayı https:// ile açın. Adres açılmıyorsa hosting panelinden SSL sertifikasını etkinleştirin.'),
             $open || blank(config('database.connections.mysql.database')) || filled(config('database.connections.mysql.password')) ? null
-                : 'Veritabanı kullanıcısının parolası boş. Hosting panelinden parola verin ve .env içindeki DB_PASSWORD alanına yazın.',
+                : __('Veritabanı kullanıcısının parolası boş. Hosting panelinden parola verin ve .env içindeki DB_PASSWORD alanına yazın.'),
         ];
     }
 
     private function database(): ?string
     {
         if (blank(config('database.connections.mysql.database')) || blank(config('database.connections.mysql.username'))) {
-            return '.env içinde DB_DATABASE, DB_USERNAME ve DB_PASSWORD alanlarını doldurun.';
+            return __('.env içinde DB_DATABASE, DB_USERNAME ve DB_PASSWORD alanlarını doldurun.');
         }
 
         try {
             DB::connection()->getPdo();
 
             return $this->installation->databaseIsForeign()
-                ? 'Veritabanında başka bir uygulamanın tabloları var. Bu site için boş bir veritabanı açın.'
+                ? __('Veritabanında başka bir uygulamanın tabloları var. Bu site için boş bir veritabanı açın.')
                 : null;
         } catch (Throwable $exception) {
             $error = $exception instanceof PDOException ? $exception : $exception->getPrevious();
 
             return match ((int) ($error?->errorInfo[1] ?? $error?->getCode())) {
-                1045 => 'Veritabanı kullanıcı adı veya parolası yanlış. .env içindeki DB_USERNAME ve DB_PASSWORD alanlarını kontrol edin.',
-                1044 => 'Veritabanı kullanıcısının bu veritabanında yetkisi yok. Hosting panelinden bütün yetkileri verin.',
-                1049 => '.env içindeki DB_DATABASE adında bir veritabanı yok.',
-                default => 'Veritabanı sunucusuna ulaşılamadı. .env içindeki DB_HOST ve DB_PORT alanlarını kontrol edin.',
+                1045 => __('Veritabanı kullanıcı adı veya parolası yanlış. .env içindeki DB_USERNAME ve DB_PASSWORD alanlarını kontrol edin.'),
+                1044 => __('Veritabanı kullanıcısının bu veritabanında yetkisi yok. Hosting panelinden bütün yetkileri verin.'),
+                1049 => __('.env içindeki DB_DATABASE adında bir veritabanı yok.'),
+                default => __('Veritabanı sunucusuna ulaşılamadı. .env içindeki DB_HOST ve DB_PORT alanlarını kontrol edin.'),
             };
         }
     }

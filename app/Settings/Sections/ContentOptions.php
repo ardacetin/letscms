@@ -23,7 +23,7 @@ class ContentOptions extends Section
 
     public function title(): string
     {
-        return 'İçerik seçenekleri';
+        return __('İçerik seçenekleri');
     }
 
     /** Editör kendi blok sınırını genişletemesin diye Genel ayarlar yetkisi ister. */
@@ -39,7 +39,7 @@ class ContentOptions extends Section
 
     public function description(): string
     {
-        return 'Haber kategorileri, liste uzunluğu ve editörün kullanabileceği bloklar. Ana sayfa, Sayfalar bölümünde "Ana sayfa" düzeni verilen sayfadır.';
+        return __('Haber kategorileri, liste uzunluğu ve editörün kullanabileceği bloklar. Ana sayfa, Sayfalar bölümünde "Ana sayfa" düzeni verilen sayfadır.');
     }
 
     protected function siteDefaults(): array

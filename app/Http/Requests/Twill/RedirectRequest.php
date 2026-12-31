@@ -45,9 +45,9 @@ class RedirectRequest extends Request
             $path = SitePath::normalize($value);
 
             if ($path === null) {
-                $fail('Yalnızca site içi adres yazın (ör. /yeni-sayfa). Dış adreslere yönlendirme yapılamaz.');
+                $fail(__('Yalnızca site içi adres yazın (ör. /yeni-sayfa). Dış adreslere yönlendirme yapılamaz.'));
             } elseif (SitePath::isReserved($path)) {
-                $fail('Yönetim paneli ve sistem adresleri yönlendirilemez.');
+                $fail(__('Yönetim paneli ve sistem adresleri yönlendirilemez.'));
             }
         };
     }
@@ -61,9 +61,9 @@ class RedirectRequest extends Request
                 ->exists();
 
             if ($exists) {
-                $fail('Bu eski adres için zaten bir yönlendirme var.');
+                $fail(__('Bu eski adres için zaten bir yönlendirme var.'));
             } elseif ($value === '/' || app(ContentResolver::class)->resolve($value)) {
-                $fail('Bu adreste yayında bir içerik var. Yönlendirme yalnızca kullanılmayan adresler içindir.');
+                $fail(__('Bu adreste yayında bir içerik var. Yönlendirme yalnızca kullanılmayan adresler içindir.'));
             }
         };
     }
@@ -74,7 +74,7 @@ class RedirectRequest extends Request
             $from = SitePath::normalize($this->input('from_path'));
 
             if ($from !== null && app(RedirectResolver::class)->wouldLoop($from, $value, $this->redirectId())) {
-                $fail('Bu yönlendirme bir döngü oluşturuyor.');
+                $fail(__('Bu yönlendirme bir döngü oluşturuyor.'));
             }
         };
     }
@@ -86,6 +86,6 @@ class RedirectRequest extends Request
 
     public function attributes(): array
     {
-        return ['from_path' => 'Eski adres', 'to_path' => 'Yeni adres'];
+        return ['from_path' => __('Eski adres'), 'to_path' => __('Yeni adres')];
     }
 }

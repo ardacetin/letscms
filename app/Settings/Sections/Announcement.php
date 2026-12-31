@@ -17,12 +17,12 @@ class Announcement extends Tool
 
     public function title(): string
     {
-        return 'Duyuru bandı';
+        return __('Duyuru bandı');
     }
 
     public function description(): string
     {
-        return 'Sayfanın üstünde veya içeriğin hemen önünde duran tek cümlelik bant. Sayfayı örtmez, içeriği aşağı iter.';
+        return __('Sayfanın üstünde veya içeriğin hemen önünde duran tek cümlelik bant. Sayfayı örtmez, içeriği aşağı iter.');
     }
 
     protected function groups(): array
@@ -64,7 +64,7 @@ class Announcement extends Tool
         $problems = parent::problems([...$content, 'label' => [], 'icon' => null], $all);
 
         if ($content['enabled'] && array_filter($content['text']) === []) {
-            $problems[] = new Problem('Bant açıkken en az bir dilde duyuru metni yazılmalı.');
+            $problems[] = new Problem(__('Bant açıkken en az bir dilde duyuru metni yazılmalı.'));
         }
 
         return $problems;

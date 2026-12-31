@@ -16,6 +16,8 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        // Sınama istemcisi kendiliğinden İngilizce ister; panelin ve API'nin asıl dili Türkçedir.
+        $this->withHeader('Accept-Language', 'tr');
         $this->withoutVite();
         Storage::fake('twill_media_library');
     }

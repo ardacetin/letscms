@@ -95,13 +95,15 @@ class SettingsController
         }
 
         if ($this->settings->draft($section) === null) {
-            return response()->json(['message' => 'Kaydedildi. Yayındaki ayarlarla aynı, yayımlanacak bir değişiklik yok.', 'variant' => 'success']);
+            return response()->json(['message' => __('Kaydedildi. Yayındaki ayarlarla aynı, yayımlanacak bir değişiklik yok.'), 'variant' => 'success']);
         }
 
         $count = count($this->publisher->problems([$section]));
 
         return response()->json([
-            'message' => 'Taslak kaydedildi, site değişmedi.'.($count > 0 ? " Yayımlamadan önce düzeltilecek $count nokta var; Yayın ekranında listeleniyor." : ''),
+            'message' => $count > 0
+                ? __('Taslak kaydedildi, site değişmedi. Yayımlamadan önce düzeltilecek :count nokta var; Yayın ekranında listeleniyor.', ['count' => $count])
+                : __('Taslak kaydedildi, site değişmedi.'),
             'variant' => $count > 0 ? 'warning' : 'success',
         ]);
     }
@@ -150,7 +152,7 @@ class SettingsController
             EditGuard::touch("ayar:$key");
         }
 
-        return $this->back($section)->with('durum', 'Yayımlandı. Site yeni ayarlarla açılıyor.');
+        return $this->back($section)->with('durum', __('Yayımlandı. Site yeni ayarlarla açılıyor.'));
     }
 
     public function discard(string $section): RedirectResponse
@@ -158,7 +160,7 @@ class SettingsController
         $this->publisher->discardDraft($section);
         EditGuard::touch("ayar:$section");
 
-        return $this->back($section)->with('durum', 'Taslak silindi. Yayındaki ayarlar değişmedi.');
+        return $this->back($section)->with('durum', __('Taslak silindi. Yayındaki ayarlar değişmedi.'));
     }
 
     public function defaults(string $section): RedirectResponse
@@ -167,8 +169,8 @@ class SettingsController
         EditGuard::touch("ayar:$section");
 
         return $this->back($section)->with('durum', $this->settings->draft($section) === null
-            ? 'Yayındaki ayarlar zaten varsayılanlarla aynı.'
-            : 'Varsayılanlar taslağa alındı. Site, yayımlayana kadar değişmez.');
+            ? __('Yayındaki ayarlar zaten varsayılanlarla aynı.')
+            : __('Varsayılanlar taslağa alındı. Site, yayımlayana kadar değişmez.'));
     }
 
     /** Sorunun önerdiği çözümü ilgili bölümlerin taslaklarına yazar. */
@@ -185,7 +187,7 @@ class SettingsController
         }
 
         return redirect()->route('twill.ayar.yayin', [$section, 'birlikte' => array_values(array_unique([...array_slice($keys, 1), ...array_diff(array_keys($fix), [$section])]))])
-            ->with('durum', 'Öneri taslağa eklendi.');
+            ->with('durum', __('Öneri taslağa eklendi.'));
     }
 
     public function version(string $section, int $number): View
@@ -207,7 +209,7 @@ class SettingsController
         $this->publisher->restoreVersion($section, $number);
         EditGuard::touch("ayar:$section");
 
-        return $this->back($section)->with('durum', "$number. sürüm taslağa alındı. Siteye yansıması için yayımlayın.");
+        return $this->back($section)->with('durum', __(':number. sürüm taslağa alındı. Siteye yansıması için yayımlayın.', ['number' => $number]));
     }
 
     public function forgetSecret(string $section, string $field): RedirectResponse
@@ -215,9 +217,9 @@ class SettingsController
         abort_unless(($this->sections->find($section)->fields()[$field] ?? null)?->type === 'secret', 404);
 
         Secrets::forget($section, $field);
-        $this->publisher->log($section, 'gizli-deger', [$this->sections->find($section)->fields()[$field]->label.' silindi']);
+        $this->publisher->log($section, 'gizli-deger', [__(':field silindi', ['field' => $this->sections->find($section)->fields()[$field]->label])]);
 
-        return redirect()->route('twill.ayar.edit', $section)->with('durum', 'Kayıtlı değer silindi.');
+        return redirect()->route('twill.ayar.edit', $section)->with('durum', __('Kayıtlı değer silindi.'));
     }
 
     private function back(string $section): RedirectResponse
@@ -233,8 +235,8 @@ class SettingsController
     private function submitOptions(string $section): array
     {
         $options = [
-            ['name' => 'taslak', 'text' => 'Taslak olarak kaydet'],
-            ...($this->allowed($section, PanelAction::Publish) ? [['name' => 'yayina-hazirla', 'text' => 'Kaydet ve yayına hazırla']] : []),
+            ['name' => 'taslak', 'text' => __('Taslak olarak kaydet')],
+            ...($this->allowed($section, PanelAction::Publish) ? [['name' => 'yayina-hazirla', 'text' => __('Kaydet ve yayına hazırla')]] : []),
         ];
 
         return ['draft' => $options, 'live' => $options, 'update' => $options];

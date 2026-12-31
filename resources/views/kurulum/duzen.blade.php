@@ -1,6 +1,6 @@
 {{-- Veritabanına ve temaya ihtiyaç duymaz; hiçbir dış dosya yüklemez. --}}
 <!doctype html>
-<html lang="tr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,6 +10,9 @@
         *{box-sizing:border-box;margin:0}
         body{font:1rem/1.55 system-ui,sans-serif;color:#262626;background:#f2f2f2;overflow-wrap:break-word}
         main{max-width:36rem;margin:0 auto;padding:clamp(1.5rem,6vh,4rem) 1.25rem 4rem}
+        .languages{display:flex;gap:1.25rem;justify-content:flex-end;margin-bottom:1rem}
+        .languages>*{color:inherit;padding:.5rem 0}
+        .languages [aria-current]{font-weight:600}
         h1{font-size:1.75rem;line-height:1.2;font-weight:600;margin-bottom:.5rem}
         h2{font-size:1.125rem;font-weight:600}
         p{max-width:60ch}
@@ -39,6 +42,11 @@
 </head>
 <body>
 <main>
+    <nav class="languages" aria-label="{{ __('site.language') }}">
+        @foreach (App\Panel\PanelLanguage::NAMES as $code => $name)
+            @if ($code === app()->getLocale())<span aria-current="true">{{ $name }}</span>@else<a href="?dil={{ $code }}" lang="{{ $code }}" hreflang="{{ $code }}">{{ $name }}</a>@endif
+        @endforeach
+    </nav>
     <h1>@yield('title')</h1>
     <p class="lead">@yield('lead')</p>
     @yield('content')

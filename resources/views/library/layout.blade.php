@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="tr">
+<html lang="{{ config('twill.locale') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>@yield('title') | Tasarım kütüphanesi</title>
+    <title>@yield('title') | {{ __('Tasarım kütüphanesi') }}</title>
     @vite(['resources/css/fonts/hanken-grotesk.css', 'resources/library/library.css', 'resources/library/library.js'])
 </head>
-<body class="@yield('class')">
-    <a class="atla" href="#icerik">İçeriğe geç</a>
+<body class="@yield('class')" data-metinler='@json(['kopya' => __('Kopyalanamadı. Metni seçip elle kopyalayın.'), 'yok' => __('Eşleşen seçenek yok. Daha kısa bir sözcük deneyin veya aileyi değiştirin.'), 'sayi' => __(':count seçenek')], JSON_HEX_APOS | JSON_UNESCAPED_UNICODE)'>
+    <a class="atla" href="#icerik">{{ __('İçeriğe geç') }}</a>
     <header class="ust">
-        <a class="ad" href="{{ route('twill.kutuphane.index', absolute: false) }}">Tasarım kütüphanesi</a>
-        <nav aria-label="Kütüphane">
-            <a href="{{ route('twill.kutuphane.index', absolute: false) }}" @if (! request()->routeIs('twill.kutuphane.builder')) aria-current="page" @endif>Seçenekler</a>
-            <a href="{{ route('twill.kutuphane.builder', absolute: false) }}" @if (request()->routeIs('twill.kutuphane.builder')) aria-current="page" @endif>Sayfa oluştur</a>
-            <a href="{{ route('twill.ayar.edit', 'gorunum', false) }}">Tema ayarları</a>
-            <a href="{{ route('twill.dashboard', absolute: false) }}">Panele dön</a>
+        <a class="ad" href="{{ route('twill.kutuphane.index', absolute: false) }}">{{ __('Tasarım kütüphanesi') }}</a>
+        <nav aria-label="{{ __('Kütüphane') }}">
+            <a href="{{ route('twill.kutuphane.index', absolute: false) }}" @if (! request()->routeIs('twill.kutuphane.builder')) aria-current="page" @endif>{{ __('Seçenekler') }}</a>
+            <a href="{{ route('twill.kutuphane.builder', absolute: false) }}" @if (request()->routeIs('twill.kutuphane.builder')) aria-current="page" @endif>{{ __('Sayfa oluştur') }}</a>
+            <a href="{{ route('twill.ayar.edit', 'gorunum', false) }}">{{ __('Tema ayarları') }}</a>
+            <a href="{{ route('twill.dashboard', absolute: false) }}">{{ __('Panele dön') }}</a>
         </nav>
     </header>
     @yield('content')

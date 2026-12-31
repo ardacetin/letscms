@@ -17,6 +17,19 @@ Hazır diller: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Rusça ve
 
 Dil kapatılınca içeriği silinmez. Adresi dil koduyla aynı olan bir sayfa varsa (ör. `/de`) dil, sayfanın adresi değişmeden yayımlanmaz.
 
+## Panelin dili
+
+Panel, kurulum ekranı ve API iletileri Türkçe ve İngilizcedir. İçerik dilinden bağımsızdır: İngilizce kullanan yönetici Türkçe siteyi yönetebilir.
+
+| Nerede | Hangi dil |
+| --- | --- |
+| Panel | Kullanıcının profilinde seçtiği dil; seçmediyse **Genel ayarlar > Diller ve saat > Panelin dili** |
+| Kurulum ekranı | Tarayıcının dili, sağ üstten değiştirilir. Seçilen dil panelin dili olur |
+| API ve MCP | İsteğin `Accept-Language` başlığı; yoksa panelin dili |
+| Önizleme | Her zaman sitenin dili |
+
+Panel metinleri kodda Türkçe yazılır: `__('Taslağı kaydet')`. İngilizceleri `lang/en.json` dosyasındadır. Yeni metin eklenince İngilizcesi de yazılır; eksik kalırsa `tests/Feature/PanelLanguageTest.php` metni adıyla bildirir.
+
 ## Hukuki metinler
 
 Çerez ve hukuki dayanak metinlerinin çevirileri başlangıç metnidir. Dili yayımlamadan önce o ülkenin kurallarına göre gözden geçirin.

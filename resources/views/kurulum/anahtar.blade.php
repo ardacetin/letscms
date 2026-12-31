@@ -1,10 +1,10 @@
 @extends('kurulum.duzen')
-@section('title', 'Bir satır ekleyin')
-@section('lead', 'Kurulum .env dosyasına yazamıyor. Aşağıdaki satırı elle ekleyin, sonra bu sayfayı yenileyin.')
+@section('title', __('Bir satır ekleyin'))
+@section('lead', __('Kurulum .env dosyasına yazamıyor. Aşağıdaki satırı elle ekleyin, sonra bu sayfayı yenileyin.'))
 @section('content')
     <div class="sheet">
-        <p>Dosyadaki <code>APP_KEY=</code> satırını bununla değiştirin:</p>
+        <p>{{ __('Dosyadaki APP_KEY= satırını bununla değiştirin:') }}</p>
         <p><code>APP_KEY={{ $key }}</code></p>
-        <a class="button" href="">Yeniden denetle</a>
+        <a class="button" href="">{{ __('Yeniden denetle') }}</a>
     </div>
 @endsection

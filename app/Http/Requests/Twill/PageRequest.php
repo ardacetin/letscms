@@ -42,7 +42,7 @@ class PageRequest extends ContentRequest
                 ->first();
 
             if ($other) {
-                $fail("\"{$template->label()}\" düzeni zaten \"{$other->title}\" sayfasında kullanılıyor.");
+                $fail(__('":template" düzeni zaten ":other" sayfasında kullanılıyor.', ['template' => $template->label(), 'other' => $other->title]));
             }
         };
     }

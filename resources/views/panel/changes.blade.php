@@ -1,6 +1,6 @@
-@php $from ??= 'Yayında'; $to ??= 'Taslakta'; @endphp
+@php $from ??= __('Yayında'); $to ??= __('Taslakta'); @endphp
 <table class="pnl-table pnl-table--diff">
-    <thead><tr><th scope="col">Ayar</th><th scope="col">{{ $from }}</th><th scope="col">{{ $to }}</th></tr></thead>
+    <thead><tr><th scope="col">{{ __('Ayar') }}</th><th scope="col">{{ $from }}</th><th scope="col">{{ $to }}</th></tr></thead>
     <tbody>
         @foreach ($changes as $change)
             <tr>

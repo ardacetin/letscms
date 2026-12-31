@@ -42,11 +42,11 @@ class Package
         $package = json_decode($json, true);
 
         if (! is_array($package) || ($package['tur'] ?? null) !== self::TYPE || ! is_array($package['bolumler'] ?? null)) {
-            throw ValidationException::withMessages(['paket' => 'Bu dosya bir ayar paketi değil.']);
+            throw ValidationException::withMessages(['paket' => __('Bu dosya bir ayar paketi değil.')]);
         }
 
         if (($package['sema'] ?? null) !== self::SCHEMA) {
-            throw ValidationException::withMessages(['paket' => 'Paketin şema sürümü ('.json_encode($package['sema'] ?? null).') bu kurulumla uyumlu değil. Bu kurulum '.self::SCHEMA.'. şemayı okur.']);
+            throw ValidationException::withMessages(['paket' => __('Paketin şema sürümü (:version) bu kurulumla uyumlu değil. Bu kurulum :schema. şemayı okur.', ['version' => json_encode($package['sema'] ?? null), 'schema' => self::SCHEMA])]);
         }
 
         $sections = $warnings = [];
@@ -55,7 +55,7 @@ class Package
             $section = $this->sections->all()[$key] ?? null;
 
             if ($section === null || ! is_array($incoming)) {
-                $warnings[] = "\"$key\" bölümü bu sürümde yok, atlandı.";
+                $warnings[] = __('":key" bölümü bu sürümde yok, atlandı.', ['key' => $key]);
 
                 continue;
             }
@@ -64,7 +64,7 @@ class Package
             $known = $this->portable($section, $incoming);
 
             if ($unknown = array_diff(array_keys($incoming), array_keys($known))) {
-                $warnings[] = $section->title().': taşınamayan veya tanınmayan alanlar atlandı ('.implode(', ', array_slice($unknown, 0, 6)).').';
+                $warnings[] = __(':section: taşınamayan veya tanınmayan alanlar atlandı (:unknown).', ['section' => $section->title(), 'unknown' => implode(', ', array_slice($unknown, 0, 6))]);
             }
 
             foreach ($known as $name => $value) {
@@ -72,7 +72,7 @@ class Package
 
                 // Tek alanı geçersiz olan paket bütünüyle reddedilmez; o alan mevcut hâlinde kalır.
                 if (Arr::first($validator->errors()->keys(), fn (string $error) => $error === $name || str_starts_with($error, "$name.") || str_starts_with($error, "repeaters.$name."))) {
-                    $warnings[] = $section->title().': "'.$section->fields()[$name]->label.'" bu sitede geçerli değil, mevcut değer korundu.';
+                    $warnings[] = __(':section: ":name" bu sitede geçerli değil, mevcut değer korundu.', ['section' => $section->title(), 'name' => $section->fields()[$name]->label]);
                     unset($known[$name]);
                 }
             }

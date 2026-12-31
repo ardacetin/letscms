@@ -27,7 +27,7 @@ class Hero extends BlockComponent
 {
     public static function getBlockTitle(): string
     {
-        return 'Açılış alanı';
+        return __('Açılış alanı');
     }
 
     public static function getBlockIcon(): string
@@ -58,39 +58,39 @@ class Hero extends BlockComponent
         $for = fn (object $field, string $name) => static::onlyFor($field, app(DesignRegistry::class)->using(Family::Hero, $name));
 
         return Form::make([
-            static::designField(Family::Hero, 'Görünüm değişince yazdıklarınız silinmez; kullanılmayan alanlar yalnızca gizlenir.'),
-            Input::make()->name('title')->label('Başlık')->maxLength(120)->translatable()
-                ->note('Boş bırakılan dilde bu blok görünmez.'),
-            Input::make()->name('text')->label('Kısa metin')->type('textarea')->rows(3)->maxLength(300)->translatable(),
-            $for(Medias::make()->name('hero_image')->label('Görsel')->withoutVideoUrl()->withoutCaption()->max(1)
-                ->fieldNote('En az 1600 piksel genişlik. Kırpma penceresinde "Default" 5:4, "Yatay" 16:9 alandır; görünüm uygun olanı kullanır.'), 'image'),
-            $for(Medias::make()->name('hero_gallery')->label('Ek görseller')->withoutVideoUrl()->withoutCaption()->max(5)
-                ->fieldNote('Ortalanmış başlık ve proje vitrini ilk ikisini, mozaik beşini kullanır.'), 'gallery'),
-            $for(InlineRepeater::make()->name('facts')->label('Kısa bilgi')->triggerText('Bilgi ekle')
+            static::designField(Family::Hero, __('Görünüm değişince yazdıklarınız silinmez; kullanılmayan alanlar yalnızca gizlenir.')),
+            Input::make()->name('title')->label(__('Başlık'))->maxLength(120)->translatable()
+                ->note(__('Boş bırakılan dilde bu blok görünmez.')),
+            Input::make()->name('text')->label(__('Kısa metin'))->type('textarea')->rows(3)->maxLength(300)->translatable(),
+            $for(Medias::make()->name('hero_image')->label(__('Görsel'))->withoutVideoUrl()->withoutCaption()->max(1)
+                ->fieldNote(__('En az 1600 piksel genişlik. Kırpma penceresinde "Default" 5:4, "Yatay" 16:9 alandır; görünüm uygun olanı kullanır.')), 'image'),
+            $for(Medias::make()->name('hero_gallery')->label(__('Ek görseller'))->withoutVideoUrl()->withoutCaption()->max(5)
+                ->fieldNote(__('Ortalanmış başlık ve proje vitrini ilk ikisini, mozaik beşini kullanır.')), 'gallery'),
+            $for(InlineRepeater::make()->name('facts')->label(__('Kısa bilgi'))->triggerText(__('Bilgi ekle'))
                 ->titleField('label')->hideTitlePrefix()->max(6)
                 ->fields([
-                    Input::make()->name('value')->label('Değer')->maxLength(60)->translatable()->note('Ör. 1.240 veya "Rıhtım meydanı"'),
-                    Input::make()->name('label')->label('Açıklama')->maxLength(60)->translatable(),
+                    Input::make()->name('value')->label(__('Değer'))->maxLength(60)->translatable()->note(__('Ör. 1.240 veya "Rıhtım meydanı"')),
+                    Input::make()->name('label')->label(__('Açıklama'))->maxLength(60)->translatable(),
                 ]), 'facts'),
-            $for(InlineRepeater::make()->name('slides')->label('Slayt')->triggerText('Slayt ekle')
+            $for(InlineRepeater::make()->name('slides')->label(__('Slayt'))->triggerText(__('Slayt ekle'))
                 ->titleField('title')->hideTitlePrefix()->max(6)
                 ->fields([
-                    Input::make()->name('title')->label('Başlık')->maxLength(90)->translatable()
-                        ->note('Başlığı veya görseli boş olan slayt görünmez.'),
-                    Input::make()->name('text')->label('Metin')->type('textarea')->rows(2)->maxLength(200)->translatable(),
-                    Medias::make()->name('slide_image')->label('Görsel')->withoutVideoUrl()->withoutCaption()->max(1),
+                    Input::make()->name('title')->label(__('Başlık'))->maxLength(90)->translatable()
+                        ->note(__('Başlığı veya görseli boş olan slayt görünmez.')),
+                    Input::make()->name('text')->label(__('Metin'))->type('textarea')->rows(2)->maxLength(200)->translatable(),
+                    Medias::make()->name('slide_image')->label(__('Görsel'))->withoutVideoUrl()->withoutCaption()->max(1),
                     ...static::linkFields(),
                 ]), 'slides'),
-            $for(DatePicker::make()->name('event_start')->label('Etkinlik başlangıcı')->time24h()->allowClear(), 'event'),
-            $for(DatePicker::make()->name('event_end')->label('Etkinlik bitişi')->time24h()->allowClear()
-                ->note('Boş bırakılabilir.'), 'event'),
-            $for(Input::make()->name('event_place')->label('Etkinlik yeri')->maxLength(120)->translatable(), 'event'),
-            $for(Input::make()->name('campaign_raised')->label('Toplanan tutar (TL)')->type('number')->min(0), 'campaign'),
-            $for(Input::make()->name('campaign_goal')->label('Hedef tutar (TL)')->type('number')->min(0)
-                ->note('Hedef boşsa ilerleme çubuğu görünmez.'), 'campaign'),
-            $for(InlineRepeater::make()->name('links')->label('Hızlı bağlantı')->triggerText('Hızlı bağlantı ekle')
+            $for(DatePicker::make()->name('event_start')->label(__('Etkinlik başlangıcı'))->time24h()->allowClear(), 'event'),
+            $for(DatePicker::make()->name('event_end')->label(__('Etkinlik bitişi'))->time24h()->allowClear()
+                ->note(__('Boş bırakılabilir.')), 'event'),
+            $for(Input::make()->name('event_place')->label(__('Etkinlik yeri'))->maxLength(120)->translatable(), 'event'),
+            $for(Input::make()->name('campaign_raised')->label(__('Toplanan tutar (TL)'))->type('number')->min(0), 'campaign'),
+            $for(Input::make()->name('campaign_goal')->label(__('Hedef tutar (TL)'))->type('number')->min(0)
+                ->note(__('Hedef boşsa ilerleme çubuğu görünmez.')), 'campaign'),
+            $for(InlineRepeater::make()->name('links')->label(__('Hızlı bağlantı'))->triggerText(__('Hızlı bağlantı ekle'))
                 ->titleField('link_label')->hideTitlePrefix()->max(6)->fields(static::linkFields()), 'links'),
-            ...array_map(fn (object $field) => $for($field, 'link'), static::linkFields('Düğme metni')),
+            ...array_map(fn (object $field) => $for($field, 'link'), static::linkFields(__('Düğme metni'))),
         ]);
     }
 
@@ -104,7 +104,7 @@ class Hero extends BlockComponent
                 $start = self::moment(request()->input(preg_replace('/event_end$/', 'event_start', $attribute)));
 
                 if ($start && self::moment($value)?->isBefore($start)) {
-                    $fail('Etkinlik bitişi başlangıçtan önce olamaz.');
+                    $fail(__('Etkinlik bitişi başlangıçtan önce olamaz.'));
                 }
             }],
             'campaign_raised' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],

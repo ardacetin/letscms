@@ -26,7 +26,7 @@ class AdminAccount
             'name' => $name,
             'email' => $email,
             'role' => 'SUPERADMIN',
-            'language' => config('twill.locale'),
+            'language' => config('site.panel_language'),
             'published' => true,
         ]);
         $user->registered_at = now();

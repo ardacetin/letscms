@@ -90,7 +90,7 @@ class ContentStore
         $payload = $this->lastSaved($item);
 
         if (array_key_exists('body', $changes) && ! $this->bodyEditable($item)) {
-            throw ValidationException::withMessages(['body' => 'Bu içerik panelde birden çok blokla düzenlenmiş. Metnini panelden değiştirin.']);
+            throw ValidationException::withMessages(['body' => __('Bu içerik panelde birden çok blokla düzenlenmiş. Metnini panelden değiştirin.')]);
         }
 
         $payload = $this->merge($type, $payload, $changes);
@@ -102,7 +102,7 @@ class ContentStore
     public function publish(array $input, bool $published): array
     {
         $item = $this->find($input);
-        abort_if(! $published && $item instanceof Page && $item->isHome(), 422, 'Ana sayfa yayından kaldırılamaz.');
+        abort_if(! $published && $item instanceof Page && $item->isHome(), 422, __('Ana sayfa yayından kaldırılamaz.'));
         $this->sameVersion($item, $input);
         $this->repository($input['type'])->updateBasic($item->id, ['published' => $published]);
 
@@ -113,11 +113,11 @@ class ContentStore
     {
         $item = $this->find($input);
         $this->needsPublish($item);
-        abort_if($item instanceof Page && ! $item->canDeleteSafely(), 422, 'Ana sayfa silinemez.');
+        abort_if($item instanceof Page && ! $item->canDeleteSafely(), 422, __('Ana sayfa silinemez.'));
         $this->sameVersion($item, $input);
         $this->repository($input['type'])->delete($item->id);
 
-        return ['id' => $item->id, 'deleted' => true, 'note' => 'İçerik panelde Çöp bölümünden geri getirilebilir.'];
+        return ['id' => $item->id, 'deleted' => true, 'note' => __('İçerik panelde Çöp bölümünden geri getirilebilir.')];
     }
 
     public function media(array $input): array
@@ -147,7 +147,7 @@ class ContentStore
     {
         $input = Validator::validate($input, ['type' => ['required', Rule::in(array_keys(self::TYPES))], 'id' => ['required', 'integer']]);
 
-        return self::TYPES[$input['type']]::query()->find($input['id']) ?? abort(404, 'Bu numarayla içerik yok.');
+        return self::TYPES[$input['type']]::query()->find($input['id']) ?? abort(404, __('Bu numarayla içerik yok.'));
     }
 
     /** Yayındaki içeriğe dokunmak siteyi değiştirir; panelde de yayımlama yetkisi ister. */
@@ -162,7 +162,7 @@ class ContentStore
     private function sameVersion(Page|Article $item, array $input): void
     {
         $version = Validator::validate($input, ['version' => ['required', 'integer']])['version'];
-        abort_if((int) $version !== EditGuard::version($this->record($item)), 409, 'İçerik siz okuduktan sonra değişti. Yeniden okuyup değişikliği güncel hâline uygulayın.');
+        abort_if((int) $version !== EditGuard::version($this->record($item)), 409, __('İçerik siz okuduktan sonra değişti. Yeniden okuyup değişikliği güncel hâline uygulayın.'));
     }
 
     private function record(Page|Article $item): string
@@ -255,7 +255,7 @@ class ContentStore
     private function lastSaved(Page|Article $item): array
     {
         $payload = $item->revisions()->reorder('id', 'desc')->get()->first(fn ($revision) => ! $revision->isDraft())?->payload;
-        abort_if($payload === null, 409, 'Bu içerik henüz panelden kaydedilmemiş. Panelde bir kez kaydedin.');
+        abort_if($payload === null, 409, __('Bu içerik henüz panelden kaydedilmemiş. Panelde bir kez kaydedin.'));
 
         $payload = json_decode($payload, true);
         // Panel formu adresi her kayıtta gönderir; başlık değişince adres kendiliğinden değişmesin.

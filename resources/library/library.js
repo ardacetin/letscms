@@ -4,6 +4,7 @@ const read = () => { try { return JSON.parse(localStorage.getItem(STORE)) ?? {};
 const save = (values) => localStorage.setItem(STORE, JSON.stringify({ ...read(), ...values }));
 
 /* Türkçe harf ayrımı aranırken önemsizdir: "bagis" yazınca "Bağış" bulunur. */
+const texts = JSON.parse(document.body.dataset.metinler);
 const plain = (text) => text.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('ı', 'i');
 
 let timer;
@@ -25,7 +26,7 @@ async function copy(text, message) {
         area.select();
         const done = document.execCommand('copy');
         area.remove();
-        if (!done) return announce('Kopyalanamadı. Metni seçip elle kopyalayın.');
+        if (!done) return announce(texts.kopya);
     }
     announce(message);
 }
@@ -59,8 +60,8 @@ if (filter) {
 
         const active = words.length > 0 || chosen;
         filter.querySelector('[data-sonuc]').textContent = count === 0
-            ? 'Eşleşen seçenek yok. Daha kısa bir sözcük deneyin veya aileyi değiştirin.'
-            : active ? `${count} seçenek` : '';
+            ? texts.yok
+            : active ? texts.sayi.replace(':count', count) : '';
 
         const query = new URLSearchParams();
         if (filter.ara.value) query.set('ara', filter.ara.value);

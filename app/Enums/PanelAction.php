@@ -12,10 +12,10 @@ enum PanelAction: string
     public function label(): string
     {
         return match ($this) {
-            self::View => 'Görme',
-            self::Edit => 'Düzenleme (taslak)',
-            self::Publish => 'Yayımlama',
-            self::Restore => 'Geri alma',
+            self::View => __('Görme'),
+            self::Edit => __('Düzenleme (taslak)'),
+            self::Publish => __('Yayımlama'),
+            self::Restore => __('Geri alma'),
         };
     }
 

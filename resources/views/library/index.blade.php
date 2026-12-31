@@ -1,12 +1,12 @@
 @extends('library.layout')
-@section('title', 'Seçenekler')
+@section('title', __('Seçenekler'))
 @section('class', 'liste')
 
 @section('content')
     <main id="icerik">
         <div class="giris">
-            <h1>Bir seçenek açın, gerçek bileşeni gerçek genişliğinde inceleyin.</h1>
-            <p>Dört ailede 43 görünüm ve dört ortak içerik bloğu var. Beğendiklerinizi <a href="{{ route('twill.kutuphane.builder', absolute: false) }}">Sayfa oluştur</a> bölümünde bir ana sayfada birleştirip sitenizin tema taslağına uygulayabilirsiniz.</p>
+            <h1>{{ __('Bir seçenek açın, gerçek bileşeni gerçek genişliğinde inceleyin.') }}</h1>
+            <p>{{ __('Dört ailede 43 görünüm ve dört ortak içerik bloğu var. Beğendiklerinizi bir ana sayfada birleştirip sitenizin tema taslağına uygulayabilirsiniz:') }} <a href="{{ route('twill.kutuphane.builder', absolute: false) }}">{{ __('Sayfa oluştur') }}</a></p>
         </div>
         @include('library.filter')
         @foreach ($families as $key => $label)

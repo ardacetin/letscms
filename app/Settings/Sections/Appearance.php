@@ -52,7 +52,7 @@ class Appearance extends Section
 
     public function title(): string
     {
-        return 'Tema ayarları';
+        return __('Tema ayarları');
     }
 
     public function area(): PanelArea
@@ -62,7 +62,7 @@ class Appearance extends Section
 
     public function description(): string
     {
-        return 'Üst menü, alt bilgi, editörün seçebileceği görünümler, renkler, yazı tipleri ve ölçüler. Görünümleri örnek içerikle incelemek için Tasarım kütüphanesini açın.';
+        return __('Üst menü, alt bilgi, editörün seçebileceği görünümler, renkler, yazı tipleri ve ölçüler. Görünümleri örnek içerikle incelemek için Tasarım kütüphanesini açın.');
     }
 
     protected function siteDefaults(): array
@@ -125,10 +125,10 @@ class Appearance extends Section
     private function font(string $name, string $label, string $token): Field
     {
         $current = trim(explode(',', (string) $this->theme->get($token))[0], " '\"");
-        $current = str_starts_with($current, 'system-ui') ? 'cihazın yazı tipi' : str_replace(' Variable', '', $current);
+        $current = str_starts_with($current, 'system-ui') ? __('cihazın yazı tipi') : str_replace(' Variable', '', $current);
 
-        return Field::select($name, $label, ['tema' => "Temanın yazı tipi ($current)"] + config('designs.font_names'))->default('tema')
-            ->note('Dosyalar bu sunucudan gelir; ziyaretçi yazı tipi için dış hizmete bağlanmaz.');
+        return Field::select($name, $label, fn () => ['tema' => __('Temanın yazı tipi (:current)', ['current' => $current])] + config('designs.font_names'))->default('tema')
+            ->note(__('Dosyalar bu sunucudan gelir; ziyaretçi yazı tipi için dış hizmete bağlanmaz.'));
     }
 
     /** Panel değerlerini SiteDesign'ın okuduğu biçime çevirir. */
@@ -170,7 +170,7 @@ class Appearance extends Section
     public function problems(array $content, callable $all): array
     {
         $problems = [];
-        $names = self::COLORS + ['color-focus' => 'Odak çizgisi'];
+        $names = array_map(__(...), self::COLORS) + ['color-focus' => __('Odak çizgisi')];
 
         foreach (self::PAIRS as [$text, $ground]) {
             $this->check($problems, $content, $names, $text, $ground, 4.5);
@@ -191,7 +191,7 @@ class Appearance extends Section
 
         if ($ratio < $needed) {
             $format = fn (float $value) => number_format(floor($value * 100) / 100, 2, ',', '.');
-            $problems[] = new Problem("\"$names[$text]\" ile \"$names[$ground]\" arasındaki kontrast {$format($ratio)}:1. Okunabilmesi için en az {$format($needed)}:1 olmalı.");
+            $problems[] = new Problem(__('":text" ile ":ground" arasındaki kontrast :ratio:1. Okunabilmesi için en az :needed:1 olmalı.', ['text' => $names[$text], 'ground' => $names[$ground], 'ratio' => $format($ratio), 'needed' => $format($needed)]));
         }
     }
 }

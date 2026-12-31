@@ -24,7 +24,7 @@ class Access
 
     public function require(Scope $scope, PanelAction $action, PanelArea $area = PanelArea::Content): void
     {
-        abort_unless($this->key()->has($scope), 403, "Bu işlem için anahtarda \"$scope->value\" izni gerekir.");
-        abort_unless($this->allows($scope, $action, $area), 403, 'Anahtarın sahibi panelde bu işleme yetkili değil.');
+        abort_unless($this->key()->has($scope), 403, __('Bu işlem için anahtarda ":scope" izni gerekir.', ['scope' => $scope->value]));
+        abort_unless($this->allows($scope, $action, $area), 403, __('Anahtarın sahibi panelde bu işleme yetkili değil.'));
     }
 }

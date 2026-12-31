@@ -27,7 +27,7 @@ class ArticleController extends ModuleController
 
     protected function setUpController(): void
     {
-        $this->setUpContent('Haber', 'Haber başlığı');
+        $this->setUpContent(__('Haber'), __('Haber başlığı'));
     }
 
     /** Adres, "Haber listesi" sayfasının dile göre güncel adresini izler. */
@@ -43,42 +43,42 @@ class ArticleController extends ModuleController
         return $this->contentForm(parent::getForm($model), [
             Select::make()
                 ->name('type')
-                ->label('Tür')
+                ->label(__('Tür'))
                 ->options($this->typeOptions())
                 ->default(ArticleType::News->value),
             ...$this->categoryField(),
             Input::make()
                 ->name('summary')
-                ->label('Özet')
+                ->label(__('Özet'))
                 ->type('textarea')
                 ->rows(3)
                 ->maxLength(300)
-                ->note('Haber listesinde ve arama sonuçlarında görünür.')
+                ->note(__('Haber listesinde ve arama sonuçlarında görünür.'))
                 ->translatable(),
             Input::make()
                 ->name('author_name')
-                ->label('Yazar')
+                ->label(__('Yazar'))
                 ->maxLength(120)
-                ->note('Köşe yazısı ve röportajlarda doldurun. Boş bırakılabilir.'),
+                ->note(__('Köşe yazısı ve röportajlarda doldurun. Boş bırakılabilir.')),
             Input::make()
                 ->name('author_title')
-                ->label('Yazarın görevi')
+                ->label(__('Yazarın görevi'))
                 ->maxLength(120)
                 ->translatable(),
             Medias::make()
                 ->name('author')
-                ->label('Yazarın fotoğrafı')
-                ->fieldNote('Kare görsel. Boşsa adın baş harfleri görünür.')
+                ->label(__('Yazarın fotoğrafı'))
+                ->fieldNote(__('Kare görsel. Boşsa adın baş harfleri görünür.'))
                 ->withoutVideoUrl()->withoutCaption()->max(1),
-        ], 'Listede ve haberin başında görünür.');
+        ], __('Listede ve haberin başında görünür.'));
     }
 
     protected function additionalIndexTableColumns(): TableColumns
     {
         return parent::additionalIndexTableColumns()
-            ->add(Text::make()->field('type')->title('Tür')
+            ->add(Text::make()->field('type')->title(__('Tür'))
                 ->customRender(fn (TwillModelContract $article) => $article->typeEnum()->label()))
-            ->add(Text::make()->field('publish_start_date')->title('Yayın tarihi')->sortable()
+            ->add(Text::make()->field('publish_start_date')->title(__('Yayın tarihi'))->sortable()
                 ->customRender(fn (TwillModelContract $article) => $article->publish_start_date?->format('d.m.Y H:i') ?? ''));
     }
 
@@ -89,7 +89,7 @@ class ArticleController extends ModuleController
         $locale = config('site.default_locale');
 
         return $design->categories() === [] ? [] : [
-            Select::make()->name('category')->label('Kategori')->clearable()
+            Select::make()->name('category')->label(__('Kategori'))->clearable()
                 ->options(Options::make(array_map(
                     fn (string $key) => Option::make($key, $design->category($key, $locale)['label']),
                     array_keys($design->categories()),

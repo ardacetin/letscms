@@ -11,7 +11,9 @@ class DesignRegistry
     /** @return array<string, array<string, mixed>> kimlik => tanım */
     public function all(): array
     {
-        return config('designs.items');
+        return array_map(fn (array $design) => array_replace($design, array_map(__(...), array_intersect_key(
+            $design, ['name' => 1, 'description' => 1, 'empty' => 1, 'content' => 1],
+        ))), config('designs.items'));
     }
 
     /** @return array<string, array<string, mixed>> */

@@ -30,7 +30,7 @@ class ApiKeyController
             'izinler' => ['required', 'array'],
             'izinler.*' => [Rule::enum(Scope::class)],
             'sure' => ['nullable', Rule::in(array_filter(array_keys(self::DAYS)))],
-        ], [], ['ad' => 'Anahtarın adı', 'izinler' => 'İzinler', 'sure' => 'Süre']);
+        ], [], ['ad' => __('Anahtarın adı'), 'izinler' => __('İzinler'), 'sure' => __('Süre')]);
 
         [$key, $plain] = ApiKey::issue($request->user('twill_users'), $data['ad'], $data['izinler'], isset($data['sure']) ? (int) $data['sure'] : null);
         $publisher->log('api', 'anahtar-ac', [$key->name]);
@@ -44,7 +44,7 @@ class ApiKeyController
         $record->update(['revoked_at' => now()]);
         $publisher->log('api', 'anahtar-iptal', [$record->name]);
 
-        return redirect()->route('twill.api-anahtarlari.index')->with('durum', "\"$record->name\" anahtarı iptal edildi. Bu anahtarla bağlanan yazılım artık erişemez.");
+        return redirect()->route('twill.api-anahtarlari.index')->with('durum', __('":name" anahtarı iptal edildi. Bu anahtarla bağlanan yazılım artık erişemez.', ['name' => $record->name]));
     }
 
     private function screen(Settings $settings, ?string $plain = null): View
@@ -53,7 +53,7 @@ class ApiKeyController
             'keys' => ApiKey::query()->with('owner')->orderByRaw('revoked_at is not null')->latest('id')->limit(200)->get(),
             'open' => $settings->live('api')['api_enabled'] || $settings->live('api')['mcp_enabled'],
             'scopes' => Scope::cases(),
-            'days' => self::DAYS,
+            'days' => array_map(__(...), self::DAYS),
             'plain' => $plain,
         ]);
     }

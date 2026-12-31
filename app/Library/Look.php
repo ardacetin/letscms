@@ -41,21 +41,21 @@ final readonly class Look
     /** @return array<string, self> */
     public static function all(): array
     {
-        $looks = [self::CURRENT => new self(self::CURRENT, 'Bu sitenin taslağı', 'Sitenin şu anki tema ayarları; varsa kaydedilmiş taslak.', 'Site', [])];
+        $looks = [self::CURRENT => new self(self::CURRENT, __('Bu sitenin taslağı'), __('Sitenin şu anki tema ayarları; varsa kaydedilmiş taslak.'), __('Site'), [])];
 
         foreach (require resource_path('library/hazir-gorunumler.php') as $key => $preset) {
-            $looks[$key] = new self($key, $preset['name'], $preset['description'], 'Hazır ön ayarlar', $preset['content']);
+            $looks[$key] = new self($key, __($preset['name']), __($preset['description']), __('Hazır ön ayarlar'), $preset['content']);
         }
 
         foreach (DesignPreset::query()->orderBy('name')->get() as $preset) {
-            $looks['grup-'.$preset->id] = new self('grup-'.$preset->id, $preset->name, 'Bu sitede kaydedilen ayar grubu.', 'Kaydedilen ayar grupları', $preset->content);
+            $looks['grup-'.$preset->id] = new self('grup-'.$preset->id, $preset->name, __('Bu sitede kaydedilen ayar grubu.'), __('Kaydedilen ayar grupları'), $preset->content);
         }
 
         // Kurgusal kimlikler yalnızca geliştirme ortamındadır; dağıtım paketinde dosyaları yoktur.
         foreach (app()->isProduction() ? [] : glob(base_path('tasarim-kutuphanesi/kimlikler/*.json')) as $file) {
             $data = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
             $key = 'kurgu-'.basename($file, '.json');
-            $looks[$key] = new self($key, $data['name'], $data['description'], 'Kurgusal kimlikler (geliştirme)', $data['content'], $data['texts']);
+            $looks[$key] = new self($key, $data['name'], $data['description'], __('Kurgusal kimlikler (geliştirme)'), $data['content'], $data['texts']);
         }
 
         return $looks;

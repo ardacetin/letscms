@@ -15,7 +15,9 @@ use App\Tools\SiteTools;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -30,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Site görünümü kendi dilini seçince içerik dili yeniden onu izler (PanelLanguage).
+        Event::listen(LocaleUpdated::class, fn () => config(['translatable.locale' => null]));
+
         // Veritabanında sınıf adı yerine kısa ad saklanır.
         Relation::morphMap([
             'pages' => Page::class,

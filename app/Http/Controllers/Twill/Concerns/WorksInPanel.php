@@ -20,6 +20,17 @@ trait WorksInPanel
 {
     abstract protected function panelArea(): PanelArea;
 
+    /** Twill denetleyiciyi, kullanıcının dili bilinmeden kurar; ekran adları istek başlarken çevrilir. */
+    public function callAction($method, $parameters)
+    {
+        $this->titleColumnLabel = __($this->titleColumnLabel);
+        $this->modelTitle = __($this->modelTitle);
+        // Tekrarlanan alanların adları da denetleyiciyle birlikte kurulmuştur.
+        $this->getForm($this->repository->getBaseModel())->registerDynamicRepeaters();
+
+        return parent::callAction($method, $parameters);
+    }
+
     protected function form(?int $id, ?TwillModelContract $item = null): array
     {
         $form = parent::form($id, $item);
@@ -29,12 +40,12 @@ trait WorksInPanel
         }
 
         if (! $this->mayPublish()) {
-            $draft = [['name' => 'draft-revision', 'text' => 'Taslak sürüm olarak kaydet']];
+            $draft = [['name' => 'draft-revision', 'text' => __('Taslak sürüm olarak kaydet')]];
             $live = (bool) $form['item']?->published;
 
             $form['publish'] = false;
             $form['submitOptions'] = array_fill_keys(['draft', 'live', 'update'], $live ? $draft : [
-                ['name' => 'save', 'text' => 'Taslağı kaydet'], ['name' => 'save-close', 'text' => 'Kaydet ve kapat'],
+                ['name' => 'save', 'text' => __('Taslağı kaydet')], ['name' => 'save-close', 'text' => __('Kaydet ve kapat')],
             ]);
         }
 
