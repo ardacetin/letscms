@@ -7,10 +7,11 @@
         <a href="{{ $site->homeUrl }}" class="text-ink no-underline lg:text-center">
             <x-ui.brand :$site class="h-10 w-auto lg:h-16" text-class="type-small text-2xl lg:text-4xl" />
         </a>
-        <div class="hidden items-center justify-end gap-8 lg:flex">
+        <div class="hidden items-center justify-end {{ $site->searchUrl() ? 'gap-5' : 'gap-8' }} lg:flex">
             @if ($right)
                 <nav aria-label="{{ __('site.main_navigation_more') }}"><x-ui.nav :items="$right" class="justify-end" align="end" /></nav>
             @endif
+            <x-ui.search-link :$site />
             <x-ui.languages :$site class="border-s border-line ps-6" />
         </div>
         <x-ui.mobile-menu :$site />

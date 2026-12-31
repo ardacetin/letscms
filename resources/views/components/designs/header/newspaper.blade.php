@@ -7,6 +7,7 @@
                 <nav aria-label="{{ __('site.main_navigation') }}" class="hidden lg:block"><x-ui.nav :items="$site->menu" gap="gap-x-6" class="justify-center" /></nav>
             @endif
             <div class="flex items-center justify-end gap-6 lg:flex-1">
+                <x-ui.search-link :$site show="hidden lg:grid" />
                 <x-ui.languages :$site class="hidden lg:flex" />
                 <x-ui.mobile-menu :$site button="border border-ink" />
             </div>

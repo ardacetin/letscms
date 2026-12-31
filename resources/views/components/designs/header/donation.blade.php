@@ -10,6 +10,7 @@
             @if ($site->menu)
                 <nav aria-label="{{ __('site.main_navigation') }}" class="hidden items-center lg:flex"><x-ui.nav :items="$site->menu" gap="gap-x-7" class="justify-end" align="end" /></nav>
             @endif
+            <x-ui.search-link :$site show="hidden lg:grid" class="self-center" />
             <x-ui.languages :$site class="hidden items-center lg:flex" />
             <div class="flex items-center lg:hidden"><x-ui.mobile-menu :$site button="border border-ink max-sm:px-3" /></div>
             @if ($site->donation)

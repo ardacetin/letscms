@@ -55,6 +55,7 @@
                     </ul>
                 </nav>
             @endif
+            <x-ui.search-link :$site />
             <x-ui.languages :$site />
         </div>
         <x-ui.mobile-menu :$site />

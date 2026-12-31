@@ -34,7 +34,7 @@
 - Üst menü ve alt bilgi Görünüm yetkisi ister, editör göremez. `site.json` yalnızca ilk kurulumun varsayılanıdır; geçerli seçim veritabanındadır.
 - `design` alanı boş olan eski bloklar sitenin varsayılan görünümünü kullanır. Yeni kolonlar boş bırakılabilir; eski sürüm aynı veritabanıyla çalışır.
 - Görünüm değişince gizlenen alanlar kayıtta kalır, sitede gösterilmez.
-- Uygulamada arama, bülten ve bağış sistemi yoktur. Entegrasyonlar bölümünde dış adres verilmedikçe bu denetimler görünmez.
+- Arama, bülten ve bağış denetimleri, Entegrasyonlar bölümünden açılmadıkça hiçbir görünümde çıkmaz. Uygulamada bağış sistemi yoktur; yalnızca dış adrese bağlanır.
 - Kırpma penceresindeki "Default" sekmesi Twill'den gelir ve çevrilemez. Eski görsellerde 16:9 kırpım yoksa 5:4 olan kullanılır.
 - Kütüphane fotoğraflarının kaynakları `resources/library/gorseller/KAYNAKLAR.md` içindedir. Kütüphane canlı panelde de çalıştığı için pakete girerler, ama yalnızca Görünüm yetkisiyle açılırlar.
 
@@ -88,6 +88,13 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 - Twill'in hazır bir uzantı noktası olmadığından düğmeler, alanların Vue bileşenine dışarıdan bağlanır (`resources/panel/assistant.js`); özel Vue bileşeni ve Twill derlemesi yoktur. Twill sürümü yükseltilince ilk denenecek yerlerden biridir: alan bulunamazsa düğme çıkmaz, panelin kalanı çalışır.
 - Üretilen zengin metin sunucuda düzenleyicinin kabul ettiği etiketlere indirilir.
 - Gerçek Claude, OpenAI ve Gemini hesabıyla denenmedi; istek ve yanıt biçimleri servislerin belgelerinden alındı, testlerde istekler yakalandı.
+
+## Site içi arama
+
+- Arama, `search_texts` tablosundaki sadeleştirilmiş metinde yapılır. Tablo içerikten yeniden üretilir; boşaltılması veri kaybettirmez.
+- Kayıt değişince metni silinir, eksik metinler bir sonraki aramada üretilir. Böylece kuyruk, cron ve sürüm yükseltmede ayrı bir komut gerekmez.
+- MySQL'in tam metin dizini kullanılmadı: Türkçe karakterleri ve sözcük içini aynı biçimde eşlemiyor, en kısa sözcük sınırı sunucu ayarına bağlı.
+- Yeni bir blok ayrıca tanıtılmaz; çevrilebilen her alanı aranır.
 
 ## Dağıtım
 

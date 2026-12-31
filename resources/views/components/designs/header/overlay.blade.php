@@ -28,6 +28,7 @@
                             </ul>
                         </nav>
                         <div class="flex flex-wrap items-end gap-x-14 gap-y-8 lg:flex-col lg:items-start lg:justify-end">
+                            <x-ui.search-link :$site text show="flex" />
                             <x-ui.contact-lines :$site />
                             <x-ui.link-list :items="$site->social" :label="__('site.footer.social')" list="flex flex-wrap gap-x-6 lg:block" />
                             <x-ui.languages :$site inside />
@@ -36,7 +37,7 @@
                 </div>
             </details>
         @else
-            <x-ui.languages :$site />
+            <div class="flex items-center gap-6"><x-ui.search-link :$site /><x-ui.languages :$site /></div>
         @endif
     </div>
 </header>

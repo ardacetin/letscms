@@ -5,6 +5,7 @@
             @if ($site->menu)
                 <nav aria-label="{{ __('site.main_navigation') }}"><x-ui.nav :items="$site->menu" align="end" /></nav>
             @endif
+            <x-ui.search-link :$site />
             <x-ui.languages :$site />
         </div>
         <x-ui.mobile-menu :$site />

@@ -3,6 +3,7 @@
 namespace App\Settings\Sections;
 
 use App\Enums\PanelArea;
+use App\Models\Page;
 use App\Newsletter\Newsletter;
 use App\Newsletter\Services\Mailchimp;
 use App\Settings\ConsentServices;
@@ -13,6 +14,7 @@ use App\Settings\Section;
 use App\Site\Languages;
 use App\Site\Site;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 
 class Integrations extends Section
 {
@@ -118,8 +120,13 @@ class Integrations extends Section
                 Field::text('newsletter_field', 'E-posta alanının adı', 40)->siteOnly()->showWhen('newsletter_provider', 'adres')->default('email')->rules('regex:/^[A-Za-z0-9_\-\[\]]+$/'),
             ],
             'Arama ve bağış' => [
-                Field::text('search_action', 'Arama sayfası adresi', 500)->siteOnly()->rules($address)->note('Boşsa arama alanı hiçbir görünümde çıkmaz.'),
-                Field::text('search_field', 'Arama alanının adı', 40)->siteOnly()->default('q')->rules('regex:/^[A-Za-z0-9_\-\[\]]+$/'),
+                Field::toggle('search_own', 'Site içi aramayı aç')
+                    ->note('Yayındaki sayfa, haber ve duyurularda arar. Taslaklar ve arama motorlarına kapatılan sayfalar sonuçlarda çıkmaz. Ziyaretçinin ne aradığı kaydedilmez.'),
+                Field::toggle('search_link', 'Üst menüde arama bağlantısı göster')->default(true)->showWhen('search_own', true)
+                    ->note('Büyüteç simgesi ve mobil menüdeki arama alanı. Arama odaklı üst menü ve açılış görünümleri aramayı bundan bağımsız gösterir.'),
+                Field::text('search_action', 'Dış arama sayfası adresi', 500)->siteOnly()->showWhen('search_own', false)->rules($address)
+                    ->note('Aramayı başka bir servis yapıyorsa yazın. Site içi arama kapalıyken bu alan da boşsa arama hiçbir görünümde çıkmaz.'),
+                Field::text('search_field', 'Dış arama alanının adı', 40)->siteOnly()->showWhen('search_own', false)->default('q')->rules('regex:/^[A-Za-z0-9_\-\[\]]+$/'),
                 Field::text('donation_url', 'Bağış sayfası adresi', 500)->siteOnly()->rules($address),
             ],
         ];
@@ -129,7 +136,11 @@ class Integrations extends Section
     public static function siteServices(array $content): array
     {
         return array_filter([
-            'search' => filled($content['search_action']) ? ['action' => $content['search_action'], 'field' => $content['search_field']] : null,
+            'search' => match (true) {
+                (bool) ($content['search_own'] ?? false) => ['action' => '/arama', 'field' => 'q', 'own' => '1'] + ($content['search_link'] ? ['link' => '1'] : []),
+                filled($content['search_action']) => ['action' => $content['search_action'], 'field' => $content['search_field']],
+                default => null,
+            },
             'newsletter' => match (true) {
                 Newsletter::connected($content) => ['action' => route('newsletter.send', [], false), 'field' => 'email', 'own' => '1'],
                 $content['newsletter_provider'] === 'adres' && filled($content['newsletter_action']) => ['action' => $content['newsletter_action'], 'field' => $content['newsletter_field']],
@@ -165,11 +176,23 @@ class Integrations extends Section
             $problems[] = new Problem(__('Mailchimp için hedef kitle kimliğini yazın.'));
         }
 
+        if ($content['search_own'] && $pages = $this->pagesOnSearchAddress()) {
+            $problems[] = new Problem(__('Arama sonuçlarının adresini kullanan bir sayfa var: :pages. Önce o sayfanın adresini değiştirin.', ['pages' => implode(', ', $pages)]));
+        }
+
         if ($provider === 'adres' && blank($content['newsletter_action'])) {
             $problems[] = new Problem(__('Bülten için dış kayıt adresini yazın veya servisi kapatın.'));
         }
 
         return [...$problems, ...Privacy::serviceProblems($privacy, $content)];
+    }
+
+    /** @return list<string> */
+    private function pagesOnSearchAddress(): array
+    {
+        return collect($this->site->locales())->flatMap(fn (string $locale) => Page::query()
+            ->whereHas('slugs', fn (Builder $slugs) => $slugs->where(['locale' => $locale, 'active' => true, 'slug' => trans('site.search.base', [], $locale)]))
+            ->get()->map(fn (Page $page) => $page->title.' (/'.trans('site.search.base', [], $locale).')'))->unique()->values()->all();
     }
 
     public function notices(array $content, callable $all): array

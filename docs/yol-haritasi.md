@@ -27,4 +27,4 @@ Bu maddeler geliştirilmedi.
 
 ## 3. Haber sitelerinden önce
 
-Büyük arşiv, arama, editoryal iş akışı ve performans gerçekçi veriyle denenir. Bugünkü sürüm haber sitesi yükü için ölçülmedi.
+Büyük arşiv, editoryal iş akışı ve performans gerçekçi veriyle denenir. Bugünkü sürüm haber sitesi yükü için ölçülmedi.

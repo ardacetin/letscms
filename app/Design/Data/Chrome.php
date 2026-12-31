@@ -90,6 +90,12 @@ final readonly class Chrome
         );
     }
 
+    /** Üst menüdeki arama bağlantısı; yalnızca sitenin kendi araması açıkken ve panelden istenirse. */
+    public function searchUrl(): ?string
+    {
+        return isset($this->search['link']) ? $this->search['action'] : null;
+    }
+
     /** @return list<NewsItem> */
     public function latest(int $limit): array
     {

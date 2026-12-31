@@ -74,6 +74,12 @@ class SiteUrls
         return $this->prefix($locale).'/'.$this->newsBase($locale);
     }
 
+    /** Site içi aramanın sonuç sayfası. */
+    public function search(string $locale): string
+    {
+        return $this->prefix($locale).'/'.trans('site.search.base', [], $locale);
+    }
+
     /** Arama motorları için tam adres; alan adı istekten değil APP_URL'den gelir. */
     public function absolute(string $path): string
     {
