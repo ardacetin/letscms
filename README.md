@@ -6,7 +6,7 @@ Let's Digital geliştirir ve kendi müşteri sitelerinde kullanmak için tasarla
 
 ![Örnek site: koyu yeşil açılış alanı ve sarı düğme](docs/gorseller/site-letsdigital.webp)
 
-Uygulama henüz canlı bir müşteri sitesinde çalışmıyor. Neyin nasıl denendiği [özellik tablosunda](#bütün-özellikler), denenmeyenler [bilinen eksiklerde](docs/kararlar.md) yazar.
+Neyin nasıl denendiği [özellik tablosunda](#bütün-özellikler), denenmeyenler [bilinen eksiklerde](docs/kararlar.md) yazar.
 
 ## Neden var?
 
