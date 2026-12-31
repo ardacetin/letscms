@@ -104,7 +104,7 @@ class PanelLanguageTest extends TestCase
         $this->reloadBlocks();
 
         $urls = ['', 'pages', "pages/$page->id/edit", "articles/$article->id/edit", 'articles', 'forms', "forms/$form->id/edit", 'redirects', 'users', 'media-library/medias',
-            'gecmis', 'api-anahtarlari', 'bildirimler', 'ayar-paketi', 'tercih-kayitlari', 'tasarim-kutuphanesi', 'tasarim-kutuphanesi/sayfa', 'tasarim-kutuphanesi/hero-text', 'onizle'];
+            'gecmis', 'iki-asamali-giris', 'api-anahtarlari', 'bildirimler', 'ayar-paketi', 'tercih-kayitlari', 'tasarim-kutuphanesi', 'tasarim-kutuphanesi/sayfa', 'tasarim-kutuphanesi/hero-text', 'onizle'];
 
         foreach (array_keys(app(SectionRegistry::class)->all()) as $key) {
             array_push($urls, "ayarlar/$key", "ayarlar/$key/yayin", "ayarlar/$key/surum/1");

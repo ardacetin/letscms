@@ -82,7 +82,9 @@ class AuthorizePanel
 
         return match ($group) {
             // Twill'in giriş, çıkış ve şifre uçları ile kullanıcının kendi profili.
-            '', 'login', 'login-2fa', 'logout', 'password', 'impersonate', 'icons', 'dashboard' => true,
+            '', 'login', 'giris-dogrula', 'logout', 'password', 'impersonate', 'icons', 'dashboard' => true,
+            // Herkes kendi hesabını korur; başkasınınkini yalnızca yönetici sıfırlar.
+            'iki-asama' => (string) $name !== 'iki-asama.reset' || $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),
             // Kullanıcı kuralları Twill'in kendi kapılarında: yönetici olmayan yalnızca kendi profilini açar.
             'users' => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit)
                 || in_array((string) $name, ['users.edit', 'users.update'], true) && (int) $request->route('user') === $user->id,

@@ -88,6 +88,7 @@ class Navigation
             ]),
             PanelArea::Seo => [$this->module('redirects', __('Yönlendirmeler'))],
             PanelArea::Administration => [
+                PanelLink::to(__('İki aşamalı giriş'), 'iki-asama.index'),
                 PanelLink::to(__('Geçmiş'), 'gecmis.index'),
                 PanelLink::to(__('Ayar paketi'), 'paket.index', prefix: 'paket.'),
             ],

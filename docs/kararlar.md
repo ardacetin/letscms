@@ -89,6 +89,12 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 - Üretilen zengin metin sunucuda düzenleyicinin kabul ettiği etiketlere indirilir.
 - Gerçek Claude, OpenAI ve Gemini hesabıyla denenmedi; istek ve yanıt biçimleri servislerin belgelerinden alındı, testlerde istekler yakalandı.
 
+## İki aşamalı giriş
+
+- Twill'in hazır `users-2fa` özelliği kapalıdır. Sürüm 3.6'da kod denemesini sınırlamaz, parola sıfırlamadan sonra kod sormaz ve doğrulama alanı gönderilmeyen profil isteğiyle kapatılabilir.
+- Denetim `RequireSecondStep` ara katmanındadır; oturum hangi yoldan açılırsa açılsın panelin bütün uçlarını kapatır. Kayıt `two_factor_logins` tablosundadır, Twill'in kullanıcı formu ona yazamaz.
+- Kod üretimi Twill'in zaten kullandığı `pragmarx/google2fa`, kare `bacon/bacon-qr-code` ile sunucuda yapılır.
+
 ## Kopyalama
 
 - Twill'in hazır kopyalama ucu kullanılır. `App\Repositories\BlockRepository`, Twill 3.6'nın belge bağlı bloğu kopyalarken verdiği veritabanı hatasını giderir; Twill düzeltince silinebilir (`CopyTest` belgeli bloğu dener).

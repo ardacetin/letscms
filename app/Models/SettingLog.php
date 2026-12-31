@@ -21,6 +21,9 @@ class SettingLog extends Model
         'kayit-sil' => 'Süresi dolan tercih kayıtları silindi',
         'anahtar-ac' => 'API anahtarı açıldı',
         'anahtar-iptal' => 'API anahtarı iptal edildi',
+        'iki-asama-ac' => 'İki aşamalı giriş açıldı',
+        'iki-asama-kapat' => 'İki aşamalı giriş kapatıldı',
+        'iki-asama-sifirla' => 'İki aşamalı giriş yönetici tarafından sıfırlandı',
         'kurulum' => 'İlk kurulum',
     ];
 

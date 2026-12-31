@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Panel\TwoFactor;
 use App\Settings\Settings;
 use App\Support\ContentResolver;
 use Closure;
@@ -12,11 +13,11 @@ use Symfony\Component\HttpFoundation\Response;
 /** Bakım modunda ziyaretçiye erişim mesajını verir; panel kullanıcısı siteyi görür. */
 class ShowMaintenance
 {
-    public function __construct(private readonly Settings $settings, private readonly ContentResolver $content) {}
+    public function __construct(private readonly Settings $settings, private readonly ContentResolver $content, private readonly TwoFactor $twoFactor) {}
 
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $this->settings->get('genel.maintenance') || Auth::guard('twill_users')->check()) {
+        if (! $this->settings->get('genel.maintenance') || ($user = Auth::guard('twill_users')->user()) && $this->twoFactor->passed($request, $user)) {
             return $next($request);
         }
 

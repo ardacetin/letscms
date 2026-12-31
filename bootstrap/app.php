@@ -6,6 +6,7 @@ use App\Http\Middleware\AuthorizePanel;
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\EnsureValidSite;
 use App\Http\Middleware\OpenPanel;
+use App\Http\Middleware\RequireSecondStep;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SendDueWebhooks;
 use Illuminate\Foundation\Application;
@@ -29,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend([SecurityHeaders::class, EnsureValidSite::class, EnsureInstalled::class, ApplySiteSettings::class]);
         $middleware->append(SendDueWebhooks::class);
-        $middleware->appendToGroup('web', [OpenPanel::class, AuthorizePanel::class]);
+        $middleware->appendToGroup('web', [OpenPanel::class, RequireSecondStep::class, AuthorizePanel::class]);
         // Ziyaretçinin tarayıcısındaki betik yazar ve okur.
         $middleware->encryptCookies(except: ['tercih_*']);
     })

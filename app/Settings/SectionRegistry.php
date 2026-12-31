@@ -18,6 +18,7 @@ use App\Settings\Sections\Permissions;
 use App\Settings\Sections\Privacy;
 use App\Settings\Sections\QuickContact;
 use App\Settings\Sections\SeoOptions;
+use App\Settings\Sections\SignIn;
 use App\Settings\Sections\Webhooks;
 
 /** Panelden yönetilen bütün ayar bölümlerinin tek listesi. */
@@ -26,7 +27,7 @@ class SectionRegistry
     private const SECTIONS = [
         General::class, Appearance::class, Menus::class, ContentOptions::class,
         Accessibility::class, Announcement::class, QuickContact::class, BackToTop::class,
-        Privacy::class, Integrations::class, Assistant::class, ApiAccess::class, Webhooks::class, Mail::class, SeoOptions::class, Permissions::class,
+        Privacy::class, Integrations::class, Assistant::class, ApiAccess::class, Webhooks::class, Mail::class, SeoOptions::class, Permissions::class, SignIn::class,
     ];
 
     /** @var array<string, Section>|null */
