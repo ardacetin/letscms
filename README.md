@@ -88,7 +88,7 @@ Aynı uygulama, aynı içerik modeli; fark yalnızca paneldeki seçimlerdir. "Da
 | [Kurulum ve sürüm yükleme](docs/dagitim.md) | [Tasarım kütüphanesi](docs/tasarim-kutuphanesi.md) | [API](docs/api.md) |
 | [Hostinger ve Plesk](docs/hosting.md) | [Formlar](docs/formlar.md) | [Webhook](docs/webhook.md) |
 | [Kararlar ve bilinen eksikler](docs/kararlar.md) | [E-posta servisleri](docs/eposta.md) | [MCP](docs/mcp.md) |
-| [Yol haritası](docs/yol-haritasi.md) | [Bülten](docs/bulten.md), [Diller](docs/diller.md), [Arama](docs/arama.md), [Belgeler](docs/belgeler.md), [İçerik blokları](docs/bloklar.md) | [Yapay zekâ yardımı](docs/yapay-zeka.md) |
+| [Yol haritası](docs/yol-haritasi.md) | [Bülten](docs/bulten.md), [Diller](docs/diller.md), [Arama](docs/arama.md), [Belgeler](docs/belgeler.md), [İçerik blokları](docs/bloklar.md), [İki aşamalı giriş](docs/giris.md) | [Yapay zekâ yardımı](docs/yapay-zeka.md) |
 
 ## Teknoloji
 
@@ -206,6 +206,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | 301 yönlendirmeleri | SEO ve yönlendirmeler > Yönlendirmeler | SEO ve yönlendirmeler | Boş | O, T geçti |
 | Kullanıcılar | Kullanıcılar ve geçmiş > Kullanıcılar | Yalnızca yönetici | Kurulumda açılan ilk yönetici | O, T geçti |
 | Rol yetkileri | Kullanıcılar ve geçmiş > Roller ve yetkiler | Yalnızca yönetici | Editör: İçerik | O, T geçti |
+| İki aşamalı giriş ([docs/giris.md](docs/giris.md)) | Özet > Hesabınız > İki aşamalı giriş; zorunluluk: Kullanıcılar ve geçmiş > Giriş güvenliği | Herkes kendi hesabı; zorunluluk ve sıfırlama yalnızca yönetici | İsteğe bağlı | O, T geçti |
 | Geçmiş ve sürümler | Kullanıcılar ve geçmiş > Geçmiş; her bölümde Sürümler | Bölümün geri alma yetkisi | Açık | O, T geçti |
 | Ayar paketi dışa ve içe aktarma | Kullanıcılar ve geçmiş > Ayar paketi | Yalnızca yönetici | - | O, T geçti |
 

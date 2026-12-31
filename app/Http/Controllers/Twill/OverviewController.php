@@ -10,6 +10,7 @@ use App\Models\Article;
 use App\Models\Form;
 use App\Models\Page;
 use App\Models\SettingLog;
+use App\Panel\TwoFactor;
 use App\Settings\ConsentServices;
 use App\Settings\MailTransport;
 use App\Settings\Section;
@@ -22,7 +23,7 @@ use Illuminate\Http\Request;
 /** Panelin açılış ekranı: temanın, araçların ve bekleyen işlerin özeti. */
 class OverviewController
 {
-    public function __invoke(Request $request, Settings $settings, SectionRegistry $sections, DesignRegistry $designs, ConsentServices $services, MailTransport $mail): View
+    public function __invoke(Request $request, Settings $settings, SectionRegistry $sections, DesignRegistry $designs, ConsentServices $services, MailTransport $mail, TwoFactor $twoFactor): View
     {
         $user = $request->user('twill_users');
         $sees = fn (PanelArea $area, PanelAction $action = PanelAction::View) => $user->can('panel', [$area, $action]);
@@ -35,6 +36,7 @@ class OverviewController
         $forms = $sees(PanelArea::Forms) ? Form::query()->where('published', true)->get() : collect();
 
         $groups = array_filter([
+            'Hesabınız' => [[__('İki aşamalı giriş'), $on($twoFactor->enabled($user)), route('twill.iki-asama.index')]],
             'Görünüm' => $sees(PanelArea::Appearance) ? [
                 [__('Üst menü'), $name(Family::Header, $look['header']), $edit('gorunum')],
                 [__('Alt bilgi'), $name(Family::Footer, $look['footer']), $edit('gorunum')],

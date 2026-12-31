@@ -11,8 +11,10 @@
     "require": {
         "php": "^8.4",
         "area17/twill": "^3.6",
+        "bacon/bacon-qr-code": "^3.1",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
+        "pragmarx/google2fa": "^8.0 || ^9.0",
         "symfony/html-sanitizer": "^7.4"
     },
     "require-dev": {

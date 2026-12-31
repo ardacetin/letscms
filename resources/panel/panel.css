@@ -52,3 +52,7 @@
   .pnl-log li { grid-template-columns: 1fr; gap: 2px; }
 }
 .pnl-list { list-style: disc; padding-left: 20px; max-width: 80ch; } .pnl-list li + li { margin-top: 6px; }
+.pnl-steps { list-style: decimal; padding-left: 20px; max-width: 80ch; margin-bottom: 20px; } .pnl-steps li + li { margin-top: 12px; } .pnl-steps code { overflow-wrap: anywhere; }
+.pnl-section > p + .pnl-form { margin-top: 16px; }
+.pnl-qr { width: 220px; max-width: 100%; margin: 12px 0; background: #fff; border: 1px solid #d9d9d9; } .pnl-qr svg { display: block; width: 100%; height: auto; }
+.pnl-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 24px; margin-top: 10px; } .pnl-codes code { font-family: ui-monospace, monospace; font-size: 16px; }

@@ -11,6 +11,7 @@ use App\Http\Controllers\Twill\OverviewController;
 use App\Http\Controllers\Twill\PackageController;
 use App\Http\Controllers\Twill\PreviewController;
 use App\Http\Controllers\Twill\SettingsController;
+use App\Http\Controllers\Twill\TwoFactorController;
 use App\Http\Controllers\Twill\WebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -76,6 +77,16 @@ Route::post('eposta-dene', [ConnectionTestController::class, 'mail'])->name('epo
 
 Route::post('yapay-zeka', AssistantController::class)->middleware('throttle:yapay-zeka')->name('yapay-zeka.run');
 Route::post('yapay-zeka-dene', [ConnectionTestController::class, 'assistant'])->name('yapay-zeka-dene.test');
+
+Route::controller(TwoFactorController::class)->group(function () {
+    Route::get('giris-dogrula', 'form')->name('giris-dogrula.form');
+    Route::post('giris-dogrula', 'check')->name('giris-dogrula.check');
+    Route::get('iki-asamali-giris', 'index')->name('iki-asama.index');
+    Route::post('iki-asamali-giris', 'enable')->name('iki-asama.enable');
+    Route::post('iki-asamali-giris/yedek-kodlar', 'renew')->name('iki-asama.renew');
+    Route::post('iki-asamali-giris/kapat', 'disable')->name('iki-asama.disable');
+    Route::delete('iki-asamali-giris/{user}', 'reset')->whereNumber('user')->name('iki-asama.reset');
+});
 
 Route::get('gecmis', HistoryController::class)->name('gecmis.index');
 
