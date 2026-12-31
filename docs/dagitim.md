@@ -74,7 +74,7 @@ Kısa ömürlü bir dalda:
 | Paket | `-web.zip` | `.tar.gz` |
 | Gereken | Hosting panelinin dosya yöneticisi | SSH ve sembolik bağlantı |
 | Sürüm yükleme | Zip'i üzerine açma, tarayıcıda onay | Tek komut |
-| Yedek | Hosting panelinden, elle | Her yüklemede kendiliğinden |
+| Yedek | Hosting panelinden, elle; içerik için [panelden](yedekler.md) | Her yüklemede kendiliğinden |
 | Geri dönüş | Eski zip'i üzerine açma | Tek komut |
 
 ### SSH'sız kurulum

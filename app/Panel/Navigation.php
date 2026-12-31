@@ -90,6 +90,7 @@ class Navigation
             PanelArea::Administration => [
                 PanelLink::to(__('İki aşamalı giriş'), 'iki-asama.index'),
                 PanelLink::to(__('Geçmiş'), 'gecmis.index'),
+                PanelLink::to(__('Yedekler'), 'yedekler.index', prefix: 'yedekler.'),
                 PanelLink::to(__('Ayar paketi'), 'paket.index', prefix: 'paket.'),
             ],
             default => [],

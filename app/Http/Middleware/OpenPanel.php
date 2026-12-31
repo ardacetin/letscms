@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use A17\Twill\Facades\TwillRoutes;
+use App\Backup\AutoBackup;
 use App\Panel\Navigation;
 use App\Panel\PanelLanguage;
 use Closure;
@@ -33,6 +34,7 @@ class OpenPanel
 
             if ($user !== null) {
                 app(Navigation::class)->build();
+                app()->terminating(fn () => app(AutoBackup::class)->runIfDue());
             }
         }
 

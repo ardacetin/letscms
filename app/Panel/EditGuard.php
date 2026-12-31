@@ -75,6 +75,17 @@ class EditGuard
         ]);
     }
 
+    /** Bu kayıtların şu an açık olan bütün formları eskimiş sayılır. @param list<string> $records */
+    public static function expire(array $records): void
+    {
+        foreach (array_chunk($records, 500) as $chunk) {
+            DB::table('edit_locks')->insertOrIgnore(array_map(fn (string $record) => ['record' => $record, 'created_at' => now(), 'updated_at' => now()], $chunk));
+            DB::table('edit_locks')->whereIn('record', $chunk)->update([
+                'version' => DB::raw('version + 1'), 'token' => null, 'user_name' => Auth::guard('twill_users')->user()?->name, 'updated_at' => now(),
+            ]);
+        }
+    }
+
     /** @return array{int|null, string|null} form açılırkenki sürüm ve sekmenin anahtarı */
     private static function opened(): array
     {

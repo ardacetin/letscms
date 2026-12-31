@@ -17,7 +17,7 @@
 
 - Kurulum ekranı, `.env` içindeki veritabanı parolasını sorar. Böylece yeni açılan adresi ilk bulan kişi siteyi üstlenemez.
 - Ekranın kalıcı bir adresi yoktur; yönetici hesabı varsa hiç açılmaz. Kurulu sitede veritabanı kesintisi de ekranı açmaz. Durum `storage/app/kurulum.json` dosyasında durur; silinirse veritabanına bakılıp yeniden yazılır.
-- Tarayıcıdan kurulan sitede otomatik yedek ve komutla geri dönüş yoktur; bunlar için SSH ile kurulum gerekir.
+- Tarayıcıdan kurulan sitede sürüm yüklerken kendiliğinden yedek ve komutla geri dönüş yoktur; bunlar için SSH ile kurulum gerekir. İçerik yedeği [panelden](yedekler.md) alınır.
 - Canlıda kurulum yalnızca HTTPS üzerinden yapılır, çünkü formda iki parola vardır.
 
 ## Arama motorları ve güvenlik başlıkları
@@ -127,6 +127,14 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 - Kayıt değişince metni silinir, eksik metinler bir sonraki aramada üretilir. Böylece kuyruk, cron ve sürüm yükseltmede ayrı bir komut gerekmez.
 - MySQL'in tam metin dizini kullanılmadı: Türkçe karakterleri ve sözcük içini aynı biçimde eşlemiyor, en kısa sözcük sınırı sunucu ayarına bağlı.
 - Yeni bir blok ayrıca tanıtılmaz; çevrilebilen her alanı aranır.
+
+## Panelden yedek
+
+- Döküm PHP ile alınır; süreç işlevleri ve `mysqldump` kimi hostinglerde kapalıdır.
+- Dosyada SQL değil satırlar durur ve dosya imzalıdır. Yüklenen bir yedek veritabanında komut çalıştıramaz.
+- Hesaplar ve gizli değerler dışarıda kalır: dosya sızarsa parola vermez, eski yedek kapatılmış bir hesabı geri açmaz, geri yükleyen yönetici dışarıda kalmaz.
+- Tablolar `TRUNCATE` ile değil, tek işlem içinde silinip yazılır. Yarıda kesilen iş eski içeriği bırakır.
+- Farklı tablo yapısındaki yedek yüklenmez; aradaki migration'ların veri dönüşümleri atlanmış olurdu.
 
 ## Dağıtım
 

@@ -78,7 +78,7 @@ class Installation
     }
 
     /** @return list<string> bu sürümün getirdiği migration adları */
-    private function migrations(): array
+    public function migrations(): array
     {
         return array_keys($this->migrator()->getMigrationFiles([database_path('migrations'), ...$this->migrator()->paths()]));
     }

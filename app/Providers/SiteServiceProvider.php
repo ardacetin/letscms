@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Backup\AutoBackup;
+use App\Backup\Backups;
 use App\Design\DesignRegistry;
 use App\Design\SiteDesign;
 use App\Design\ThemeDefaults;
@@ -35,6 +37,10 @@ class SiteServiceProvider extends ServiceProvider
         }
 
         $this->app->singletonIf(Installation::class, fn () => new Installation(storage_path('app/kurulum.json')));
+
+        $backups = storage_path('app/private/yedekler');
+        $this->app->when(Backups::class)->needs('$directory')->give($backups);
+        $this->app->when(AutoBackup::class)->needs('$status')->give($backups.'/otomatik.json');
 
         // SSH'sız kurulumda web kökü uygulamanın dışındadır; bağlantı kurulmaz, medya doğrudan orada durur.
         if (! is_dir(base_path('public'))) {

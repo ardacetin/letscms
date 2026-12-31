@@ -7,7 +7,7 @@ Apache + PHP-FPM ve nginx + PHP-FPM ile yerelde iki ayrı kurulum denendi.
 ## Gerekenler
 
 - PHP 8.4, hem web hem komut satırı için
-- PHP eklentileri: `ctype`, `dom`, `fileinfo`, `filter`, `hash`, `iconv`, `json`, `libxml`, `mbstring`, `openssl`, `pcre`, `pdo_mysql`, `session`, `simplexml`, `tokenizer`; görseller için `gd` (WebP ve JPEG destekli) veya `imagick`, ayrıca `exif`. Testlerde `intl` de açıktı.
+- PHP eklentileri: `ctype`, `dom`, `fileinfo`, `filter`, `hash`, `iconv`, `json`, `libxml`, `mbstring`, `openssl`, `pcre`, `pdo_mysql`, `session`, `simplexml`, `tokenizer`; görseller için `gd` (WebP ve JPEG destekli) veya `imagick`, ayrıca `exif`. Panelden yedek için `zip`. Testlerde `intl` de açıktı.
 - PHP sınırları: `upload_max_filesize` ve `post_max_size` en az 20M, `memory_limit` 256M
 - MySQL 8 (MariaDB 11.8'de otomatik testler geçiyor)
 - Sunucudan sürüm yönetimi (`bin/site`) kullanılacaksa: SSH, `bash`, `tar`, `gzip`, `sha256sum`, `mysqldump` ve sembolik bağlantı izni. [Tarayıcıdan kurulum](dagitim.md#sshsız-kurulum) bunların hiçbirini istemez.
