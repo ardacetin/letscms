@@ -5,9 +5,11 @@ namespace App\Providers;
 use A17\Twill\Facades\TwillConfig;
 use A17\Twill\Facades\TwillNavigation;
 use A17\Twill\Facades\TwillPermissions;
+use A17\Twill\Http\Requests\Admin\MediaRequest;
 use A17\Twill\Models\User;
 use A17\Twill\View\Components\Navigation\NavigationLink;
 use App\Enums\PanelRole;
+use App\Http\Requests\Twill\MediaUploadRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -17,6 +19,11 @@ class PanelServiceProvider extends ServiceProvider
 {
     /** Site ayarları, yönlendirmeler ve diğer sistem işleri. */
     public const MANAGE_SITE = 'manage-site';
+
+    public function register(): void
+    {
+        $this->app->bind(MediaRequest::class, MediaUploadRequest::class);
+    }
 
     public function boot(): void
     {
