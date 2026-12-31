@@ -18,3 +18,9 @@
   .band[data-mobile='simge'] .band-in > .tool-icon { display: none; }
   .band a { white-space: normal; }
 }
+@media (width < 17em) {
+  .band-in { flex-wrap: wrap; justify-content: flex-end; gap: .25rem; }
+  .band-in > .tool-icon { display: none; }
+  .band p { flex: 1 1 100%; font-size: min(1em, 8vw); overflow-wrap: break-word; }
+  .band button { margin-block: 0; }
+}

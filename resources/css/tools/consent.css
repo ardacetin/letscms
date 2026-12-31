@@ -53,3 +53,8 @@ html:has(section.consent:not([hidden])) { scroll-padding-bottom: var(--consent-h
 .cookie-list dl > div { display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; }
 .cookie-list dt { color: var(--color-muted); }
 @media print { .consent { display: none; } }
+/* Tarayıcının yazı boyu büyütülmüş dar ekran: sayfanın üst bölümü ve menü görünür kalır. */
+@media (width < 17em) {
+  .consent[data-layout] { max-height: 55dvh; overflow-wrap: normal; }
+  .consent h2 { font-size: min(1.25em, 9vw); }
+}

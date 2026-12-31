@@ -376,3 +376,16 @@
         margin-top: calc(var(--spacing-section) / 2);
     }
 }
+
+/* Tarayıcının yazı boyu büyütülmüş dar ekran (320 pikselde %200 gibi). em, tarayıcı ayarını izler. */
+@media (width < 17em) {
+    body { overflow-wrap: anywhere; hyphens: auto; }
+    body :is(.type-display, .type-title, .type-heading, main h1) { font-size: min(var(--text-title), 12vw); }
+    body header:not(main header) { overflow-wrap: normal; }
+    body header:not(main header) :is(.flex:not(.shelf), .grid:has(> [data-menu])) { display: flex; flex-wrap: wrap; }
+    body header:not(main header) .hidden { display: none; }
+    body header:not(main header) form { flex: 1 1 100%; min-width: 0; }
+    body header.absolute { position: relative; background: var(--color-brand); padding-bottom: 0; }
+    body :not(.shelf *):is(.whitespace-nowrap) { white-space: normal; }
+    body :is(main, footer) :is(.grid, .flex) > * { min-width: 0; }
+}
