@@ -63,4 +63,10 @@ SITE_KEY=letsdigital npm run build
 SITE_KEY=kuzey-atolye npm run build
 ```
 
+Sonra her güncellemeyi GitHub'a gönder ve `main` dalına birleştir; iş yerelde veya açık dalda bırakılmaz:
+
+1. Kısa ömürlü dalda commit at, gönder, çekme isteği aç.
+2. Yukarıdaki dört komut ve CI geçince birleştir. CI kod dışı bir nedenle çalışmıyorsa (ör. GitHub faturası) yerel sonuçları çekme isteğine yaz ve birleştir. Başarısız testle birleştirme.
+3. `main` ile birleştirmek canlıya dağıtım değildir; etiket ve sürüm yükleme ayrıca yapılır.
+
 Ayrıntılar: `README.md`, `docs/`.
