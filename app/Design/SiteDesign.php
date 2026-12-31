@@ -229,7 +229,7 @@ class SiteDesign
 
         return $position === false ? null : [
             'key' => $key,
-            'label' => $this->categories[$key][$locale] ?? $this->categories[$key][config('site.default_locale')],
+            'label' => ($this->categories[$key][$locale] ?? '') ?: $this->categories[$key][config('site.default_locale')],
             // Temada altı kategori rengi tanımlıdır; yedinci kategori başa döner.
             'tone' => $position % 6 + 1,
         ];

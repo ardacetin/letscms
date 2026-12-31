@@ -30,7 +30,7 @@
                         <div class="flex flex-wrap items-end gap-x-14 gap-y-8 lg:flex-col lg:items-start lg:justify-end">
                             <x-ui.contact-lines :$site />
                             <x-ui.link-list :items="$site->social" :label="__('site.footer.social')" list="flex flex-wrap gap-x-6 lg:block" />
-                            <x-ui.languages :$site />
+                            <x-ui.languages :$site inside />
                         </div>
                     </div>
                 </div>

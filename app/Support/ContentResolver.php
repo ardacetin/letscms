@@ -99,7 +99,7 @@ class ContentResolver
     /** Güncel haber tabanını ve haber sayfasının önceki adreslerini kabul eder. */
     private function isNewsBase(string $segment, string $locale): bool
     {
-        if ($segment === $this->urls->newsBase($locale) || $segment === config("site.news_base.$locale")) {
+        if ($segment === $this->urls->newsBase($locale) || $segment === trans('site.news_base', [], $locale)) {
             return true;
         }
 

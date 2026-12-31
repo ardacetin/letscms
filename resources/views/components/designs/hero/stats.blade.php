@@ -14,7 +14,7 @@
                 @foreach ($hero->facts as $fact)
                     <div class="flex flex-col-reverse gap-x-10 gap-y-1 border-b-2 border-ink py-5 sm:flex-row sm:items-baseline sm:justify-between lg:py-6">
                         <dt class="text-lead sm:max-w-[18ch]">{{ $fact['label'] }}</dt>
-                        <dd class="{{ mb_strlen($fact['value']) > 9 ? 'type-title' : 'type-display' }} text-brand tabular-nums sm:text-right">{{ $fact['value'] }}</dd>
+                        <dd class="{{ mb_strlen($fact['value']) > 9 ? 'type-title' : 'type-display' }} text-brand tabular-nums sm:text-end"><bdi>{{ $fact['value'] }}</bdi></dd>
                     </div>
                 @endforeach
             </dl>

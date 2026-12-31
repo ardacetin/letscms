@@ -6,6 +6,7 @@ use App\Enums\PanelArea;
 use App\Settings\Field;
 use App\Settings\Problem;
 use App\Settings\Section;
+use App\Site\Languages;
 
 class Mail extends Section
 {
@@ -47,7 +48,7 @@ class Mail extends Section
                 Field::secret('smtp_password', 'Parola')->note('Şifreli saklanır ve bir daha gösterilmez. Değiştirmek için yeni parolayı yazın, boş bırakırsanız kayıtlı parola kalır.'),
             ],
             'Bildirim şablonu' => [
-                Field::textarea('intro', 'Giriş metni', 500)->translatable()->default(['tr' => 'Web sitesindeki "{form}" formu dolduruldu.', 'en' => 'The "{form}" form on the website was submitted.'])
+                Field::textarea('intro', 'Giriş metni', 500)->translatable()->default(Languages::copy('site.mail.intro'))
                     ->note('{form} formun adıdır. Gönderilen alanlar bu metnin altına eklenir.'),
                 Field::textarea('footer', 'Kapanış metni', 500)->translatable()->note('Ör. gizlilik uyarısı. Boş bırakılabilir.'),
             ],

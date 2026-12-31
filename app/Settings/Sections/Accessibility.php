@@ -4,6 +4,7 @@ namespace App\Settings\Sections;
 
 use App\Settings\Field;
 use App\Settings\Problem;
+use App\Site\Languages;
 
 class Accessibility extends Tool
 {
@@ -34,8 +35,8 @@ class Accessibility extends Tool
             'Durum' => $this->statusFields(),
             'Düğme' => $this->buttonFields('kisi', 'site.tools.accessibility', 'sol-alt'),
             'Pencere' => [
-                Field::text('title', 'Pencere başlığı', 80)->translatable()->default(self::copy('site.accessibility.title')),
-                Field::textarea('text', 'Açıklama', 300)->translatable()->default(self::copy('site.accessibility.text')),
+                Field::text('title', 'Pencere başlığı', 80)->translatable()->default(Languages::copy('site.accessibility.title')),
+                Field::textarea('text', 'Açıklama', 300)->translatable()->default(Languages::copy('site.accessibility.text')),
                 Field::select('theme', 'Pencerenin teması', ['acik' => 'Açık', 'koyu' => 'Koyu'])->default('acik'),
                 Field::choices('controls', 'Sunulan kontroller', self::CONTROLS)->default(array_keys(self::CONTROLS)),
                 Field::select('storage_days', 'Tercihlerin saklanma süresi', [

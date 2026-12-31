@@ -66,7 +66,7 @@ class SiteUrls
             ->withActiveTranslations($locale)
             ->with('slugs')
             ->first()
-            ?->getSlug($locale) ?: config("site.news_base.$locale", 'news');
+            ?->getSlug($locale) ?: trans('site.news_base', [], $locale);
     }
 
     public function newsIndex(string $locale): string

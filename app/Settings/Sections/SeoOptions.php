@@ -5,6 +5,7 @@ namespace App\Settings\Sections;
 use App\Enums\PanelArea;
 use App\Settings\Field;
 use App\Settings\Section;
+use App\Site\Languages;
 use Closure;
 
 class SeoOptions extends Section
@@ -33,7 +34,7 @@ class SeoOptions extends Section
     {
         return [
             'Varsayılan üst veriler' => [
-                Field::text('title_pattern', 'Başlık biçimi', 80)->translatable()->default(['tr' => '{baslik} | {site}', 'en' => '{baslik} | {site}'])
+                Field::text('title_pattern', 'Başlık biçimi', 80)->translatable()->default(array_map(fn () => '{baslik} | {site}', Languages::available()))
                     ->note('{baslik} sayfanın başlığı, {site} site adıdır.')
                     ->rules(fn (string $attribute, mixed $value, Closure $fail) => str_contains((string) $value, '{baslik}') || blank($value)
                         ? null : $fail('Başlık biçiminde {baslik} yer almalı.')),

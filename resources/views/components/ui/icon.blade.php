@@ -9,4 +9,4 @@
         'next' => '<path d="M4 12h16m-7-7 7 7-7 7"/>',
     ];
 @endphp
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" {{ $attributes->class(['icon-'.$name, 'size-5 shrink-0']) }}>{!! $paths[$name] !!}</svg>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" {{ $attributes->class(['icon-'.$name, 'size-5 shrink-0', 'rtl:-scale-x-100' => in_array($name, ['previous', 'next'], true)]) }}>{!! $paths[$name] !!}</svg>

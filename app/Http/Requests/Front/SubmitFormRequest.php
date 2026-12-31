@@ -47,18 +47,33 @@ class SubmitFormRequest extends FormRequest
         return array_column($this->form()->inputs(), 'label', 'name');
     }
 
-    /** @return list<array{type: FormFieldType, label: string, value: string}> */
+    /**
+     * Yanıtlar, formu okuyacak kurumun dilinde: alan adları ve seçenekler sitenin varsayılan dilindedir.
+     *
+     * @return list<array{type: FormFieldType, label: string, value: string}>
+     */
     public function answers(): array
     {
         $values = $this->validated();
+        $default = config('site.default_locale');
+        $own = array_column($this->form()->inputs($default), null, 'name');
 
-        return array_map(fn (array $input) => [
-            'type' => $input['type'],
-            'label' => $input['label'],
-            'value' => $input['type'] === FormFieldType::Checkbox
-                ? __(empty($values[$input['name']]) ? 'site.contact.no' : 'site.contact.yes')
-                : (string) ($values[$input['name']] ?? ''),
-        ], $this->form()->inputs());
+        return array_map(function (array $input) use ($values, $own, $default) {
+            $value = (string) ($values[$input['name']] ?? '');
+            $read = $own[$input['name']] ?? $input;
+            $chosen = $input['type'] === FormFieldType::Select ? array_search($value, $input['options'], true) : false;
+
+            return [
+                'type' => $input['type'],
+                'label' => $read['label'],
+                'value' => match (true) {
+                    $input['type'] === FormFieldType::Checkbox => __(empty($values[$input['name']]) ? 'site.contact.no' : 'site.contact.yes', [], $default),
+                    // Dillerdeki seçenek sayısı tutmuyorsa sıra güvenilmez; ziyaretçinin seçtiği yazılır.
+                    $chosen !== false && count($read['options']) === count($input['options']) => $read['options'][$chosen],
+                    default => $value,
+                },
+            ];
+        }, $this->form()->inputs());
     }
 
     private function form(): Form

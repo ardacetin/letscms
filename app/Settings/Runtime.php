@@ -5,6 +5,7 @@ namespace App\Settings;
 use App\Design\SiteDesign;
 use App\Site\Site;
 use App\Support\SiteUrls;
+use Astrotomic\Translatable\Locales;
 use Illuminate\Support\Facades\URL;
 
 /** Panel ayarlarını Laravel ve Twill yapılandırmasına uygular. Her isteğin başında çalışır. */
@@ -43,7 +44,8 @@ class Runtime
 
         URL::forceScheme(str_starts_with((string) config('app.url'), 'https://') ? 'https' : null);
 
-        foreach ([SiteDesign::class, SiteUrls::class] as $dependent) {
+        // Dil listesini bir kez okuyup saklayan yardımcı da tazelenir; yoksa yeni dildeki metin kaydedilmez.
+        foreach ([SiteDesign::class, SiteUrls::class, Locales::class, 'translatable.locales'] as $dependent) {
             app()->forgetInstance($dependent);
         }
     }

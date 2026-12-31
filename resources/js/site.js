@@ -92,7 +92,7 @@ document.querySelectorAll('[data-slides]').forEach((root) => {
     // Parmakla veya klavyeyle kaydırıldığında sayaç da ilerler.
     track.addEventListener('scrollend', () => {
         const start = slides[0].offsetLeft;
-        const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+        const atEnd = Math.abs(track.scrollLeft) + track.clientWidth >= track.scrollWidth - 4;
         const distances = slides.map((slide) => Math.abs(slide.offsetLeft - start - track.scrollLeft));
 
         show(atEnd ? slides.length - 1 : distances.indexOf(Math.min(...distances)));

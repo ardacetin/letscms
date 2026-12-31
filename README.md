@@ -84,7 +84,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | İlk kurulum: sunucu denetimi, tablolar, site adı, yönetici | Kurulum bitene kadar bütün adresler | `.env` içindeki veritabanı parolasını bilen | Kurulunca kalkar | O, T geçti; paketten, HTTPS ve Apache ile |
 | Durum özeti | Panel açılış sayfası | Giriş yapan herkes (kendi bölümleri) | Açık | O, T geçti |
 | Site adı, adres, logo, simge, iletişim, sosyal hesaplar | Genel ayarlar | Genel ayarlar | Ad ve adres kurulumdan, gerisi boş | O, T geçti |
-| Diller, varsayılan dil, saat dilimi | Genel ayarlar | Genel ayarlar | Kurulumun dilleri, Türkçe, Europe/Istanbul | O geçti |
+| Diller, varsayılan dil, saat dilimi: 7 hazır dil, sağdan sola yazım ([docs/diller.md](docs/diller.md)) | Genel ayarlar | Genel ayarlar | Kurulumun dilleri, Türkçe, Europe/Istanbul | O, T geçti |
 | Bakım modu ve erişim mesajı | Genel ayarlar | Genel ayarlar | Kapalı | O geçti |
 | Haber kategorileri, sayfa başına kayıt, editöre açık bloklar | İçerik ve menüler > İçerik seçenekleri | Genel ayarlar | Kategori yok, 9, altı blok açık | O geçti |
 | Tasarım kütüphanesi, ön ayarlar, ayar grupları | Görünüm > Tasarım kütüphanesi | Görünüm | 43 görünüm, 3 hazır ön ayar | O, T geçti |

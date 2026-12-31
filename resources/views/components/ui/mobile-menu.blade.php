@@ -23,7 +23,7 @@
                             <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
                                class="block py-4 text-lg font-medium no-underline aria-[current=page]:font-bold">{{ $item['label'] }}</a>
                             @if ($item['children'] ?? [])
-                                <ul class="pb-3 pl-4">
+                                <ul class="pb-3 ps-4">
                                     @foreach ($item['children'] as $child)
                                         <li><a href="{{ $child['url'] }}" @if ($child['active']) aria-current="page" @endif
                                                class="block py-2.5 text-muted no-underline aria-[current=page]:font-bold aria-[current=page]:text-ink">{{ $child['label'] }}</a></li>
@@ -35,7 +35,7 @@
                 </ul>
             </nav>
             {{ $slot }}
-            <x-ui.languages :$site class="pt-4" />
+            <x-ui.languages :$site inside class="pt-4" />
         </div>
     </details>
 @endif

@@ -7,11 +7,11 @@
         <p class="mt-2 max-w-prose text-muted">{{ $category['text'] }}</p>
         @if ($category['inventory'] !== [])
             <div class="mt-4 overflow-x-auto" role="region" aria-labelledby="tablo-{{ $category['slug'] }}" tabindex="0">
-                <table class="w-full min-w-3xl text-left text-note">
-                    <thead><tr>@foreach ($columns as $label)<th scope="col" class="border-b-2 border-ink py-2 pr-4">{{ $label }}</th>@endforeach</tr></thead>
+                <table class="w-full min-w-3xl text-start text-note">
+                    <thead><tr>@foreach ($columns as $label)<th scope="col" class="border-b-2 border-ink py-2 pe-4">{{ $label }}</th>@endforeach</tr></thead>
                     <tbody>
                         @foreach ($category['inventory'] as $row)
-                            <tr>@foreach (array_keys($columns) as $name)<td class="border-b border-line py-2.5 pr-4 align-top wrap-anywhere">{{ $row[$name] !== '' ? $row[$name] : '-' }}</td>@endforeach</tr>
+                            <tr>@foreach (array_keys($columns) as $name)<td class="border-b border-line py-2.5 pe-4 align-top wrap-anywhere">{{ $row[$name] !== '' ? $row[$name] : '-' }}</td>@endforeach</tr>
                         @endforeach
                     </tbody>
                 </table>

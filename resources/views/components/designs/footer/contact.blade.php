@@ -8,7 +8,7 @@
                     <a class="text-[clamp(1.375rem,6.2cqi,1em)] wrap-anywhere underline decoration-accent decoration-[.09em] underline-offset-[.18em] hover:decoration-current" href="mailto:{{ $site->email }}">{{ $site->email }}</a>
                 @endif
                 @if ($site->phone !== '')
-                    <a class="no-underline hover:underline" href="{{ $site->phoneHref() }}">{{ $site->phone }}</a>
+                    <a class="no-underline hover:underline" href="{{ $site->phoneHref() }}"><bdi dir="ltr">{{ $site->phone }}</bdi></a>
                 @endif
             </address>
         @endif

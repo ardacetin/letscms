@@ -11,7 +11,7 @@
                 @endif
                 <div>
                     @if ($hero->campaign)
-                        @php $money = fn (float $amount) => number_format($amount, 0, ',', app()->getLocale() === 'tr' ? '.' : ',').' TL'; @endphp
+                        @php $money = fn (float $amount) => number_format($amount, 0, '', __('site.thousands')).' TL'; @endphp
                         <p class="type-heading tabular-nums">{{ $money($hero->campaign['raised']) }}</p>
                         <div class="mt-4 h-4 bg-on-brand/25" role="img" aria-label="{{ __('site.campaign.progress', ['percent' => $hero->campaign['percent']]) }}"><div class="h-full bg-accent" style="width: {{ $hero->campaign['percent'] }}%"></div></div>
                         <p class="mt-3">{{ __('site.campaign.goal', ['amount' => $money($hero->campaign['goal'])]) }}</p>

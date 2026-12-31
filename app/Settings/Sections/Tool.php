@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Settings\Field;
 use App\Settings\Problem;
 use App\Settings\Section;
+use App\Site\Languages;
 use App\Support\SiteTime;
 
 /**
@@ -35,7 +36,7 @@ abstract class Tool extends Section
     {
         return [
             Field::toggle('enabled', 'Araç sitede açık'),
-            Field::choices('locales', 'Göründüğü diller', General::languages())->note('Hiçbiri seçilmezse bütün dillerde görünür.'),
+            Field::choices('locales', 'Göründüğü diller', Languages::available())->note('Hiçbiri seçilmezse bütün dillerde görünür.'),
         ];
     }
 
@@ -43,7 +44,7 @@ abstract class Tool extends Section
     protected function buttonFields(string $icon, string $label, string $position = 'sag-alt'): array
     {
         return [
-            Field::text('label', 'Düğmede görünen metin', 40)->translatable()->default(self::copy($label))->note('Boşsa düğmede yalnızca simge görünür.'),
+            Field::text('label', 'Düğmede görünen metin', 40)->translatable()->default(Languages::copy($label))->note('Boşsa düğmede yalnızca simge görünür.'),
             Field::text('accessible_name', 'Ekran okuyucunun okuduğu ad', 90)->translatable()
                 ->note('Görünen metni aynen içermeli. Boşsa görünen metin veya aracın adı okunur.'),
             Field::select('icon', 'Simge', self::ICONS)->default($icon),
@@ -71,13 +72,6 @@ abstract class Tool extends Section
             Field::date('ends_at', 'Bitiş')->siteOnly()->note('Boşsa süresizdir.'),
             Field::number('priority', 'Öncelik', 1, 99)->default($priority)->note('Aynı köşedeki düğmelerde küçük sayı köşeye daha yakın durur.'),
         ];
-    }
-
-    /** @return array<string, string> metnin panelde tanımlı bütün dillerdeki karşılığı */
-    protected static function copy(string $key): array
-    {
-        return collect(General::languages())->keys()
-            ->mapWithKeys(fn (string $locale) => [$locale => trans($key, [], $locale)])->all();
     }
 
     public function problems(array $content, callable $all): array

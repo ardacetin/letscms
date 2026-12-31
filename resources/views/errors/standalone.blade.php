@@ -1,6 +1,6 @@
 {{-- Veritabanına, temaya veya derlenmiş dosyalara ihtiyaç duymaz. --}}
 <!doctype html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ __('site.direction') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

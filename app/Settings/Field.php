@@ -12,6 +12,7 @@ use A17\Twill\Services\Forms\Fields\Select;
 use A17\Twill\Services\Forms\InlineRepeater;
 use A17\Twill\Services\Forms\Option;
 use A17\Twill\Services\Forms\Options;
+use App\Site\Site;
 use App\Support\SiteTime;
 use Closure;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,8 @@ final class Field
     public mixed $default = null;
 
     public bool $translatable = false;
+
+    private ?string $matchBy = null;
 
     /** Ayar paketiyle başka bir kuruluma taşınabilir mi? */
     public bool $portable = true;
@@ -148,6 +151,14 @@ final class Field
     public function default(mixed $value): self
     {
         $this->default = $value;
+
+        return $this;
+    }
+
+    /** Hazır satırı kayıtlı satırla eşleştiren alan; yeni açılan dilin metinleri buradan bulunur. */
+    public function matchBy(string $field): self
+    {
+        $this->matchBy = $field;
 
         return $this;
     }
@@ -339,16 +350,43 @@ final class Field
         return $names;
     }
 
+    /**
+     * İçerik kaydedildikten sonra siteye eklenen dilin metnini varsayılandan tamamlar.
+     * Bütün dillerde boş bırakılmış alan boş kalır.
+     */
+    public function withNewLanguages(mixed $value): mixed
+    {
+        if ($this->translatable) {
+            return is_array($value) && array_filter($value) !== [] ? $value + (array) $this->default : $value;
+        }
+
+        if ($this->type !== 'repeater' || $this->matchBy === null || ! is_array($value)) {
+            return $value;
+        }
+
+        $defaults = collect($this->default)->keyBy($this->matchBy);
+
+        return array_map(function (mixed $row) use ($defaults) {
+            $known = is_array($row) ? $defaults->get($row[$this->matchBy] ?? '') : null;
+
+            foreach ($known === null ? [] : $this->fields as $child) {
+                if ($child->translatable && array_filter((array) ($row[$child->name] ?? [])) !== []) {
+                    $row[$child->name] += $known[$child->name] ?? [];
+                }
+            }
+
+            return $row;
+        }, $value);
+    }
+
     /** Formdan veya paketten gelen değeri saklanan tek biçime getirir. */
     public function normalize(mixed $value): mixed
     {
         if ($this->translatable) {
             $values = is_array($value) ? $value : [config('site.default_locale') => $value];
 
-            return array_filter(
-                array_map(fn (mixed $item) => is_scalar($item) ? trim(str_replace("\r\n", "\n", (string) $item)) : '', $values),
-                fn (string $item) => $item !== '',
-            );
+            // Boş bırakılan dil de saklanır; hiç yazılmamış dilden böyle ayrılır (withNewLanguages).
+            return array_map(fn (mixed $item) => is_scalar($item) ? trim(str_replace("\r\n", "\n", (string) $item)) : '', $values);
         }
 
         return match ($this->type) {
@@ -379,7 +417,7 @@ final class Field
     public function describe(mixed $value): string
     {
         if ($this->translatable) {
-            $parts = array_filter((array) $value);
+            $parts = array_filter(array_intersect_key((array) $value, array_flip(app(Site::class)->locales())));
 
             return $parts === [] ? 'boş' : implode("\n", count($parts) === 1
                 ? $parts

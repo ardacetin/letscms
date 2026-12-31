@@ -15,11 +15,11 @@
     @endif
 
     @if ($status === 'sent')
-        <p role="status" class="mt-6 border-l-4 border-brand bg-tint p-5 font-medium">{{ $form->text('success') }}</p>
+        <p role="status" class="mt-6 border-s-4 border-brand bg-tint p-5 font-medium">{{ $form->text('success') }}</p>
     @elseif ($status === 'failed')
-        <p role="alert" class="mt-6 border-l-4 border-danger bg-tint p-5 font-medium">{{ $form->text('error') }}</p>
+        <p role="alert" class="mt-6 border-s-4 border-danger bg-tint p-5 font-medium">{{ $form->text('error') }}</p>
     @elseif ($bag->any())
-        <p role="alert" class="mt-6 border-l-4 border-danger bg-tint p-5 font-medium">{{ __('site.contact.invalid') }}</p>
+        <p role="alert" class="mt-6 border-s-4 border-danger bg-tint p-5 font-medium">{{ __('site.contact.invalid') }}</p>
     @endif
 
     <form method="post" action="{{ route('form.send', $form->id ?: 0, false) }}" class="mt-8 max-w-2xl space-y-6" novalidate>

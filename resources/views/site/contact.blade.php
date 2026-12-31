@@ -15,7 +15,7 @@
                         <div><dt class="text-sm text-muted">{{ __('site.contact.email') }}</dt><dd><a class="font-medium underline" href="mailto:{{ $site->email }}">{{ $site->email }}</a></dd></div>
                     @endif
                     @if ($site->phone)
-                        <div><dt class="text-sm text-muted">{{ __('site.contact.phone') }}</dt><dd><a class="font-medium underline" href="{{ $site->phoneHref() }}">{{ $site->phone }}</a></dd></div>
+                        <div><dt class="text-sm text-muted">{{ __('site.contact.phone') }}</dt><dd><a class="font-medium underline" href="{{ $site->phoneHref() }}"><bdi dir="ltr">{{ $site->phone }}</bdi></a></dd></div>
                     @endif
                     @if ($site->address)
                         <div><dt class="text-sm text-muted">{{ __('site.contact.address') }}</dt><dd class="whitespace-pre-line">{{ $site->address }}</dd></div>

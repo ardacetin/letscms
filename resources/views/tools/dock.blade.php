@@ -11,7 +11,7 @@
                                 @foreach ($button['channels'] as $channel)
                                     <li><a href="{{ $channel['url'] }}" @if ($channel['type'] === 'whatsapp') target="_blank" rel="noopener noreferrer" @endif>
                                         @include('tools.icon', ['name' => ['phone' => 'telefon', 'email' => 'zarf', 'whatsapp' => 'konusma'][$channel['type']]])
-                                        <span><strong>{{ __('site.tools.'.$channel['type']) }}</strong><span>{{ $channel['value'] }}</span></span>
+                                        <span><strong>{{ __('site.tools.'.$channel['type']) }}</strong><bdi dir="ltr">{{ $channel['value'] }}</bdi></span>
                                     </a></li>
                                 @endforeach
                             </ul>

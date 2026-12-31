@@ -9,7 +9,7 @@
         @if (count($hero->slides) > 1)
             {{-- Betik yüklenmezse düğmeler görünmez; şerit yine kaydırılabilir. --}}
             <div data-controls hidden class="flex items-center gap-3 [&[hidden]]:hidden">
-                <p data-status role="status" class="mr-3 text-lead tabular-nums"></p>
+                <p data-status role="status" dir="ltr" class="me-3 text-lead tabular-nums"></p>
                 <button type="button" aria-label="{{ __('site.slides.previous') }}" class="grid size-14 cursor-pointer place-items-center rounded-control bg-brand text-on-brand disabled:cursor-default disabled:bg-tint disabled:text-muted"><x-ui.icon name="previous" /></button>
                 <button type="button" aria-label="{{ __('site.slides.next') }}" class="grid size-14 cursor-pointer place-items-center rounded-control bg-brand text-on-brand disabled:cursor-default disabled:bg-tint disabled:text-muted"><x-ui.icon name="next" /></button>
             </div>

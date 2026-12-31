@@ -8,7 +8,7 @@
                 @endif
             </div>
             @if ($link)
-                <p class="lg:text-right"><x-ui.button :href="$link['url']" tone="brand">{{ $link['label'] }}</x-ui.button></p>
+                <p class="lg:text-end"><x-ui.button :href="$link['url']" tone="brand">{{ $link['label'] }}</x-ui.button></p>
             @endif
         </div>
     </section>

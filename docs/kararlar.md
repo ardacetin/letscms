@@ -42,7 +42,8 @@
 - Ayarlar bölüm bölüm saklanır; her bölümün bir taslağı ve numaralı sürümleri vardır. Eski `menus` ve `site_settings` tabloları silinmedi: kod geri alınırsa eski sürüm onları kullanır. Yeni sürümde panelden yapılan değişiklik eski sürümde görünmez.
 - Tema renkleri ve ölçüleri yayında sayfaya CSS değişkeni olarak yazılır. Editör ve yönetici serbest CSS, JavaScript veya takip kodu giremez.
 - SMTP parolası `APP_KEY` ile şifrelenir. `APP_KEY` kaybolursa parola yeniden girilir.
-- Panelde kurulu diller, `lang/<kod>/site.php` dosyası olan dillerdir (bugün Türkçe ve İngilizce). Üçüncü bir dil çeviri dosyası ister.
+- Panelde seçilebilen diller, `lang/<kod>/site.php` dosyası olan dillerdir. Ayrıntı: [diller.md](diller.md).
+- Ziyaretçi tarayıcı diline göre kendiliğinden yönlendirilmez: arama motorları ve paylaşılan bağlantılar için her adres hep aynı dili gösterir.
 - Editöre açık blokların varsayılanı altı bloğun hepsidir.
 - Formun IP başına istek sınırı sunucuda kalır (`CONTACT_RATE_LIMIT`), çünkü güvenlik sınırıdır.
 
