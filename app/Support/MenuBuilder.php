@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use A17\Twill\Models\File;
 use App\Models\Page;
 use App\Settings\Settings;
 use Illuminate\Support\Collection;
@@ -25,11 +26,12 @@ class MenuBuilder
             ->findMany($items->map(fn ($item) => self::pageId($item))->filter()->unique())
             ->keyBy('id');
 
+        $files = File::query()->findMany($items->pluck('file')->filter()->unique())->keyBy('id');
         $menu = [];
         $parent = null;
 
         foreach ($items as $item) {
-            $link = $this->link($item, $pages, $locale, $current);
+            $link = $this->link($item, $pages, $files, $locale, $current);
             $isChild = (bool) ($item['child'] ?? false);
 
             if ($link === null) {
@@ -46,7 +48,7 @@ class MenuBuilder
         return $menu;
     }
 
-    private function link(array $item, Collection $pages, string $locale, string $current): ?array
+    private function link(array $item, Collection $pages, Collection $files, string $locale, string $current): ?array
     {
         $label = trim((string) ($item['label'][$locale] ?? ''));
         $rest = ['description' => trim((string) ($item['description'][$locale] ?? '')), 'children' => []];
@@ -66,7 +68,10 @@ class MenuBuilder
             ];
         }
 
-        $url = ExternalUrl::clean($item['url'] ?? null);
+        // Silinen belgenin yerine dış adres geçmez; bağlantı kalkar.
+        $url = filled($item['file'] ?? null)
+            ? (($file = $files->get((int) $item['file'])) ? Document::url($file) : null)
+            : ExternalUrl::clean($item['url'] ?? null);
 
         return $url === null || $label === '' ? null : [
             'label' => $label, 'url' => $url, 'external' => true, 'active' => false, ...$rest,

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use A17\Twill\Facades\TwillConfig;
 use A17\Twill\Facades\TwillPermissions;
+use A17\Twill\Http\Requests\Admin\FileRequest;
 use A17\Twill\Http\Requests\Admin\MediaRequest;
 use A17\Twill\Models\User;
 use A17\Twill\Services\Listings\Filters\BasicFilter;
@@ -11,6 +12,7 @@ use App\Assistant\Assistant;
 use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Enums\PanelRole;
+use App\Http\Requests\Twill\DocumentUploadRequest;
 use App\Http\Requests\Twill\MediaUploadRequest;
 use App\Panel\PanelAccess;
 use App\Panel\ProtectAccounts;
@@ -25,6 +27,7 @@ class PanelServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(MediaRequest::class, MediaUploadRequest::class);
+        $this->app->bind(FileRequest::class, DocumentUploadRequest::class);
     }
 
     public function boot(): void

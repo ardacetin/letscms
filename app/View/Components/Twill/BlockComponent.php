@@ -3,6 +3,7 @@
 namespace App\View\Components\Twill;
 
 use A17\Twill\Services\Forms\Fields\Browser;
+use A17\Twill\Services\Forms\Fields\Files;
 use A17\Twill\Services\Forms\Fields\Input;
 use A17\Twill\Services\Forms\Fields\Select;
 use A17\Twill\Services\Forms\Option;
@@ -11,6 +12,7 @@ use A17\Twill\View\Components\Blocks\TwillBlockComponent;
 use App\Design\Family;
 use App\Design\SiteDesign;
 use App\Models\Page;
+use App\Support\Document;
 use App\Support\ExternalUrl;
 use App\Support\Picture;
 use App\Support\SiteUrls;
@@ -24,16 +26,24 @@ use Closure;
  */
 abstract class BlockComponent extends TwillBlockComponent
 {
-    /** @return list<object> iç sayfa veya dış adres seçilebilen bağlantı alanları */
+    /** @return list<object> iç sayfa, belge veya dış adres seçilebilen bağlantı alanları */
     protected static function linkFields(?string $labelTitle = null): array
     {
         return [
             Input::make()->name('link_label')->label($labelTitle ?? __('Bağlantı metni'))->maxLength(60)->translatable(),
             Browser::make()->name('link_page')->label(__('İç sayfa'))->modules([Page::class])->max(1)
                 ->note(__('Yayında olmayan sayfanın bağlantısı sitede görünmez.')),
+            static::documentField('link_file', __('Belge'))->fieldNote(__('Yalnızca iç sayfa seçilmediğinde kullanılır.')),
             Input::make()->name('link_url')->label(__('Dış adres'))->placeholder('https://')
-                ->note(__('Yalnızca iç sayfa seçilmediğinde kullanılır.')),
+                ->note(__('Yalnızca iç sayfa ve belge seçilmediğinde kullanılır.')),
         ];
+    }
+
+    /** Belge kütüphanesinden dosya. Her dile ayrı dosya verilebilir; boş dilde ana dildeki kullanılır. */
+    protected static function documentField(string $name, string $label): Files
+    {
+        return Files::make()->name($name)->label($label)->itemLabel(__('belge seçin'))->max(1)->translatable()
+            ->note(__('PDF, Word, Excel, PowerPoint veya OpenDocument; en fazla :size MB', ['size' => config('twill.file_library.filesize_limit')]));
     }
 
     /** Görünüm seçimi: yalnızca bu sitede izin verilenler, Türkçe adlarıyla. */
@@ -92,7 +102,7 @@ abstract class BlockComponent extends TwillBlockComponent
                 ? app(SiteUrls::class)->page($page, $locale)
                 : null;
         } else {
-            $url = ExternalUrl::clean($block->input('link_url'));
+            $url = Document::for($block, 'link_file')['url'] ?? ExternalUrl::clean($block->input('link_url'));
         }
 
         return $label === '' || $url === null ? null : compact('label', 'url');
