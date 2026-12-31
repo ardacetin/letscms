@@ -27,6 +27,7 @@ trait EditsContent
         $this->modelTitle = $singular;
         // Yayındaki kaydın üstüne, siteyi değiştirmeyen taslak sürüm kaydedilebilir.
         $this->enableDraftRevisions = true;
+        $this->enableDuplicate();
         $this->setTitleColumnLabel(__('Başlık'));
         $this->setTitleFormLabel($titleLabel);
         $this->setSearchColumns(['title']);

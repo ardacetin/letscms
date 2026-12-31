@@ -128,6 +128,8 @@ class AuthorizePanel
             'edit', 'create' => [PanelAction::View],
             'restoreRevision' => [PanelAction::Restore],
             'publish', 'bulkPublish' => [PanelAction::Publish],
+            // Kopya taslak olarak açılır.
+            'duplicate' => [PanelAction::Edit],
             // Taslak sürüm ayrı durur ve siteyi değiştirmez; yayındaki kaydı güncellemek yayımlamaktır.
             'store', 'update' => [PanelAction::Edit,
                 ...(str_starts_with($saveType, 'restore') ? [PanelAction::Restore] : []),

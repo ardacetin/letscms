@@ -89,6 +89,10 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 - Üretilen zengin metin sunucuda düzenleyicinin kabul ettiği etiketlere indirilir.
 - Gerçek Claude, OpenAI ve Gemini hesabıyla denenmedi; istek ve yanıt biçimleri servislerin belgelerinden alındı, testlerde istekler yakalandı.
 
+## Kopyalama
+
+- Twill'in hazır kopyalama ucu kullanılır. `App\Repositories\BlockRepository`, Twill 3.6'nın belge bağlı bloğu kopyalarken verdiği veritabanı hatasını giderir; Twill düzeltince silinebilir (`CopyTest` belgeli bloğu dener).
+
 ## Alt sayfalar
 
 - `pages.parent_id` tek alandır. Twill'in iç içe liste desteği (nestedset) ek sütun, ağaç onarımı ve sürükleyerek anında yayın getirdiği için kullanılmadı; seçim formdadır, taslak ve sürüme girer.

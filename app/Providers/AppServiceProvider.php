@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use A17\Twill\Repositories\BlockRepository as TwillBlockRepository;
 use App\Design\Data\Chrome;
 use App\Design\SiteDesign;
 use App\Models\Article;
@@ -9,6 +10,7 @@ use App\Models\Form;
 use App\Models\Page;
 use App\Models\Redirect;
 use App\Models\SettingSection;
+use App\Repositories\BlockRepository;
 use App\Settings\Settings;
 use App\Support\SiteUrls;
 use App\Tools\SiteTools;
@@ -30,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(SiteUrls::class);
+        $this->app->bind(TwillBlockRepository::class, BlockRepository::class);
     }
 
     public function boot(): void
