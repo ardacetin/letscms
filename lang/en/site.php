@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'breadcrumb_home' => 'Home',
+    'breadcrumb_news' => 'News',
     'skip_to_content' => 'Skip to content',
     'menu' => 'Menu',
     'close' => 'Close',

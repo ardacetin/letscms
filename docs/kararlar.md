@@ -19,6 +19,15 @@
 - Tarayıcıdan kurulan sitede otomatik yedek ve komutla geri dönüş yoktur; bunlar için SSH ile kurulum gerekir.
 - Canlıda kurulum yalnızca HTTPS üzerinden yapılır, çünkü formda iki parola vardır.
 
+## Arama motorları ve güvenlik başlıkları
+
+- `seo-audit` skill'i ve SEOmator ile denetlendi. Uygulananlar: schema.org verisi, güvenlik başlıkları, sıkıştırma, derlenen dosyalara uzun önbellek, haberlerde değişiklik tarihi.
+- Site sayfalarında yalnızca imzalı (nonce) betikler çalışır. Google Tag Manager açıkken bu kural konmaz; kapsayıcının ne yükleyeceği bilinemez.
+- HSTS yalnızca canlı ortamda ve HTTPS üzerinde gönderilir, alt alan adlarını kapsamaz. Site HTTPS'e geçtikten sonra bir yıl HTTP'ye dönülemez.
+- Bilerek uygulanmayanlar: paylaşım düğmeleri, `llms.txt`, `AGENTS.md` ve sayfaların Markdown sürümü. Arama sonuçlarına etkisi kanıtlı değildir; bakım yükü getirir.
+- Denetim aracı "İçeriğe geç" bağlantısını Türkçe olduğu için, görsellerin `width` özniteliğini de duyarlı olduğu hâlde hata sayar. İkisi de yanlış alarmdır.
+- `XSRF-TOKEN` çerezi betikten okunur; panel bunu kullandığı için `HttpOnly` değildir ve gizli bilgi taşımaz.
+
 ## Tasarım kütüphanesi
 
 - Üst menü ve alt bilgi Görünüm yetkisi ister, editör göremez. `site.json` yalnızca ilk kurulumun varsayılanıdır; geçerli seçim veritabanındadır.

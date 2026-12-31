@@ -1,7 +1,7 @@
 {{-- Kayıtlı tercihler sayfa çizilmeden uygulanır. Kaydı yalnızca bu sitenin sayfaları okur.
      Büyük başlıklar ekran genişliğinin %7'sini aşmaz; aksi hâlde sözcükler ortadan bölünür. Metin tam ölçekle büyür. --}}
 @php $tool = $tools->button('erisilebilirlik'); @endphp
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
 window.erisim={store:@js($tool['store']),days:@js($tool['days']),controls:@js($tool['controls']),state:{metin:100,acik:[]},
 box(){return this.days?localStorage:sessionStorage},
 apply(){const r=document.documentElement,s=this.state,v='xs sm base lg xl 2xl 3xl 4xl 5xl 6xl 7xl 8xl 9xl body note lead title heading display'.split(' ');
