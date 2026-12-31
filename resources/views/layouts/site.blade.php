@@ -11,6 +11,7 @@
     @include('partials.theme')
     @if ($entries = $tools->entries()) @vite($entries) @endif
     @if (request()->attributes->get('has-form')) @vite('resources/js/tools/form.js') @endif
+    @if (request()->attributes->get('has-gallery')) @vite(['resources/css/tools/gallery.css', 'resources/js/tools/gallery.js']) @endif
     @includeWhen($tools->button('erisilebilirlik'), 'tools.accessibility-start')
 </head>
 <body @class(['flex min-h-dvh flex-col', 'with-rail' => $design->hasAside()])>
@@ -25,6 +26,7 @@
         @includeWhen(($tools->announcement['position'] ?? null) === 'icerik', 'tools.announcement')
         @yield('content')
     </x-shell>
+    @includeWhen(request()->attributes->get('has-gallery'), 'tools.gallery')
     @includeWhen($tools->consent, 'tools.consent')
     @includeWhen($tools->buttons, 'tools.dock')
     @includeWhen($tools->button('erisilebilirlik'), 'tools.accessibility')

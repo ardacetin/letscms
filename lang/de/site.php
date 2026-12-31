@@ -82,6 +82,12 @@ return [
         'previous' => 'Vorherige Folie',
         'next' => 'Nächste Folie',
     ],
+    'gallery' => [
+        'label' => 'Fotogalerie',
+        'photo' => 'Foto :number vergrößern',
+        'previous' => 'Vorheriges Foto',
+        'next' => 'Nächstes Foto',
+    ],
     'contact' => [
         'heading' => 'Schreiben Sie uns',
         'name' => 'Vor- und Nachname',

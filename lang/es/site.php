@@ -82,6 +82,12 @@ return [
         'previous' => 'Diapositiva anterior',
         'next' => 'Diapositiva siguiente',
     ],
+    'gallery' => [
+        'label' => 'Galería de fotos',
+        'photo' => 'Ampliar la foto :number',
+        'previous' => 'Foto anterior',
+        'next' => 'Foto siguiente',
+    ],
     'contact' => [
         'heading' => 'Escríbanos',
         'name' => 'Nombre y apellidos',

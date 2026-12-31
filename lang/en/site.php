@@ -82,6 +82,12 @@ return [
         'previous' => 'Previous slide',
         'next' => 'Next slide',
     ],
+    'gallery' => [
+        'label' => 'Photo gallery',
+        'photo' => 'Enlarge photo :number',
+        'previous' => 'Previous photo',
+        'next' => 'Next photo',
+    ],
     'contact' => [
         'heading' => 'Write to us',
         'name' => 'Full name',

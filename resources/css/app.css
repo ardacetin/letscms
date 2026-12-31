@@ -413,6 +413,45 @@
         }
     }
 
+    /*
+     * Fotoğraf galerisi. "Oranını koruyan satırlar": her fotoğraf oranı kadar yer
+     * ister, satır tam dolar ve aynı satırdakiler aynı yükseklikte olur.
+     */
+    .gallery-rows {
+        --row: 8.5rem;
+
+        @apply flex flex-wrap gap-2 sm:gap-3;
+
+        > li {
+            /* Büyüme payı 1'in altında kalırsa tek kalan dikey fotoğraf satırı doldurmaz. */
+            flex: calc(var(--ratio) * 10) 1 calc(var(--ratio) * var(--row));
+        }
+
+        @media (min-width: 40rem) {
+            --row: 15rem;
+
+            /* Son satırdaki bir iki fotoğraf satırı doldurmak için büyümesin. */
+            &::after {
+                content: '';
+                flex: 1000 1 0;
+            }
+        }
+
+        .gallery-photo {
+            aspect-ratio: var(--ratio);
+        }
+    }
+
+    .shelf[data-gallery] {
+        > li {
+            width: min(80vw, calc(var(--ratio) * clamp(14rem, 40vw, 26rem)));
+        }
+
+        .gallery-photo {
+            aspect-ratio: var(--ratio);
+        }
+    }
+
     /* Dikey kenar menüsü yalnızca geniş ekranda sütundur. */
     @media (min-width: 80rem) {
         .with-rail {

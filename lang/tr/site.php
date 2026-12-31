@@ -82,6 +82,12 @@ return [
         'previous' => 'Önceki slayt',
         'next' => 'Sonraki slayt',
     ],
+    'gallery' => [
+        'label' => 'Fotoğraf galerisi',
+        'photo' => ':number. fotoğrafı büyüt',
+        'previous' => 'Önceki fotoğraf',
+        'next' => 'Sonraki fotoğraf',
+    ],
     'contact' => [
         'heading' => 'Bize yazın',
         'name' => 'Ad soyad',
