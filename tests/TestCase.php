@@ -7,6 +7,7 @@ use App\Install\Installation;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Vite;
 use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
@@ -17,6 +18,15 @@ abstract class TestCase extends BaseTestCase
 
         $this->withoutVite();
         Storage::fake('twill_media_library');
+    }
+
+    /** Sayfanın istediği dosyaları derlemeden gösterir; testler public/build dizinine bağlı değildir. */
+    protected function showAssets(): void
+    {
+        $this->withVite();
+        $hot = storage_path('framework/testing/vite');
+        file_put_contents($hot, 'https://dosya.test');
+        Vite::useHotFile($hot);
     }
 
     /** RefreshDatabase tabloları siler; bu denetim ondan önce çalışır. */
