@@ -38,7 +38,7 @@ return [
             'spacing' => 'dengeli', 'width' => 'olagan', 'media_radius' => 'hafif', 'control_radius' => 'hafif',
             'font_display' => 'bitter', 'font_body' => 'instrument-sans',
             'color-paper' => '#ffffff', 'color-ink' => '#16252e', 'color-muted' => '#4c5f6a', 'color-line' => '#c9d4da', 'color-tint' => '#eaf1f4',
-            'color-brand' => '#155a72', 'color-on-brand' => '#ffffff', 'color-accent' => '#155a72', 'color-on-accent' => '#ffffff',
+            'color-brand' => '#155a72', 'color-on-brand' => '#ffffff', 'color-accent' => '#f2cb7d', 'color-on-accent' => '#16252e',
         ],
     ],
 ];

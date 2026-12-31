@@ -1,6 +1,89 @@
-# Ortak Twill uygulaması
+# letscms
 
-Bütün müşteri siteleri bu tek özel depodan çıkar. Her müşterinin kendi hosting hesabı, kurulumu, veritabanı ve dosyaları olur. Bir kurulum yalnızca bir siteye hizmet verir ve hangisi olduğunu `.env` içindeki `SITE_KEY` belirler.
+Kurum, vakıf, stüdyo ve yayın siteleri için açık kaynak web sitesi uygulaması. Menüden çereze, formdan e-posta servisine kadar her ayar Türkçe panelden değiştirilir; siteyi yönetmek için koda dokunmanız gerekmez.
+
+Let's Digital geliştirir ve kendi müşteri sitelerinde kullanmak için tasarladı. Lisansı [MIT](LICENSE): indirebilir, değiştirebilir, ticari işlerinizde kullanabilirsiniz.
+
+![Örnek site: koyu yeşil açılış alanı ve sarı düğme](docs/gorseller/site-letsdigital.webp)
+
+Uygulama henüz canlı bir müşteri sitesinde çalışmıyor. Neyin nasıl denendiği [özellik tablosunda](#bütün-özellikler), denenmeyenler [bilinen eksiklerde](docs/kararlar.md) yazar.
+
+## Neden var?
+
+- **Az bakım.** Eklenti yok. Bütün siteler aynı kodun aynı sürümünü kullanır; güncelleme tek paketle yüklenir, sorun çıkarsa önceki sürüme dönülür.
+- **Sıradan hosting yeter.** PHP 8.4 ve MySQL 8 olan paylaşımlı hostingde çalışacak biçimde yazıldı. Sunucuda Node.js, Redis, Docker, kuyruk işçisi veya cron istemez.
+- **Tarayıcıdan kurulum.** Veritabanı bilgilerini `.env` dosyasına yazıp siteyi açarsınız; gerisini kurulum ekranı sorar.
+- **Önce taslak, sonra yayın.** Her ayar taslakta değişir, gerçek sayfada önizlenir, yayımlanır ve geri alınabilir.
+- **Site başına ayrı kurulum.** Her sitenin veritabanı, medyası, yedeği ve anahtarları ayrıdır.
+
+## Neler yapar?
+
+| | |
+| --- | --- |
+| **Tasarım** | 43 hazır görünüm (üst menü, açılış alanı, haber kartı, alt bilgi), 3 hazır ön ayar, renk ve yazı tipi seçimi, yetersiz kontrastı yayından önce yakalayan denetim |
+| **İçerik** | Sayfa, haber, duyuru, sekiz içerik bloğu, menüler, medya kitaplığı, ileri tarihli yayın, sürüm geçmişi |
+| **Formlar** | 22 satır türü, hazır şablonlar, koşullu sorular, adımlar, dosya yükleme, puanlama, otomatik yanıt, süre ve kayıt sınırı |
+| **E-posta ve bülten** | SMTP, Resend, Amazon SES, Unosend; Mailchimp ve MailerLite |
+| **Diller** | Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Rusça, Arapça; sağdan sola yazım. Panel Türkçe veya İngilizce |
+| **Gizlilik** | Çerez tercihleri; izin verilmeden ölçüm, video ve harita servislerine istek gitmez |
+| **Ziyaretçi araçları** | Erişilebilirlik paneli, duyuru bandı, hızlı iletişim, yukarı dön düğmesi |
+| **SEO** | Üst veriler, paylaşım görseli, yapısal veri, site haritası, 301 yönlendirmeleri |
+| **Bağlantılar** | REST API, imzalı webhook, yapay zekâ araçları için MCP sunucusu |
+| **Yönetim** | Bölüm bölüm yetki, değişiklik geçmişi, eşzamanlı kayıt koruması, siteler arasında taşınan ayar paketi |
+
+Uygulama kurum sitesi ve orta ölçekli yayın için düşünüldü. Mağaza, üyelik sistemi, eklenti pazarı ve tema mağazası yoktur; bunlar planlanmıyor.
+
+## Panel
+
+**Sayfa oluşturucu.** Üst menü, açılış alanı, haber kartı ve alt bilgiyi seçin, üç genişlikte görün, tek düğmeyle temaya uygulayın.
+
+![Sayfa oluşturucu: solda seçimler, sağda canlı örnek](docs/gorseller/panel-sayfa-olusturucu.webp)
+
+| Tasarım kütüphanesi | Form oluşturucu |
+| --- | --- |
+| ![43 görünümün listesi](docs/gorseller/panel-tasarim-kutuphanesi.webp) | ![Etkinlik kaydı formunun soruları](docs/gorseller/panel-form-olusturucu.webp) |
+| **Sayfa düzenleme** | **Çerez tercihleri** |
+| ![Ana sayfanın alanları ve blokları](docs/gorseller/panel-sayfa.webp) | ![Çerez bildiriminin yerleşim ve renk ayarları](docs/gorseller/panel-cerez.webp) |
+
+**Özet.** Açılış ekranı neyin açık olduğunu ve neyin eksik kaldığını gösterir.
+
+![Panelin özet ekranı](docs/gorseller/panel-ozet.webp)
+
+## Şablonlar
+
+Aynı uygulama, aynı içerik modeli; fark yalnızca paneldeki seçimlerdir. "Dalgakıran" ve "Kuzey Atölye" kurgusal kimliklerdir.
+
+| Ferah stüdyo | Sık yayın |
+| --- | --- |
+| ![Tam ekran fotoğraf üzerinde büyük başlık](docs/gorseller/sablon-ferah-studyo.webp) | ![Gazete başlığı, renkli kategori şeridi ve manşet](docs/gorseller/sablon-sik-yayin.webp) |
+| **Sakin kurum** | **Dalgakıran** |
+| ![Tırnaklı başlık ve mavi açılış alanı](docs/gorseller/sablon-sakin-kurum.webp) | ![Büyük proje fotoğrafı ve künye](docs/gorseller/sablon-dalgakiran.webp) |
+| **Kuzey Atölye** | **Erişilebilirlik paneli** |
+| ![Ahşap dokulu açılış ve lacivert kutu](docs/gorseller/site-kuzey-atolye.webp) | ![Metin boyutu, kontrast ve hareket seçenekleri](docs/gorseller/site-erisilebilirlik.webp) |
+
+| Telefonda ana sayfa | Telefonda form | Telefonda Kuzey Atölye |
+| --- | --- | --- |
+| ![Örnek sitenin telefon görünümü](docs/gorseller/telefon-site.webp) | ![Yıldızlı puan ve öneri ölçeği olan anket](docs/gorseller/telefon-form.webp) | ![Kuzey Atölye telefon görünümü](docs/gorseller/telefon-atolye.webp) |
+
+## Kendi sitenizde kullanmak
+
+1. Depoyu kopyalayın ve aşağıdaki [yerel kurulumu](#yerel-kurulum) yapın.
+2. `resources/sites/` altında sitenize bir dizin açın: [Depoda siteyi tanımlayın](docs/dagitim.md#1-depoda-siteyi-tanımlayın).
+3. Paketi üretip hostinge yükleyin: [Dağıtım](docs/dagitim.md). SSH gerekmez.
+4. Siteyi tarayıcıda açıp kurulumu tamamlayın, sonra her şeyi panelden düzenleyin.
+
+Çerez, aydınlatma ve form izin metinleri başlangıç önerisidir; yayından önce hukuk danışmanınıza gösterin.
+
+## Belgeler
+
+| Kurmak ve işletmek | Kullanmak | Bağlamak |
+| --- | --- | --- |
+| [Kurulum ve sürüm yükleme](docs/dagitim.md) | [Tasarım kütüphanesi](docs/tasarim-kutuphanesi.md) | [API](docs/api.md) |
+| [Hostinger ve Plesk](docs/hosting.md) | [Formlar](docs/formlar.md) | [Webhook](docs/webhook.md) |
+| [Kararlar ve bilinen eksikler](docs/kararlar.md) | [E-posta servisleri](docs/eposta.md) | [MCP](docs/mcp.md) |
+| [Yol haritası](docs/yol-haritasi.md) | [Bülten](docs/bulten.md), [Diller](docs/diller.md) | |
+
+## Teknoloji
 
 | Bileşen | Sürüm |
 | --- | --- |
@@ -10,14 +93,6 @@ Bütün müşteri siteleri bu tek özel depodan çıkar. Her müşterinin kendi 
 | MySQL | 8.0 (testler MariaDB 11.8'de de geçiyor) |
 | Tailwind CSS / Vite | 4.3 / 8.4 (yalnızca derlemede) |
 | Node.js | 22 (yalnızca derlemede, sunucuda gerekmez) |
-
-Diğer belgeler:
-
-- [Yeni site kurma ve sürüm yükleme](docs/dagitim.md)
-- [Hostinger ve Plesk ayarları](docs/hosting.md)
-- [Tasarım kütüphanesi: panelde seçim, yeni bileşen](docs/tasarim-kutuphanesi.md)
-- [Kararlar, varsayımlar ve bilinen eksikler](docs/kararlar.md)
-- [Yol haritası](docs/yol-haritasi.md)
 
 ## Yerel kurulum
 
@@ -51,7 +126,7 @@ Canlı ortam dışında panelde e-posta servisi seçilmiş olsa bile kullanılma
 
 `SITE_KEY` değerini değiştirip **başka bir veritabanı** kullanın ve `npm run build` komutunu yeniden çalıştırın. Derlenen dosyalar yalnızca o siteye aittir; `site:check` uyuşmazlığı gösterir.
 
-## Panel
+## Paneli kullanmak
 
 Siteye ait her ayar panelden değiştirilir; dosya, terminal veya yeniden derleme gerekmez. Bütün bölümler aynı sırayla çalışır:
 
@@ -73,7 +148,7 @@ Siteye ait her ayar panelden değiştirilir; dosya, terminal veya yeniden derlem
 
 Üretimde de yalnızca Görünüm yetkisi olan kullanıcıya açıktır. Kurgusal "Dalgakıran" ve "Körfez Günlüğü" kimlikleri yalnızca geliştirme ortamında görünür. Yeni bileşen eklemek: [docs/tasarim-kutuphanesi.md](docs/tasarim-kutuphanesi.md#yeni-görünüm-eklemek).
 
-### Özellikler
+### Bütün özellikler
 
 Yetki sütunundaki ad, Kullanıcılar ve geçmiş > Roller ve yetkiler ekranındaki bölümdür. Her bölümde görme, düzenleme, yayımlama ve geri alma ayrı ayrı verilir. Başlangıçta yönetici bütün bölümlerde, editör yalnızca İçerik bölümünde yetkilidir.
 
@@ -180,3 +255,17 @@ deploy/installations.json     hangi kurulum hangi sürümde
 Dependabot her hafta Composer ve npm, her ay GitHub Actions için çekme isteği açar. Otomatik birleştirme ve otomatik dağıtım yoktur. CI geçtikten sonra güncellemeyi yerelde veya test kurulumunda panelden deneyin, `main` dalına alın, etiketleyin ve [önce pilot sitede](docs/dagitim.md#sürüm-yükleme) uygulayın.
 
 Twill güncellendikten sonra `composer twill-assets` çalıştırın. Paketleme betiği bunu kendisi yapar.
+
+## Katkı
+
+Hata ve önerilerinizi [Issues](https://github.com/ardacetin/letscms/issues) bölümüne yazın. Kod gönderecekseniz `main` dalından kısa ömürlü bir dal açın, [Testler](#testler) bölümündeki dört komutu çalıştırın ve çekme isteği oluşturun. Tasarım ve kod kuralları [CLAUDE.md](CLAUDE.md) içindedir: her yeni ayar panelden yönetilir, taslağı ve geri alması vardır, testiyle gelir.
+
+Güvenlik açığı bulduysanız ayrıntısını herkese açık yazmayın; konu açıp yalnızca size nasıl ulaşılacağını belirtin.
+
+## Lisans
+
+Kod [MIT](LICENSE) lisanslıdır. Kapsamadıkları:
+
+- Tasarım kütüphanesinin örnek fotoğrafları [Unsplash lisansıyla](resources/library/gorseller/KAYNAKLAR.md) kullanılır.
+- Yazı tipleri SIL Open Font License, Twill ise Apache 2.0 lisanslıdır.
+- Let's Digital adı ve logosu Let's Digital'e aittir; kendi sitenizde kendi adınızı kullanın.

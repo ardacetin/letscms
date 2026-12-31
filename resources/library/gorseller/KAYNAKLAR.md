@@ -1,7 +1,8 @@
 # Görsel kaynakları
 
-Yerel tasarım kataloğunun örnek fotoğrafları. Hepsi Unsplash lisansıyla kullanılır ve
-müşteri paketlerine girmez.
+Tasarım kütüphanesinin örnek fotoğrafları. Hepsi [Unsplash lisansıyla](https://unsplash.com/license)
+kullanılır; projenin MIT lisansı bu dosyaları kapsamaz. Kütüphane canlı panelde de çalıştığı için
+dağıtım paketine girerler, sitenin sayfalarında kullanılmazlar.
 
 | Dosya | Fotoğrafçı | Kaynak |
 | --- | --- | --- |

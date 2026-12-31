@@ -2,6 +2,7 @@
 
 ## Uygulama
 
+- Depo herkese açıktır ve kod MIT lisanslıdır. Gerçek müşteri dizini, adı veya kurulum bilgisi bu depoya konmadan önce bunun herkesçe görüleceği hesaba katılmalıdır.
 - Depo boş olduğu için uygulama doğrudan proje köküne kuruldu; iç içe `twill-starter` dizini açılmadı.
 - Sayfada "Sayfa düzeni" alanı var: ana sayfa, haber listesi ve iletişim birer kez seçilebilir. Haberlerin adresi, haber listesi sayfasının adresini izler.
 - Yayın tarihi Twill'in yayın başlangıç alanıdır. Bütün kayıtlar evrensel saatle (UTC) durur, çünkü Twill'in tarih seçicisi böyle gönderir ve okur; yönetici seçerken kendi bilgisayarının saatini görür. Paneldeki saat dilimi sitede gösterilen saati belirler.

@@ -67,7 +67,7 @@ cp -a artisan composer.json composer.lock app bootstrap config database lang pub
 cp -a resources/views resources/library resources/panel resources/sites "$package/resources/"
 cp -a resources/css/app.css "$package/resources/css/" # panel, tema varsayılanlarını buradan okur
 cp -a bin/site "$package/bin/"
-cp -a .env.example "$package/"
+cp -a .env.example LICENSE "$package/"
 rm -f "$package"/bootstrap/cache/*.php "$package/public/hot"
 SITE="$site" TAG="$tag" COMMIT="$commit" DATE="$(git -C "$root" log -1 --format=%cI "$commit")" php -r '
     file_put_contents($argv[1], json_encode(["site" => getenv("SITE"), "version" => getenv("TAG"),
