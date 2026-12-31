@@ -44,5 +44,7 @@
 @media (width < 48rem) {
   .dock > .dock-item[data-mobile='simge'] .dock-button:has(.tool-icon) .dock-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+/* Çağrı düğmesine denk gelince: ad ekran okuyucuda kalır, yazı gizlenir. */
+.dock-slim > .dock-item .dock-button:has(.tool-icon) .dock-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media print { .docks { display: none; } }
 @media (width < 17em) { .dock-button { overflow-wrap: normal; font-size: min(1rem, 7vw); } }

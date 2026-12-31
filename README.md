@@ -79,7 +79,7 @@ Siteye ait her ayar panelden değiştirilir; dosya, terminal veya yeniden derlem
 
 Yetki sütunundaki ad, Kullanıcılar ve geçmiş > Roller ve yetkiler ekranındaki bölümdür. Her bölümde görme, düzenleme, yayımlama ve geri alma ayrı ayrı verilir. Başlangıçta yönetici bütün bölümlerde, editör yalnızca İçerik bölümünde yetkilidir.
 
-Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium ile gerçek panel ve site denemesi demektir.
+Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium ile gerçek panel ve site denemesi demektir. Tarayıcı denemeleri paketten kurulan temiz bir sitede, canlı kipinde yapıldı.
 
 | Özellik | Panel yolu | Yetki | Varsayılan | Sonuç |
 | --- | --- | --- | --- | --- |

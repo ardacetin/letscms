@@ -44,26 +44,28 @@ function arrange() {
     avoid();
 }
 
-/* Düğmeler odaktaki öğeyi ve formların gönderme düğmesini örtmez. */
+const meets = (own, element) => {
+    const box = element.getBoundingClientRect();
+    return box.width > 0 && box.width < innerWidth * 0.98 && box.left < own.right && box.right > own.left && box.top < own.bottom && box.bottom > own.top;
+};
+
+/* Düğmeler odaktaki öğeyi ve formların gönderme düğmesini örtmez. Çağrı düğmesine denk gelirse yalnızca simgeye küçülür. */
 function avoid() {
     const focused = document.activeElement;
     const watched = [...document.querySelectorAll('main form [type="submit"], [data-dock-avoid]')];
+    const links = [...document.querySelectorAll('main a.button')];
 
     if (focused && focused !== document.body && !root.contains(focused) && !focused.closest('dialog')) {
         watched.push(focused);
     }
 
     [...docks, menu].forEach((dock) => {
-        if (dock.contains(focused)) {
-            dock.classList.remove('dock-yield');
-            return;
-        }
-
+        dock.classList.remove('dock-slim');
         const own = dock.getBoundingClientRect();
-        dock.classList.toggle('dock-yield', own.width > 0 && watched.some((element) => {
-            const box = element.getBoundingClientRect();
-            return box.width > 0 && box.width < innerWidth * 0.98 && box.left < own.right && box.right > own.left && box.top < own.bottom && box.bottom > own.top;
-        }));
+        const inside = dock.contains(focused);
+
+        dock.classList.toggle('dock-slim', !inside && own.width > 0 && links.some((element) => meets(own, element)));
+        dock.classList.toggle('dock-yield', !inside && own.width > 0 && watched.some((element) => meets(dock.getBoundingClientRect(), element)));
     });
 }
 
@@ -121,3 +123,6 @@ addEventListener('resize', later);
 document.addEventListener('focusin', later);
 arrange();
 update();
+
+// Çerez bandı açılınca veya kapanınca düğmelerin yeri değişir (--consent-height).
+new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
