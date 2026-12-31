@@ -30,6 +30,7 @@ class DesignLibraryTest extends TestCase
 
     private const SERVICES = [
         'search_action' => 'https://arama.example.com',
+        'newsletter_provider' => 'adres',
         'newsletter_action' => 'https://bulten.example.com',
         'donation_url' => 'https://bagis.example.com',
     ];

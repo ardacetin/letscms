@@ -50,6 +50,11 @@ return [
         'title' => 'Newsletter',
         'email' => 'Ihre E-Mail-Adresse',
         'submit' => 'Newsletter abonnieren',
+        'success' => 'Ihre Anmeldung ist eingegangen. Falls Sie eine Bestätigungs-E-Mail erhalten, schließen Sie die Anmeldung über den Link darin ab.',
+        'error' => 'Die Anmeldung war nicht möglich. Bitte versuchen Sie es in Kürze erneut.',
+        'invalid' => 'Geben Sie eine gültige E-Mail-Adresse ein.',
+        'note' => 'Wir verwenden Ihre E-Mail-Adresse nur für den Versand des Newsletters. Über den Link in jeder Nachricht können Sie sich abmelden.',
+        'trap' => 'Dieses Feld leer lassen',
     ],
     'donation' => [
         'title' => 'Unterstützen Sie uns mit einer Spende',

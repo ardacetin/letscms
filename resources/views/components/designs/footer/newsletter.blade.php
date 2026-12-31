@@ -7,10 +7,7 @@
                     <p class="mt-5 max-w-[46ch] text-lead">{{ $site->text('newsletter_text') }}</p>
                 @endif
             </div>
-            <form action="{{ $site->newsletter['action'] }}" method="post">
-                <x-ui.field id="bulten-eposta" :label="__('site.newsletter.email')" type="email" :name="$site->newsletter['field']" autocomplete="email" required class="border-transparent! py-4! text-lead" />
-                <x-ui.button class="mt-4 w-full justify-center text-lg">{{ __('site.newsletter.submit') }}</x-ui.button>
-            </form>
+            <x-ui.newsletter id="bulten-alt" :newsletter="$site->newsletter" field="border-transparent! py-4! text-lead" button="mt-4 w-full justify-center text-lg" />
         </section>
     @endif
     <div class="{{ $site->newsletter ? 'border-t border-current/30' : '' }}">

@@ -87,7 +87,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Diller, varsayılan dil, saat dilimi: 7 hazır dil, sağdan sola yazım ([docs/diller.md](docs/diller.md)) | Genel ayarlar | Genel ayarlar | Kurulumun dilleri, Türkçe, Europe/Istanbul | O, T geçti |
 | Panelin dili: Türkçe veya İngilizce; kurulum ekranı ve API iletileri de ([docs/diller.md](docs/diller.md)) | Genel ayarlar; kişisel seçim kullanıcı profilinde | Genel ayarlar; profilde kullanıcının kendisi | Kurulum ekranında seçilen dil | O, T geçti |
 | Bakım modu ve erişim mesajı | Genel ayarlar | Genel ayarlar | Kapalı | O geçti |
-| Haber kategorileri, sayfa başına kayıt, editöre açık bloklar | İçerik ve menüler > İçerik seçenekleri | Genel ayarlar | Kategori yok, 9, altı blok açık | O geçti |
+| Haber kategorileri, sayfa başına kayıt, editöre açık bloklar | İçerik ve menüler > İçerik seçenekleri | Genel ayarlar | Kategori yok, 9, yedi blok açık | O geçti |
 | Tasarım kütüphanesi, ön ayarlar, ayar grupları | Görünüm > Tasarım kütüphanesi | Görünüm | 43 görünüm, 3 hazır ön ayar | O, T geçti |
 | Üst menü, alt bilgi, mobil menü | Görünüm > Tema ayarları | Görünüm | Sitenin `site.json` seçimi | O, T geçti |
 | Renk, yazı tipi, boyut, boşluk, köşe, genişlik | Görünüm > Tema ayarları | Görünüm | Sitenin `theme.css` değerleri | O, T geçti |
@@ -103,7 +103,8 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Ziyaretçi tercih kayıtları | Gizlilik ve çerezler > Tercih kayıtları | Gizlilik ve çerezler | 730 gün saklanır; kaydın kendisi değiştirilemez | O geçti |
 | Analytics 4, Tag Manager, Meta Pixel | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | YouTube, Google Maps | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; gerçek servisle denenmedi |
-| Dış arama, bülten ve bağış adresi | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Boş; denetim sitede görünmez | O geçti |
+| Bülten: Mailchimp, MailerLite veya dış kayıt adresi; alt bilgide ve sayfa bloğunda ([docs/bulten.md](docs/bulten.md)) | Entegrasyonlar > Bağlı servisler > Bülten | Entegrasyonlar | Kapalı; alan sitede görünmez | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
+| Dış arama ve bağış adresi | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Boş; denetim sitede görünmez | O geçti |
 | API açma ve istek sınırı ([docs/api.md](docs/api.md)) | Entegrasyonlar > API ve MCP erişimi | Yalnızca yönetici | Kapalı; anahtar başına dakikada 60 istek | O geçti |
 | MCP: yapay zekâ araçları ([docs/mcp.md](docs/mcp.md)) | Entegrasyonlar > API ve MCP erişimi | Yalnızca yönetici | Kapalı | O geçti; resmî istemci kitaplığıyla iki protokol kuşağı denendi |
 | API anahtarları: açma, izin, süre, iptal | Entegrasyonlar > API anahtarları | Yalnızca yönetici | Boş; süre 90 gün önerilir | O, T geçti |

@@ -2,7 +2,7 @@
     <h2 id="sina">{{ __('Bağlantıları sına') }}</h2>
     <p>{{ __('Deneme bu sunucudan yapılır, ziyaretçi verisi göndermez. Kayıtlı taslaktaki kimlik kullanılır.') }}</p>
     <div class="pnl-actions">
-        @foreach (App\Settings\ConsentServices::LABELS as $service => $label)
+        @foreach (App\Settings\ConsentServices::LABELS + App\Newsletter\Newsletter::NAMES as $service => $label)
             <form method="post" action="{{ route('twill.baglanti-sina.test', $service) }}">@csrf<button class="pnl-button">{{ $label }}</button></form>
         @endforeach
     </div>

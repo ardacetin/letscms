@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Twill;
 
 use App\Mail\Services\MailServiceException;
+use App\Newsletter\Newsletter;
+use App\Newsletter\NewsletterException;
 use App\Settings\ConsentServices;
 use App\Settings\MailTransport;
 use App\Settings\Settings;
@@ -21,9 +23,14 @@ class ConnectionTestController
 
     public function __invoke(string $service): RedirectResponse
     {
+        $content = $this->settings->draft('entegrasyonlar') ?? $this->settings->live('entegrasyonlar');
+
+        if (isset(Newsletter::SERVICES[$service])) {
+            return $this->newsletter($service, $content);
+        }
+
         abort_unless(isset(ConsentServices::LABELS[$service]), 404);
 
-        $content = $this->settings->draft('entegrasyonlar') ?? $this->settings->live('entegrasyonlar');
         $id = (string) ($content[$service.'_id'] ?? '');
         $label = ConsentServices::LABELS[$service];
         $back = redirect()->route('twill.ayar.yayin', 'entegrasyonlar');
@@ -52,6 +59,29 @@ class ConnectionTestController
         return $response->successful()
             ? $back->with('durum', __(':label yanıt verdi. Verinin doğru hesaba düştüğünü sağlayıcının kendi panelinden doğrulayın.', ['label' => $label]))
             : $back->withErrors(['sina' => __(':label bu kimliği kabul etmedi (yanıt kodu :status). Kimliği denetleyin.', ['label' => $label, 'status' => $response->status()])]);
+    }
+
+    /** Kayıtlı anahtarla listeleri okur; kimseyi kaydetmez. */
+    private function newsletter(string $service, array $content): RedirectResponse
+    {
+        $back = redirect()->route('twill.ayar.yayin', 'entegrasyonlar');
+        $label = Newsletter::NAMES[$service];
+
+        if ($content[$service.'_key'] === null) {
+            return $back->withErrors(['sina' => __(':service için API anahtarını yazıp taslağı kaydedin.', ['service' => $label])]);
+        }
+
+        try {
+            $lists = Newsletter::service($service, $content)->lists();
+        } catch (NewsletterException $exception) {
+            return $back->withErrors(['sina' => $exception->status === null
+                ? __(':service adresine ulaşılamadı. Sunucunun dış bağlantı izinlerini denetleyin.', ['service' => $label])
+                : __(':service anahtarı kabul etmedi (yanıt kodu :status). Anahtarı denetleyin.', ['service' => $label, 'status' => $exception->status])]);
+        }
+
+        return $back->with('durum', $lists === []
+            ? __(':service bağlantısı çalışıyor ama hesapta liste yok.', ['service' => $label])
+            : __(':service bağlantısı çalışıyor. Listeler ve kimlikleri: :lists', ['service' => $label, 'lists' => collect($lists)->map(fn (string $name, string|int $id) => "$name ($id)")->implode(', ')]));
     }
 
     public function mail(Request $request, MailTransport $transport): RedirectResponse

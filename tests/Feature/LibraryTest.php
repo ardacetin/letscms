@@ -196,7 +196,7 @@ class LibraryTest extends TestCase
         $look = Look::find($key);
 
         $this->post(self::PATH.'/uygula', ['kimlik' => $key] + $chosen)->assertRedirect();
-        $this->draftSettings('entegrasyonlar', ['search_action' => 'https://arama.example.com', 'newsletter_action' => 'https://bulten.example.com/kayit', 'donation_url' => 'https://bagis.example.com']);
+        $this->draftSettings('entegrasyonlar', ['search_action' => 'https://arama.example.com', 'newsletter_provider' => 'adres', 'newsletter_action' => 'https://bulten.example.com/kayit', 'donation_url' => 'https://bagis.example.com']);
         $this->draftSettings('icerik', ['categories' => array_map(fn (string $slug, string $name) => ['slug' => $slug, 'name' => ['tr' => $name]], ['kent', 'deniz', 'kultur', 'ekonomi', 'spor', 'gorus'], ['Kent', 'Deniz', 'Kültür', 'Ekonomi', 'Spor', 'Görüş'])]);
         $this->draftSettings('gizlilik', ['enabled' => false]);
         app(Publisher::class)->publish(['gorunum', 'entegrasyonlar', 'icerik', 'gizlilik']);

@@ -57,7 +57,7 @@ class PanelTest extends TestCase
         $this->get('/deneme')->assertSee('İkinci blok')->assertDontSee('Birinci blok')->assertDontSee('Üçüncü blok');
     }
 
-    public function test_only_the_six_site_blocks_are_available(): void
+    public function test_only_the_site_blocks_are_available(): void
     {
         $page = $this->page('Deneme', 'deneme');
         $html = $this->actingAs($this->editor(), 'twill_users')->get("/admin/pages/$page->id/edit")->assertOk()->getContent();
@@ -65,7 +65,7 @@ class PanelTest extends TestCase
         preg_match_all('/a17-block-app-([a-z]+)/', $html, $matches);
 
         $this->assertEqualsCanonicalizing(
-            ['calltoaction', 'hero', 'latestnews', 'richtext', 'servicecards', 'textimage'],
+            ['calltoaction', 'hero', 'latestnews', 'newsletter', 'richtext', 'servicecards', 'textimage'],
             array_values(array_unique($matches[1])),
         );
     }

@@ -50,6 +50,11 @@ return [
         'title' => 'Lettre d’information',
         'email' => 'Votre adresse e-mail',
         'submit' => 'S’abonner',
+        'success' => 'Votre inscription est enregistrée. Si vous recevez un e-mail de confirmation, suivez le lien qu’il contient pour terminer.',
+        'error' => 'L’inscription n’a pas abouti. Réessayez dans quelques instants.',
+        'invalid' => 'Saisissez une adresse e-mail valide.',
+        'note' => 'Votre adresse e-mail sert uniquement à l’envoi de la lettre d’information. Vous pouvez vous désinscrire grâce au lien présent dans chaque message.',
+        'trap' => 'Laissez ce champ vide',
     ],
     'donation' => [
         'title' => 'Soutenez-nous par un don',

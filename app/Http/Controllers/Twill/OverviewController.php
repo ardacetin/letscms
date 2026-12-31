@@ -46,6 +46,7 @@ class OverviewController
             'Gizlilik ve servisler' => $sees(PanelArea::Privacy) || $sees(PanelArea::Integrations) ? array_values(array_filter([
                 $sees(PanelArea::Privacy) ? [__('Çerez bildirimi'), $on($settings->live('gizlilik')['enabled']), $edit('gizlilik')] : null,
                 $sees(PanelArea::Integrations) ? [__('İzin isteyen servisler'), $active === [] ? __('Açık servis yok') : implode(', ', array_column($active, 'label')), $edit('entegrasyonlar')] : null,
+                $sees(PanelArea::Integrations) ? [__('Bülten servisi'), $sections->find('entegrasyonlar')->fields()['newsletter_provider']->describe($settings->live('entegrasyonlar')['newsletter_provider']), $edit('entegrasyonlar')] : null,
             ])) : null,
             'Site' => array_values(array_filter([
                 $sees(PanelArea::General) ? [__('Durum'), $settings->live('genel')['maintenance'] ? __('Bakım modunda') : __('Yayında'), $edit('genel')] : null,
