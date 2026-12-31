@@ -208,6 +208,67 @@
         }
     }
 
+    /* Geniş tablo sayfayı taşırmaz, kendi içinde kayar. */
+    .table-scroll {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            @apply border-b border-line;
+            min-width: 7rem;
+            padding-block: 0.875rem;
+            padding-inline: 0 1.25rem;
+            text-align: start;
+            vertical-align: top;
+        }
+
+        thead th {
+            @apply border-b-2 border-ink;
+            vertical-align: bottom;
+        }
+
+        th {
+            font-weight: 700;
+        }
+
+        tr > :last-child {
+            padding-inline-end: 0;
+        }
+
+        .number {
+            text-align: end;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+    }
+
+    .accordion {
+        > summary {
+            list-style: none;
+            cursor: pointer;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            &:hover > :first-child {
+                text-decoration: underline;
+                text-decoration-thickness: from-font;
+                text-underline-offset: 0.2em;
+            }
+        }
+
+        &[open] > summary .icon-chevron {
+            rotate: 180deg;
+        }
+    }
+
     .field {
         @apply block w-full rounded-control border border-muted bg-white px-4 py-3 text-ink;
 

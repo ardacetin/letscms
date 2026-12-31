@@ -82,6 +82,7 @@ return [
         'previous' => 'Vorherige Folie',
         'next' => 'Nächste Folie',
     ],
+    'table' => 'Tabelle',
     'gallery' => [
         'label' => 'Fotogalerie',
         'photo' => 'Foto :number vergrößern',

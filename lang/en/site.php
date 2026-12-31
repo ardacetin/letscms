@@ -82,6 +82,7 @@ return [
         'previous' => 'Previous slide',
         'next' => 'Next slide',
     ],
+    'table' => 'Table',
     'gallery' => [
         'label' => 'Photo gallery',
         'photo' => 'Enlarge photo :number',

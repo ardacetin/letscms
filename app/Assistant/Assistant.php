@@ -93,18 +93,18 @@ class Assistant
         $results = [];
 
         foreach ($items as $item) {
-            $results[$item['id']] = $this->clean($texts[$item['id']] ?? null, $item['html']);
+            $results[$item['id']] = $this->clean($texts[$item['id']] ?? null, $item['html'], str_contains($item['text'], '<table'));
         }
 
         return in_array('', $results, true) ? throw new AssistantException(AssistantException::UNREADABLE, $service->name()) : $results;
     }
 
     /** Yanıt, düzenleyicinin kabul ettiği etiketlerin dışına çıkamaz. */
-    private function clean(mixed $text, bool $html): string
+    private function clean(mixed $text, bool $html, bool $tables): string
     {
         $text = is_string($text) ? trim($text) : '';
 
-        return $html ? (string) RichText::render($text) : trim(preg_replace('/<\/?[a-z][^>]*>/i', '', $text));
+        return $html ? (string) RichText::render($text, $tables) : trim(preg_replace('/<\/?[a-z][^>]*>/i', '', $text));
     }
 
     private function rules(string $locale, string $voice): string
@@ -119,7 +119,7 @@ class Assistant
             'Verilmeyen olgu, sayı, tarih, ad, alıntı, ödül veya vaat uydurma. Bilgi eksikse o konuyu hiç yazma; köşeli ayraçla boşluk bırakma.',
             'Açık, doğal ve somut yaz. Abartılı reklam dili, kalıp giriş ve kapanış cümleleri kullanma.',
             'Her öğe için aynı "id" ile bir sonuç döndür; hiçbir öğeyi atlama. "text" yalnızca alana yazılacak metindir: açıklama, tırnak veya alan adı ekleme.',
-            '"bicim" değeri "html" ise yalnızca p, h2, h3, ul, ol, li, strong, em, br ve a etiketlerini kullan, var olan bağlantıları koru. "duz" ise etiket ve Markdown kullanma.',
+            '"bicim" değeri "html" ise yalnızca p, h2, h3, ul, ol, li, strong, em, br ve a etiketlerini kullan, var olan bağlantıları koru; metinde tablo varsa table, tbody, tr, th ve td yapısını, satır ve sütun sayısını aynen koru. "duz" ise etiket ve Markdown kullanma.',
             '"en_cok" varsa metin boşluklar dahil o kadar karakteri aşamaz.',
             $voice === '' ? null : "Kurumun yazım dili:\n$voice",
         ]));

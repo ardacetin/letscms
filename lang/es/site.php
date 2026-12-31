@@ -82,6 +82,7 @@ return [
         'previous' => 'Diapositiva anterior',
         'next' => 'Diapositiva siguiente',
     ],
+    'table' => 'Tabla',
     'gallery' => [
         'label' => 'Galería de fotos',
         'photo' => 'Ampliar la foto :number',

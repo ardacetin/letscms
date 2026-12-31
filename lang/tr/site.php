@@ -82,6 +82,7 @@ return [
         'previous' => 'Önceki slayt',
         'next' => 'Sonraki slayt',
     ],
+    'table' => 'Tablo',
     'gallery' => [
         'label' => 'Fotoğraf galerisi',
         'photo' => ':number. fotoğrafı büyüt',

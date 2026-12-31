@@ -65,7 +65,7 @@ class PanelTest extends TestCase
         preg_match_all('/a17-block-app-([a-z]+)/', $html, $matches);
 
         $this->assertEqualsCanonicalizing(
-            ['calltoaction', 'documents', 'form', 'gallery', 'hero', 'latestnews', 'newsletter', 'richtext', 'servicecards', 'textimage'],
+            ['accordion', 'calltoaction', 'columns', 'documents', 'form', 'gallery', 'hero', 'latestnews', 'newsletter', 'quote', 'richtext', 'servicecards', 'table', 'textimage'],
             array_values(array_unique($matches[1])),
         );
     }
