@@ -65,6 +65,8 @@ return [
     |
     */
 
+    // Kayıtların saati. Sitede gösterilen saat dilimi panelden seçilir. SITE_TIMEZONE yalnızca
+    // bu değerle kurulmuş eski kurulumların kayıtları kaymasın diye okunur; yeni kurulumda yazmayın.
     'timezone' => env('SITE_TIMEZONE', 'Europe/Istanbul'),
 
     /*

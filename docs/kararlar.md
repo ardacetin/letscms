@@ -4,22 +4,45 @@
 
 - Depo boş olduğu için uygulama doğrudan proje köküne kuruldu; iç içe `twill-starter` dizini açılmadı.
 - Sayfada "Sayfa düzeni" alanı var: ana sayfa, haber listesi ve iletişim birer kez seçilebilir. Haberlerin adresi, haber listesi sayfasının adresini izler.
-- Yayın tarihi Twill'in yayın başlangıç alanıdır. Tarihler `SITE_TIMEZONE` ile saklanır ve gösterilir, çünkü Twill paneli saat dilimi çevirmez. Kurulumdan sonra bu değeri değiştirmeyin.
+- Yayın tarihi Twill'in yayın başlangıç alanıdır. Kayıtlar Europe/Istanbul saatiyle durur, çünkü Twill paneli saat dilimi çevirmez. Paneldeki saat dilimi yalnızca sitede gösterilen saati değiştirir.
 - `/en` yalnızca ana sayfanın yayında İngilizce çevirisi varsa açılır.
 - Yönlendirme, o adreste yayında içerik yoksa uygulanır. Eski URL adları ve sondaki eğik çizgi de tek 301 ile çözülür.
-- Alpine.js eklenmedi. Menüler `<details>`, slaytlar yatay kaydırma ile JavaScript olmadan da çalışır. `resources/js/site.js` yalnızca Esc, dışarı tıklama ve slayt düğmelerini ekler.
+- Alpine.js eklenmedi. Menüler `<details>`, slaytlar yatay kaydırma ile JavaScript olmadan da çalışır. Araçların betiği yalnızca araç açıkken yüklenir.
 - Form mesajı veritabanına veya günlüğe yazılmaz. SMTP hatasında ziyaretçiye hata gösterilir; mesaj saklanmadığı için yeniden gönderilmesi gerekir.
 - SVG yükleme kapalıdır (içinde betik taşıyabilir). Logo için PNG veya WebP kullanın. Twill'in dosya kitaplığı da kapalıdır.
 - `kuzey-atolye` kurmaca bir ikinci sitedir; yalıtımı denemek için vardır.
 
 ## Tasarım kütüphanesi
 
-- Üst menü ve alt bilgi geliştirici ayarıdır, editör göremez. Seçimler ayrı bir "tema" anahtarına değil, var olan `site.json` dosyasına yazılır.
+- Üst menü ve alt bilgi Görünüm yetkisi ister, editör göremez. `site.json` yalnızca ilk kurulumun varsayılanıdır; geçerli seçim veritabanındadır.
 - `design` alanı boş olan eski bloklar sitenin varsayılan görünümünü kullanır. Yeni kolonlar boş bırakılabilir; eski sürüm aynı veritabanıyla çalışır.
 - Görünüm değişince gizlenen alanlar kayıtta kalır, sitede gösterilmez.
-- Uygulamada arama, bülten ve bağış sistemi yoktur. `services` içinde dış adres verilmedikçe bu denetimler görünmez.
+- Uygulamada arama, bülten ve bağış sistemi yoktur. Entegrasyonlar bölümünde dış adres verilmedikçe bu denetimler görünmez.
 - Kırpma penceresindeki "Default" sekmesi Twill'den gelir ve çevrilemez. Eski görsellerde 16:9 kırpım yoksa 5:4 olan kullanılır.
-- Katalog fotoğraflarının kaynakları `tasarim-kutuphanesi/gorseller/KAYNAKLAR.md` içindedir. Müşteri paketine girmezler.
+- Kütüphane fotoğraflarının kaynakları `resources/library/gorseller/KAYNAKLAR.md` içindedir. Kütüphane canlı panelde de çalıştığı için pakete girerler, ama yalnızca Görünüm yetkisiyle açılırlar.
+
+## Panel ayarları
+
+- Ayarlar bölüm bölüm saklanır; her bölümün bir taslağı ve numaralı sürümleri vardır. Eski `menus` ve `site_settings` tabloları silinmedi: kod geri alınırsa eski sürüm onları kullanır. Yeni sürümde panelden yapılan değişiklik eski sürümde görünmez.
+- Tema renkleri ve ölçüleri yayında sayfaya CSS değişkeni olarak yazılır. Editör ve yönetici serbest CSS, JavaScript veya takip kodu giremez.
+- SMTP parolası `APP_KEY` ile şifrelenir. `APP_KEY` kaybolursa parola yeniden girilir.
+- Panelde kurulu diller, `lang/<kod>/site.php` dosyası olan dillerdir (bugün Türkçe ve İngilizce). Üçüncü bir dil çeviri dosyası ister.
+- Editöre açık blokların varsayılanı altı bloğun hepsidir.
+- Formun IP başına istek sınırı sunucuda kalır (`CONTACT_RATE_LIMIT`), çünkü güvenlik sınırıdır.
+
+## Araçlar ve çerezler
+
+- Zorunlu olmayan her kategori işaretsiz başlar. Üç düğme aynı boyut ve renktedir; bu eşitlik panelden bozulamaz.
+- Tercih, siteye özgü bir çerezde durur. Sunucu kaydında rastgele kimlik, kategoriler, zaman, süre ve politika sürümü vardır; IP ve tarayıcı bilgisi yoktur. Süresi dolan kayıtlar Tercih kayıtları ekranındaki düğmeyle silinir; cron yoktur.
+- Tercih sunucuya kaydedilemezse izin verilmemiş sayılır.
+- Tag Manager, kapsayıcı için işaretlenen kategorilerin tamamına izin verilmeden yüklenmez. Kapsayıcının içinde hangi etiketlerin olduğu dışarıdan doğrulanamaz.
+- Tarayıcı, başka alan adına ait çerezleri silemez. Tercih penceresi bunu açıkça yazar.
+- %200 metinde büyük başlıklar ekran genişliğinin yüzde 7'siyle sınırlanır. Aksi hâlde uzun Türkçe sözcükler dar ekrana sığmaz. Tarayıcının kendi yakınlaştırması bundan etkilenmez.
+- Erişilebilirlik paneli tek başına uygunluk sağlamaz.
+
+## Twill panelinin erişilebilirliği
+
+Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekranlarında kalanlar: adsız mobil menü düğmesi, adsız kaydırma bölgeleri, düşük kontrastlı alt bilgi ve yakınlaştırmayı kapatan görünüm etiketi. `vendor/` değiştirilmediği için duruyorlar.
 
 ## Dağıtım
 

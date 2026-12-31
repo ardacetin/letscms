@@ -21,9 +21,9 @@ Bu maddeler geliştirilmedi.
 - Geri alma: her çalıştırma numaralanır ve yalnızca onun oluşturduğu kayıtlar silinebilir.
 - Elementor ve kısa kod içeren sayfalar otomatik aktarılmaz, elle inceleme listesine ayrılır.
 
-## 2. Müşteri ihtiyacına göre
+## 2. Müşteri ihtiyacına göre yeni araç ve servis
 
-Gelişmiş form yönetimi, çerez tercihleri, GTM ve Analytics. İzleme kodları çerez tercihi olmadan eklenmez.
+İlk sürümde erişilebilirlik paneli, duyuru bandı, hızlı iletişim, yukarı dön, çerez tercihleri, form yönetimi ve beş servis bağlantısı vardır. Yenisi eklenirken aynı iş kapsamına şunlar da girer: panelden yönetim, yetki, önizleme, çerez kategorisi, geri alma ve testleri. Bunlar yoksa araç tamamlanmış sayılmaz. Bağlantı `app/Settings/Sections/` altındaki bir bölümle kurulur; ayrı bir eklenti sistemi yoktur.
 
 ## 3. Haber sitelerinden önce
 

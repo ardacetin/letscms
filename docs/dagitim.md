@@ -60,7 +60,7 @@ Kısa ömürlü bir dalda:
 3. `deploy/installations.json` içine kurulumu ekleyin.
 4. `SITE_KEY=yeni-site npm run build` ile deneyin, `main` dalına alın, etiketleyin ve paketi üretin.
 
-Kurum adı, logo ve iletişim bilgileri depoya yazılmaz; panelden girilir.
+`site.json` ve `theme.css` yalnızca başlangıç değerleridir. Tasarım, renk, kurum adı, logo, iletişim ve diğer bütün ayarlar kurulumdan sonra panelden değiştirilir; bunlar için depoya dönülmez.
 
 ### 2. Sunucuyu hazırlayın
 
@@ -72,7 +72,7 @@ tar -xzOf yeni-site-v1.0.0.tar.gz yeni-site-v1.0.0/bin/site > site && chmod +x s
 ./site init ~/kurulum yeni-site-v1.0.0.tar.gz
 ```
 
-`init`, `~/kurulum/shared/.env` dosyasını oluşturur ve bu kuruluma özgü `APP_KEY` üretir. Dosyayı açıp `APP_NAME`, `APP_URL`, `DB_*`, `CONTACT_RECIPIENT` ve `MAIL_*` değerlerini doldurun. `APP_KEY` değerini bir parola yöneticisinde de saklayın.
+`init`, `~/kurulum/shared/.env` dosyasını oluşturur ve bu kuruluma özgü `APP_KEY` üretir. Dosyayı açıp `APP_NAME`, `APP_URL`, `DB_*`, `CONTACT_RECIPIENT` ve `MAIL_*` değerlerini doldurun. `APP_NAME` ile `CONTACT_RECIPIENT` yalnızca ilk kurulumda okunur. Panelde SMTP hesabı tanımlanırsa `MAIL_*` yerine o kullanılır. `APP_KEY` değerini bir parola yöneticisinde de saklayın.
 
 ### 3. İlk sürümü yükleyin
 
@@ -83,7 +83,18 @@ cd ~/kurulum/current && $PHP artisan site:admin
 
 Alan adının kökünü `~/kurulum/current/public` yapın, [doğrulama](#doğrulama) adımlarını uygulayın ve `deploy/installations.json` içine sürümü yazın.
 
-Boş site açıldığında ana sayfa 404 verir. Panelde "Sayfa düzeni" alanı "Ana sayfa" olan bir sayfa yayımlayın.
+### 4. Siteyi panelden hazırlayın
+
+Boş site açıldığında ana sayfa 404 verir. Panelin açılış sayfası eksikleri gösterir. Sıra:
+
+1. Genel ayarlar: ad, temel adres, logo, simge, iletişim.
+2. Görünüm: tasarım, renk, yazı tipi.
+3. İçerik ve menüler: "Sayfa düzeni" alanı "Ana sayfa" olan bir sayfa yayımlayın, menüleri doldurun.
+4. Formlar ve e-posta: alıcıyı ve göndericiyi girin, deneme iletisi gönderin.
+5. Gizlilik ve çerezler: politikayı, kategorileri ve envanteri **bu müşteri için** gözden geçirin. İzin isteyen servisler gözden geçirme işaretlenmeden yayımlanamaz. Uygulama hukuki uygunluk garantisi vermez.
+6. Kullanıcılar: editörleri ekleyin.
+
+Benzer bir siteden tema ve araç ayarı taşımak için Ayar paketi kullanılabilir; ad, iletişim, servis kimliği, parola ve ziyaretçi kaydı pakete girmez.
 
 ## Sürüm yükleme
 
@@ -99,7 +110,8 @@ Betik sırayla şunları yapar:
 1. Özet dosyasını ve paketin `SITE_KEY` ile eşleştiğini doğrular. Eşleşmezse hiçbir şey değişmez.
 2. Siteyi bakım moduna alır, veritabanını ve medyayı yedekler. Yedek alınamazsa durur.
 3. Migration'ları yalnızca bu kurulumun veritabanında çalıştırır.
-4. Ayar önbelleğini hazırlar, `site:check` çalıştırır, `current` bağlantısını değiştirir ve siteyi açar.
+4. Yeni gelen ayar bölümlerini varsayılanlarıyla ekler; var olan panel ayarına dokunmaz.
+5. Ayar önbelleğini hazırlar, `site:check` çalıştırır, `current` bağlantısını değiştirir ve siteyi açar.
 
 Bir adım başarısız olursa eski sürüm açık kalır. O ana kadar çalışan migration'lar geri alınmaz.
 
@@ -116,6 +128,7 @@ Yükleme sonrası `deploy/installations.json` içindeki `surum` değerini günce
 - `./site status ~/kurulum` beklenen sürümü gösteriyor.
 - Ana sayfa, bir haber, `/sitemap.xml` ve `/admin` açılıyor.
 - `/.env`, `/release.json` ve `/storage/` 200 dönmüyor.
+- Panelde görünüm ve menüler yükleme öncesiyle aynı.
 - İletişim formundan gönderilen deneme mesajı alıcıya ulaşıyor.
 - `shared/storage/logs/` içinde yeni hata yok.
 
@@ -127,6 +140,8 @@ Yükleme sonrası `deploy/installations.json` içindeki `surum` değerini günce
 ./site rollback ~/kurulum          # bir önceki sürüm
 ./site rollback ~/kurulum v1.0.0   # belirli bir sürüm
 ```
+
+Bu komut yalnızca uygulama sürümünü geri alır. Yanlış yayımlanan bir ayar için kullanmayın; panelde o bölümün Sürümler listesinden dönün.
 
 Veritabanı ve medya değişmez, yani yükleme sonrasında girilen içerik kaybolmaz. Bunun çalışması için migration'lar **geriye uyumlu** yazılır: yeni sütun boş bırakılabilir olur; sütun silme veya yeniden adlandırma, onu kullanan son sürüm bütün sitelerden kalktıktan sonra ayrı bir sürümde yapılır.
 

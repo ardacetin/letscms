@@ -31,9 +31,11 @@
         </section>
     @endforeach
 
-    <section class="pnl-section" aria-labelledby="son">
-        <h2 id="son">Son ayar işlemleri</h2>
-        @include('panel.log')
-    </section>
+    @if ($log->isNotEmpty())
+        <section class="pnl-section" aria-labelledby="son">
+            <h2 id="son">Son ayar işlemleri</h2>
+            @include('panel.log')
+        </section>
+    @endif
     <p class="pnl-section pnl-muted">Uygulama sürümü: {{ $release }}</p>
 @endsection

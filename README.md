@@ -15,7 +15,7 @@ Diğer belgeler:
 
 - [Yeni site kurma ve sürüm yükleme](docs/dagitim.md)
 - [Hostinger ve Plesk ayarları](docs/hosting.md)
-- [Tasarım kütüphanesi: seçim, tema ayarları, yeni bileşen](docs/tasarim-kutuphanesi.md)
+- [Tasarım kütüphanesi: panelde seçim, yeni bileşen](docs/tasarim-kutuphanesi.md)
 - [Kararlar, varsayımlar ve bilinen eksikler](docs/kararlar.md)
 - [Yol haritası](docs/yol-haritasi.md)
 
@@ -30,11 +30,11 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Boş bir veritabanı ve kullanıcı açın, sonra `.env` içinde şunları doldurun: `SITE_KEY` (`letsdigital` veya `kuzey-atolye`), `APP_NAME`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `CONTACT_RECIPIENT`.
+Boş bir veritabanı ve kullanıcı açın, sonra `.env` içinde şunları doldurun: `SITE_KEY` (`letsdigital` veya `kuzey-atolye`), `APP_NAME`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. `APP_NAME` ve `CONTACT_RECIPIENT` yalnızca ilk kurulumun başlangıç değerleridir; sonra panelden yönetilir.
 
 ```bash
 composer twill-assets        # panelin hazır dosyaları (public/assets)
-php artisan migrate --seed   # tablolar ve üst/alt menü, site ayarı kayıtları
+php artisan migrate --seed   # tablolar, başlangıç ayarları ve iletişim formu
 php artisan storage:link
 php artisan site:admin       # ilk yönetici; parola gizli sorulur
 php artisan site:demo        # isteğe bağlı örnek içerik
@@ -47,49 +47,81 @@ Site `http://localhost:8000`, panel `http://localhost:8000/admin` adresinde aç�
 
 `site:demo` ikinci kez çalıştırıldığında var olan kayıtlara dokunmaz ve yeni kopya oluşturmaz. Canlı ortamda `--force` olmadan çalışmaz.
 
-`.env` içinde `MAIL_MAILER=array` olduğu sürece hiçbir e-posta gönderilmez. `log` kullanmayın; mesaj gövdesini günlüğe yazar.
-
-### Tasarım kataloğu
-
-`http://localhost:8000/tasarim-kutuphanesi`
-
-Yukarıdaki kurulumdan sonra ayrıca bir şey gerekmez; `npm run build` katalogu da derler. Görünümleri değiştirirken `php artisan serve` ile birlikte `npm run dev` çalıştırın. 43 görünümü inceleyip tek sayfada birleştirebilir, seçimi müşterinin temasına kopyalayabilirsiniz. En kısa tema yapılandırması:
-
-```json
-{
-    "key": "ornek-yayin",
-    "locales": ["tr"],
-    "design": {
-        "header": "header-newspaper",
-        "footer": "footer-masthead",
-        "hero": { "default": "hero-headlines", "allowed": ["hero-headlines", "hero-cover"] },
-        "card": { "default": "card-digest", "allowed": ["card-digest", "card-numbered"] },
-        "tokens": { "color-brand": "#a3121f", "font-display": "schibsted-grotesk" }
-    }
-}
-```
-
-Dosya `resources/sites/<anahtar>/site.json` olarak kaydedilir. Var olan siteleri bozmadan [yeni görünüm eklemek](docs/tasarim-kutuphanesi.md#yeni-görünüm-eklemek) için: yeni kimlik kullanın, eskisini silmeyin, her site anahtarıyla derleyip bakın.
-
-Katalog yalnızca `APP_ENV=local` iken açılır ve müşteri paketine girmez.
+Canlı ortam dışında panelde SMTP hesabı tanımlı olsa bile kullanılmaz; `.env` içinde `MAIL_MAILER=array` olduğu sürece hiçbir e-posta gönderilmez. `log` kullanmayın; mesaj gövdesini günlüğe yazar.
 
 ### Site değiştirmek
 
 `SITE_KEY` değerini değiştirip **başka bir veritabanı** kullanın ve `npm run build` komutunu yeniden çalıştırın. Derlenen dosyalar yalnızca o siteye aittir; `site:check` uyuşmazlığı gösterir.
 
-## Kullanıcılar
+## Panel
+
+Siteye ait her ayar panelden değiştirilir; dosya, terminal veya yeniden derleme gerekmez. Bütün bölümler aynı sırayla çalışır:
+
+1. Alanları değiştirip **Taslak olarak kaydet**. Site değişmez.
+2. **Önizle** ile gerçek sayfayı üç genişlikte görün. Önizleme ölçüm, video, harita ve e-posta çağrısı başlatmaz.
+3. **Yayına hazırla** ekranı neyin değiştiğini ve yayını engelleyen sorunları gösterir. **Yayımla** siteyi değiştirir.
+4. Aynı ekrandaki **Sürümler** listesinden eski bir sürümü taslağa alıp yeniden yayımlayarak geri dönün.
+
+İki kişi aynı bölümü açtıysa ikinci kayıt reddedilir ve değişen alanlar gösterilir. **Geçmiş** kimin neyi ne zaman değiştirdiğini gösterir; parola gibi değerler hiçbir kayıtta görünmez.
+
+### Tasarımı değiştirmek
+
+`http://localhost:8000/admin/tasarim-kutuphanesi` (Görünüm > Tasarım kütüphanesi)
+
+1. 43 görünümü aile süzgeci ve Türkçe aramayla inceleyin.
+2. **Sayfa oluştur** ekranında dört aileden seçip birleşimi 390, 768 ve 1440 pikselde deneyin. İsterseniz seçimi adlandırıp ayar grubu olarak saklayın.
+3. **Temaya uygula** seçimi Tema ayarları taslağına yazar. Renk, yazı tipi, ölçü ve editöre açık görünümler Görünüm > Tema ayarları ekranındadır.
+4. Önizleyin ve yayımlayın. Önceki tasarıma Sürümler listesinden dönülür; içerik kaybolmaz.
+
+Üretimde de yalnızca Görünüm yetkisi olan kullanıcıya açıktır. Kurgusal "Dalgakıran" ve "Körfez Günlüğü" kimlikleri yalnızca geliştirme ortamında görünür. Yeni bileşen eklemek: [docs/tasarim-kutuphanesi.md](docs/tasarim-kutuphanesi.md#yeni-görünüm-eklemek).
+
+### Özellikler
+
+Yetki sütunundaki ad, Kullanıcılar ve geçmiş > Roller ve yetkiler ekranındaki bölümdür. Her bölümde görme, düzenleme, yayımlama ve geri alma ayrı ayrı verilir. Başlangıçta yönetici bütün bölümlerde, editör yalnızca İçerik bölümünde yetkilidir.
+
+Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium ile gerçek panel ve site denemesi demektir.
+
+| Özellik | Panel yolu | Yetki | Varsayılan | Sonuç |
+| --- | --- | --- | --- | --- |
+| Durum özeti | Panel açılış sayfası | Giriş yapan herkes (kendi bölümleri) | Açık | O, T geçti |
+| Site adı, adres, logo, simge, iletişim, sosyal hesaplar | Genel ayarlar | Genel ayarlar | Ad ve adres kurulumdan, gerisi boş | O, T geçti |
+| Diller, varsayılan dil, saat dilimi | Genel ayarlar | Genel ayarlar | Kurulumun dilleri, Türkçe, Europe/Istanbul | O geçti |
+| Bakım modu ve erişim mesajı | Genel ayarlar | Genel ayarlar | Kapalı | O geçti |
+| Haber kategorileri, sayfa başına kayıt, editöre açık bloklar | İçerik ve menüler > İçerik seçenekleri | Genel ayarlar | Kategori yok, 9, altı blok açık | O geçti |
+| Tasarım kütüphanesi, ön ayarlar, ayar grupları | Görünüm > Tasarım kütüphanesi | Görünüm | 43 görünüm, 3 hazır ön ayar | O, T geçti |
+| Üst menü, alt bilgi, mobil menü | Görünüm > Tema ayarları | Görünüm | Sitenin `site.json` seçimi | O, T geçti |
+| Renk, yazı tipi, boyut, boşluk, köşe, genişlik | Görünüm > Tema ayarları | Görünüm | Sitenin `theme.css` değerleri | O, T geçti |
+| Yetersiz kontrastı yayından önce engelleme | Görünüm > Tema ayarları > Yayına hazırla | Görünüm | Her zaman açık | O geçti |
+| Sayfa, haber, duyuru, blok, ana sayfa atama, yayın tarihi | İçerik ve menüler > Sayfalar / Haberler ve duyurular | İçerik | Boş | O, T geçti |
+| Medya, kırpma, alternatif metin | Medya | İçerik | Boş; SVG kapalı | O geçti, T kısmen |
+| Üst, yardımcı ve alt menü | İçerik ve menüler > Menüler | Menüler | Boş | O, T geçti |
+| Erişilebilirlik paneli | Site araçları > Erişilebilirlik | Site araçları | Kapalı | O, T geçti |
+| Duyuru bandı | Site araçları > Duyuru bandı | Site araçları | Kapalı | O, T geçti |
+| Hızlı iletişim | Site araçları > Hızlı iletişim | Site araçları | Kapalı | O, T geçti |
+| Yukarı dön | Site araçları > Yukarı dön düğmesi | Site araçları | Kapalı, eşik 900 piksel | O, T geçti |
+| Çerez bildirimi, metinler, kategoriler, envanter, süreler | Gizlilik ve çerezler > Çerez tercihleri | Gizlilik ve çerezler | Bant; servis yokken yalnızca bilgi | O, T geçti |
+| Ziyaretçi tercih kayıtları | Gizlilik ve çerezler > Tercih kayıtları | Gizlilik ve çerezler | 730 gün saklanır; kaydın kendisi değiştirilemez | O geçti |
+| Analytics 4, Tag Manager, Meta Pixel | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
+| YouTube, Google Maps | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; gerçek servisle denenmedi |
+| Dış arama, bülten ve bağış adresi | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Boş; denetim sitede görünmez | O geçti |
+| Formlar: alan, zorunluluk, alıcı, iletiler | Formlar ve e-posta > Formlar | Formlar ve e-posta | Ad, e-posta, mesaj alanlı bir form | O, T geçti |
+| Gönderici, SMTP, bildirim şablonu, deneme iletisi | Formlar ve e-posta > E-posta gönderimi | Formlar ve e-posta | Kapalı; sunucudaki `.env` hesabı | O geçti; gerçek SMTP ile denenmedi |
+| Üst veriler, paylaşım görseli, arama motoru, site haritası | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Canlıda açık, diğer ortamlarda kapalı | O, T geçti |
+| 301 yönlendirmeleri | SEO ve yönlendirmeler > Yönlendirmeler | SEO ve yönlendirmeler | Boş | O, T geçti |
+| Kullanıcılar | Kullanıcılar ve geçmiş > Kullanıcılar | Yalnızca yönetici | Terminalde açılan ilk yönetici | O, T geçti |
+| Rol yetkileri | Kullanıcılar ve geçmiş > Roller ve yetkiler | Yalnızca yönetici | Editör: İçerik | O, T geçti |
+| Geçmiş ve sürümler | Kullanıcılar ve geçmiş > Geçmiş; her bölümde Sürümler | Bölümün geri alma yetkisi | Açık | O, T geçti |
+| Ayar paketi dışa ve içe aktarma | Kullanıcılar ve geçmiş > Ayar paketi | Yalnızca yönetici | - | O, T geçti |
+
+Sunucuda kalanlar: `SITE_KEY`, `APP_KEY`, veritabanı bilgileri, dağıtım erişimi ve formun IP başına istek sınırı (`CONTACT_RATE_LIMIT`).
+
+### Kullanıcılar
 
 `php artisan site:admin` bir süper yönetici açar. Depoda örnek parola yoktur. Editörleri yönetici panelden ekler ve rolünü "Editör" yapar.
 
-| | Yönetici | Editör |
-| --- | --- | --- |
-| Sayfa, haber, menü, medya | evet | evet |
-| Site ayarları, yönlendirmeler | evet | hayır |
-| Kullanıcılar | evet | hayır |
+Kısıtlar yalnızca menüden gizlenmez, sunucuda da uygulanır. Paneli yönetebilen son hesap silinemez, kapatılamaz ve rolü düşürülemez.
 
-Kısıtlar yalnızca menüden gizlenmez, sunucuda da uygulanır.
-
-Panelden kullanıcı daveti e-posta gönderir; önce SMTP ayarlarını yapın.
+Panelden kullanıcı daveti e-posta gönderir; önce e-posta ayarlarını yapın.
 
 ## Testler
 
@@ -109,6 +141,8 @@ SITE_KEY=letsdigital npm run build
 SITE_KEY=kuzey-atolye npm run build
 ```
 
+Yeni bir ayar veya araç eklendiğinde yukarıdaki tabloya satırı da eklenir; ölçütler [CLAUDE.md](CLAUDE.md) içindedir.
+
 ## Dizinler
 
 ```
@@ -116,13 +150,16 @@ app/, config/, routes/        ortak kod
 resources/views/              ortak Blade görünümleri ve bloklar
     components/designs/       kütüphanedeki 43 görünüm
 resources/css/app.css         ortak stil ve tema değişkenleri
-config/designs.php            görünümlerin tek kayıt listesi
+config/designs.php            görünümlerin, ölçülerin ve yazı tiplerinin tek listesi
+app/Settings/Sections/        panel bölümleri; her alan burada tanımlanır
+resources/library/            kütüphanenin örnek içeriği, fotoğrafları, hazır ön ayarları
+resources/panel/              panel ekranlarının stil ve betikleri
 resources/sites/<anahtar>/    yalnızca o siteye özel dosyalar
-    site.json                 anahtar, diller, tasarım seçimi, hizmetler, kategoriler
-    theme.css                 renk, yazı tipi, köşe, boşluk
+    site.json                 anahtar ve ilk kurulumun varsayılanları
+    theme.css                 temanın varsayılan renk, yazı tipi, köşe ve boşlukları
     views/                    ortak görünümü ezen dosyalar (isteğe bağlı)
     demo/                     örnek içerik (isteğe bağlı)
-tasarim-kutuphanesi/          yerel katalog; örnek içerik ve fotoğraflar
+tasarim-kutuphanesi/          geliştirme ortamının iki kurgusal kimliği; pakete girmez
 lang/vendor/twill/tr/         panel çevirisi
 bin/package                   yerelde/CI'da dağıtım paketi üretir
 bin/site                      sunucuda kurulum, sürüm, geri alma

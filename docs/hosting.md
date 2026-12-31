@@ -52,6 +52,6 @@ Diğer kısıtlar:
 
 ## Bilinmesi gerekenler
 
-- **HTTPS ve www:** Yönlendirmeyi hosting panelinden açın. `APP_URL` değeri kullanılan tam adres olmalıdır.
+- **HTTPS ve www:** Yönlendirmeyi hosting panelinden açın. `APP_URL` ve paneldeki temel adres, kullanılan tam adres olmalıdır.
 - **Sürüm geçişi:** PHP eski dosya yolunu kısa süre hatırlayabilir. Eski sayfa görünürse PHP-FPM'i panelden yeniden başlatın.
 - **Cloudflare gibi bir vekil:** Uygulama vekil başlıklarına güvenmez, çünkü yanlış ayar IP sınırını aşmayı kolaylaştırır. Vekil arkasında form sınırı ziyaretçileri aynı IP sayabilir. Gerekirse Laravel'in `trustProxies` ayarını yalnızca vekilin IP aralığıyla ekleyin.
