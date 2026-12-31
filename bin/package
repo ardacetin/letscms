@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Bir site ve bir sürüm etiketi için dağıtım paketi üretir. Sunucuya bağlanmaz.
+#
+#   bin/package <site-anahtarı> <etiket> [--target-key <sunucudaki SITE_KEY>]
+#
+# Paket etiketteki koddan üretilir; çalışma kopyasındaki değişiklikler girmez.
+set -euo pipefail
+
+fail() { echo "HATA: $*" >&2; exit 1; }
+
+site="${1:-}"; tag="${2:-}"; target_key="$site"
+[[ "${3:-}" == "--target-key" ]] && target_key="${4:-}"
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+
+[[ "$site" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || fail "Site anahtarı eksik veya geçersiz: \"$site\""
+[[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Sürüm etiketi v1.2.3 biçiminde olmalı: \"$tag\""
+[[ "$target_key" == "$site" ]] || fail "Hedef kurulumun SITE_KEY değeri \"$target_key\", istenen site \"$site\"."
+
+commit="$(git rev-parse -q --verify "refs/tags/$tag^{commit}")" || fail "Etiket bulunamadı: $tag"
+
+main=""
+for ref in refs/remotes/origin/main refs/heads/main; do
+    if git rev-parse -q --verify "$ref" >/dev/null; then main="$ref"; break; fi
+done
+[[ -n "$main" ]] || fail "main dalı bulunamadı."
+git merge-base --is-ancestor "$commit" "$main" || fail "$tag, main dalında değil. Müşteri dalından sürüm çıkarılmaz."
+
+git cat-file -e "$commit:resources/sites/$site/site.json" 2>/dev/null || fail "$tag içinde \"$site\" sitesi yok."
+php -r 'exit((json_decode(stream_get_contents(STDIN), true)["key"] ?? null) === $argv[1] ? 0 : 1);' "$site" \
+    < <(git show "$commit:resources/sites/$site/site.json") || fail "site.json içindeki anahtar \"$site\" değil."
+php -r 'exit(in_array($argv[1], array_column(json_decode(file_get_contents("deploy/installations.json"), true), "site"), true) ? 0 : 1);' "$site" \
+    || fail "\"$site\" deploy/installations.json içinde kayıtlı değil."
+
+name="$site-$tag"
+output="$root/dist/$name.tar.gz"
+[[ ! -e "$output" ]] || fail "Paket zaten var: $output (etiketler değişmez; yeniden üretmek için dosyayı kaldırın)"
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+source="$work/source"; package="$work/$name"
+mkdir -p "$source" "$package"
+git archive "$commit" | tar -x -C "$source"
+
+# Diğer siteler derlemeden önce ayrılır; stil taraması onları göremez.
+others=()
+while IFS= read -r other; do
+    others+=("$other"); rm -rf "${source:?}/resources/sites/$other"
+done < <(find "$source/resources/sites" -mindepth 1 -maxdepth 1 -printf '%f\n' | grep -vxF "$site")
+
+cd "$source"
+export SITE_KEY="$site" APP_ENV=production
+npm ci --no-audit --no-fund --loglevel=error
+npm run build --silent
+[[ "$(php -r 'echo json_decode(file_get_contents("public/build/site.json"), true)["site"] ?? "";')" == "$site" ]] \
+    || fail "Derleme damgası \"$site\" ile eşleşmiyor."
+composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress --quiet
+php artisan vendor:publish --provider='A17\Twill\TwillServiceProvider' --tag=assets --force --quiet
+
+# Yalnızca çalışma zamanında gerekenler (izin listesi).
+mkdir -p "$package/resources" "$package/bin"
+cp -a artisan composer.json composer.lock app bootstrap config database lang public routes storage vendor "$package/"
+cp -a resources/views resources/sites "$package/resources/"
+cp -a bin/site "$package/bin/"
+cp -a .env.example "$package/"
+rm -f "$package"/bootstrap/cache/*.php "$package/public/hot"
+SITE="$site" TAG="$tag" COMMIT="$commit" DATE="$(git -C "$root" log -1 --format=%cI "$commit")" php -r '
+    file_put_contents($argv[1], json_encode(["site" => getenv("SITE"), "version" => getenv("TAG"),
+        "commit" => getenv("COMMIT"), "commit_date" => getenv("DATE")], JSON_PRETTY_PRINT)."\n");' "$package/release.json"
+
+# Son denetim: başka sitenin dosyası, Git geçmişi, gizli dosya veya geliştirme aracı yok.
+[[ "$(ls "$package/resources/sites")" == "$site" ]] || fail "Pakette başka site dizini var."
+for path in .git .github .env tests deploy docs node_modules CLAUDE.md vendor/phpunit; do
+    [[ ! -e "$package/$path" ]] || fail "Pakette olmaması gereken dosya: $path"
+done
+for other in ${others[@]+"${others[@]}"}; do
+    if grep -rlF --exclude-dir=vendor -- "$other" "$package" | head -5 | grep .; then
+        fail "Pakette \"$other\" sitesine ait iz var."
+    fi
+done
+
+mkdir -p "$root/dist"
+tar -czf "$output.tmp" -C "$work" --owner=0 --group=0 "$name"
+mv "$output.tmp" "$output"
+(cd "$root/dist" && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+echo "Paket hazır: $output ($(du -h "$output" | cut -f1))"

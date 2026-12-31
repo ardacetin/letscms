@@ -1,0 +1,44 @@
+# Yalnızca paket üretir. Sunucuya bağlanmaz; canlıya yükleme docs/dagitim.md ile elle yapılır.
+name: Dağıtım paketi
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Site anahtarı (resources/sites altındaki dizin)
+        required: true
+        type: string
+      tag:
+        description: Sürüm etiketi (v1.2.3)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    env:
+      SITE: ${{ inputs.site }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd, intl, mbstring, pdo_mysql, exif
+          coverage: none
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: bin/package "$SITE" "$TAG"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.site }}-${{ inputs.tag }}
+          path: dist/
+          retention-days: 30
+          if-no-files-found: error

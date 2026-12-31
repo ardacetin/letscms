@@ -20,8 +20,8 @@ class CreateAdmin extends Command
         $data = [
             'name' => trim((string) $this->ask('Ad soyad')),
             'email' => mb_strtolower(trim((string) $this->ask('E-posta'))),
-            'password' => (string) $this->secret('Parola (en az 12 karakter, harf ve rakam)'),
-            'password_confirmation' => (string) $this->secret('Parola (tekrar)'),
+            'password' => (string) $this->secret('Parola (en az 12 karakter, harf ve rakam)', false),
+            'password_confirmation' => (string) $this->secret('Parola (tekrar)', false),
         ];
 
         $validator = Validator::make($data, [

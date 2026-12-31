@@ -1,7 +1,7 @@
 {
-    "name": "letsdigital/twill-starter",
+    "name": "app/twill-starter",
     "type": "project",
-    "description": "Let's Digital ortak Twill uygulaması",
+    "description": "Ortak Twill uygulaması",
     "keywords": [
         "laravel",
         "twill",

@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+# Sunucuda tek bir kurulumu yönetir. Paketin içinden çıkar.
+#
+#   site init     <kök> <paket>      boş kurulum iskeleti ve shared/.env
+#   site release  <kök> <paket>      yedek, migration, geçiş, doğrulama
+#   site rollback <kök> [sürüm]      önceki koda dönüş (veritabanına dokunmaz)
+#   site backup   <kök>              yalnızca bu kurulumun veritabanı ve medyası
+#   site refresh  <kök>              .env değişince yapılandırmayı yeniden okur
+#   site status   <kök>
+#
+# PHP=/yol/php ile PHP 8.4 yolu, SKIP_BACKUP=elle-alindi ile hosting panelinden
+# alınmış yedek bildirilir. Her işlem yalnızca verilen <kök> altında çalışır.
+set -euo pipefail
+
+PHP="${PHP:-php}"
+KEEP_RELEASES="${KEEP_RELEASES:-3}"
+
+fail() { echo "HATA: $*" >&2; exit 1; }
+usage() { sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1; }
+
+command="${1:-}"; root="${2:-}"; argument="${3:-}"
+[[ -n "$command" && -n "$root" ]] || usage
+[[ "$command" == init ]] || [[ -d "$root/shared" ]] || fail "$root bir kurulum değil. Önce: site init"
+mkdir -p "$root"
+root="$(cd "$root" && pwd -P)"
+umask 022 # web sunucusu başka kullanıcıyla okuyabilir; .env 600, backups 700
+
+# Kabuktaki değişkenler kurulumun .env değerlerini ezmesin.
+artisan() { local dir="$1"; shift; (cd "$dir" && env -i PATH="$PATH" HOME="${HOME:-/tmp}" "$PHP" artisan --no-ansi "$@"); }
+json() { "$PHP" -r '$d = json_decode(stream_get_contents(STDIN), true); echo is_array($d) ? ($d[$argv[1]] ?? "") : "";' "$1"; }
+env_key() { sed -n 's/^SITE_KEY=//p' "$root/shared/.env" | tail -1 | tr -d '"'"'"' \r'; }
+current() { [[ -L "$root/current" ]] && basename "$(readlink "$root/current")" || true; }
+log() { printf '%s\t%s\t%s\t%s\n' "$(date -Iseconds)" "$1" "$2" "$3" >> "$root/deployments.log"; }
+
+"$PHP" -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' || fail "PHP 8.4 gerekli: $("$PHP" -r 'echo PHP_VERSION;'). PHP=/yol/php verin."
+
+lock() {
+    mkdir "$root/.lock" 2>/dev/null || fail "Başka bir işlem sürüyor. Emin değilseniz: $root/.lock"
+    trap 'rmdir "$root/.lock"' EXIT
+}
+
+# Paketi doğrular; name, site, version değişkenlerini doldurur.
+inspect() {
+    package="$argument"
+    [[ -f "$package" ]] || fail "Paket bulunamadı: $package"
+    [[ -f "$package.sha256" ]] || fail "Özet dosyası yok: $package.sha256"
+    (cd "$(dirname "$package")" && sha256sum -c --status "$(basename "$package").sha256") || fail "Paket bozuk: sha256 tutmuyor."
+    name="$(basename "$package" .tar.gz)"
+    local manifest; manifest="$(tar -xzOf "$package" "$name/release.json")" || fail "release.json yok."
+    site="$(json site <<<"$manifest")"; version="$(json version <<<"$manifest")"
+    [[ -n "$site" && "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$name" == "$site-$version" ]] || fail "Paket tanımı geçersiz."
+}
+
+# Veritabanı ve medya. Yarım kalan yedek "başarılı" sayılmaz.
+backup() {
+    local release="$1" target options database
+    target="$root/backups/$(date +%Y%m%d-%H%M%S)-$(current)"
+    (umask 077; mkdir "$target") || return 1
+    options="$(umask 077; mktemp)"
+    if database="$(artisan "$release" site:db-options "$options")" \
+        && (umask 077; mysqldump --defaults-extra-file="$options" --single-transaction --no-tablespaces \
+            --default-character-set=utf8mb4 "$database" > "$target/database.sql") \
+        && tail -n 3 "$target/database.sql" | grep -q 'Dump completed' \
+        && gzip "$target/database.sql" \
+        && (umask 077; tar -czf "$target/media.tar.gz" -C "$root/shared/storage/app" public); then
+        rm -f "$options"; echo "Yedek: $target"
+    else
+        rm -f "$options"; echo "HATA: yedek alınamadı ($target)" >&2; return 1
+    fi
+}
+
+switch_to() {
+    ln -sfn "releases/$1" "$root/current.next"
+    mv -T "$root/current.next" "$root/current"
+}
+
+cache() {
+    artisan "$1" config:cache --quiet && artisan "$1" route:cache --quiet && artisan "$1" view:cache --quiet
+}
+
+case "$command" in
+init)
+    inspect
+    [[ ! -e "$root/shared/.env" ]] || fail "Bu kurulum zaten hazır: $root/shared/.env"
+    mkdir -p "$root"/{releases,backups} "$root"/shared/storage/{logs,app/public,app/private,framework/{cache/data,sessions,views}}
+    chmod 700 "$root/backups"
+    (umask 077; : > "$root/shared/.env.tmp")
+    tar -xzOf "$package" "$name/.env.example" \
+        | sed -e "s/^SITE_KEY=.*/SITE_KEY=$site/" -e 's/^APP_ENV=.*/APP_ENV=production/' -e 's/^APP_DEBUG=.*/APP_DEBUG=false/' \
+              -e "s|^APP_KEY=.*|APP_KEY=base64:$("$PHP" -r 'echo base64_encode(random_bytes(32));')|" \
+              -e 's/^SESSION_SECURE_COOKIE=.*/SESSION_SECURE_COOKIE=true/' -e 's/^MAIL_MAILER=.*/MAIL_MAILER=smtp/' \
+        > "$root/shared/.env.tmp"
+    mv "$root/shared/.env.tmp" "$root/shared/.env"
+    echo "İskelet hazır. Şimdi $root/shared/.env dosyasını doldurun, sonra: site release $root $package"
+    ;;
+
+release)
+    lock; inspect
+    [[ "$(env_key)" == "$site" ]] || fail "Paket \"$site\" için, kurulumun SITE_KEY değeri \"$(env_key)\". Hiçbir şey değişmedi."
+    previous="$(current)"; release="$root/releases/$version"
+    [[ "$previous" != "$version" ]] || fail "$version zaten çalışıyor."
+    [[ ! -e "$release" ]] || fail "$release zaten var. Geri dönmek için: site rollback $root $version"
+
+    staging="$root/releases/.$version.tmp"
+    rm -rf "$staging"; mkdir -p "$staging"
+    tar -xzf "$package" -C "$staging" --strip-components=1 --no-same-owner
+    rm -rf "$staging/storage"
+    ln -s ../../shared/storage "$staging/storage"
+    ln -s ../../shared/.env "$staging/.env"
+    # storage:link yerine kabuk: PHP symlink() kimi hostinglerde kapalıdır.
+    rm -rf "$staging/public/storage"; ln -s ../../../shared/storage/app/public "$staging/public/storage"
+    mv "$staging" "$release"
+
+    abort() {
+        [[ -z "$previous" ]] || artisan "$root/current" up --quiet || true
+        rm -rf "$release"
+        log "BASARISIZ" "${previous:--}" "$version"
+        rmdir "$root/.lock"
+        echo "HATA: $version yüklenemedi. Çalışan sürüm: ${previous:-yok}. Migration çalıştıysa yedek: $root/backups" >&2
+    }
+    trap abort EXIT
+
+    artisan "$release" package:discover --quiet
+    artisan "$release" site:check --key-only
+    if [[ -n "$previous" ]]; then
+        # Yedek ile geçiş arasında panelden kayıt yapılmasın.
+        artisan "$root/current" down --retry=60 --quiet
+        if [[ "${SKIP_BACKUP:-}" == "elle-alindi" ]]; then echo "Yedek atlandı (elle alındığı bildirildi)."
+        else backup "$release"; fi
+    fi
+    artisan "$release" migrate --force
+    [[ -n "$previous" ]] || artisan "$release" db:seed --force --quiet
+    cache "$release"
+    artisan "$release" site:check
+    switch_to "$version"
+    artisan "$root/current" up --quiet
+    trap 'rmdir "$root/.lock"' EXIT
+    log "SURUM" "${previous:--}" "$version"
+
+    # Çalışan ve bir önceki sürüm her zaman kalır.
+    find "$root/releases" -mindepth 1 -maxdepth 1 -type d -name 'v*' -printf '%f\n' | sort -V | head -n "-$KEEP_RELEASES" \
+        | grep -vxF -e "$version" -e "${previous:-$version}" | while read -r old; do rm -rf "${root:?}/releases/$old"; done || true
+    echo "$version çalışıyor (önceki: ${previous:-yok})."
+    ;;
+
+rollback)
+    lock
+    from="$(current)"; [[ -n "$from" ]] || fail "Çalışan sürüm yok."
+    to="${argument:-$(awk -F'\t' -v now="$from" '$2 == "SURUM" && $4 == now { found = $3 } END { print found }' "$root/deployments.log")}"
+    [[ -n "$to" && "$to" != "-" && "$to" != "$from" && -f "$root/releases/$to/release.json" ]] || fail "Dönülecek sürüm bulunamadı: \"$to\""
+    [[ "$(json site < "$root/releases/$to/release.json")" == "$(env_key)" ]] || fail "$to başka bir siteye ait."
+    cache "$root/releases/$to"
+    artisan "$root/releases/$to" site:check
+    switch_to "$to"
+    artisan "$root/current" up --quiet
+    log "GERI" "$from" "$to"
+    echo "$to çalışıyor. Veritabanı ve medya değişmedi."
+    ;;
+
+backup)
+    lock
+    [[ -n "$(current)" ]] || fail "Çalışan sürüm yok."
+    backup "$root/current"
+    ;;
+
+refresh)
+    [[ -n "$(current)" ]] || fail "Çalışan sürüm yok."
+    cache "$root/current"
+    artisan "$root/current" site:check
+    ;;
+
+status)
+    echo "Site:    $(env_key)"
+    echo "Sürüm:   $(current)"
+    echo "Hazır:   $(find "$root/releases" -mindepth 1 -maxdepth 1 -name 'v*' -printf '%f ' 2>/dev/null)"
+    tail -n 10 "$root/deployments.log" 2>/dev/null || true
+    ;;
+
+*) usage ;;
+esac

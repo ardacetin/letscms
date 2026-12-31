@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "47632a13211a65727dbae16fbfd33579",
+    "content-hash": "fcb780272ce147d3b4fcab0a823ac10e",
     "packages": [
         {
             "name": "area17/twill",

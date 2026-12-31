@@ -1,0 +1,90 @@
+name: Test ve derleme
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Testler (${{ matrix.database }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # Hedef MySQL 8'dir; paylaşımlı hostinglerin bir kısmı MariaDB sunar.
+        database: ['mysql:8.0', 'mariadb:11.8']
+    services:
+      database:
+        image: ${{ matrix.database }}
+        env:
+          MYSQL_DATABASE: ci_test
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: ci
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+        ports: ['3306:3306']
+    env:
+      SITE_KEY: letsdigital
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: ci_test
+      DB_USERNAME: ci
+      DB_PASSWORD: ci
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd, intl, mbstring, pdo_mysql, exif
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: composer validate --strict
+      - run: composer audit --abandoned=report
+      - run: composer lint
+      - run: composer twill-assets
+      - name: Veritabanını bekle
+        run: |
+          for i in $(seq 30); do
+            php -r 'new PDO("mysql:host=127.0.0.1;dbname=ci_test", "ci", "ci");' 2>/dev/null && exit 0
+            sleep 2
+          done
+          exit 1
+      - run: composer test
+
+  sites:
+    name: Site listesi
+    runs-on: ubuntu-24.04
+    outputs:
+      keys: ${{ steps.list.outputs.keys }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: list
+        run: echo "keys=$(ls resources/sites | jq -Rsc 'split("\n")[:-1]')" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Derleme (${{ matrix.site }})
+    needs: sites
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(needs.sites.outputs.keys) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run build
+        env:
+          SITE_KEY: ${{ matrix.site }}
+      - name: Geçersiz anahtarla derleme reddedilir
+        run: '! SITE_KEY=gecersiz-anahtar npm run build'

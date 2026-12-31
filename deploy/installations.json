@@ -1,0 +1,14 @@
+{
+    "letsdigital-yerel": {
+        "site": "letsdigital",
+        "ortam": "yerel",
+        "pilot": true,
+        "surum": null
+    },
+    "kuzey-atolye-yerel": {
+        "site": "kuzey-atolye",
+        "ortam": "yerel",
+        "pilot": false,
+        "surum": null
+    }
+}
