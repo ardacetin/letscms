@@ -24,6 +24,11 @@ class SettingLog extends Model
         'iki-asama-ac' => 'İki aşamalı giriş açıldı',
         'iki-asama-kapat' => 'İki aşamalı giriş kapatıldı',
         'iki-asama-sifirla' => 'İki aşamalı giriş yönetici tarafından sıfırlandı',
+        'yedek-al' => 'Yedek alındı',
+        'yedek-yukle' => 'Bilgisayardan yedek yüklendi',
+        'yedek-indir' => 'Yedek indirildi',
+        'yedek-geri' => 'Yedek geri yüklendi',
+        'yedek-sil' => 'Yedek silindi',
         'kurulum' => 'İlk kurulum',
     ];
 

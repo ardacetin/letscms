@@ -3,6 +3,7 @@
 use A17\Twill\Facades\TwillRoutes;
 use App\Http\Controllers\Twill\ApiKeyController;
 use App\Http\Controllers\Twill\AssistantController;
+use App\Http\Controllers\Twill\BackupController;
 use App\Http\Controllers\Twill\ConnectionTestController;
 use App\Http\Controllers\Twill\ConsentRecordController;
 use App\Http\Controllers\Twill\HistoryController;
@@ -89,6 +90,16 @@ Route::controller(TwoFactorController::class)->group(function () {
 });
 
 Route::get('gecmis', HistoryController::class)->name('gecmis.index');
+
+Route::controller(BackupController::class)->prefix('yedekler')->name('yedekler.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->name('store');
+    Route::post('yukle', 'upload')->name('upload');
+    Route::get('{name}/indir', 'download')->name('download');
+    Route::get('{name}/geri-yukle', 'confirm')->name('confirm');
+    Route::post('{name}/geri-yukle', 'restore')->name('restore');
+    Route::delete('{name}', 'destroy')->name('destroy');
+});
 
 Route::controller(PackageController::class)->prefix('ayar-paketi')->name('paket.')->group(function () {
     Route::get('/', 'index')->name('index');
