@@ -74,7 +74,7 @@ return [
     'articles' => [
         'timber' => [
             'type' => 'news',
-            'publish_start_date' => '2026-11-02 07:00:00',
+            'publish_start_date' => '2026-11-02 10:00:00',
             'title' => ['tr' => 'Kereste neden dinlendirilir?'],
             'slug' => ['tr' => 'kereste-neden-dinlendirilir'],
             'summary' => ['tr' => 'Yeni kesilen ağaç su kaybettikçe küçülür. Beklemezsek mobilya çatlar.'],

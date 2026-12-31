@@ -1,6 +1,6 @@
 @php
     $picture = $article->picture('cover', [400, 640, 960]);
-    $date = $article->publishedAt();
+    $date = $article->publish_start_date;
     $heading ??= 'h2';
 @endphp
 <article class="group relative flex flex-col">

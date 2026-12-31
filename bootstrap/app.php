@@ -1,11 +1,15 @@
 <?php
 
+use A17\Twill\Facades\TwillRoutes;
 use App\Http\Middleware\EnsureValidSite;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
 use League\Glide\Signatures\SignatureException;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -22,4 +26,19 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // İmzası geçersiz görsel adresi sunucu hatası değildir.
         $exceptions->map(fn (SignatureException $e) => new NotFoundHttpException('Görsel bulunamadı.', $e));
+
+        // Twill, panelde görünümü olmayan durum kodlarında (ör. 405) 500 üretir.
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) {
+            $code = $e->getStatusCode();
+
+            if (! TwillRoutes::isTwillRequest() || View::exists("twill::errors.$code")) {
+                return null;
+            }
+
+            $message = Response::$statusTexts[$code] ?? 'Error';
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], $code, $e->getHeaders())
+                : response($message, $code, ['Content-Type' => 'text/plain'] + $e->getHeaders());
+        });
     })->create();

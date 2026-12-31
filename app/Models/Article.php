@@ -11,7 +11,6 @@ use A17\Twill\Models\Model;
 use App\Enums\ArticleType;
 use App\Models\Concerns\HasSeo;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
 
 class Article extends Model
 {
@@ -44,10 +43,5 @@ class Article extends Model
             ->with(['slugs', 'medias'])
             ->orderByDesc('publish_start_date')
             ->orderByDesc('id');
-    }
-
-    public function publishedAt(): ?Carbon
-    {
-        return $this->publish_start_date?->copy()->setTimezone(config('site.timezone'));
     }
 }

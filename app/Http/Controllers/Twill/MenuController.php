@@ -40,7 +40,6 @@ class MenuController extends ModuleController
                 ->label('Bağlantı')
                 ->triggerText('Bağlantı ekle')
                 ->titleField('label')
-                ->hideTitlePrefix()
                 ->fields([
                     Browser::make()
                         ->name('page')

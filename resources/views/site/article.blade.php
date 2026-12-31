@@ -3,7 +3,7 @@
 @section('content')
     @php
         $cover = $item->picture('cover', [640, 1024, 1600]);
-        $date = $item->publishedAt();
+        $date = $item->publish_start_date;
     @endphp
     <article>
         <header class="wrap pt-12 lg:pt-20">

@@ -19,7 +19,8 @@ abstract class BlockComponent extends TwillBlockComponent
     {
         return [
             Input::make()->name('link_label')->label($labelTitle)->maxLength(60)->translatable(),
-            Browser::make()->name('link_page')->label('İç sayfa')->modules([Page::class])->max(1),
+            Browser::make()->name('link_page')->label('İç sayfa')->modules([Page::class])->max(1)
+                ->note('Yayında olmayan sayfanın bağlantısı sitede görünmez.'),
             Input::make()->name('link_url')->label('Dış adres')->placeholder('https://')
                 ->note('Yalnızca iç sayfa seçilmediğinde kullanılır.'),
         ];

@@ -32,7 +32,17 @@ class RedirectController extends ModuleController
 
     public function getCreateForm(): Form
     {
-        return Form::make()->add($this->targetField());
+        return Form::make()->add($this->sourceField())->add($this->targetField());
+    }
+
+    private function sourceField(): Input
+    {
+        return Input::make()
+            ->name('from_path')
+            ->label('Eski adres')
+            ->placeholder('/eski-sayfa')
+            ->note('Artık kullanılmayan adres, alan adı olmadan.')
+            ->required();
     }
 
     private function targetField(): Input

@@ -178,7 +178,7 @@ return [
     'articles' => [
         'accessibility' => [
             'type' => 'news',
-            'publish_start_date' => '2026-11-18 07:00:00',
+            'publish_start_date' => '2026-11-18 10:00:00',
             'title' => ['tr' => 'Erişilebilir renkler için küçük bir rehber'],
             'slug' => ['tr' => 'erisilebilir-renkler'],
             'summary' => ['tr' => 'Metin ile zemin arasındaki kontrastı nasıl ölçüyor, markanın renklerini nasıl koruyoruz?'],
@@ -193,7 +193,7 @@ return [
         ],
         'speed' => [
             'type' => 'news',
-            'publish_start_date' => '2026-10-06 07:00:00',
+            'publish_start_date' => '2026-10-06 10:00:00',
             'title' => ['tr' => 'Yavaş sayfanın nedeni çoğu zaman görseldir'],
             'slug' => ['tr' => 'yavas-sayfanin-nedeni'],
             'summary' => ['tr' => 'Büyük görselleri ekrana göre küçültmek, bir sayfayı hızlandırmanın en kolay yolu.'],
@@ -207,7 +207,7 @@ return [
         ],
         'office' => [
             'type' => 'announcement',
-            'publish_start_date' => '2026-09-01 07:00:00',
+            'publish_start_date' => '2026-09-01 10:00:00',
             'title' => ['tr' => 'Çalışma saatlerimiz değişti'],
             'slug' => ['tr' => 'calisma-saatlerimiz'],
             'summary' => ['tr' => 'Hafta içi 09.00 ile 18.00 arasında bize ulaşabilirsiniz.'],

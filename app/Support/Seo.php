@@ -45,7 +45,7 @@ class Seo
                 ? []
                 : array_map($urls->absolute(...), $alternates),
             type: $item instanceof Article ? 'article' : 'website',
-            publishedAt: $item instanceof Article ? $item->publishedAt()?->toIso8601String() : null,
+            publishedAt: $item instanceof Article ? $item->publish_start_date?->toIso8601String() : null,
             indexable: $path !== null,
         );
     }

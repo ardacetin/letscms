@@ -26,13 +26,14 @@ class MenuRequest extends Request
                 }
 
                 $number = $index + 1;
+                $field = "repeaters.items.$index.url";
 
                 if (blank($item['url'] ?? null)) {
-                    $validator->errors()->add("repeaters.items.$index", "$number. bağlantı için bir iç sayfa seçin veya dış adres yazın.");
+                    $validator->errors()->add($field, "$number. bağlantı için bir iç sayfa seçin veya dış adres yazın.");
                 } elseif (ExternalUrl::clean($item['url']) === null) {
-                    $validator->errors()->add("repeaters.items.$index", "$number. bağlantının dış adresi https:// ile başlamalı.");
+                    $validator->errors()->add($field, "$number. bağlantının dış adresi https:// ile başlamalı.");
                 } elseif (collect($item['label'] ?? [])->filter()->isEmpty()) {
-                    $validator->errors()->add("repeaters.items.$index", "$number. bağlantı için menü metni yazın.");
+                    $validator->errors()->add($field, "$number. bağlantı için menü metni yazın.");
                 }
             }
         });

@@ -14,9 +14,6 @@ return [
     // İçerik dili. Panel dili değildir; panel dili config/twill.php içindedir.
     'default_locale' => 'tr',
 
-    // Tarihler veritabanında UTC tutulur, sitede bu saat dilimiyle gösterilir.
-    'timezone' => env('SITE_TIMEZONE', 'Europe/Istanbul'),
-
     // "Haber listesi" şablonlu bir sayfa yoksa haber adreslerinde kullanılan taban.
     'news_base' => [
         'tr' => 'haberler',

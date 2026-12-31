@@ -61,7 +61,7 @@ class ArticleController extends ModuleController
             ->add(Text::make()->field('type')->title('Tür')
                 ->customRender(fn (TwillModelContract $article) => $article->typeEnum()->label()))
             ->add(Text::make()->field('publish_start_date')->title('Yayın tarihi')->sortable()
-                ->customRender(fn (TwillModelContract $article) => $article->publishedAt()?->format('d.m.Y H:i') ?? ''));
+                ->customRender(fn (TwillModelContract $article) => $article->publish_start_date?->format('d.m.Y H:i') ?? ''));
     }
 
     private function typeOptions(): Options
