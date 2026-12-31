@@ -111,7 +111,7 @@ class Consent
     /** Yalnızca kullanılan kategoriler sorulur; zorunlu kategori her zaman bilgi olarak durur. */
     private function categories(array $privacy, array $used): array
     {
-        $local = fn (array $text) => $text[app()->getLocale()] ?? $text[config('site.default_locale')] ?? '';
+        $local = fn (array $text) => ($text[app()->getLocale()] ?? '') ?: ($text[config('site.default_locale')] ?? '');
 
         return collect($privacy['categories'])
             ->filter(fn (array $category) => $category['slug'] === ConsentServices::REQUIRED || in_array($category['slug'], $used, true))

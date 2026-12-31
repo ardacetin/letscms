@@ -25,7 +25,7 @@
                 </div>
             </article>
             @if ($rest)
-                <div class="divide-y divide-line max-lg:border-t max-lg:border-line lg:border-l lg:border-line lg:pl-grid">
+                <div class="divide-y divide-line max-lg:border-t max-lg:border-line lg:border-s lg:border-line lg:ps-grid">
                     @foreach ($rest as $article)
                         <article class="group relative grid grid-cols-[1fr_auto] gap-x-5 py-5 lg:first:pt-0">
                             <div>

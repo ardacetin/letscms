@@ -6,7 +6,7 @@
             @if ($item['children'])
                 <details class="nav-drop relative" data-dropdown>
                     <summary class="nav-link">{{ $item['label'] }}<x-ui.icon name="chevron" class="size-4!" /></summary>
-                    <ul class="absolute top-full z-40 w-64 border border-line bg-paper p-2 text-ink shadow-[0_1.5rem_3rem_-1.5rem_rgb(0_0_0/.35)] {{ $align === 'end' && $loop->remaining < 2 ? 'right-0' : 'left-0' }}">
+                    <ul class="absolute top-full z-40 w-64 border border-line bg-paper p-2 text-ink shadow-[0_1.5rem_3rem_-1.5rem_rgb(0_0_0/.35)] {{ $align === 'end' && $loop->remaining < 2 ? 'end-0' : 'start-0' }}">
                         @foreach ([$item, ...$item['children']] as $child)
                             <li><a href="{{ $child['url'] }}" @if ($child['active']) aria-current="page" @endif
                                    class="block px-3 py-2.5 no-underline hover:bg-tint aria-[current=page]:font-bold">{{ $child['label'] }}</a></li>

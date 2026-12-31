@@ -1,6 +1,6 @@
 @php App\Http\Middleware\SecurityHeaders::restrictScripts(); @endphp
 <!doctype html>
-<html lang="{{ $locale }}">
+<html lang="{{ $locale }}" dir="{{ __('site.direction') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

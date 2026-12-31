@@ -36,7 +36,7 @@
                                                     @endforeach
                                                 </ul>
                                                 @if ($feature)
-                                                    <div class="group relative p-8 pl-0 xl:p-10 xl:pl-0">
+                                                    <div class="group relative p-8 ps-0 xl:p-10 xl:ps-0">
                                                         @if ($feature->picture)
                                                             <x-picture :image="$feature->picture" sizes="20rem" class="mb-4 aspect-4/3" />
                                                         @endif

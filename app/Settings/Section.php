@@ -92,7 +92,10 @@ abstract class Section
     {
         $content ??= [];
 
-        return array_replace($this->defaults(), array_intersect_key($content, $this->fields()));
+        return array_replace($this->defaults(), array_map(
+            fn (Field $field) => $field->withNewLanguages($content[$field->name]),
+            array_intersect_key($this->fields(), $content),
+        ));
     }
 
     /** Kaydedilecek içerik: her alan kendi saklama biçiminde. */
@@ -187,8 +190,12 @@ abstract class Section
     {
         $value = $field->type === 'secret' ? $value : $field->normalize($value);
 
+        if ($field->translatable) {
+            $value = array_filter($value);
+        }
+
         if ($field->type === 'repeater') {
-            $value = array_map(fn (array $row) => array_diff_key($row, ['id' => 1]), $value);
+            $value = array_map(fn (array $row) => array_map(fn (mixed $item) => is_array($item) ? array_filter($item) : $item, array_diff_key($row, ['id' => 1])), $value);
         }
 
         return json_encode(is_array($value) ? self::sorted($value) : $value);

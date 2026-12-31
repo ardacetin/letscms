@@ -14,7 +14,7 @@
                 <h2 class="type-small text-xl">{{ __('site.footer.hours') }}</h2>
                 <dl class="mt-5 border-t-2 border-ink text-lead">
                     @foreach ($site->hours as $line)
-                        <div class="flex flex-wrap justify-between gap-x-8 border-b border-line py-3.5"><dt>{{ $line['label'] }}</dt><dd class="font-bold tabular-nums">{{ $line['value'] }}</dd></div>
+                        <div class="flex flex-wrap justify-between gap-x-8 border-b border-line py-3.5"><dt>{{ $line['label'] }}</dt><dd class="font-bold tabular-nums"><bdi>{{ $line['value'] }}</bdi></dd></div>
                     @endforeach
                 </dl>
             </div>
@@ -22,7 +22,7 @@
     </div>
     <div class="bg-brand text-on-brand">
         <div class="wrap flex flex-wrap items-center gap-x-10 gap-y-3 py-6">
-            <p class="type-small mr-auto text-xl">{{ $site->name }}</p>
+            <p class="type-small me-auto text-xl">{{ $site->name }}</p>
             <x-ui.contact-lines :$site :address="false" class="flex flex-wrap gap-x-8 space-y-0!" />
             <x-ui.link-list :items="$site->footerMenu" :label="__('site.footer_navigation')" list="flex flex-wrap gap-x-6" />
         </div>

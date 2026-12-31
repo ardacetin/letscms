@@ -15,7 +15,7 @@
 .a11y-knob { flex: none; width: 3rem; height: 1.75rem; padding: .25rem; border: 2px solid currentColor; border-radius: 1rem; }
 .a11y-knob::before { content: ''; display: block; width: 1rem; height: 1rem; border-radius: 50%; background: currentColor; }
 [aria-checked='true'] > .a11y-knob { background: var(--color-ink); }
-[aria-checked='true'] > .a11y-knob::before { margin-left: auto; background: var(--color-paper); }
+[aria-checked='true'] > .a11y-knob::before { margin-inline-start: auto; background: var(--color-paper); }
 .a11y-note { padding-bottom: .75rem; font-size: calc(.9375rem * var(--metin, 1)); }
 
 /* Ziyaretçinin seçtikleri. Belge düzeyindedir; sitenin bütün görünümlerinde aynı çalışır. */
@@ -33,6 +33,7 @@ html[data-metin] :is(main, footer) :is(.grid, .flex) > * { min-width: 0; }
 html[data-satir] body :is(p, li, dd, dt, td, th, blockquote, figcaption, label, a, span) { line-height: 1.9; }
 html[data-satir] body :is(h1, h2, h3, h4) { line-height: 1.4; }
 html[data-harf] body * { letter-spacing: .12em; word-spacing: .16em; }
+html[data-harf]:lang(ar) body * { letter-spacing: 0; word-spacing: .3em; }
 html[data-yazi] { --font-display: Verdana, 'DejaVu Sans', 'Segoe UI', sans-serif; --font-body: Verdana, 'DejaVu Sans', 'Segoe UI', sans-serif; }
 html[data-yazi] body * { font-family: var(--font-body); font-style: normal; }
 html[data-kontrast] {

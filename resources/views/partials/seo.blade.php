@@ -19,7 +19,10 @@
 <meta property="og:type" content="{{ $seo->type }}">
 <meta property="og:site_name" content="{{ $site->name }}">
 <meta property="og:title" content="{{ $seo->title }}">
-<meta property="og:locale" content="{{ ['tr' => 'tr_TR', 'en' => 'en_US'][$locale] ?? $locale }}">
+<meta property="og:locale" content="{{ __('site.og_locale') }}">
+@foreach (array_diff(array_keys($seo->alternates), [$locale]) as $code)
+    <meta property="og:locale:alternate" content="{{ __('site.og_locale', [], $code) }}">
+@endforeach
 @if ($seo->description)
     <meta property="og:description" content="{{ $seo->description }}">
 @endif

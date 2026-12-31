@@ -7,7 +7,7 @@ use A17\Twill\Repositories\Behaviors\HandleJsonRepeaters;
 use A17\Twill\Repositories\Behaviors\HandleRevisions;
 use A17\Twill\Repositories\ModuleRepository;
 use App\Models\Form;
-use App\Settings\Sections\General;
+use App\Site\Languages;
 use Illuminate\Support\Arr;
 
 class FormRepository extends ModuleRepository
@@ -48,7 +48,7 @@ class FormRepository extends ModuleRepository
     /** İletişim sayfasının ilk formu. */
     public function createContactForm(string $recipient = ''): Form
     {
-        $copy = fn (string $key) => collect(General::languages())->map(fn (string $name, string $locale) => trans("site.contact.$key", [], $locale))->all();
+        $copy = fn (string $key) => Languages::copy("site.contact.$key");
 
         return $this->create([
             'title' => 'İletişim formu',

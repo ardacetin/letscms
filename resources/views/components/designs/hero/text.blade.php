@@ -2,7 +2,7 @@
     <div class="wrap grid content-between gap-y-10 lg:min-h-[min(78svh,54rem)] lg:gap-y-16 pt-14 pb-section lg:pt-24">
         <x-ui.heading :as="$hero->tag" :size="$hero->displaySize(70)">{{ $hero->title }}</x-ui.heading>
         @if ($hero->text !== '' || $hero->link)
-            <div class="lg:ml-auto lg:w-5/12 lg:border-l-8 lg:border-accent lg:pl-10">
+            <div class="lg:ms-auto lg:w-5/12 lg:border-s-8 lg:border-accent lg:ps-10">
                 @if ($hero->text !== '')
                     <p class="max-w-[46ch] text-lead">{{ $hero->text }}</p>
                 @endif

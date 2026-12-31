@@ -9,6 +9,7 @@ use App\Settings\Field;
 use App\Settings\Problem;
 use App\Settings\Section;
 use App\Settings\Settings;
+use App\Site\Languages;
 use App\Site\Site;
 
 class Privacy extends Section
@@ -47,7 +48,7 @@ class Privacy extends Section
     {
         $page = fn (string $name, string $label) => Field::select($name, $label, fn () => ['' => 'Seçilmedi'] + Page::query()->with('translations')->orderBy('id')->get()
             ->mapWithKeys(fn (Page $page) => [(string) $page->id => (string) $page->title])->all())->siteOnly();
-        $copy = fn (string $name, string $label, int $max = 40) => Field::text($name, $label, $max)->translatable()->default($this->copy($name));
+        $copy = fn (string $name, string $label, int $max = 40) => Field::text($name, $label, $max)->translatable()->default(Languages::copy("site.consent.$name"));
 
         return [
             'Bildirim' => [
@@ -61,13 +62,13 @@ class Privacy extends Section
             ],
             'Metinler' => [
                 $copy('title', 'Başlık', 90),
-                Field::textarea('text', 'Açıklama', 600, 4)->translatable()->default($this->copy('text')),
+                Field::textarea('text', 'Açıklama', 600, 4)->translatable()->default(Languages::copy('site.consent.text')),
                 $copy('accept', 'Kabul düğmesi')->note('Üç düğme her zaman aynı boyda ve aynı görünüştedir. Reddetmeyi gizleyen bir ayar yoktur.'),
                 $copy('reject', 'Ret düğmesi'),
                 $copy('manage', 'Tercih düğmesi'),
                 $copy('save', 'Seçimi kaydetme düğmesi'),
                 $copy('preferences_title', 'Tercih penceresinin başlığı', 90),
-                Field::textarea('preferences_text', 'Tercih penceresinin açıklaması', 600, 4)->translatable()->default($this->copy('preferences_text')),
+                Field::textarea('preferences_text', 'Tercih penceresinin açıklaması', 600, 4)->translatable()->default(Languages::copy('site.consent.preferences_text')),
                 $copy('link', 'Alt bilgideki bağlantı metni')->note('Bu bağlantı bütün sayfalarda durur ve kapatılamaz.'),
             ],
             'Politikalar ve süreler' => [
@@ -87,7 +88,7 @@ class Privacy extends Section
                         ->note('Servisler kategoriye bu adla bağlanır. "zorunlu" kategorisi silinemez ve ziyaretçiye sorulmaz.'),
                     Field::textarea('text', 'Açıklama', 400)->translatable(),
                     Field::text('basis', 'Hukuki dayanak', 160)->translatable()->note('Yayından önce gözden geçirin.'),
-                ], 'name', 8)->trigger('Kategori ekle')->default($this->defaultCategories()),
+                ], 'name', 8)->trigger('Kategori ekle')->matchBy('slug')->default($this->defaultCategories()),
             ],
             'Çerez envanteri' => [
                 Field::repeater('inventory', 'Çerez veya kayıt', [
@@ -101,7 +102,7 @@ class Privacy extends Section
                     Field::text('domain', 'Alan adı', 160),
                     Field::text('duration', 'Saklama süresi', 80)->translatable(),
                     Field::textarea('transfer', 'Aktarım açıklaması', 400, 2)->translatable()->note('Veri üçüncü tarafa veya yurt dışına gidiyorsa yazın.'),
-                ], 'cookie', 60)->trigger('Satır ekle')->default($this->ownCookies())->siteOnly(),
+                ], 'cookie', 60)->trigger('Satır ekle')->matchBy('cookie')->default($this->ownCookies())->siteOnly(),
             ],
             'Gözden geçirme' => [
                 Field::toggle('reviewed', 'Kategoriler, hukuki dayanaklar, süreler ve metinler bu site için gözden geçirildi')->siteOnly()
@@ -111,16 +112,9 @@ class Privacy extends Section
         ];
     }
 
-    private function copy(string $name): array
-    {
-        return collect(General::languages())->keys()
-            ->mapWithKeys(fn (string $locale) => [$locale => trans("site.consent.$name", [], $locale)])->all();
-    }
-
     private function defaultCategories(): array
     {
-        $locales = array_keys(General::languages());
-        $texts = fn (string $slug, string $part) => collect($locales)->mapWithKeys(fn (string $locale) => [$locale => trans("site.consent.categories.$slug.$part", [], $locale)])->all();
+        $texts = fn (string $slug, string $part) => Languages::copy("site.consent.categories.$slug.$part");
 
         return array_map(fn (string $slug) => [
             'slug' => $slug, 'name' => $texts($slug, 'name'), 'text' => $texts($slug, 'text'), 'basis' => $texts($slug, 'basis'),
@@ -132,8 +126,8 @@ class Privacy extends Section
     {
         $row = fn (string $cookie, string $purpose, string $duration, string $category = ConsentServices::REQUIRED) => [
             'service' => '', 'name' => 'Bu site', 'provider' => 'Bu site', 'category' => $category, 'cookie' => $cookie, 'domain' => 'Bu site', 'tracking' => false,
-            'purpose' => collect(General::languages())->map(fn (string $name, string $locale) => trans("site.consent.own.$purpose", [], $locale))->all(),
-            'duration' => collect(General::languages())->map(fn (string $name, string $locale) => trans("site.consent.own.$duration", [], $locale))->all(),
+            'purpose' => Languages::copy("site.consent.own.$purpose"),
+            'duration' => Languages::copy("site.consent.own.$duration"),
         ];
 
         return [

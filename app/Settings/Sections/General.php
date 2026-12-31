@@ -6,10 +6,11 @@ use App\Enums\PanelArea;
 use App\Settings\Field;
 use App\Settings\Problem;
 use App\Settings\Section;
+use App\Site\Languages;
 use App\Site\Site;
 use Closure;
 use DateTimeZone;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
 
 class General extends Section
 {
@@ -64,9 +65,9 @@ class General extends Section
                 Field::media('favicon', 'Site simgesi (favicon)', 1)->note('Kare PNG, en az 192 × 192 piksel.'),
             ],
             'Diller ve saat' => [
-                Field::choices('languages', 'Sitede kullanılan diller', self::languages())->rules('required', 'min:1')
-                    ->note('Kapatılan dilin içerikleri silinmez, sitede görünmez.'),
-                Field::select('default_locale', 'Varsayılan dil', self::languages())->rules('required')
+                Field::choices('languages', 'Sitede kullanılan diller', Languages::available())->rules('required', 'min:1')
+                    ->note('Kapatılan dilin içerikleri silinmez, sitede görünmez. Yeni açılan dilde düğme, form ve çerez metinleri hazır gelir; sayfa ve haberleri o dilde yazıp yayımlayın.'),
+                Field::select('default_locale', 'Varsayılan dil', Languages::available())->rules('required')
                     ->note('Bu dilin adreslerinde dil ön eki yoktur. Değiştirildiğinde eski adresler yeni adreslere yönlenir.'),
                 Field::select('timezone', 'Saat dilimi', fn () => array_combine($zones = DateTimeZone::listIdentifiers(), $zones))->rules('required')
                     ->note('Sitede gösterilen tarih ve saatler için.'),
@@ -94,20 +95,11 @@ class General extends Section
                 Field::toggle('maintenance', 'Siteyi bakım moduna al')->siteOnly()
                     ->note('Ziyaretçiler yalnızca erişim mesajını görür. Panele giriş yapmış kullanıcılar siteyi görmeye devam eder.'),
                 Field::text('maintenance_title', 'Erişim mesajının başlığı', 120)->translatable()
-                    ->default(['tr' => 'Kısa bir bakım yapıyoruz', 'en' => 'We are doing some maintenance']),
+                    ->default(Languages::copy('site.maintenance.title')),
                 Field::textarea('maintenance_text', 'Erişim mesajı', 500)->translatable()
-                    ->default(['tr' => 'Site kısa süre sonra yeniden açılacak.', 'en' => 'The site will be back shortly.']),
+                    ->default(Languages::copy('site.maintenance.text')),
             ],
         ];
-    }
-
-    /** Arayüz metinleri hazır olan diller. @return array<string, string> */
-    public static function languages(): array
-    {
-        return collect(File::directories(lang_path()))->map(basename(...))
-            ->filter(fn (string $code) => is_file(lang_path("$code/site.php")))
-            ->mapWithKeys(fn (string $code) => [$code => trans('site.language_name', [], $code)])
-            ->sortKeysDesc()->all();
     }
 
     /** @return array<string, string> ağ adı => adres */
@@ -119,11 +111,16 @@ class General extends Section
 
     public function problems(array $content, callable $all): array
     {
-        return in_array($content['default_locale'], $content['languages'], true) ? [] : [
+        $problems = in_array($content['default_locale'], $content['languages'], true) ? [] : [
             new Problem('Varsayılan dil, sitede kullanılan diller arasında işaretli olmalı.', [
                 'genel' => ['languages' => [...$content['languages'], $content['default_locale']]],
             ], 'Varsayılan dili de aç'),
         ];
+
+        // Dil ön eki, aynı adresli sayfayı görünmez yapar.
+        $taken = DB::table('page_slugs')->where('active', true)->whereNull('deleted_at')->whereIn('slug', $content['languages'])->distinct()->pluck('slug');
+
+        return [...$problems, ...$taken->map(fn (string $slug) => new Problem("Bir sayfanın adresi \"/$slug\". Bu adres artık dil ön eki olacak; önce sayfanın adresini değiştirin."))->all()];
     }
 
     public function notices(array $content, callable $all): array

@@ -68,6 +68,14 @@
     --fit-ratio: 0.6;
 }
 
+/* Arap yazısında harfler bitişiktir ve satırın altına, üstüne taşar: harf aralığı açılmaz, satır sıkışmaz. */
+:root:lang(ar) {
+    --tracking-display: 0em;
+    --text-title--line-height: 1.3;
+    --text-heading--line-height: 1.35;
+    --text-display--line-height: 1.25;
+}
+
 @layer base {
     html {
         scroll-padding-top: 6rem;
@@ -178,12 +186,12 @@
 
         ul {
             list-style: disc;
-            padding-left: 1.4em;
+            padding-inline-start: 1.4em;
         }
 
         ol {
             list-style: decimal;
-            padding-left: 1.4em;
+            padding-inline-start: 1.4em;
         }
 
         li + li {
@@ -360,7 +368,7 @@
     /* Dikey kenar menüsü yalnızca geniş ekranda sütundur. */
     @media (min-width: 80rem) {
         .with-rail {
-            padding-left: var(--rail-width, 17rem);
+            padding-inline-start: var(--rail-width, 17rem);
         }
     }
 }

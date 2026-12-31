@@ -2,6 +2,8 @@
 
 namespace App\Settings;
 
+use App\Site\Languages;
+
 /** Ziyaretçi izni isteyen dış servislerin panelden açılanları. */
 class ConsentServices
 {
@@ -55,21 +57,18 @@ class ConsentServices
     /** Panelin çerez envanterine önerdiği satırlar. Yönetici denetleyip düzeltir. */
     public static function suggestedInventory(string $service, string $category): array
     {
-        $row = fn (string $provider, string $cookie, string $domain, array $purpose, array $duration) => [
+        $text = fn (string $key) => Languages::copy("site.consent.services.$key");
+        $row = fn (string $provider, string $cookie, string $domain, string $purpose, string $duration) => [
             'service' => $service, 'name' => self::LABELS[$service], 'provider' => $provider, 'category' => $category, 'cookie' => $cookie,
-            'domain' => $domain, 'purpose' => $purpose, 'duration' => $duration, 'tracking' => true,
-            'transfer' => ['tr' => 'Veri yurt dışındaki sunuculara aktarılabilir. Aktarımın dayanağını yazın.', 'en' => 'Data may be transferred to servers abroad. State the legal basis of the transfer.'],
+            'domain' => $domain, 'purpose' => $text($purpose), 'duration' => $text($duration), 'tracking' => true, 'transfer' => $text('transfer'),
         ];
 
         return match ($service) {
-            'ga4' => [
-                $row('Google Ireland Ltd.', '_ga', 'Bu site', ['tr' => 'Tekil ziyaretçileri ayırt ederek sayfa kullanımını ölçer.', 'en' => 'Distinguishes visitors to measure page usage.'], ['tr' => '2 yıl', 'en' => '2 years']),
-                $row('Google Ireland Ltd.', '_ga_*', 'Bu site', ['tr' => 'Oturum durumunu tutar.', 'en' => 'Keeps session state.'], ['tr' => '2 yıl', 'en' => '2 years']),
-            ],
-            'gtm' => [$row('Google Ireland Ltd.', 'Kapsayıcıdaki etiketlere bağlı', 'Etiketlere bağlı', ['tr' => 'Kapsayıcıdaki etiketleri yükler. Her etiketi ayrı satırda yazın.', 'en' => 'Loads the tags in the container.'], ['tr' => 'Etiketlere bağlı', 'en' => 'Depends on the tags'])],
-            'meta' => [$row('Meta Platforms Ireland Ltd.', '_fbp', 'Bu site', ['tr' => 'Reklam gösterimini ve dönüşümü ölçer.', 'en' => 'Measures ad delivery and conversions.'], ['tr' => '90 gün', 'en' => '90 days'])],
-            'youtube' => [$row('Google Ireland Ltd.', 'Yerel depolama kayıtları', 'youtube-nocookie.com', ['tr' => 'Sayfaya eklenen videoyu oynatır.', 'en' => 'Plays embedded videos.'], ['tr' => 'Sağlayıcı belirler', 'en' => 'Set by the provider'])],
-            'maps' => [$row('Google Ireland Ltd.', 'NID', 'google.com', ['tr' => 'Etkileşimli haritayı gösterir.', 'en' => 'Shows the interactive map.'], ['tr' => '6 ay', 'en' => '6 months'])],
+            'ga4' => [$row('Google Ireland Ltd.', '_ga', 'Bu site', 'ga', 'two_years'), $row('Google Ireland Ltd.', '_ga_*', 'Bu site', 'ga_state', 'two_years')],
+            'gtm' => [$row('Google Ireland Ltd.', 'Kapsayıcıdaki etiketlere bağlı', 'Etiketlere bağlı', 'gtm', 'tag_time')],
+            'meta' => [$row('Meta Platforms Ireland Ltd.', '_fbp', 'Bu site', 'meta', 'ninety_days')],
+            'youtube' => [$row('Google Ireland Ltd.', 'Yerel depolama kayıtları', 'youtube-nocookie.com', 'youtube', 'provider_time')],
+            'maps' => [$row('Google Ireland Ltd.', 'NID', 'google.com', 'maps', 'six_months')],
         };
     }
 }

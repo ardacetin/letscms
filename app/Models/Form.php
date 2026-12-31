@@ -30,14 +30,14 @@ class Form extends Model
      *
      * @return list<array{name: string, type: FormFieldType, label: string, help: string, required: bool, max: int, options: list<string>}>
      */
-    public function inputs(): array
+    public function inputs(?string $locale = null): array
     {
-        $locale = app()->getLocale();
+        $locale ??= app()->getLocale();
         $default = config('site.default_locale');
 
         return collect($this->fields ?? [])->values()->map(function (array $field, int $index) use ($locale, $default) {
             $type = FormFieldType::tryFrom($field['type'] ?? '') ?? FormFieldType::Text;
-            $label = ($field['label'][$locale] ?? '') ?: ($field['label'][$default] ?? '');
+            $label = ($field['label'][$locale] ?? '') ?: self::knownLabel((string) ($field['label'][$default] ?? ''), $default, $locale);
             $options = ($field['choices'][$locale] ?? '') ?: ($field['choices'][$default] ?? '');
 
             return [
@@ -50,6 +50,18 @@ class Form extends Model
                 'options' => collect(preg_split('/\R/u', (string) $options))->map(trim(...))->filter()->unique()->values()->all(),
             ];
         })->filter(fn (array $input) => $input['label'] !== '')->values()->all();
+    }
+
+    /** Çevrilmemiş alan adı, hazır adlardan biriyse ("Ad soyad" gibi) geçerli dildeki karşılığıdır; değilse varsayılan dilde kalır. */
+    private static function knownLabel(string $label, string $from, string $to): string
+    {
+        foreach (['name', 'email', 'phone', 'message', 'address'] as $key) {
+            if ($label === trans("site.contact.$key", [], $from)) {
+                return trans("site.contact.$key", [], $to);
+            }
+        }
+
+        return $label;
     }
 
     /** @return list<string> */

@@ -11,7 +11,7 @@
             @if ($right)
                 <nav aria-label="{{ __('site.main_navigation_more') }}"><x-ui.nav :items="$right" class="justify-end" align="end" /></nav>
             @endif
-            <x-ui.languages :$site class="border-l border-line pl-6" />
+            <x-ui.languages :$site class="border-s border-line ps-6" />
         </div>
         <x-ui.mobile-menu :$site />
     </div>

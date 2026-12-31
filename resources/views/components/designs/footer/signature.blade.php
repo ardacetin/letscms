@@ -9,7 +9,7 @@
                     <p class="mt-6"><a class="text-lead font-semibold break-all underline decoration-accent decoration-[3px] underline-offset-8" href="mailto:{{ $site->email }}">{{ $site->email }}</a></p>
                 @endif
                 @if ($site->phone !== '')
-                    <p class="mt-2"><a class="text-link text-lead" href="{{ $site->phoneHref() }}">{{ $site->phone }}</a></p>
+                    <p class="mt-2"><a class="text-link text-lead" href="{{ $site->phoneHref() }}"><bdi dir="ltr">{{ $site->phone }}</bdi></a></p>
                 @endif
             </div>
             <x-ui.link-list :items="$site->footerMenu" :label="__('site.footer_navigation')" />

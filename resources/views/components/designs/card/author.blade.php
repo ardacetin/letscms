@@ -15,7 +15,7 @@
                 </p>
             </div>
             {{-- Üstteki çentik, başlığı yazarın sözü gibi portreye bağlar. --}}
-            <div class="relative mt-6 grow border-t-2 border-ink pt-6 before:absolute before:-top-[calc(.5rem+1px)] before:left-10 before:size-4 before:rotate-45 before:border-t-2 before:border-l-2 before:border-ink before:bg-(--card-ground,var(--color-tint))">
+            <div class="relative mt-6 grow border-t-2 border-ink pt-6 before:absolute before:-top-[calc(.5rem+1px)] before:start-10 before:size-4 before:rotate-45 before:border-t-2 before:border-l-2 before:border-ink before:bg-(--card-ground,var(--color-tint))">
                 <{{ $heading }} class="type-small text-2xl leading-tight"><a href="{{ $article->url }}" class="no-underline after:absolute after:inset-0 group-hover:underline">{{ $article->title }}</a></{{ $heading }}>
                 @if ($article->summary !== '')
                     <p class="mt-3 text-muted">{{ $article->summary }}</p>

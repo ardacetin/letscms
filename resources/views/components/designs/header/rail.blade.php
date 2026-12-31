@@ -1,4 +1,4 @@
-<header class="border-line bg-paper max-xl:border-b xl:fixed xl:inset-y-0 xl:left-0 xl:z-30 xl:w-(--rail-width,17rem) xl:overflow-y-auto xl:border-r">
+<header class="border-line bg-paper max-xl:border-b xl:fixed xl:inset-y-0 xl:start-0 xl:z-30 xl:w-(--rail-width,17rem) xl:overflow-y-auto xl:border-e">
     <div class="wrap relative flex min-h-20 items-center justify-between gap-6 py-3 xl:h-full xl:min-h-0 xl:flex-col xl:items-stretch xl:justify-start xl:gap-12 xl:px-8 xl:py-10">
         <a href="{{ $site->homeUrl }}" class="text-ink no-underline"><x-ui.brand :$site class="h-10 w-auto xl:h-14" text-class="type-small text-2xl xl:text-3xl" /></a>
         @if ($site->menu)
@@ -30,7 +30,7 @@
                 <p>{{ $site->text('tagline') }}</p>
             @endif
             <x-ui.contact-lines :$site :address="false" />
-            <x-ui.languages :$site />
+            <x-ui.languages :$site inside />
         </div>
         <x-ui.mobile-menu :$site hide="xl:hidden" />
     </div>
