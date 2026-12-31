@@ -6,9 +6,11 @@ use A17\Twill\Models\Contracts\TwillModelContract;
 use A17\Twill\Repositories\Behaviors\HandleJsonRepeaters;
 use A17\Twill\Repositories\Behaviors\HandleRevisions;
 use A17\Twill\Repositories\ModuleRepository;
+use App\Forms\Templates;
 use App\Models\Form;
 use App\Site\Languages;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 
 class FormRepository extends ModuleRepository
 {
@@ -31,7 +33,12 @@ class FormRepository extends ModuleRepository
             $fields['texts'] = [...($object->texts ?? []), ...$texts];
         }
 
-        return parent::prepareFieldsBeforeSave($object, Arr::except($fields, Form::TEXTS));
+        // Panel, boşaltılan alanı hiç göndermeyebilir; tam kayıtta gelmeyen seçenek boş sayılır.
+        if ($options = Arr::only($fields, Form::OPTIONS) + (isset($fields['cmsSaveType']) ? array_fill_keys(Form::OPTIONS, null) : [])) {
+            $fields['options'] = array_filter([...($object->options ?? []), ...$options], filled(...));
+        }
+
+        return parent::prepareFieldsBeforeSave($object, Arr::except($fields, [...Form::TEXTS, ...Form::OPTIONS]));
     }
 
     public function getFormFields(TwillModelContract $object): array
@@ -42,7 +49,30 @@ class FormRepository extends ModuleRepository
             $fields['translations'][$name] = $object->texts[$name] ?? [];
         }
 
+        foreach (Form::OPTIONS as $name) {
+            $fields[$name] = $object->option($name);
+        }
+
         return $fields;
+    }
+
+    /** Hazır şablon, ilk sürüm kaydına da girsin diye kayıttan önce alanlara dönüşür. */
+    public function create(array $fields): TwillModelContract
+    {
+        if (isset($fields['template'])) {
+            $fields['repeaters']['fields'] = Templates::fields($fields['template']);
+            $fields += Templates::texts($fields['template']);
+        }
+
+        return parent::create(Arr::except($fields, 'template'));
+    }
+
+    /** Kopya yayına kendiliğinden girmez ve sayacı sıfırdan başlar. */
+    public function afterDuplicate(TwillModelContract $old, TwillModelContract $new): void
+    {
+        $new->forceFill(['published' => false, 'submissions' => 0, 'title' => Str::limit($old->title, 100, '').' '.__('(kopya)')])->save();
+
+        parent::afterDuplicate($old, $new);
     }
 
     /** İletişim sayfasının ilk formu. */

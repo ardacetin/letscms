@@ -12,7 +12,7 @@ class ContentOptions extends Section
     public const BLOCKS = [
         'app-hero' => 'Açılış alanı', 'app-richtext' => 'Zengin metin', 'app-textimage' => 'Metin ve görsel',
         'app-servicecards' => 'Hizmet kartları', 'app-latestnews' => 'Son haberler', 'app-calltoaction' => 'Çağrı alanı',
-        'app-newsletter' => 'Bülten kaydı',
+        'app-newsletter' => 'Bülten kaydı', 'app-form' => 'Form',
     ];
 
     public function __construct(private readonly Site $site) {}

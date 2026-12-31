@@ -211,6 +211,48 @@
         }
     }
 
+    /* Sayı ölçeği ve yıldızlar: radyo düğmesi görünmez; seçim ve odak etikette görünür. */
+    .point,
+    .star {
+        @apply relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center;
+
+        &:has(:focus-visible) {
+            outline: var(--focus-width) solid var(--color-focus);
+            outline-offset: var(--focus-offset);
+        }
+    }
+
+    .point {
+        @apply rounded-control border border-muted font-semibold;
+
+        &:has(:checked) {
+            @apply border-brand bg-brand text-on-brand;
+            forced-color-adjust: none;
+        }
+    }
+
+    .star {
+        @apply text-muted;
+
+        path {
+            fill: none;
+        }
+
+        &:has(:checked) path,
+        &:has(~ .star :checked) path {
+            fill: currentColor;
+        }
+
+        &:has(:checked),
+        &:has(~ .star :checked) {
+            @apply text-brand;
+        }
+    }
+
+    .button-quiet {
+        @apply bg-transparent text-ink ring-1 ring-muted ring-inset;
+    }
+
     /* Başlık basamakları: ölçü, satır aralığı, kalınlık ve harf aralığı temadan gelir. */
     .type-display,
     .type-title,

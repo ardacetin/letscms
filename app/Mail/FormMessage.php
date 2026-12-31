@@ -3,8 +3,11 @@
 namespace App\Mail;
 
 use App\Enums\FormFieldType;
+use App\Forms\Upload;
 use App\Models\Form;
 use App\Settings\Settings;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Mail\Attachment;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
@@ -13,8 +16,11 @@ use Illuminate\Mail\Mailables\Envelope;
 /** Form gönderimi. Metinler kurumun dilindedir; ziyaretçi başka dilde yazdıysa ayrıca belirtilir. */
 class FormMessage extends Mailable
 {
-    /** @param list<array{type: FormFieldType, label: string, value: string}> $answers */
-    public function __construct(public readonly Form $form, public readonly array $answers) {}
+    /**
+     * @param  list<array{type: FormFieldType, label: string, value: string}>  $answers
+     * @param  list<UploadedFile>  $files  isteğin geçici dosyaları; e-postaya eklenir, sitede saklanmaz
+     */
+    public function __construct(public readonly Form $form, public readonly array $answers, private readonly array $files = []) {}
 
     public function envelope(): Envelope
     {
@@ -39,6 +45,12 @@ class FormMessage extends Mailable
             'language' => $visitor === $default ? null : __('site.mail.language', [], $default).': '.trans('site.language_name', [], $visitor),
             'footer' => $settings->text('eposta.footer', $default),
         ]);
+    }
+
+    /** @return list<Attachment> */
+    public function attachments(): array
+    {
+        return array_map(fn (UploadedFile $file) => Attachment::fromPath($file->getRealPath())->as(Upload::name($file))->withMime((string) $file->getMimeType()), $this->files);
     }
 
     private function first(FormFieldType $type): string

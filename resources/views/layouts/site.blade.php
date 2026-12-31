@@ -10,6 +10,7 @@
     @endif
     @include('partials.theme')
     @if ($entries = $tools->entries()) @vite($entries) @endif
+    @if (request()->attributes->get('has-form')) @vite('resources/js/tools/form.js') @endif
     @includeWhen($tools->button('erisilebilirlik'), 'tools.accessibility-start')
 </head>
 <body @class(['flex min-h-dvh flex-col', 'with-rail' => $design->hasAside()])>

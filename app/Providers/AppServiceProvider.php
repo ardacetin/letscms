@@ -48,13 +48,15 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['site.*', 'errors.page'], function (ViewContract $view) {
             $data = $view->getData();
             $settings = app(Settings::class);
+            // Paneldeki önizlemede kayıt bir form da olabilir.
+            $item = ($data['item'] ?? null) instanceof Form ? null : $data['item'] ?? null;
             $preview = ($data['preview'] ?? false) || $settings->isPreview();
 
             $view->with([
                 'settings' => $settings,
                 'design' => app(SiteDesign::class),
                 'site' => Chrome::current($data['alternates'] ?? []),
-                'tools' => app(SiteTools::class)->for($data['item'] ?? null, $preview),
+                'tools' => app(SiteTools::class)->for($item, $preview),
                 'urls' => app(SiteUrls::class),
                 'locale' => app()->getLocale(),
                 'preview' => $preview,
