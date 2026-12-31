@@ -50,6 +50,11 @@ return [
         'title' => 'Newsletter',
         'email' => 'Your email address',
         'submit' => 'Subscribe',
+        'success' => 'You are signed up. If you receive a confirmation email, follow the link in it to finish.',
+        'error' => 'We could not sign you up. Please try again shortly.',
+        'invalid' => 'Enter a valid email address.',
+        'note' => 'We use your email address only to send the newsletter. You can unsubscribe with the link in every message.',
+        'trap' => 'Leave this field empty',
     ],
     'donation' => [
         'title' => 'Support us with a donation',

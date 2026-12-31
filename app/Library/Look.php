@@ -21,7 +21,7 @@ final readonly class Look
 
     /** Bağlı olmayan servisleri de görebilmek için örnek adresler; form gönderimi kapalıdır. */
     private const SAMPLE_SERVICES = [
-        'search_action' => 'https://arama.example.com', 'search_field' => 'q', 'newsletter_action' => 'https://bulten.example.com/kayit',
+        'search_action' => 'https://arama.example.com', 'search_field' => 'q', 'newsletter_provider' => 'adres', 'newsletter_action' => 'https://bulten.example.com/kayit',
         'newsletter_field' => 'email', 'donation_url' => 'https://bagis.example.com',
     ];
 

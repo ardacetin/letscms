@@ -3,6 +3,7 @@
 use App\Http\Controllers\Front\ConsentController;
 use App\Http\Controllers\Front\ContentController;
 use App\Http\Controllers\Front\FormController;
+use App\Http\Controllers\Front\NewsletterController;
 use App\Http\Controllers\Front\SitemapController;
 use App\Http\Middleware\ShowMaintenance;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,8 @@ Route::middleware(ShowMaintenance::class)->group(function () {
         ->whereNumber('form')
         ->middleware('throttle:form')
         ->name('form.send');
+
+    Route::post('bulten', NewsletterController::class)->middleware('throttle:form')->name('newsletter.send');
 
     // Sayfalar, haberler, eski adresler ve yönlendirmeler. En sonda kalmalıdır.
     Route::get('{path?}', ContentController::class)

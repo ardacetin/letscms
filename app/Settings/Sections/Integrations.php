@@ -3,10 +3,13 @@
 namespace App\Settings\Sections;
 
 use App\Enums\PanelArea;
+use App\Newsletter\Newsletter;
+use App\Newsletter\Services\Mailchimp;
 use App\Settings\ConsentServices;
 use App\Settings\Field;
 use App\Settings\Problem;
 use App\Settings\Section;
+use App\Site\Languages;
 use App\Site\Site;
 use Closure;
 
@@ -41,10 +44,21 @@ class Integrations extends Section
         return array_filter([
             'search_action' => $services['search']['action'] ?? null,
             'search_field' => $services['search']['field'] ?? null,
+            'newsletter_provider' => isset($services['newsletter']['action']) ? 'adres' : null,
             'newsletter_action' => $services['newsletter']['action'] ?? null,
             'newsletter_field' => $services['newsletter']['field'] ?? null,
             'donation_url' => $services['donation']['url'] ?? null,
         ]);
+    }
+
+    /** Servis seçimi eklenmeden önce kaydedilen içerikte yalnızca dış kayıt adresi vardı. */
+    public function complete(?array $content): array
+    {
+        if ($content !== null && ! isset($content['newsletter_provider'])) {
+            $content['newsletter_provider'] = filled($content['newsletter_action'] ?? null) ? 'adres' : 'kapali';
+        }
+
+        return parent::complete($content);
     }
 
     protected function groups(): array
@@ -84,11 +98,27 @@ class Integrations extends Section
                     ->placeholder('https://www.google.com/maps/embed?pb=')->note('Google Haritalar’da Paylaş, Harita yerleştir altındaki kodun içindeki adres.'),
                 $category('maps', 'islevsel'),
             ],
-            'Arama, bülten ve bağış' => [
+            'Bülten' => [
+                Field::select('newsletter_provider', 'Bülten servisi', ['kapali' => 'Kapalı', 'adres' => 'Dış kayıt adresi'] + Newsletter::NAMES)->siteOnly()->default('kapali')
+                    ->note('Kapalıyken bülten alanı hiçbir görünümde çıkmaz. Mailchimp ve MailerLite kaydı bu sunucudan yapılır; ziyaretçinin tarayıcısı servise bağlanmaz ve adres sitede saklanmaz.'),
+                Field::secret('mailchimp_key', 'Mailchimp API anahtarı')->showWhen('newsletter_provider', 'mailchimp')->rules('regex:'.Mailchimp::KEY)->placeholder('…-us21')
+                    ->note('Mailchimp’te Account & billing > Extras > API keys sayfasından oluşturun.'),
+                Field::text('mailchimp_list', 'Mailchimp hedef kitle kimliği (Audience ID)', 20)->siteOnly()->showWhen('newsletter_provider', 'mailchimp')->rules('regex:/^[a-z0-9]{6,20}$/i')
+                    ->note('Anahtarı kaydettikten sonra Yayına hazırla sayfasındaki bağlantı denemesi, listelerinizi kimlikleriyle gösterir.'),
+                Field::toggle('newsletter_confirm', 'Yeni kayıttan e-postayla onay iste')->default(true)->showWhen('newsletter_provider', 'mailchimp')
+                    ->note('Mailchimp kişiye onay iletisi gönderir; bağlantıya basmayan listeye girmez. Kapatırsanız başkasının adresini yazan da listeye ekletebilir.'),
+                Field::secret('mailerlite_key', 'MailerLite API anahtarı')->showWhen('newsletter_provider', 'mailerlite')
+                    ->note('MailerLite’ta Integrations > API sayfasından oluşturun. E-postayla onayı MailerLite hesabınızda Subscribe settings altından açın; panel bunu değiştiremez.'),
+                Field::text('mailerlite_list', 'MailerLite grup kimliği (Group ID)', 25)->siteOnly()->showWhen('newsletter_provider', 'mailerlite')->rules('regex:/^[0-9]+$/')
+                    ->note('Boşsa kişi hiçbir gruba eklenmez. Bağlantı denemesi gruplarınızı kimlikleriyle gösterir.'),
+                Field::textarea('newsletter_note', 'Kayıt düğmesinin altındaki bilgi notu', 300)->translatable()->default(Languages::copy('site.newsletter.note'))
+                    ->note('Yalnızca Mailchimp ve MailerLite seçiliyken görünür.'),
+                Field::text('newsletter_action', 'Bülten kayıt adresi', 500)->siteOnly()->showWhen('newsletter_provider', 'adres')->rules($address)->note('Ziyaretçinin e-postası, yalnızca forma basınca bu adrese gider.'),
+                Field::text('newsletter_field', 'E-posta alanının adı', 40)->siteOnly()->showWhen('newsletter_provider', 'adres')->default('email')->rules('regex:/^[A-Za-z0-9_\-\[\]]+$/'),
+            ],
+            'Arama ve bağış' => [
                 Field::text('search_action', 'Arama sayfası adresi', 500)->siteOnly()->rules($address)->note('Boşsa arama alanı hiçbir görünümde çıkmaz.'),
                 Field::text('search_field', 'Arama alanının adı', 40)->siteOnly()->default('q')->rules('regex:/^[A-Za-z0-9_\-\[\]]+$/'),
-                Field::text('newsletter_action', 'Bülten kayıt adresi', 500)->siteOnly()->rules($address)->note('Ziyaretçinin e-postası, yalnızca forma basınca bu adrese gider.'),
-                Field::text('newsletter_field', 'E-posta alanının adı', 40)->siteOnly()->default('email')->rules('regex:/^[A-Za-z0-9_\-\[\]]+$/'),
                 Field::text('donation_url', 'Bağış sayfası adresi', 500)->siteOnly()->rules($address),
             ],
         ];
@@ -99,7 +129,11 @@ class Integrations extends Section
     {
         return array_filter([
             'search' => filled($content['search_action']) ? ['action' => $content['search_action'], 'field' => $content['search_field']] : null,
-            'newsletter' => filled($content['newsletter_action']) ? ['action' => $content['newsletter_action'], 'field' => $content['newsletter_field']] : null,
+            'newsletter' => match (true) {
+                Newsletter::connected($content) => ['action' => route('newsletter.send', [], false), 'field' => 'email', 'own' => '1'],
+                $content['newsletter_provider'] === 'adres' && filled($content['newsletter_action']) => ['action' => $content['newsletter_action'], 'field' => $content['newsletter_field']],
+                default => null,
+            },
             'donation' => filled($content['donation_url']) ? ['url' => $content['donation_url']] : null,
         ]);
     }
@@ -118,6 +152,20 @@ class Integrations extends Section
             if ($service['categories'] === []) {
                 $problems[] = new Problem(__(':service için en az bir çerez kategorisi seçin.', ['service' => $service['label']]));
             }
+        }
+
+        $provider = $content['newsletter_provider'];
+
+        if (Newsletter::connected($content) && $content[$provider.'_key'] === null) {
+            $problems[] = new Problem(__(':service için API anahtarını yazın.', ['service' => Newsletter::NAMES[$provider]]));
+        }
+
+        if ($provider === 'mailchimp' && blank($content['mailchimp_list'])) {
+            $problems[] = new Problem(__('Mailchimp için hedef kitle kimliğini yazın.'));
+        }
+
+        if ($provider === 'adres' && blank($content['newsletter_action'])) {
+            $problems[] = new Problem(__('Bülten için dış kayıt adresini yazın veya servisi kapatın.'));
         }
 
         return [...$problems, ...Privacy::serviceProblems($privacy, $content)];

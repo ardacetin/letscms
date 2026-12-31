@@ -50,6 +50,11 @@ return [
         'title' => 'Boletín',
         'email' => 'Su correo electrónico',
         'submit' => 'Suscribirse',
+        'success' => 'Hemos recibido su suscripción. Si recibe un correo de confirmación, siga el enlace para completarla.',
+        'error' => 'No hemos podido registrar su suscripción. Inténtelo de nuevo en unos minutos.',
+        'invalid' => 'Escriba una dirección de correo electrónico válida.',
+        'note' => 'Usamos su correo electrónico solo para enviarle el boletín. Puede darse de baja con el enlace de cada mensaje.',
+        'trap' => 'Deje este campo vacío',
     ],
     'donation' => [
         'title' => 'Apóyenos con una donación',

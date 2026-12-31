@@ -50,6 +50,11 @@ return [
         'title' => 'Bülten',
         'email' => 'E-posta adresiniz',
         'submit' => 'Bültene kaydol',
+        'success' => 'Kaydınız alındı. Onay iletisi gelirse içindeki bağlantıya basarak kaydı tamamlayın.',
+        'error' => 'Kaydınız yapılamadı. Biraz sonra yeniden deneyin.',
+        'invalid' => 'Geçerli bir e-posta adresi yazın.',
+        'note' => 'E-posta adresinizi yalnızca bülten göndermek için kullanırız. Her iletideki bağlantıyla ayrılabilirsiniz.',
+        'trap' => 'Bu alanı boş bırakın',
     ],
     'donation' => [
         'title' => 'Bağışınızla destek olun',
