@@ -24,6 +24,7 @@ Neyin nasıl denendiği [özellik tablosunda](#bütün-özellikler), denenmeyenl
 | **İçerik** | Sayfa, haber, duyuru, sekiz içerik bloğu, menüler, medya kitaplığı, ileri tarihli yayın, sürüm geçmişi |
 | **Formlar** | 22 satır türü, hazır şablonlar, koşullu sorular, adımlar, dosya yükleme, puanlama, otomatik yanıt, süre ve kayıt sınırı |
 | **E-posta ve bülten** | SMTP, Resend, Amazon SES, Unosend; Mailchimp ve MailerLite |
+| **Site içi arama** | Sayfa, haber ve duyurularda; Türkçe karakter ve büyük harf fark etmez, dış servis gerekmez |
 | **Diller** | Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Rusça, Arapça; sağdan sola yazım. Panel Türkçe veya İngilizce |
 | **Gizlilik** | Çerez tercihleri; izin verilmeden ölçüm, video ve harita servislerine istek gitmez |
 | **Ziyaretçi araçları** | Erişilebilirlik paneli, duyuru bandı, hızlı iletişim, yukarı dön düğmesi |
@@ -86,7 +87,7 @@ Aynı uygulama, aynı içerik modeli; fark yalnızca paneldeki seçimlerdir. "Da
 | [Kurulum ve sürüm yükleme](docs/dagitim.md) | [Tasarım kütüphanesi](docs/tasarim-kutuphanesi.md) | [API](docs/api.md) |
 | [Hostinger ve Plesk](docs/hosting.md) | [Formlar](docs/formlar.md) | [Webhook](docs/webhook.md) |
 | [Kararlar ve bilinen eksikler](docs/kararlar.md) | [E-posta servisleri](docs/eposta.md) | [MCP](docs/mcp.md) |
-| [Yol haritası](docs/yol-haritasi.md) | [Bülten](docs/bulten.md), [Diller](docs/diller.md) | [Yapay zekâ yardımı](docs/yapay-zeka.md) |
+| [Yol haritası](docs/yol-haritasi.md) | [Bülten](docs/bulten.md), [Diller](docs/diller.md), [Arama](docs/arama.md) | [Yapay zekâ yardımı](docs/yapay-zeka.md) |
 
 ## Teknoloji
 
@@ -184,6 +185,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Analytics 4, Tag Manager, Meta Pixel | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | YouTube, Google Maps | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; gerçek servisle denenmedi |
 | Bülten: Mailchimp, MailerLite veya dış kayıt adresi; alt bilgide ve sayfa bloğunda ([docs/bulten.md](docs/bulten.md)) | Entegrasyonlar > Bağlı servisler > Bülten | Entegrasyonlar | Kapalı; alan sitede görünmez | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
+| Site içi arama: yayındaki sayfa, haber ve duyurular; her dilde ayrı sonuç sayfası ([docs/arama.md](docs/arama.md)) | Entegrasyonlar > Bağlı servisler > Arama ve bağış | Entegrasyonlar | Kapalı; arama alanı görünmez | O, T geçti |
 | Dış arama ve bağış adresi | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Boş; denetim sitede görünmez | O geçti |
 | Yapay zekâ yardımı: Claude, ChatGPT veya Gemini; yazma, düzeltme, özet, çeviri, SEO, alternatif metin ([docs/yapay-zeka.md](docs/yapay-zeka.md)) | Entegrasyonlar > Yapay zekâ | Ayar: yalnızca yönetici. Kullanım: yönetici ve, açıksa, editörler | Kapalı; ayda 500 istek | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | API açma ve istek sınırı ([docs/api.md](docs/api.md)) | Entegrasyonlar > API ve MCP erişimi | Yalnızca yönetici | Kapalı; anahtar başına dakikada 60 istek | O geçti |

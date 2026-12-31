@@ -29,6 +29,7 @@
             @if ($site->text('tagline') !== '')
                 <p>{{ $site->text('tagline') }}</p>
             @endif
+            <x-ui.search-link :$site text show="flex" />
             <x-ui.contact-lines :$site :address="false" />
             <x-ui.languages :$site inside />
         </div>

@@ -109,6 +109,16 @@ class ContentResolver
             ->exists();
     }
 
+    /** @return array<string, string> dil => arama sonuçları; ana sayfası yayında olan diller */
+    public function searchAlternates(string $query): array
+    {
+        $home = Page::query()->published()->where('template', PageTemplate::Home->value)->with(['translations', 'slugs'])->first();
+        $suffix = $query === '' ? '' : '?'.http_build_query(['q' => $query]);
+
+        return $home === null ? [] : collect($this->alternates($home))
+            ->map(fn (string $path, string $locale) => $this->urls->search($locale).$suffix)->all();
+    }
+
     /** @return array<string, string> dil => yol; yalnızca yayında olan çeviriler */
     public function alternates(Page|Article $item): array
     {

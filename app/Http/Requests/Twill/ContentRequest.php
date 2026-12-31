@@ -4,6 +4,7 @@ namespace App\Http\Requests\Twill;
 
 use A17\Twill\Http\Requests\Admin\Request;
 use App\Panel\EditorBlocks;
+use App\Settings\Settings;
 use App\Support\SitePath;
 use Closure;
 use Illuminate\Support\Str;
@@ -48,7 +49,10 @@ abstract class ContentRequest extends Request
     protected function reservedSlugRule(): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail) {
-            if (in_array(Str::slug((string) $value), SitePath::reservedSlugs(), true)) {
+            $slug = Str::slug((string) $value);
+            $search = app(Settings::class)->live('entegrasyonlar')['search_own'] && $slug === trans('site.search.base', [], Str::afterLast($attribute, '.'));
+
+            if ($search || in_array($slug, SitePath::reservedSlugs(), true)) {
                 $fail(__('Bu adres sistem tarafından kullanılıyor. Başka bir adres yazın.'));
             }
         };

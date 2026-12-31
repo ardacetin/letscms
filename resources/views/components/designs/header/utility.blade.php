@@ -1,5 +1,5 @@
 <header class="bg-paper">
-    @if ($site->utility || $site->phone !== '' || $site->languages)
+    @if ($site->utility || $site->phone !== '' || $site->languages || $site->searchUrl())
         <div class="hidden bg-brand text-sm text-on-brand lg:block">
             <div class="wrap flex min-h-11 items-center justify-between gap-8">
                 <x-ui.link-list :items="$site->utility" :label="__('site.utility_navigation')" list="flex flex-wrap gap-x-7" />
@@ -7,6 +7,7 @@
                     @if ($site->phone !== '')
                         <a class="text-link font-semibold" href="{{ $site->phoneHref() }}"><bdi dir="ltr">{{ $site->phone }}</bdi></a>
                     @endif
+                    <x-ui.search-link :$site />
                     <x-ui.languages :$site />
                 </div>
             </div>

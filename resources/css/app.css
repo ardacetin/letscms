@@ -104,6 +104,11 @@
         text-decoration-thickness: from-font;
     }
 
+    mark {
+        @apply bg-accent text-on-accent;
+        padding-inline: 0.1em;
+    }
+
     :focus-visible {
         outline: var(--focus-width) solid var(--color-focus);
         outline-offset: var(--focus-offset);

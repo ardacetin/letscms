@@ -7,6 +7,8 @@ use App\Enums\PageTemplate;
 use App\Models\Article;
 use App\Models\Form;
 use App\Models\Page;
+use App\Search\SearchTerms;
+use App\Search\SiteSearch;
 use App\Settings\Settings;
 use App\Support\ContentResolver;
 use App\Support\RedirectResolver;
@@ -15,6 +17,7 @@ use App\Support\SitePath;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 
 class ContentController
 {
@@ -23,6 +26,7 @@ class ContentController
         private readonly RedirectResolver $redirects,
         private readonly SiteDesign $design,
         private readonly Settings $settings,
+        private readonly SiteSearch $search,
     ) {}
 
     public function __invoke(Request $request): View|RedirectResponse
@@ -35,6 +39,10 @@ class ContentController
         app()->setLocale($locale);
 
         abort_if(SitePath::isReserved($path), 404);
+
+        if ($search = $this->searchPage($request, $path, $locale)) {
+            return $search;
+        }
 
         if ($resolution = $this->content->resolve($path)) {
             // Eski adres, sondaki "/" ve taşınan haber tabanı tek adımda güncel adrese gider.
@@ -55,6 +63,36 @@ class ContentController
         }
 
         abort(404);
+    }
+
+    /** Site içi arama açıksa sonuç sayfası; adresi her dilde ayrıdır. */
+    private function searchPage(Request $request, string $path, string $locale): ?View
+    {
+        $service = app(SiteDesign::class)->service('search');
+
+        if (! isset($service['own']) || $path !== $service['action']) {
+            return null;
+        }
+
+        $terms = SearchTerms::from($request->query('q'));
+
+        if ($terms->words !== []) {
+            $key = 'arama|'.sha1($request->ip().config('app.key'));
+            abort_if(RateLimiter::tooManyAttempts($key, 40), 429);
+            RateLimiter::hit($key);
+        }
+
+        $results = $this->search->find($terms, $locale, max(1, min(1000, (int) $request->query('page', '1'))))
+            ->withPath($path)->appends(['q' => $terms->query]);
+        abort_if($results->currentPage() > 1 && $results->isEmpty(), 404);
+
+        return view('site.search', [
+            'terms' => $terms,
+            'results' => $results,
+            'service' => $service,
+            'seo' => new Seo(title: __('site.search.title').' | '.$this->settings->get('genel.name'), indexable: false),
+            'alternates' => $this->content->searchAlternates($terms->query),
+        ]);
     }
 
     /** Seçilen form; iletişim sayfasında seçim yoksa ilk form. */

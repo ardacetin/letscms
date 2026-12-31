@@ -5,6 +5,7 @@ namespace App\Design;
 use App\Settings\Sections\Appearance;
 use App\Settings\Sections\Integrations;
 use App\Settings\Settings;
+use App\Support\SiteUrls;
 
 /**
  * Sitenin tasarım seçimleri. Değerler panelden (Görünüm, Bağlı servisler ve
@@ -213,7 +214,12 @@ class SiteDesign
     /** @return array<string, string>|null hizmet bağlı değilse null */
     public function service(string $name): ?array
     {
-        return $this->services[$name] ?? null;
+        $service = $this->services[$name] ?? null;
+
+        // Site içi aramanın adresi ziyaretçinin diline göre değişir.
+        return $name === 'search' && isset($service['own'])
+            ? ['action' => app(SiteUrls::class)->search(app()->getLocale())] + $service
+            : $service;
     }
 
     /** @return array<string, array<string, string>> */
