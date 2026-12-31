@@ -2,11 +2,9 @@
 
 namespace App\Console\Commands;
 
-use A17\Twill\Models\User;
+use App\Install\AdminAccount;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password;
 
 /** Parola argüman olarak alınmaz; komut geçmişinde veya süreç listesinde görünmez. */
 class CreateAdmin extends Command
@@ -24,11 +22,7 @@ class CreateAdmin extends Command
             'password_confirmation' => (string) $this->secret('Parola (tekrar)', false),
         ];
 
-        $validator = Validator::make($data, [
-            'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:190', 'unique:'.(new User)->getTable().',email'],
-            'password' => ['required', 'confirmed', Password::defaults()],
-        ]);
+        $validator = Validator::make($data, AdminAccount::rules());
 
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
@@ -38,17 +32,7 @@ class CreateAdmin extends Command
             return self::FAILURE;
         }
 
-        $user = new User;
-        $user->fill([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'role' => 'SUPERADMIN',
-            'language' => config('twill.locale'),
-            'published' => true,
-        ]);
-        $user->registered_at = now();
-        $user->password = Hash::make($data['password']);
-        $user->save();
+        AdminAccount::create($data['name'], $data['email'], $data['password']);
 
         $this->components->info('Yönetici oluşturuldu. Panel: '.url(config('twill.admin_app_path')));
 

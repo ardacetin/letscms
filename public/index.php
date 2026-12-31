@@ -15,7 +15,10 @@ for ($path = $entry; strlen($path) > 1; $path = dirname($path)) {
     clearstatcache(true, $path);
 }
 
-$base = dirname(realpath($entry) ?: __FILE__, 2);
+$public = dirname(realpath($entry) ?: __FILE__);
+
+// SSH'sız kurulumda uygulama web kökünün yanındaki "uygulama" dizinindedir.
+$base = is_file(dirname($public).'/vendor/autoload.php') ? dirname($public) : dirname($public).'/uygulama';
 
 // Determine if the application is in maintenance mode...
 if (file_exists($maintenance = $base.'/storage/framework/maintenance.php')) {
@@ -28,5 +31,7 @@ require $base.'/vendor/autoload.php';
 // Bootstrap Laravel and handle the request...
 /** @var Application $app */
 $app = require_once $base.'/bootstrap/app.php';
+
+$app->usePublicPath($public);
 
 $app->handleRequest(Request::capture());

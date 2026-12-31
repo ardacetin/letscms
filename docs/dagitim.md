@@ -2,7 +2,7 @@
 
 İki ayrı iş vardır:
 
-- [Yeni site kurma](#yeni-site-kurma): boş hosting hesabında bir kez yapılır.
+- [Yeni site kurma](#yeni-site-kurma): boş hosting hesabında bir kez yapılır. SSH olmadan [tarayıcıdan da kurulur](#sshsız-kurulum).
 - [Sürüm yükleme](#sürüm-yükleme): çalışan siteye yeni etiket yüklenir. İçeriğe, medyaya ve `.env` dosyasına dokunmaz.
 
 Bütün siteler `main` dalındaki aynı etiketleri kullanır. Müşteri dalı, çatal veya depo kopyası açılmaz.
@@ -27,7 +27,12 @@ bin/package letsdigital v1.0.0 --target-key letsdigital
 
 `--target-key` isteğe bağlıdır; sunucudaki `SITE_KEY` değerini yazarsanız eşleşmeyen paket hiç üretilmez. Aynı işi GitHub'da **Actions > Dağıtım paketi** ile yapabilirsiniz; o iş akışı sunucuya bağlanmaz, yalnızca paketi verir.
 
-Çıktı `dist/letsdigital-v1.0.0.tar.gz` ve `.sha256` dosyasıdır. Betik şu durumlarda paket üretmeden durur: anahtar geçersiz veya etikette yok, site `deploy/installations.json` içinde kayıtlı değil, etiket yok veya `main` dalında değil, derleme başka siteye ait, pakette başka sitenin dosyası var.
+Çıktı `dist/` dizinindedir:
+
+- `letsdigital-v1.0.0-web.zip`: dosya yöneticisiyle yüklenir, tarayıcıdan kurulur. SSH gerekmez.
+- `letsdigital-v1.0.0.tar.gz` ve `.sha256`: sunucuda `site` betiğiyle yüklenir. Otomatik yedek ve komutla geri dönüş sağlar.
+
+Betik şu durumlarda paket üretmeden durur: anahtar geçersiz veya etikette yok, site `deploy/installations.json` içinde kayıtlı değil, etiket yok veya `main` dalında değil, derleme başka siteye ait, pakette başka sitenin dosyası var.
 
 Pakette Git geçmişi, testler, belgeler, `.env` ve diğer sitelerin dosyaları bulunmaz.
 
@@ -43,7 +48,7 @@ Pakette Git geçmişi, testler, belgeler, `.env` ve diğer sitelerin dosyaları 
     deployments.log               yüklenen ve geri alınan sürümler
 ```
 
-Alan adının kökü `<kök>/current/public` olmalıdır. Ayrıntı: [hosting.md](hosting.md).
+Bu düzen SSH ile kurulumda oluşur; tarayıcıdan kurulan sitede `public_html` ve `uygulama` dizinleri vardır. Alan adının kökü `<kök>/current/public` olmalıdır. Ayrıntı: [hosting.md](hosting.md).
 
 ## Yeni site kurma
 
@@ -62,7 +67,30 @@ Kısa ömürlü bir dalda:
 
 `site.json` ve `theme.css` yalnızca başlangıç değerleridir. Tasarım, renk, kurum adı, logo, iletişim ve diğer bütün ayarlar kurulumdan sonra panelden değiştirilir; bunlar için depoya dönülmez.
 
-### 2. Sunucuyu hazırlayın
+### 2. Kurulum yolunu seçin
+
+| | Tarayıcıdan | SSH ile |
+| --- | --- | --- |
+| Paket | `-web.zip` | `.tar.gz` |
+| Gereken | Hosting panelinin dosya yöneticisi | SSH ve sembolik bağlantı |
+| Sürüm yükleme | Zip'i üzerine açma, tarayıcıda onay | Tek komut |
+| Yedek | Hosting panelinden, elle | Her yüklemede kendiliğinden |
+| Geri dönüş | Eski zip'i üzerine açma | Tek komut |
+
+### SSH'sız kurulum
+
+1. Hosting panelinde PHP 8.4'ü seçin, SSL'i açın, siteye ait **boş** bir veritabanı ve kullanıcı oluşturun.
+2. `-web.zip` dosyasını alan adının dizinine (`public_html` dizininin bir üstü) yükleyip açın. Yanında `uygulama` dizini oluşur. Alan adının kökü başka adlıysa (Plesk'te `httpdocs`) kökü hosting panelinden `public_html` olarak değiştirin. `uygulama` dizinini web kökünün içine taşımayın.
+3. `uygulama/.env.example` dosyasını `.env` adıyla kopyalayıp yalnızca `DB_DATABASE`, `DB_USERNAME` ve `DB_PASSWORD` alanlarını doldurun. Boşluk veya `#` içeren parolayı çift tırnağa alın.
+4. Sitenin adresini açın. Kurulum ekranı önce sunucuyu denetler ve eksik varsa ne yapılacağını yazar; sonra site adını, yönetici hesabını ve veritabanı parolasını sorar.
+
+Tabloları, ayarları, iletişim formunu ve yönetici hesabını ekran oluşturur; `APP_KEY` ve `APP_URL` değerlerini `.env` dosyasına kendisi yazar. Veritabanı parolası, sayfayı ilk açanın değil sunucunun sahibinin kurmasını sağlar; saklanmaz ve beş yanlış denemeden sonra on dakika beklenir. Kurulum bitince ekran kalkar ve bir daha açılmaz.
+
+Kurulum yarıda kalırsa aynı formu yeniden gönderin; tamamlanan adımlar atlanır. İçinde başka uygulamanın tabloları olan veritabanına kurulmaz.
+
+Yeni sürüm yüklemek için: hosting panelinden veritabanını ve `public_html/storage` dizinini yedekleyin, yeni `-web.zip` dosyasını aynı yere, üzerine yazarak açın ve siteyi açın. Veritabanı değişikliği varsa ekran veritabanı parolasıyla onay ister; onaya kadar site ziyaretçiye kapalıdır. `.env`, medya ve panel ayarları pakette olmadığı için değişmez.
+
+### SSH ile kurulum
 
 Hosting panelinde siteye ait boş bir veritabanı ve yalnızca ona yetkili bir kullanıcı açın. Paketi ve `.sha256` dosyasını web köküne değil, hesabın ana dizinine yükleyin.
 
@@ -74,16 +102,15 @@ tar -xzOf yeni-site-v1.0.0.tar.gz yeni-site-v1.0.0/bin/site > site && chmod +x s
 
 `init`, `~/kurulum/shared/.env` dosyasını oluşturur ve bu kuruluma özgü `APP_KEY` üretir. Dosyayı açıp `APP_NAME`, `APP_URL`, `DB_*`, `CONTACT_RECIPIENT` ve `MAIL_*` değerlerini doldurun. `APP_NAME` ile `CONTACT_RECIPIENT` yalnızca ilk kurulumda okunur. Panelde SMTP hesabı tanımlanırsa `MAIL_*` yerine o kullanılır. `APP_KEY` değerini bir parola yöneticisinde de saklayın.
 
-### 3. İlk sürümü yükleyin
+İlk sürümü yükleyin:
 
 ```bash
 ./site release ~/kurulum yeni-site-v1.0.0.tar.gz
-cd ~/kurulum/current && $PHP artisan site:admin
 ```
 
-Alan adının kökünü `~/kurulum/current/public` yapın, [doğrulama](#doğrulama) adımlarını uygulayın ve `deploy/installations.json` içine sürümü yazın.
+Alan adının kökünü `~/kurulum/current/public` yapın ve siteyi açın; kurulum ekranı yönetici hesabını sorar. Terminalden açmak isterseniz: `cd ~/kurulum/current && $PHP artisan site:admin`. Sonra [doğrulama](#doğrulama) adımlarını uygulayın ve `deploy/installations.json` içine sürümü yazın.
 
-### 4. Siteyi panelden hazırlayın
+### 3. Siteyi panelden hazırlayın
 
 Boş site açıldığında ana sayfa 404 verir. Panelin açılış sayfası eksikleri gösterir. Sıra:
 

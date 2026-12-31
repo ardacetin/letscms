@@ -3,6 +3,7 @@
 namespace Tests;
 
 use A17\Twill\TwillBlocks;
+use App\Install\Installation;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Storage;
@@ -31,6 +32,11 @@ abstract class TestCase extends BaseTestCase
         if (! str_ends_with($database, '_test')) {
             throw new RuntimeException("Testler yalnızca adı _test ile biten veritabanında çalışır. Bağlı olan: \"$database\"");
         }
+
+        // Kurulum ekranını yalnızca InstallScreenTest açar.
+        $marker = storage_path('framework/testing/kurulum.json');
+        is_dir(dirname($marker)) || mkdir(dirname($marker), 0755, true);
+        $app->instance(Installation::class, tap(new Installation($marker))->markReady());
 
         return $app;
     }

@@ -34,16 +34,14 @@ Boş bir veritabanı ve kullanıcı açın, sonra `.env` içinde şunları doldu
 
 ```bash
 composer twill-assets        # panelin hazır dosyaları (public/assets)
-php artisan migrate --seed   # tablolar, başlangıç ayarları ve iletişim formu
 php artisan storage:link
-php artisan site:admin       # ilk yönetici; parola gizli sorulur
-php artisan site:demo        # isteğe bağlı örnek içerik
 npm run build
-php artisan site:check
 php artisan serve
 ```
 
-Site `http://localhost:8000`, panel `http://localhost:8000/admin` adresinde açılır.
+`http://localhost:8000` adresini açın. Kurulum ekranı tabloları, başlangıç ayarlarını, iletişim formunu ve yönetici hesabını oluşturur. Panel `http://localhost:8000/admin` adresindedir. İsteğe bağlı örnek içerik: `php artisan site:demo`. Denetim: `php artisan site:check`.
+
+Aynı işi terminalden yapmak için `php artisan migrate --seed` ve `php artisan site:admin` çalıştırın.
 
 `site:demo` ikinci kez çalıştırıldığında var olan kayıtlara dokunmaz ve yeni kopya oluşturmaz. Canlı ortamda `--force` olmadan çalışmaz.
 
@@ -83,6 +81,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 
 | Özellik | Panel yolu | Yetki | Varsayılan | Sonuç |
 | --- | --- | --- | --- | --- |
+| İlk kurulum: sunucu denetimi, tablolar, site adı, yönetici | Kurulum bitene kadar bütün adresler | `.env` içindeki veritabanı parolasını bilen | Kurulunca kalkar | O, T geçti; paketten, HTTPS ve Apache ile |
 | Durum özeti | Panel açılış sayfası | Giriş yapan herkes (kendi bölümleri) | Açık | O, T geçti |
 | Site adı, adres, logo, simge, iletişim, sosyal hesaplar | Genel ayarlar | Genel ayarlar | Ad ve adres kurulumdan, gerisi boş | O, T geçti |
 | Diller, varsayılan dil, saat dilimi | Genel ayarlar | Genel ayarlar | Kurulumun dilleri, Türkçe, Europe/Istanbul | O geçti |
@@ -108,7 +107,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Gönderici, SMTP, bildirim şablonu, deneme iletisi | Formlar ve e-posta > E-posta gönderimi | Formlar ve e-posta | Kapalı; sunucudaki `.env` hesabı | O geçti; gerçek SMTP ile denenmedi |
 | Üst veriler, paylaşım görseli, arama motoru, site haritası | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Canlıda açık, diğer ortamlarda kapalı | O, T geçti |
 | 301 yönlendirmeleri | SEO ve yönlendirmeler > Yönlendirmeler | SEO ve yönlendirmeler | Boş | O, T geçti |
-| Kullanıcılar | Kullanıcılar ve geçmiş > Kullanıcılar | Yalnızca yönetici | Terminalde açılan ilk yönetici | O, T geçti |
+| Kullanıcılar | Kullanıcılar ve geçmiş > Kullanıcılar | Yalnızca yönetici | Kurulumda açılan ilk yönetici | O, T geçti |
 | Rol yetkileri | Kullanıcılar ve geçmiş > Roller ve yetkiler | Yalnızca yönetici | Editör: İçerik | O, T geçti |
 | Geçmiş ve sürümler | Kullanıcılar ve geçmiş > Geçmiş; her bölümde Sürümler | Bölümün geri alma yetkisi | Açık | O, T geçti |
 | Ayar paketi dışa ve içe aktarma | Kullanıcılar ve geçmiş > Ayar paketi | Yalnızca yönetici | - | O, T geçti |
@@ -117,7 +116,7 @@ Sunucuda kalanlar: `SITE_KEY`, `APP_KEY`, veritabanı bilgileri, dağıtım eri�
 
 ### Kullanıcılar
 
-`php artisan site:admin` bir süper yönetici açar. Depoda örnek parola yoktur. Editörleri yönetici panelden ekler ve rolünü "Editör" yapar.
+İlk yöneticiyi kurulum ekranı açar. Erişim kaybolursa `php artisan site:admin` yeni bir süper yönetici oluşturur. Depoda örnek parola yoktur. Editörleri yönetici panelden ekler ve rolünü "Editör" yapar.
 
 Kısıtlar yalnızca menüden gizlenmez, sunucuda da uygulanır. Paneli yönetebilen son hesap silinemez, kapatılamaz ve rolü düşürülemez.
 

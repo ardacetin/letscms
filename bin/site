@@ -141,6 +141,7 @@ release)
     find "$root/releases" -mindepth 1 -maxdepth 1 -type d -name 'v*' -printf '%f\n' | sort -V | head -n "-$KEEP_RELEASES" \
         | grep -vxF -e "$version" -e "${previous:-$version}" | while read -r old; do rm -rf "${root:?}/releases/$old"; done || true
     echo "$version çalışıyor (önceki: ${previous:-yok})."
+    [[ -n "$previous" ]] || echo "Yönetici hesabını siteyi tarayıcıda açarak oluşturun."
     ;;
 
 rollback)
