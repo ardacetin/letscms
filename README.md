@@ -104,6 +104,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | YouTube, Google Maps | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; gerçek servisle denenmedi |
 | Dış arama, bülten ve bağış adresi | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Boş; denetim sitede görünmez | O geçti |
 | API açma ve istek sınırı ([docs/api.md](docs/api.md)) | Entegrasyonlar > API ve MCP erişimi | Yalnızca yönetici | Kapalı; anahtar başına dakikada 60 istek | O geçti |
+| MCP: yapay zekâ araçları ([docs/mcp.md](docs/mcp.md)) | Entegrasyonlar > API ve MCP erişimi | Yalnızca yönetici | Kapalı | O geçti; resmî istemci kitaplığıyla iki protokol kuşağı denendi |
 | API anahtarları: açma, izin, süre, iptal | Entegrasyonlar > API anahtarları | Yalnızca yönetici | Boş; süre 90 gün önerilir | O, T geçti |
 | Bildirimler (webhook): üç adres, olay seçimi, imza ([docs/webhook.md](docs/webhook.md)) | Entegrasyonlar > Bildirimler (webhook) | Yalnızca yönetici | Kapalı | O geçti; yerel TLS sunucusuyla denendi |
 | Bildirim kayıtları: deneme, yeniden gönderme | Entegrasyonlar > Bildirim kayıtları | Yalnızca yönetici | Kayıtlar 30 gün | O, T geçti |

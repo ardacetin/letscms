@@ -8,7 +8,7 @@
         </div>
     @endif
     @unless ($open)
-        <p class="pnl-note pnl-note--warn">API kapalı; anahtarlar çalışmaz. <a href="{{ route('twill.ayar.edit', 'api') }}">API ve MCP erişimi</a> bölümünden açıp yayımlayın.</p>
+        <p class="pnl-note pnl-note--warn">API ve MCP kapalı; anahtarlar çalışmaz. <a href="{{ route('twill.ayar.edit', 'api') }}">API ve MCP erişimi</a> bölümünden açıp yayımlayın.</p>
     @endunless
 
     @if ($keys->isEmpty())

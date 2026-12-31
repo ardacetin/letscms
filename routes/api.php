@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\McpController;
 use App\Http\Controllers\Api\RestController;
 use App\Http\Middleware\AuthenticateApi;
 use Illuminate\Support\Facades\Route;
@@ -29,3 +30,6 @@ Route::prefix('v1')->middleware(AuthenticateApi::class.':api')->group(function (
 
     Route::fallback(fn () => abort(404));
 });
+
+Route::post('mcp', McpController::class)->middleware(AuthenticateApi::class.':mcp');
+Route::match(['get', 'delete'], 'mcp', [McpController::class, 'notAllowed'])->middleware(AuthenticateApi::class.':mcp');

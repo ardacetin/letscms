@@ -67,6 +67,8 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 - Twill bir kaydı bütün olarak yazar; gönderilmeyen bloğu siler. Bu yüzden değişiklik, içeriğin son yayımlanmış sürümünün üstüne işlenir.
 - Ayarlar API ile yalnızca taslağa yazılır. Yayımlamak, sonucu önizleyen bir kişinin işidir.
 
+- MCP ucu paket kullanmadan yazıldı: durumsuz tek denetleyici yeterli, oturum ve akış gerektiren bölümler zaten yok. OAuth, sunucu tarafında ayrı bir yetkilendirme sistemi gerektirdiği için eklenmedi.
+
 ## Bildirimler (webhook)
 
 - Kuyruk işçisi ve cron olmadığı için bildirim, yanıt ziyaretçiye gittikten sonra aynı süreçte gönderilir. `fastcgi_finish_request` veya LiteSpeed karşılığı olmayan sunucuda (ör. mod_php) istek, alıcının yanıtı kadar (en çok 5 saniye) açık kalır.
