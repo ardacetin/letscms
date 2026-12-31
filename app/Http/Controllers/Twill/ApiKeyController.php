@@ -51,7 +51,7 @@ class ApiKeyController
     {
         return view('panel.api-keys', [
             'keys' => ApiKey::query()->with('owner')->orderByRaw('revoked_at is not null')->latest('id')->limit(200)->get(),
-            'open' => $settings->live('api')['api_enabled'],
+            'open' => $settings->live('api')['api_enabled'] || $settings->live('api')['mcp_enabled'],
             'scopes' => Scope::cases(),
             'days' => self::DAYS,
             'plain' => $plain,
