@@ -1,0 +1,25 @@
+/* Fotoğrafın büyük görünümü. Fotoğraf rengiyle yarışmasın diye zemin temadan bağımsız, siyahtır. */
+.photo-dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: #fff; --color-focus: #fff; }
+.photo-dialog[open] { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.photo-dialog::backdrop { background: #000; }
+.photo-bar { display: flex; align-items: center; justify-content: space-between; padding: .5rem 1rem; }
+.photo-dialog button { display: grid; place-items: center; width: 3rem; height: 3rem; cursor: pointer; border-radius: var(--radius-control); }
+.photo-dialog button:hover { background: rgb(255 255 255 / .18); }
+.photo-dialog button:focus-visible { outline-offset: -3px; }
+.photo-dialog figure { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+/* Boyut önceden bilinir; yüklenirken pencere oynamaz. */
+.photo-dialog img { width: 100%; height: 100%; object-fit: contain; touch-action: pan-y pinch-zoom; }
+.photo-dialog figcaption { max-width: 68ch; max-height: 30dvh; margin-inline: auto; padding: 1rem; overflow-y: auto; text-align: center; }
+.photo-dialog figcaption:empty { display: none; }
+.photo-moves { display: flex; justify-content: center; gap: 1rem; padding: .5rem 1rem 1rem; }
+.photo-moves[hidden] { display: none; }
+@media (min-width: 64rem) {
+  .photo-dialog[open] { grid-template: auto minmax(0, 1fr) / 6rem minmax(0, 1fr) 6rem; }
+  .photo-bar { grid-column: 1 / -1; }
+  .photo-dialog figure { grid-area: 2 / 2; padding-bottom: 1.5rem; }
+  .photo-moves { display: contents; }
+  .photo-moves button { place-self: center; grid-row: 2; }
+  .photo-moves button:first-child { grid-column: 1; }
+  .photo-moves button:last-child { grid-column: 3; }
+  .photo-moves[hidden] > button { display: none; }
+}

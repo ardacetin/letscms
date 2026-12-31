@@ -89,6 +89,11 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 - Üretilen zengin metin sunucuda düzenleyicinin kabul ettiği etiketlere indirilir.
 - Gerçek Claude, OpenAI ve Gemini hesabıyla denenmedi; istek ve yanıt biçimleri servislerin belgelerinden alındı, testlerde istekler yakalandı.
 
+## Fotoğraf galerisi
+
+- Büyük görünüm tarayıcının `<dialog>` öğesidir; hazır galeri kütüphanesi eklenmedi. Zemini temadan bağımsız siyahtır, fotoğrafın rengiyle yarışmaz.
+- Dizilimler tasarım kaydına (`config/designs.php`) girmez; bloğun kendi seçeneğidir.
+
 ## Belgeler
 
 - Twill'in dosya kütüphanesi kullanılır; ayrı bir belge modülü yoktur. Twill türü yalnızca tarayıcıda denetlediğinden sunucu denetimi `DocumentUploadRequest` sınıfındadır.
@@ -113,7 +118,7 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 Twill 3.6.0 bu metinleri derlenmiş JavaScript veya PHP içinde sabit yazıyor. `vendor/` değiştirilmediği için dil dosyasıyla çevrilemiyorlar:
 
 - "Your submission could not be validated, please fix and retry" uyarısı ve oturum/istek hataları
-- Yükleme penceresindeki "File size", "Uploading", "Upload Error", "Cancel" ve uzantı uyarısı
+- Yükleme penceresindeki "File size", çoklu görsel alanındaki "Attach images", "Uploading", "Upload Error", "Cancel" ve uzantı uyarısı
 - Kullanıcı listesindeki Name, Email, Role, Last Login başlıkları ve "Publisher" rol adı
 - Kullanıcı sayfasındaki "Registered at", "Last login at", "Resend registration email"
 - "Remove from bulk edit", "Made with Twill", "Source code"

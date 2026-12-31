@@ -13,6 +13,7 @@ class ContentOptions extends Section
         'app-hero' => 'Açılış alanı', 'app-richtext' => 'Zengin metin', 'app-textimage' => 'Metin ve görsel',
         'app-servicecards' => 'Hizmet kartları', 'app-latestnews' => 'Son haberler', 'app-calltoaction' => 'Çağrı alanı',
         'app-newsletter' => 'Bülten kaydı', 'app-form' => 'Form', 'app-documents' => 'Belgeler',
+        'app-gallery' => 'Fotoğraf galerisi',
     ];
 
     public function __construct(private readonly Site $site) {}
