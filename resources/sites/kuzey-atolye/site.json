@@ -1,4 +1,16 @@
 {
     "key": "kuzey-atolye",
-    "locales": ["tr"]
+    "locales": ["tr"],
+    "design": {
+        "header": "header-inline",
+        "footer": "footer-contact",
+        "hero": {
+            "default": "hero-overlap",
+            "allowed": ["hero-overlap", "hero-split", "hero-panorama", "hero-project"]
+        },
+        "card": {
+            "default": "card-stacked",
+            "allowed": ["card-stacked", "card-dateline", "card-text"]
+        }
+    }
 }

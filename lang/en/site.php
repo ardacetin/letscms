@@ -3,8 +3,11 @@
 return [
     'skip_to_content' => 'Skip to content',
     'menu' => 'Menu',
-    'close_menu' => 'Close menu',
+    'close' => 'Close',
     'main_navigation' => 'Main menu',
+    'main_navigation_more' => 'More of the main menu',
+    'utility_navigation' => 'Utility menu',
+    'section_home' => 'Section home',
     'footer_navigation' => 'Footer menu',
     'language' => 'Language',
     'language_name' => 'English',
@@ -18,13 +21,47 @@ return [
     'news' => [
         'empty' => 'No news or announcements have been published yet.',
         'all' => 'All news',
+        'categories' => 'Categories',
+        'shelf' => 'News covers, scrolls sideways',
         'pagination' => 'Pages',
         'newer' => 'Newer',
         'older' => 'Older',
     ],
     'footer' => [
+        'directions' => 'Directions',
+        'hours' => 'Opening hours',
+        'imprint' => 'Masthead',
         'contact' => 'Contact',
         'social' => 'Social media',
+    ],
+    'search' => [
+        'label' => 'Search this site',
+        'placeholder' => 'What are you looking for?',
+        'submit' => 'Search',
+        'popular' => 'Popular pages',
+    ],
+    'newsletter' => [
+        'title' => 'Newsletter',
+        'email' => 'Your email address',
+        'submit' => 'Subscribe',
+    ],
+    'donation' => [
+        'title' => 'Support us with a donation',
+        'button' => 'Donate',
+    ],
+    'event' => [
+        'time' => 'When',
+        'place' => 'Where',
+        'past' => 'This event has ended.',
+    ],
+    'campaign' => [
+        'progress' => ':percent% of the goal raised',
+        'goal' => 'Goal :amount',
+    ],
+    'slides' => [
+        'region' => 'slideshow',
+        'previous' => 'Previous slide',
+        'next' => 'Next slide',
     ],
     'contact' => [
         'form_title' => 'Write to us',

@@ -1,6 +1,7 @@
 /*
- * Bütün sitelerin ortak stili. Renk, yazı tipi, köşe ve boşluk değerleri
- * resources/sites/<site-key>/theme.css içindeki değişkenlerden gelir.
+ * Bütün sitelerin ortak stili. Renk, yazı tipi, ölçek, köşe, boşluk ve odak
+ * değerleri değişkendir. Site bunları resources/sites/<site-key>/theme.css ya da
+ * site.json içindeki design.tokens ile ezer (izinli adlar: config/designs.php).
  */
 @import 'tailwindcss' source(none);
 @source '../views';
@@ -8,6 +9,7 @@
 @theme {
     --color-*: initial;
     --color-white: #fff;
+    --color-black: #000;
 
     /* Tema sözleşmesi: her site bu değişkenleri kendi theme.css dosyasında ezer. */
     --color-paper: #fff;
@@ -20,6 +22,16 @@
     --color-accent: #1f3a5f;
     --color-on-accent: #fff;
     --color-danger: #a4161a;
+    --color-focus: currentColor;
+
+    /* Haber kategorileri. Üzerlerindeki yazı --color-on-cat ile basılır. */
+    --color-cat-1: #1f3a5f;
+    --color-cat-2: #0f6b5c;
+    --color-cat-3: #9a3412;
+    --color-cat-4: #6b2f7d;
+    --color-cat-5: #8a5a00;
+    --color-cat-6: #a11d48;
+    --color-on-cat: #fff;
 
     --font-display: system-ui, sans-serif;
     --font-body: system-ui, sans-serif;
@@ -29,6 +41,11 @@
 
     --spacing-gutter: clamp(1.25rem, 4vw, 3rem);
     --spacing-section: clamp(3.5rem, 8vw, 7rem);
+    --spacing-grid: 2.5rem;
+    --container-content: 80rem;
+
+    --text-body: 1.0625rem;
+    --leading-body: 1.625;
 
     --text-title: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
     --text-title--line-height: 1.04;
@@ -36,6 +53,18 @@
     --text-heading--line-height: 1.12;
     --text-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
     --text-lead--line-height: 1.5;
+    --text-display: clamp(2.75rem, 1rem + 7.4vw, 8.5rem);
+    --text-display--line-height: 0.98;
+
+    --tracking-display: 0em;
+    --weight-title: 800;
+    --weight-heading: 700;
+
+    --focus-width: 3px;
+    --focus-offset: 3px;
+
+    /* Satıra sığdırılan dev adda bir harfin ortalama genişliği (em). */
+    --fit-ratio: 0.6;
 }
 
 @layer base {
@@ -45,7 +74,9 @@
     }
 
     body {
-        @apply bg-paper text-ink font-body text-[1.0625rem] leading-relaxed antialiased;
+        @apply bg-paper text-ink font-body antialiased;
+        font-size: var(--text-body);
+        line-height: var(--leading-body);
     }
 
     h1,
@@ -54,14 +85,19 @@
         @apply font-display text-balance;
     }
 
+    h1,
+    h2 {
+        letter-spacing: var(--tracking-display);
+    }
+
     a {
         text-underline-offset: 0.2em;
         text-decoration-thickness: from-font;
     }
 
     :focus-visible {
-        outline: 3px solid currentColor;
-        outline-offset: 3px;
+        outline: var(--focus-width) solid var(--color-focus);
+        outline-offset: var(--focus-offset);
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -74,7 +110,7 @@
 @layer components {
     .wrap {
         width: 100%;
-        max-width: 80rem;
+        max-width: var(--container-content);
         margin-inline: auto;
         padding-inline: var(--spacing-gutter);
     }
@@ -94,6 +130,18 @@
 
     .media {
         @apply block h-auto w-full rounded-media bg-tint object-cover;
+    }
+
+    /*
+     * Kenardan kenara açılışlarda metni, sayfanın geri kalanıyla aynı sol çizgide başlatır.
+     * --edge, bölümün kendi genişliğine göre hesaplanır; dikey menü yanındayken de tutar.
+     */
+    .edges {
+        container-type: inline-size;
+
+        > * {
+            --edge: max(var(--spacing-gutter), calc((100cqi - var(--container-content)) / 2 + var(--spacing-gutter)));
+        }
     }
 
     /* Ardışık bloklar arasındaki boşluk. Zemini renkli bloklar kendi iç boşluğunu taşır. */
@@ -154,13 +202,118 @@
         }
     }
 
-    /* Menü <details> ile açılır; JavaScript gerekmez. */
-    .site-menu > summary {
+    /* Başlık basamakları: ölçü, satır aralığı, kalınlık ve harf aralığı temadan gelir. */
+    .type-display,
+    .type-title,
+    .type-heading {
+        @apply font-display text-balance;
+        letter-spacing: var(--tracking-display);
+        overflow-wrap: break-word;
+    }
+
+    .type-display {
+        font-size: var(--text-display);
+        line-height: var(--text-display--line-height);
+        font-weight: var(--weight-title);
+    }
+
+    .type-title {
+        font-size: var(--text-title);
+        line-height: var(--text-title--line-height);
+        font-weight: var(--weight-title);
+    }
+
+    .type-heading {
+        font-size: var(--text-heading);
+        line-height: var(--text-heading--line-height);
+        font-weight: var(--weight-heading);
+    }
+
+    /* Küçük kart başlıkları: boyutu bileşen, karakteri tema belirler. */
+    .type-small {
+        @apply font-display text-pretty;
+        font-weight: var(--weight-heading);
+        letter-spacing: var(--tracking-display);
+        overflow-wrap: break-word;
+    }
+
+    /* Adı bulunduğu alanın genişliğine sığdırır. --chars görünümden gelir. */
+    .fit {
+        container-type: inline-size;
+    }
+
+    .fit > * {
+        @apply block font-display whitespace-nowrap;
+        font-size: min(calc(100cqi / (var(--chars) * var(--fit-ratio))), var(--fit-max, 24rem));
+        font-weight: var(--weight-title);
+        letter-spacing: var(--tracking-display);
+        line-height: 1;
+    }
+
+    /* Kategori rengi: --tone değişkenini kuran yardımcılar. */
+    .tone { --tone: var(--color-brand); --on-tone: var(--color-on-brand); }
+    .tone-1 { --tone: var(--color-cat-1); --on-tone: var(--color-on-cat); }
+    .tone-2 { --tone: var(--color-cat-2); --on-tone: var(--color-on-cat); }
+    .tone-3 { --tone: var(--color-cat-3); --on-tone: var(--color-on-cat); }
+    .tone-4 { --tone: var(--color-cat-4); --on-tone: var(--color-on-cat); }
+    .tone-5 { --tone: var(--color-cat-5); --on-tone: var(--color-on-cat); }
+    .tone-6 { --tone: var(--color-cat-6); --on-tone: var(--color-on-cat); }
+
+    /* Açılır parçalar <details> ile çalışır; site.js yalnızca Esc, dış tıklama ve odağı ekler. */
+    .site-menu > summary,
+    .nav-drop > summary {
         list-style: none;
         cursor: pointer;
 
         &::-webkit-details-marker {
             display: none;
+        }
+    }
+
+    details[open] > summary .when-closed,
+    details:not([open]) > summary .when-open {
+        display: none;
+    }
+
+    .nav-drop[open] > summary .icon-chevron {
+        rotate: 180deg;
+    }
+
+    /* Üst menü bağlantısı: etkin sayfa ve üzerine gelme aynı çizgiyi kullanır. */
+    .nav-link {
+        @apply inline-flex min-h-11 items-center gap-1.5 font-medium no-underline decoration-accent decoration-[3px] underline-offset-8;
+
+        &:hover,
+        &[aria-current='page'],
+        details[open] > & {
+            text-decoration-line: underline;
+        }
+    }
+
+    .text-link {
+        @apply inline-block py-1 underline-offset-4;
+
+        &:hover {
+            text-decoration-line: underline;
+        }
+    }
+
+    /* Yatay kaydırılan şerit; kaydırma çubuğu ince kalır, klavyeyle de gezilir. */
+    .shelf {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: thin;
+
+        > * {
+            scroll-snap-align: start;
+        }
+    }
+
+    /* Dikey kenar menüsü yalnızca geniş ekranda sütundur. */
+    @media (min-width: 80rem) {
+        .with-rail {
+            padding-left: var(--rail-width, 17rem);
         }
     }
 }

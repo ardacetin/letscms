@@ -161,6 +161,8 @@ class DemoContent
                 'id' => $index + 1,
                 'label' => $item['label'] ?? [],
                 'url' => $item['url'] ?? null,
+                'child' => $item['child'] ?? false,
+                'description' => $item['description'] ?? [],
                 'browsers' => isset($item['page']) ? ['page' => [$this->pageReference($item['page'])]] : [],
             ], $items, array_keys($items))]]);
             $count++;
@@ -183,13 +185,17 @@ class DemoContent
         return $count;
     }
 
-    /** @param array<string, array{file: string, alt?: array<string, string>, caption?: array<string, string>}> $medias rol => görsel */
+    /**
+     * Bir role tek görsel veya görsel listesi verilebilir.
+     *
+     * @param array<string, array{file: string, alt?: array<string, string>, caption?: array<string, string>}> $medias rol => görsel */
     private function mediaFields(array $medias): array
     {
-        return array_map(fn (array $image) => [[
-            'id' => $this->media($image)->id,
+        return array_map(fn (array $images) => array_map(fn (array $image) => [
+            'id' => ($media = $this->media($image))->id,
+            'crops' => ['default' => ['name' => 'default', 'x' => 0, 'y' => 0, 'width' => $media->width, 'height' => $media->height]],
             'metadatas' => ['custom' => ['altText' => null, 'caption' => null, 'video' => null]],
-        ]], $medias);
+        ], array_is_list($images) ? $images : [$images]), $medias);
     }
 
     private function media(array $image): TwillModelContract

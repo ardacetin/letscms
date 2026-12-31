@@ -49,6 +49,9 @@ while IFS= read -r other; do
     others+=("$other"); rm -rf "${source:?}/resources/sites/$other"
 done < <(find "$source/resources/sites" -mindepth 1 -maxdepth 1 -printf '%f\n' | grep -vxF "$site")
 
+# Yerel tasarım kataloğu da çıkar: örnek içeriği, fotoğrafları ve yazı tipleri derlemeye girmez.
+rm -rf "${source:?}/tasarim-kutuphanesi"
+
 cd "$source"
 export SITE_KEY="$site" APP_ENV=production
 npm ci --no-audit --no-fund --loglevel=error
@@ -71,7 +74,7 @@ SITE="$site" TAG="$tag" COMMIT="$commit" DATE="$(git -C "$root" log -1 --format=
 
 # Son denetim: başka sitenin dosyası, Git geçmişi, gizli dosya veya geliştirme aracı yok.
 [[ "$(ls "$package/resources/sites")" == "$site" ]] || fail "Pakette başka site dizini var."
-for path in .git .github .env tests deploy docs node_modules CLAUDE.md vendor/phpunit; do
+for path in .git .github .env tests tasarim-kutuphanesi deploy docs node_modules CLAUDE.md vendor/phpunit; do
     [[ ! -e "$package/$path" ]] || fail "Pakette olmaması gereken dosya: $path"
 done
 for other in ${others[@]+"${others[@]}"}; do

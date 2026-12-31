@@ -21,15 +21,22 @@ class Article extends Model
     use HasSlug;
     use HasTranslation;
 
-    protected $fillable = ['published', 'type', 'publish_start_date'];
+    protected $fillable = ['published', 'type', 'publish_start_date', 'category', 'author_name'];
 
     protected $attributes = ['type' => 'news'];
 
     protected $casts = ['publish_start_date' => 'datetime'];
 
-    public $translatedAttributes = ['title', 'summary', 'seo_title', 'seo_description'];
+    public $translatedAttributes = ['title', 'summary', 'author_title', 'seo_title', 'seo_description'];
 
     public $slugAttributes = ['title'];
+
+    public function __construct(array $attributes = [])
+    {
+        $this->mediasParams['author'] = ['default' => [['name' => 'default', 'ratio' => 1]]];
+
+        parent::__construct($attributes);
+    }
 
     public function typeEnum(): ArticleType
     {

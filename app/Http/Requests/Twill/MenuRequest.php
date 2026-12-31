@@ -12,8 +12,9 @@ class MenuRequest extends Request
     public function rulesForUpdate(): array
     {
         return [
-            'repeaters.items' => ['nullable', 'array', 'max:20'],
+            'repeaters.items' => ['nullable', 'array', 'max:40'],
             'repeaters.items.*.label.*' => ['nullable', 'string', 'max:60'],
+            'repeaters.items.*.description.*' => ['nullable', 'string', 'max:90'],
         ];
     }
 
@@ -41,6 +42,6 @@ class MenuRequest extends Request
 
     public function attributes(): array
     {
-        return ['repeaters.items' => 'Bağlantılar', 'repeaters.items.*.label.*' => 'Menü metni'];
+        return ['repeaters.items' => 'Bağlantılar', 'repeaters.items.*.label.*' => 'Menü metni', 'repeaters.items.*.description.*' => 'Kısa açıklama'];
     }
 }

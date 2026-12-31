@@ -58,6 +58,11 @@ class TextImage extends BlockComponent
 
     public function render(): View
     {
-        return view('blocks.text-image');
+        return view('blocks.text-image', [
+            'title' => $this->text('title'),
+            'html' => RichTextRenderer::render($this->text('text')),
+            'picture' => $this->picture('text_image'),
+            'side' => $this->input('side') === 'left' ? 'left' : 'right',
+        ]);
     }
 }

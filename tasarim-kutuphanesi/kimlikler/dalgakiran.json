@@ -1,0 +1,55 @@
+{
+    "name": "Dalgakıran",
+    "description": "Kurmaca ajans. Büyük tipografi, geniş boşluk, kobalt ve mercan.",
+    "texts": {
+        "tagline": "Kıyı kentleri için tasarım stüdyosu",
+        "signature": "Suyun kenarında çalışıyor, kentin ortasına yetişiyoruz."
+    },
+    "design": {
+        "header": "header-overlay",
+        "footer": "footer-signature",
+        "hero": {
+            "default": "hero-project",
+            "allowed": ["hero-text", "hero-fullbleed", "hero-split", "hero-overlap", "hero-mosaic", "hero-project", "hero-slides"]
+        },
+        "card": {
+            "default": "card-overlay",
+            "allowed": ["card-overlay", "card-stacked", "card-feature", "card-cover"]
+        },
+        "tokens": {
+            "color-paper": "#ffffff",
+            "color-ink": "#12204d",
+            "color-muted": "#4f5b80",
+            "color-line": "#c6d0e6",
+            "color-tint": "#e8edf7",
+            "color-brand": "#2437d6",
+            "color-on-brand": "#ffffff",
+            "color-accent": "#ffb8a8",
+            "color-on-accent": "#12204d",
+            "color-cat-1": "#2437d6",
+            "color-cat-2": "#0a6673",
+            "color-cat-3": "#a02f4a",
+            "color-cat-4": "#6d35b0",
+            "color-cat-5": "#8a4b00",
+            "color-cat-6": "#12204d",
+            "font-display": "funnel-display",
+            "font-body": "hanken-grotesk",
+            "text-body": "1.125rem",
+            "text-heading": "clamp(1.875rem, 1.2rem + 2.6vw, 3.5rem)",
+            "text-title": "clamp(2.5rem, 1.3rem + 4.8vw, 6rem)",
+            "text-title--line-height": 1,
+            "text-display": "clamp(3rem, 0.6rem + 9.6vw, 11rem)",
+            "text-display--line-height": 0.92,
+            "tracking-display": "-0.035em",
+            "weight-title": 600,
+            "weight-heading": 600,
+            "spacing-gutter": "clamp(1.25rem, 4.5vw, 4.5rem)",
+            "spacing-section": "clamp(4.5rem, 11vw, 11rem)",
+            "spacing-grid": "3.5rem",
+            "container-content": "104rem",
+            "radius-media": "1.75rem",
+            "radius-control": "4rem",
+            "fit-ratio": 0.52
+        }
+    }
+}

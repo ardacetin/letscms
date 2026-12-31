@@ -15,6 +15,7 @@ Diğer belgeler:
 
 - [Yeni site kurma ve sürüm yükleme](docs/dagitim.md)
 - [Hostinger ve Plesk ayarları](docs/hosting.md)
+- [Tasarım kütüphanesi: seçim, tema ayarları, yeni bileşen](docs/tasarim-kutuphanesi.md)
 - [Kararlar, varsayımlar ve bilinen eksikler](docs/kararlar.md)
 - [Yol haritası](docs/yol-haritasi.md)
 
@@ -47,6 +48,30 @@ Site `http://localhost:8000`, panel `http://localhost:8000/admin` adresinde aç�
 `site:demo` ikinci kez çalıştırıldığında var olan kayıtlara dokunmaz ve yeni kopya oluşturmaz. Canlı ortamda `--force` olmadan çalışmaz.
 
 `.env` içinde `MAIL_MAILER=array` olduğu sürece hiçbir e-posta gönderilmez. `log` kullanmayın; mesaj gövdesini günlüğe yazar.
+
+### Tasarım kataloğu
+
+`http://localhost:8000/tasarim-kutuphanesi`
+
+Yukarıdaki kurulumdan sonra ayrıca bir şey gerekmez; `npm run build` katalogu da derler. Görünümleri değiştirirken `php artisan serve` ile birlikte `npm run dev` çalıştırın. 43 görünümü inceleyip tek sayfada birleştirebilir, seçimi müşterinin temasına kopyalayabilirsiniz. En kısa tema yapılandırması:
+
+```json
+{
+    "key": "ornek-yayin",
+    "locales": ["tr"],
+    "design": {
+        "header": "header-newspaper",
+        "footer": "footer-masthead",
+        "hero": { "default": "hero-headlines", "allowed": ["hero-headlines", "hero-cover"] },
+        "card": { "default": "card-digest", "allowed": ["card-digest", "card-numbered"] },
+        "tokens": { "color-brand": "#a3121f", "font-display": "schibsted-grotesk" }
+    }
+}
+```
+
+Dosya `resources/sites/<anahtar>/site.json` olarak kaydedilir. Var olan siteleri bozmadan [yeni görünüm eklemek](docs/tasarim-kutuphanesi.md#yeni-görünüm-eklemek) için: yeni kimlik kullanın, eskisini silmeyin, her site anahtarıyla derleyip bakın.
+
+Katalog yalnızca `APP_ENV=local` iken açılır ve müşteri paketine girmez.
 
 ### Site değiştirmek
 
@@ -81,6 +106,7 @@ DB_PASSWORD=...
 composer test
 composer lint
 SITE_KEY=letsdigital npm run build
+SITE_KEY=kuzey-atolye npm run build
 ```
 
 ## Dizinler
@@ -88,12 +114,15 @@ SITE_KEY=letsdigital npm run build
 ```
 app/, config/, routes/        ortak kod
 resources/views/              ortak Blade görünümleri ve bloklar
+    components/designs/       kütüphanedeki 43 görünüm
 resources/css/app.css         ortak stil ve tema değişkenleri
+config/designs.php            görünümlerin tek kayıt listesi
 resources/sites/<anahtar>/    yalnızca o siteye özel dosyalar
-    site.json                 anahtar ve diller
+    site.json                 anahtar, diller, tasarım seçimi, hizmetler, kategoriler
     theme.css                 renk, yazı tipi, köşe, boşluk
     views/                    ortak görünümü ezen dosyalar (isteğe bağlı)
     demo/                     örnek içerik (isteğe bağlı)
+tasarim-kutuphanesi/          yerel katalog; örnek içerik ve fotoğraflar
 lang/vendor/twill/tr/         panel çevirisi
 bin/package                   yerelde/CI'da dağıtım paketi üretir
 bin/site                      sunucuda kurulum, sürüm, geri alma

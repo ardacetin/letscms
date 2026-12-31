@@ -17,16 +17,14 @@
     --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
     --font-body: 'Instrument Sans Variable', system-ui, sans-serif;
 
+    --tracking-display: -0.025em;
+    --fit-ratio: 0.52;
+
     --radius-media: 0.25rem;
     --radius-control: 0.25rem;
 }
 
 @layer components {
-    h1,
-    h2 {
-        letter-spacing: -0.025em;
-    }
-
     /* Addaki kesme işareti: açılış görselinin dört köşesinden biri sivri kalır. */
     .hero-media .media {
         border-radius: 42% 42% 42% 0;

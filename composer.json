@@ -33,6 +33,7 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "Katalog\\": "tasarim-kutuphanesi/src/",
             "Tests\\": "tests/"
         }
     },

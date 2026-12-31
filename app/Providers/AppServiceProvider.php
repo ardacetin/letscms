@@ -2,12 +2,13 @@
 
 namespace App\Providers;
 
+use App\Design\Data\Chrome;
+use App\Design\SiteDesign;
 use App\Models\Article;
 use App\Models\Menu;
 use App\Models\Page;
 use App\Models\Redirect;
 use App\Models\SiteSetting;
-use App\Support\MenuBuilder;
 use App\Support\SiteUrls;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View as ViewContract;
@@ -18,12 +19,18 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Katalog\CatalogServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->app->scoped(SiteUrls::class);
+
+        // Yerel tasarım kataloğu; müşteri paketinde ne dizini ne sınıfı vardır.
+        if ($this->app->environment('local') && class_exists(CatalogServiceProvider::class)) {
+            $this->app->register(CatalogServiceProvider::class);
+        }
     }
 
     public function boot(): void
@@ -40,7 +47,8 @@ class AppServiceProvider extends ServiceProvider
         // Ortak yerleşimin ve sayfa görünümlerinin her zaman ihtiyaç duyduğu nesneler.
         View::composer(['site.*', 'errors.page'], fn (ViewContract $view) => $view->with([
             'settings' => SiteSetting::current(),
-            'menus' => app(MenuBuilder::class),
+            'design' => app(SiteDesign::class),
+            'site' => Chrome::current($view->getData()['alternates'] ?? []),
             'urls' => app(SiteUrls::class),
             'locale' => app()->getLocale(),
             'preview' => $view->getData()['preview'] ?? false,

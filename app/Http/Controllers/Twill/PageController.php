@@ -11,6 +11,8 @@ use A17\Twill\Services\Forms\Option;
 use A17\Twill\Services\Forms\Options;
 use A17\Twill\Services\Listings\Columns\Text;
 use A17\Twill\Services\Listings\TableColumns;
+use App\Design\Family;
+use App\Design\SiteDesign;
 use App\Enums\PageTemplate;
 use App\Http\Controllers\Twill\Concerns\EditsContent;
 
@@ -38,6 +40,14 @@ class PageController extends ModuleController
                     PageTemplate::cases(),
                 )))
                 ->default(PageTemplate::Standard->value),
+            Select::make()
+                ->name('card_design')
+                ->label('Haber kartı görünümü')
+                ->note('Listedeki haberlerin nasıl dizileceğini belirler.')
+                ->options(Options::make(collect(app(SiteDesign::class)->options(Family::Card))
+                    ->map(fn (string $name, string $id) => Option::make($id, $name))->values()->all()))
+                ->default(app(SiteDesign::class)->default(Family::Card))
+                ->connectedTo('template', PageTemplate::News->value, ['keepAlive' => true]),
             Input::make()
                 ->name('summary')
                 ->label('Özet')

@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Twill;
 
+use App\Design\Family;
+use App\Design\SiteDesign;
 use App\Enums\PageTemplate;
 use App\Models\Page;
 use Closure;
@@ -18,6 +20,7 @@ class PageRequest extends ContentRequest
     {
         return [
             'template' => ['sometimes', 'required', Rule::enum(PageTemplate::class), $this->uniqueTemplateRule()],
+            'card_design' => ['nullable', Rule::in(app(SiteDesign::class)->allowed(Family::Card))],
         ];
     }
 

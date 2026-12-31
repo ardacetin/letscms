@@ -1,0 +1,15 @@
+{
+    "services": {
+        "search": { "action": "https://arama.example.com", "field": "q" },
+        "newsletter": { "action": "https://bulten.example.com/kayit", "field": "email" },
+        "donation": { "url": "https://bagis.example.com" }
+    },
+    "categories": [
+        { "key": "kent", "label": { "tr": "Kent" } },
+        { "key": "deniz", "label": { "tr": "Deniz" } },
+        { "key": "kultur", "label": { "tr": "Kültür" } },
+        { "key": "ekonomi", "label": { "tr": "Ekonomi" } },
+        { "key": "spor", "label": { "tr": "Spor" } },
+        { "key": "gorus", "label": { "tr": "Görüş" } }
+    ]
+}

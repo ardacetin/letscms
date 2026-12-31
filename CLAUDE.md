@@ -19,6 +19,8 @@ Bütün müşteri sitelerinin ortak Laravel + Twill uygulaması. Öncelik: üç 
 - `twill:install` komutunu yeniden çalıştırma.
 - Çekirdek paket, eklenti sistemi, tema mağazası veya merkezi yönetim paneli geliştirme.
 - Migration'lar geriye uyumlu olmalı; kod geri alınınca eski sürüm aynı veritabanıyla çalışmalı.
+- Tasarım kütüphanesinin tek kayıt listesi `config/designs.php` dosyasıdır. Kullanımdaki kimliği silme veya düzenini değiştirme; kapsamlı yeniliği yeni kimlikle ekle.
+- `tasarim-kutuphanesi/` yalnızca yereldir; ortak kod ona bağımlı olamaz.
 - Renk, yazı tipi ve boşluk temadan gelir; editöre serbest stil alanı açma.
 - Form mesajının gövdesini saklama veya loglama. `MAIL_MAILER=log` kullanma.
 

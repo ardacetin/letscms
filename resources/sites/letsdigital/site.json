@@ -1,4 +1,14 @@
 {
     "key": "letsdigital",
-    "locales": ["tr", "en"]
+    "locales": ["tr", "en"],
+    "design": {
+        "header": "header-inline",
+        "footer": "footer-contact",
+        "hero": {
+            "default": "hero-split"
+        },
+        "card": {
+            "default": "card-stacked"
+        }
+    }
 }

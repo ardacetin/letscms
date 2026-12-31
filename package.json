@@ -9,7 +9,11 @@
     "devDependencies": {
         "@fontsource-variable/bitter": "^6.0.2",
         "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+        "@fontsource-variable/funnel-display": "^6.0.1",
+        "@fontsource-variable/hanken-grotesk": "^6.0.2",
         "@fontsource-variable/instrument-sans": "^6.0.1",
+        "@fontsource-variable/newsreader": "^6.0.3",
+        "@fontsource-variable/schibsted-grotesk": "^6.0.2",
         "@tailwindcss/vite": "^4.0.0",
         "laravel-vite-plugin": "^3.1",
         "tailwindcss": "^4.0.0",

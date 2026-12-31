@@ -28,6 +28,8 @@ class MenuRepository extends ModuleRepository
             'id' => $item['id'] ?? null,
             'label' => $item['label'] ?? [],
             'url' => $item['url'] ?? null,
+            'child' => (bool) ($item['child'] ?? false),
+            'description' => $item['description'] ?? [],
             'browsers' => ($pageId = MenuBuilder::pageId($item)) === null
                 ? []
                 : ['page' => [['id' => $pageId, 'endpointType' => 'pages']]],

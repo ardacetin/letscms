@@ -24,6 +24,6 @@ class RichText extends BlockComponent
 
     public function render(): View
     {
-        return view('blocks.rich-text');
+        return view('blocks.rich-text', ['html' => RichTextRenderer::render($this->text('text'))]);
     }
 }

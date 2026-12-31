@@ -4,22 +4,26 @@
     @include('partials.page-header')
     {!! $item->renderBlocks() !!}
 
-    <div class="wrap section-gap">
+    {{-- Kart görünümleri çoğunlukla renkli bantta durur; burada zemin sayfanın kendisidir. --}}
+    <div class="wrap section-gap [--card-ground:var(--color-paper)]">
+        @if ($site->categories)
+            <nav aria-label="{{ __('site.news.categories') }}" class="mb-12 border-b border-line">
+                <ul class="shelf flex snap-none! gap-x-7">
+                    @foreach ([['label' => __('site.news.all'), 'url' => $site->newsUrl, 'active' => ! collect($site->categories)->contains('active', true)], ...$site->categories] as $category)
+                        <li class="shrink-0"><a href="{{ $category['url'] }}" @if ($category['active']) aria-current="page" @endif
+                               class="block border-b-4 border-transparent py-3 font-semibold no-underline -outline-offset-3! hover:border-line aria-[current=page]:border-brand">{{ $category['label'] }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
+        @endif
         @if ($articles->isEmpty())
             <p class="text-lead text-muted">{{ __('site.news.empty') }}</p>
         @else
-            <div class="grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($articles as $article)
-                    @include('partials.article-card')
-                @endforeach
-            </div>
-            @if ($articles->hasPages())
-                <nav aria-label="{{ __('site.news.pagination') }}" class="mt-16 flex items-center justify-between gap-4 border-t border-line pt-6">
-                    <span>@if ($articles->previousPageUrl())<a rel="prev" class="inline-block py-3 font-semibold underline" href="{{ $articles->currentPage() === 2 ? $articles->path() : $articles->previousPageUrl() }}">{{ __('site.news.newer') }}</a>@endif</span>
-                    <span class="text-muted">{{ $articles->currentPage() }} / {{ $articles->lastPage() }}</span>
-                    <span>@if ($articles->nextPageUrl())<a rel="next" class="inline-block py-3 font-semibold underline" href="{{ $articles->nextPageUrl() }}">{{ __('site.news.older') }}</a>@endif</span>
-                </nav>
-            @endif
+            @include($design->view(App\Design\Family::Card, $item->card_design), [
+                'articles' => App\Design\Data\NewsItem::list($articles->items()),
+                'heading' => 'h2',
+            ])
+            <x-ui.pagination :paginator="$articles" />
         @endif
     </div>
 @endsection

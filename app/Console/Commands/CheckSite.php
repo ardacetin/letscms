@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use A17\Twill\Models\User;
+use App\Design\SiteDesign;
 use App\Site\Release;
 use App\Site\Site;
 use Illuminate\Console\Command;
@@ -29,6 +30,9 @@ class CheckSite extends Command
         }
 
         $this->report(true, 'Site anahtarı', $site->key());
+
+        $problems = app(SiteDesign::class)->errors();
+        $this->report($problems === [], 'Tema ayarları', $problems === [] ? 'geçerli' : implode(' ', $problems));
 
         $release = Release::manifest();
         $this->report(

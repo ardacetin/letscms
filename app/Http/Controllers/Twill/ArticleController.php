@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Twill;
 use A17\Twill\Http\Controllers\Admin\ModuleController;
 use A17\Twill\Models\Contracts\TwillModelContract;
 use A17\Twill\Services\Forms\Fields\Input;
+use A17\Twill\Services\Forms\Fields\Medias;
 use A17\Twill\Services\Forms\Fields\Select;
 use A17\Twill\Services\Forms\Form;
 use A17\Twill\Services\Forms\Option;
 use A17\Twill\Services\Forms\Options;
 use A17\Twill\Services\Listings\Columns\Text;
 use A17\Twill\Services\Listings\TableColumns;
+use App\Design\SiteDesign;
 use App\Enums\ArticleType;
 use App\Http\Controllers\Twill\Concerns\EditsContent;
 use App\Support\SiteUrls;
@@ -44,6 +46,7 @@ class ArticleController extends ModuleController
                 ->label('Tür')
                 ->options($this->typeOptions())
                 ->default(ArticleType::News->value),
+            ...$this->categoryField(),
             Input::make()
                 ->name('summary')
                 ->label('Özet')
@@ -52,6 +55,21 @@ class ArticleController extends ModuleController
                 ->maxLength(300)
                 ->note('Haber listesinde ve arama sonuçlarında görünür.')
                 ->translatable(),
+            Input::make()
+                ->name('author_name')
+                ->label('Yazar')
+                ->maxLength(120)
+                ->note('Köşe yazısı ve röportajlarda doldurun. Boş bırakılabilir.'),
+            Input::make()
+                ->name('author_title')
+                ->label('Yazarın görevi')
+                ->maxLength(120)
+                ->translatable(),
+            Medias::make()
+                ->name('author')
+                ->label('Yazarın fotoğrafı')
+                ->fieldNote('Kare görsel. Boşsa adın baş harfleri görünür.')
+                ->withoutVideoUrl()->withoutCaption()->max(1),
         ], 'Listede ve haberin başında görünür.');
     }
 
@@ -62,6 +80,21 @@ class ArticleController extends ModuleController
                 ->customRender(fn (TwillModelContract $article) => $article->typeEnum()->label()))
             ->add(Text::make()->field('publish_start_date')->title('Yayın tarihi')->sortable()
                 ->customRender(fn (TwillModelContract $article) => $article->publish_start_date?->format('d.m.Y H:i') ?? ''));
+    }
+
+    /** Kategoriler site.json içinde tanımlıdır; tanımlı değilse alan görünmez. */
+    private function categoryField(): array
+    {
+        $design = app(SiteDesign::class);
+        $locale = config('site.default_locale');
+
+        return $design->categories() === [] ? [] : [
+            Select::make()->name('category')->label('Kategori')->clearable()
+                ->options(Options::make(array_map(
+                    fn (string $key) => Option::make($key, $design->category($key, $locale)['label']),
+                    array_keys($design->categories()),
+                ))),
+        ];
     }
 
     private function typeOptions(): Options

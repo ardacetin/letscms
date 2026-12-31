@@ -32,6 +32,6 @@ return [
     // Panel yolu ve ek diller çalışma anında eklenir.
     'reserved_segments' => [
         'admin', 'img', 'storage', 'build', 'assets', 'form', 'up',
-        'sitemap.xml', 'robots.txt', 'favicon.ico', 'index.php',
+        'tasarim-kutuphanesi', 'sitemap.xml', 'robots.txt', 'favicon.ico', 'index.php',
     ],
 ];

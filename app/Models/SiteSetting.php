@@ -18,10 +18,15 @@ class SiteSetting extends Model
         'youtube' => 'YouTube',
     ];
 
+    /** Dile göre yazılan, üst menü ve alt bilgi görünümlerinin kullandığı kısa metinler. */
+    public const TEXTS = ['tagline', 'hours', 'imprint', 'signature', 'donation_text', 'newsletter_text'];
+
     protected $fillable = [
-        'published', 'name', 'email', 'phone', 'address',
+        'published', 'name', 'email', 'phone', 'address', 'map_url', 'texts',
         'instagram_url', 'linkedin_url', 'facebook_url', 'x_url', 'youtube_url',
     ];
+
+    protected $casts = ['texts' => 'array'];
 
     public $mediasParams = [
         'logo' => [
@@ -59,6 +64,11 @@ class SiteSetting extends Model
         }
 
         return $links;
+    }
+
+    public function textFor(string $name, string $locale): string
+    {
+        return trim((string) ($this->texts[$name][$locale] ?? ''));
     }
 
     public function phoneHref(): string

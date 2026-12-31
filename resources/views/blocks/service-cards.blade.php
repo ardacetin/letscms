@@ -1,14 +1,10 @@
-@php
-    $cards = $cards();
-    $title = $text('title');
-    $heading = $title !== '' ? 'h3' : 'h2';
-@endphp
-@if ($cards->isNotEmpty())
+@php $heading = $title !== '' ? 'h3' : 'h2'; @endphp
+@if ($cards)
     <section class="wrap section-gap">
         @if ($title !== '')
-            <h2 class="mb-10 max-w-[20ch] text-heading font-bold lg:mb-14">{{ $title }}</h2>
+            <x-ui.heading class="mb-10 max-w-[20ch] lg:mb-14">{{ $title }}</x-ui.heading>
         @endif
-        @if ($input('layout') === 'list')
+        @if ($layout === 'list')
             <ul class="border-t border-line">
                 @foreach ($cards as $card)
                     <li class="group relative grid gap-x-10 gap-y-3 border-b border-line py-8 md:grid-cols-[2fr_3fr_auto] md:items-center">
@@ -28,7 +24,7 @@
                 @endforeach
             </ul>
         @else
-            <ul class="grid gap-x-10 gap-y-14 sm:grid-cols-2 {{ $cards->count() % 3 === 0 || $cards->count() > 4 ? 'lg:grid-cols-3' : '' }}">
+            <ul class="grid gap-x-10 gap-y-14 sm:grid-cols-2 {{ count($cards) % 3 === 0 || count($cards) > 4 ? 'lg:grid-cols-3' : '' }}">
                 @foreach ($cards as $card)
                     <li class="relative">
                         @if ($card['picture'])

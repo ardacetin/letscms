@@ -4,14 +4,24 @@ namespace App\View\Components\Twill;
 
 use A17\Twill\Services\Forms\Fields\Browser;
 use A17\Twill\Services\Forms\Fields\Input;
+use A17\Twill\Services\Forms\Fields\Select;
+use A17\Twill\Services\Forms\Option;
+use A17\Twill\Services\Forms\Options;
 use A17\Twill\View\Components\Blocks\TwillBlockComponent;
+use App\Design\Family;
+use App\Design\SiteDesign;
 use App\Models\Page;
 use App\Support\ExternalUrl;
 use App\Support\Picture;
 use App\Support\SiteUrls;
 use Closure;
 
-/** Site bloklarının ortak bağlantı ve görsel davranışı. */
+/**
+ * Site bloklarının ortak bağlantı, görsel ve görünüm seçimi davranışı.
+ *
+ * Bloklar görünüme yalnızca hazır veri gönderir. Böylece aynı Blade dosyası
+ * sayfada, panel önizlemesinde ve tasarım kataloğunda çalışır.
+ */
 abstract class BlockComponent extends TwillBlockComponent
 {
     /** @return list<object> iç sayfa veya dış adres seçilebilen bağlantı alanları */
@@ -24,6 +34,42 @@ abstract class BlockComponent extends TwillBlockComponent
             Input::make()->name('link_url')->label('Dış adres')->placeholder('https://')
                 ->note('Yalnızca iç sayfa seçilmediğinde kullanılır.'),
         ];
+    }
+
+    /** Görünüm seçimi: yalnızca bu sitede izin verilenler, Türkçe adlarıyla. */
+    protected static function designField(Family $family, string $note): Select
+    {
+        $design = app(SiteDesign::class);
+
+        return Select::make()->name('design')->label('Görünüm')->note($note)
+            ->options(Options::make(collect($design->options($family))
+                ->map(fn (string $name, string $id) => Option::make($id, $name))->values()->all()))
+            ->default($design->default($family));
+    }
+
+    /** Boş değer sitenin varsayılanıdır; diğer her değer izin listesinde olmalıdır. */
+    protected static function designRule(Family $family): array
+    {
+        return ['design' => ['nullable', function (string $attribute, mixed $value, Closure $fail) use ($family) {
+            if (! in_array($value, app(SiteDesign::class)->allowed($family), true)) {
+                $fail('Seçilen görünüm bu sitede kullanılamıyor. Listeden başka bir görünüm seçin.');
+            }
+        }]];
+    }
+
+    /**
+     * Alanı yalnızca verilen görünümlerde açar. "keepAlive" olmadan Twill, görünüm
+     * değişince gizlenen alanın değerini siler; metin ve görseller kaybolur.
+     *
+     * @template T of object
+     *
+     * @param  T  $field
+     * @param  list<string>  $designs
+     * @return T
+     */
+    protected static function onlyFor(object $field, array $designs): object
+    {
+        return $field->connectedTo('design', $designs, ['keepAlive' => true]);
     }
 
     protected static function linkRules(): array
@@ -53,7 +99,7 @@ abstract class BlockComponent extends TwillBlockComponent
     }
 
     /** Ana sayfayı açan blok sayfanın h1 başlığını taşır, diğerleri h2 olur. */
-    public function headingTag(): string
+    protected function headingTag(): string
     {
         $page = $this->renderData->model;
 
@@ -62,18 +108,18 @@ abstract class BlockComponent extends TwillBlockComponent
             : 'h2';
     }
 
-    public function text(string $field): string
+    protected function text(string $field): string
     {
         return trim((string) $this->block->translatedInput($field));
     }
 
-    public function link(): ?array
+    protected function link(): ?array
     {
         return static::linkFor($this->block);
     }
 
-    public function picture(string $role): ?array
+    protected function picture(string $role, string $crop = 'default', array $widths = [480, 800, 1200]): ?array
     {
-        return Picture::for($this->block, $role);
+        return Picture::for($this->block, $role, $widths, $crop);
     }
 }

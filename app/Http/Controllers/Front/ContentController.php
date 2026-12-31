@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Design\SiteDesign;
 use App\Enums\PageTemplate;
 use App\Models\Article;
 use App\Models\Page;
@@ -18,6 +19,7 @@ class ContentController
     public function __construct(
         private readonly ContentResolver $content,
         private readonly RedirectResolver $redirects,
+        private readonly SiteDesign $design,
     ) {}
 
     public function __invoke(Request $request): View|RedirectResponse
@@ -69,9 +71,19 @@ class ContentController
 
         $template = $item->templateEnum();
         $articles = null;
+        $category = null;
 
         if ($template === PageTemplate::News) {
-            $articles = Article::query()->publicListing()->paginate(config('site.news_per_page'))->withPath($path);
+            $category = $request->query('kategori');
+
+            // Tanımsız kategori boş liste yerine 404 verir.
+            abort_unless($category === null || (is_string($category) && isset($this->design->categories()[$category])), 404);
+
+            $articles = Article::query()->publicListing()
+                ->when($category, fn ($query) => $query->where('category', $category))
+                ->paginate(config('site.news_per_page'))
+                ->withPath($path)
+                ->appends(array_filter(['kategori' => $category]));
 
             // Var olmayan sayfa numarası boş liste yerine 404 verir.
             abort_if($articles->currentPage() > 1 && $articles->isEmpty(), 404);
@@ -80,7 +92,7 @@ class ContentController
         return view('site.'.$template->value, [
             'item' => $item,
             'articles' => $articles,
-            'seo' => Seo::forItem($item, $path, $alternates, $articles?->currentPage() ?? 1),
+            'seo' => Seo::forItem($item, $path, $alternates, $articles?->currentPage() ?? 1, $category),
             'alternates' => $alternates,
         ]);
     }

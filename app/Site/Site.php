@@ -111,6 +111,12 @@ class Site
         return array_values(array_diff($this->locales(), [$this->defaultLocale]));
     }
 
+    /** site.json içindeki isteğe bağlı bir bölüm. */
+    public function section(string $name): array
+    {
+        return (array) ($this->definition[$name] ?? []);
+    }
+
     /** Vite girdisi: tema stil dosyası. */
     public function themeEntry(): string
     {

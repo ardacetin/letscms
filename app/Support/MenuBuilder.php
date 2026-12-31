@@ -4,13 +4,14 @@ namespace App\Support;
 
 use App\Models\Menu;
 use App\Models\Page;
+use Illuminate\Support\Collection;
 
 /** Menü kayıtlarını geçerli dilde gösterilebilecek bağlantılara çevirir. */
 class MenuBuilder
 {
     public function __construct(private readonly SiteUrls $urls) {}
 
-    /** @return list<array{label: string, url: string, external: bool, active: bool}> */
+    /** @return list<array{label: string, url: string, external: bool, active: bool, description: string, children: list<array>}> */
     public function items(string $key): array
     {
         $locale = app()->getLocale();
@@ -24,29 +25,52 @@ class MenuBuilder
             ->findMany($items->map(fn ($item) => self::pageId($item))->filter()->unique())
             ->keyBy('id');
 
-        return $items->map(function (array $item) use ($pages, $locale, $current) {
-            $label = trim((string) ($item['label'][$locale] ?? ''));
+        $menu = [];
+        $parent = null;
 
-            if ($pageId = self::pageId($item)) {
-                // Yayında olmayan sayfa veya çeviri menüde yer almaz.
-                $page = $pages->get($pageId);
-                $url = $page ? $this->urls->page($page, $locale) : null;
+        foreach ($items as $item) {
+            $link = $this->link($item, $pages, $locale, $current);
+            $isChild = (bool) ($item['child'] ?? false);
 
-                return $url === null ? null : [
-                    'label' => $label !== '' ? $label : (string) $page->title,
-                    'url' => $url,
-                    'external' => false,
-                    'active' => $url === $current || ($url !== '/' && str_starts_with($current, $url.'/')
-                        && ! in_array($url, ['/'.$locale], true)),
-                ];
+            if ($link === null) {
+                // Gizlenen başlığın alt bağlantıları bir önceki başlığa kaymaz, kendi başına durur.
+                $parent = $isChild ? $parent : null;
+            } elseif ($isChild && $parent !== null) {
+                $menu[$parent]['children'][] = $link;
+            } else {
+                $menu[] = $link;
+                $parent = $isChild ? null : array_key_last($menu);
             }
+        }
 
-            $url = ExternalUrl::clean($item['url'] ?? null);
+        return $menu;
+    }
 
-            return $url === null || $label === '' ? null : [
-                'label' => $label, 'url' => $url, 'external' => true, 'active' => false,
+    private function link(array $item, Collection $pages, string $locale, string $current): ?array
+    {
+        $label = trim((string) ($item['label'][$locale] ?? ''));
+        $rest = ['description' => trim((string) ($item['description'][$locale] ?? '')), 'children' => []];
+
+        if ($pageId = self::pageId($item)) {
+            // Yayında olmayan sayfa veya çeviri menüde yer almaz.
+            $page = $pages->get($pageId);
+            $url = $page ? $this->urls->page($page, $locale) : null;
+
+            return $url === null ? null : [
+                'label' => $label !== '' ? $label : (string) $page->title,
+                'url' => $url,
+                'external' => false,
+                'active' => $url === $current || ($url !== '/' && str_starts_with($current, $url.'/')
+                    && ! in_array($url, ['/'.$locale], true)),
+                ...$rest,
             ];
-        })->filter()->values()->all();
+        }
+
+        $url = ExternalUrl::clean($item['url'] ?? null);
+
+        return $url === null || $label === '' ? null : [
+            'label' => $label, 'url' => $url, 'external' => true, 'active' => false, ...$rest,
+        ];
     }
 
     public static function pageId(array $item): ?int

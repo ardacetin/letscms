@@ -7,10 +7,19 @@
 - Yayın tarihi Twill'in yayın başlangıç alanıdır. Tarihler `SITE_TIMEZONE` ile saklanır ve gösterilir, çünkü Twill paneli saat dilimi çevirmez. Kurulumdan sonra bu değeri değiştirmeyin.
 - `/en` yalnızca ana sayfanın yayında İngilizce çevirisi varsa açılır.
 - Yönlendirme, o adreste yayında içerik yoksa uygulanır. Eski URL adları ve sondaki eğik çizgi de tek 301 ile çözülür.
-- Ön yüzde JavaScript yok. Mobil menü `<details>` ile çalıştığı için Alpine.js eklenmedi.
+- Alpine.js eklenmedi. Menüler `<details>`, slaytlar yatay kaydırma ile JavaScript olmadan da çalışır. `resources/js/site.js` yalnızca Esc, dışarı tıklama ve slayt düğmelerini ekler.
 - Form mesajı veritabanına veya günlüğe yazılmaz. SMTP hatasında ziyaretçiye hata gösterilir; mesaj saklanmadığı için yeniden gönderilmesi gerekir.
 - SVG yükleme kapalıdır (içinde betik taşıyabilir). Logo için PNG veya WebP kullanın. Twill'in dosya kitaplığı da kapalıdır.
 - `kuzey-atolye` kurmaca bir ikinci sitedir; yalıtımı denemek için vardır.
+
+## Tasarım kütüphanesi
+
+- Üst menü ve alt bilgi geliştirici ayarıdır, editör göremez. Seçimler ayrı bir "tema" anahtarına değil, var olan `site.json` dosyasına yazılır.
+- `design` alanı boş olan eski bloklar sitenin varsayılan görünümünü kullanır. Yeni kolonlar boş bırakılabilir; eski sürüm aynı veritabanıyla çalışır.
+- Görünüm değişince gizlenen alanlar kayıtta kalır, sitede gösterilmez.
+- Uygulamada arama, bülten ve bağış sistemi yoktur. `services` içinde dış adres verilmedikçe bu denetimler görünmez.
+- Kırpma penceresindeki "Default" sekmesi Twill'den gelir ve çevrilemez. Eski görsellerde 16:9 kırpım yoksa 5:4 olan kullanılır.
+- Katalog fotoğraflarının kaynakları `tasarim-kutuphanesi/gorseller/KAYNAKLAR.md` içindedir. Müşteri paketine girmezler.
 
 ## Dağıtım
 

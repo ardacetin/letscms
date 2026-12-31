@@ -12,7 +12,6 @@ use A17\Twill\Services\Forms\Options;
 use App\Support\Picture;
 use App\View\Components\Twill\BlockComponent;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Collection;
 
 class ServiceCards extends BlockComponent
 {
@@ -61,8 +60,8 @@ class ServiceCards extends BlockComponent
         return ['layout' => ['nullable', 'in:grid,list']];
     }
 
-    /** @return Collection<int, array{title: string, text: string, picture: ?array, link: ?array}> */
-    public function cards(): Collection
+    /** @return list<array{title: string, text: string, picture: ?array, link: ?array}> */
+    private function cards(): array
     {
         return $this->repeater('cards')->map(fn ($card) => $card->renderData->block)
             ->map(fn ($card) => [
@@ -72,11 +71,15 @@ class ServiceCards extends BlockComponent
                 'link' => static::linkFor($card),
             ])
             ->filter(fn (array $card) => $card['title'] !== '')
-            ->values();
+            ->values()->all();
     }
 
     public function render(): View
     {
-        return view('blocks.service-cards');
+        return view('blocks.service-cards', [
+            'title' => $this->text('title'),
+            'cards' => $this->cards(),
+            'layout' => $this->input('layout') === 'list' ? 'list' : 'grid',
+        ]);
     }
 }

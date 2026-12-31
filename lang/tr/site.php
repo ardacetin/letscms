@@ -3,8 +3,11 @@
 return [
     'skip_to_content' => 'İçeriğe geç',
     'menu' => 'Menü',
-    'close_menu' => 'Menüyü kapat',
+    'close' => 'Kapat',
     'main_navigation' => 'Ana menü',
+    'main_navigation_more' => 'Ana menünün devamı',
+    'utility_navigation' => 'Yardımcı menü',
+    'section_home' => 'Bölümün ana sayfası',
     'footer_navigation' => 'Alt menü',
     'language' => 'Dil',
     'language_name' => 'Türkçe',
@@ -18,13 +21,47 @@ return [
     'news' => [
         'empty' => 'Henüz yayımlanmış bir haber veya duyuru yok.',
         'all' => 'Tüm haberler',
+        'categories' => 'Kategoriler',
+        'shelf' => 'Haber kapakları, yana kaydırılabilir',
         'pagination' => 'Sayfalar',
         'newer' => 'Daha yeni',
         'older' => 'Daha eski',
     ],
     'footer' => [
+        'directions' => 'Yol tarifi',
+        'hours' => 'Çalışma saatleri',
+        'imprint' => 'Künye',
         'contact' => 'İletişim',
         'social' => 'Sosyal medya',
+    ],
+    'search' => [
+        'label' => 'Sitede ara',
+        'placeholder' => 'Ne arıyorsunuz?',
+        'submit' => 'Ara',
+        'popular' => 'Sık gidilen sayfalar',
+    ],
+    'newsletter' => [
+        'title' => 'Bülten',
+        'email' => 'E-posta adresiniz',
+        'submit' => 'Bültene kaydol',
+    ],
+    'donation' => [
+        'title' => 'Bağışınızla destek olun',
+        'button' => 'Bağış yap',
+    ],
+    'event' => [
+        'time' => 'Zaman',
+        'place' => 'Yer',
+        'past' => 'Bu etkinlik sona erdi.',
+    ],
+    'campaign' => [
+        'progress' => 'Hedefin %:percent kadarı toplandı',
+        'goal' => 'Hedef :amount',
+    ],
+    'slides' => [
+        'region' => 'slayt gösterisi',
+        'previous' => 'Önceki slayt',
+        'next' => 'Sonraki slayt',
     ],
     'contact' => [
         'form_title' => 'Bize yazın',

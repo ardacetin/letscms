@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Design\DesignRegistry;
+use App\Design\SiteDesign;
 use App\Site\Site;
 use Illuminate\Support\ServiceProvider;
 
@@ -14,6 +16,17 @@ class SiteServiceProvider extends ServiceProvider
             config('site.path'),
             config('site.default_locale'),
         ));
+
+        $this->app->singleton(SiteDesign::class, function () {
+            $site = $this->app->make(Site::class);
+
+            return new SiteDesign(
+                $this->app->make(DesignRegistry::class),
+                $site->section('design'),
+                $site->section('services'),
+                $site->section('categories'),
+            );
+        });
 
         $site = $this->app->make(Site::class);
 

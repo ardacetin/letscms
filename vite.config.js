@@ -3,6 +3,9 @@ import tailwindcss from '@tailwindcss/vite';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, loadEnv } from 'vite';
 
+/** Yerel tasarım kataloğu; müşteri paketinde bu dizin yoktur. */
+const catalogue = 'tasarim-kutuphanesi/vite.json';
+
 /** Site anahtarı kabuktan ya da .env içinden gelir. Geçersizse derleme durur. */
 function resolveSite(mode) {
     const key = process.env.SITE_KEY ?? loadEnv(mode, process.cwd(), 'SITE_').SITE_KEY;
@@ -11,28 +14,42 @@ function resolveSite(mode) {
         throw new Error(`SITE_KEY tanımsız veya geçersiz: "${key ?? ''}"`);
     }
 
-    const definition = `resources/sites/${key}/site.json`;
+    const file = `resources/sites/${key}/site.json`;
     const theme = `resources/sites/${key}/theme.css`;
+    const definition = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 
-    if (!existsSync(definition) || JSON.parse(readFileSync(definition, 'utf8')).key !== key) {
-        throw new Error(`"${key}" için ${definition} bulunamadı veya anahtarı eşleşmiyor.`);
+    if (definition.key !== key) {
+        throw new Error(`"${key}" için ${file} bulunamadı veya anahtarı eşleşmiyor.`);
     }
 
     if (!existsSync(theme)) {
         throw new Error(`"${key}" için ${theme} bulunamadı.`);
     }
 
-    return { key, theme };
+    // Tema ayarlarında adıyla seçilen yazı tipleri (config/designs.php, "fonts").
+    const tokens = definition.design?.tokens ?? {};
+    const fonts = [...new Set([tokens['font-display'], tokens['font-body']])]
+        .filter((font) => font && font !== 'system')
+        .map((font) => `resources/css/fonts/${font}.css`);
+
+    const missing = fonts.find((font) => !existsSync(font));
+
+    if (missing) {
+        throw new Error(`${file} içinde seçilen yazı tipi yok: ${missing}`);
+    }
+
+    return { key, theme, fonts };
 }
 
 export default defineConfig(({ mode }) => {
     const site = resolveSite(mode);
+    const extra = existsSync(catalogue) ? JSON.parse(readFileSync(catalogue, 'utf8')) : [];
 
     return {
         plugins: [
             laravel({
-                input: [site.theme],
-                refresh: ['resources/views/**', `resources/sites/${site.key}/views/**`],
+                input: [...new Set([site.theme, 'resources/js/site.js', ...site.fonts, ...extra])],
+                refresh: ['resources/views/**', `resources/sites/${site.key}/views/**`, 'tasarim-kutuphanesi/views/**'],
             }),
             tailwindcss(),
             {

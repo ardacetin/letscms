@@ -7,8 +7,12 @@ use A17\Twill\Services\Forms\Fields\Select;
 use A17\Twill\Services\Forms\Form;
 use A17\Twill\Services\Forms\Option;
 use A17\Twill\Services\Forms\Options;
+use App\Design\Data\NewsItem;
+use App\Design\Family;
+use App\Design\SiteDesign;
 use App\Enums\ArticleType;
 use App\Models\Article;
+use App\Support\SiteUrls;
 use App\View\Components\Twill\BlockComponent;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -35,6 +39,7 @@ class LatestNews extends BlockComponent
     public function getForm(): Form
     {
         return Form::make([
+            static::designField(Family::Card, 'Haberlerin nasıl dizileceğini belirler.'),
             Input::make()->name('title')->label('Bölüm başlığı')->maxLength(120)->translatable(),
             Select::make()->name('article_type')->label('İçerik türü')
                 ->options(Options::make([
@@ -50,13 +55,14 @@ class LatestNews extends BlockComponent
     public function getValidationRules(): array
     {
         return [
+            ...static::designRule(Family::Card),
             'count' => ['nullable', 'integer', 'between:1,'.self::MAX],
             'article_type' => ['nullable', 'in:all,'.implode(',', array_column(ArticleType::cases(), 'value'))],
         ];
     }
 
     /** @return Collection<int, Article> */
-    public function articles(): Collection
+    private function articles(): Collection
     {
         $type = ArticleType::tryFrom((string) $this->input('article_type'));
 
@@ -69,6 +75,11 @@ class LatestNews extends BlockComponent
 
     public function render(): View
     {
-        return view('blocks.latest-news');
+        return view('blocks.latest-news', [
+            'title' => $this->text('title'),
+            'articles' => NewsItem::list($this->articles()),
+            'newsUrl' => app(SiteUrls::class)->newsIndex(app()->getLocale()),
+            'design' => app(SiteDesign::class)->view(Family::Card, $this->input('design')),
+        ]);
     }
 }

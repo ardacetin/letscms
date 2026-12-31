@@ -41,6 +41,10 @@ class CallToAction extends BlockComponent
 
     public function render(): View
     {
-        return view('blocks.call-to-action');
+        return view('blocks.call-to-action', [
+            'title' => $this->text('title'),
+            'text' => $this->text('text'),
+            'link' => $this->link(),
+        ]);
     }
 }
