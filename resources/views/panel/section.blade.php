@@ -28,7 +28,7 @@
         <div class="pnl-aside pnl-aside--box" v-pre>
             @foreach ($secrets as $name => $secret)
                 <p><strong>{{ $secret['label'] }}</strong> {{ __('kayıtlı: :mask', ['mask' => $secret['mask']]) }}</p>
-                <button type="submit" class="pnl-button" form="gizli-{{ $name }}">{{ __('Kayıtlı değeri sil') }}</button>
+                @if ($canPublish)<button type="submit" class="pnl-button" form="gizli-{{ $name }}">{{ __('Kayıtlı değeri sil') }}</button>@endif
             @endforeach
         </div>
     @endsection

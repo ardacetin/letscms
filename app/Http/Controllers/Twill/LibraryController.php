@@ -8,6 +8,7 @@ use App\Design\SiteDesign;
 use App\Library\Look;
 use App\Library\Sample;
 use App\Models\DesignPreset;
+use App\Panel\EditGuard;
 use App\Settings\Publisher;
 use App\Settings\SectionRegistry;
 use App\Site\Site;
@@ -162,6 +163,7 @@ class LibraryController
     public function apply(Request $request, Publisher $publisher): RedirectResponse
     {
         $publisher->saveDraft('gorunum', $this->selection($request), 'uygula');
+        EditGuard::touch('ayar:gorunum');
 
         return redirect()->route('twill.ayar.yayin', 'gorunum')->with('durum', __('Seçim tema taslağına uygulandı. Site, siz yayımlayana kadar değişmez.'));
     }

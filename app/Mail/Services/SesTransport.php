@@ -32,8 +32,8 @@ class SesTransport extends ServiceTransport
     {
         $host = "email.$this->region.amazonaws.com";
         $body = json_encode([
-            'FromEmailAddress' => $message->getEnvelope()->getSender()->toString(),
-            'Destination' => ['ToAddresses' => array_map(fn (Address $address) => $address->toString(), $message->getEnvelope()->getRecipients())],
+            'FromEmailAddress' => $message->getEnvelope()->getSender()->getEncodedAddress(),
+            'Destination' => ['ToAddresses' => array_map(fn (Address $address) => $address->getEncodedAddress(), $message->getEnvelope()->getRecipients())],
             'Content' => ['Raw' => ['Data' => base64_encode($message->toString())]],
         ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $time = gmdate('Ymd\THis\Z');

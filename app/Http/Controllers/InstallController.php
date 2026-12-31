@@ -143,7 +143,7 @@ class InstallController
         // Şablondaki örnek adres duruyorsa sitenin açıldığı adres yazılır.
         if (! app()->isLocal() && in_array(parse_url((string) config('app.url'), PHP_URL_HOST), [null, 'localhost', '127.0.0.1'], true)) {
             $url = $request->getSchemeAndHttpHost();
-            config(['app.url' => $url]);
+            config(['app.url' => $url, 'app.server_url' => $url]);
             EnvFile::write(['APP_URL' => $url]);
         }
     }
@@ -158,7 +158,7 @@ class InstallController
         // Dosya yöneticisinden kopyalanan .env herkese okunur olabilir; "site init" de 600 yapar.
         @chmod(app()->environmentFilePath(), 0600);
         File::ensureDirectoryExists(public_path('storage'));
-        File::delete(File::glob(config('view.compiled').'/*.php'));
+        $this->installation->forgetCompiledViews();
     }
 
     /**

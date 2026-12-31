@@ -193,8 +193,9 @@ class ApiTest extends TestCase
         $this->assertNotContains('yetkiler', $this->api($key, 'get', 'settings')->json('items.*.section'));
         $this->api($key, 'get', 'settings/yetkiler')->assertNotFound();
         $this->api($key, 'get', 'settings/api')->assertNotFound();
-        $this->assertNotContains('smtp_password', $this->api($key, 'get', 'settings/eposta')->assertOk()->json('fields.*.name'));
-        $this->api($key, 'patch', 'settings/eposta', ['version' => 0, 'values' => ['smtp_password' => 5]])->assertUnprocessable();
+        $this->api($key, 'get', 'settings/eposta')->assertNotFound();
+        $this->assertNotContains('mailchimp_key', $this->api($key, 'get', 'settings/entegrasyonlar')->assertOk()->json('fields.*.name'));
+        $this->api($key, 'patch', 'settings/entegrasyonlar', ['version' => 0, 'values' => ['mailchimp_key' => 5]])->assertUnprocessable();
 
         $read = $this->api($key, 'get', 'settings/genel')->json();
         $this->api($key, 'patch', 'settings/genel', ['version' => $read['version'], 'values' => ['email' => 'bozuk']])->assertUnprocessable();

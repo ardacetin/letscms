@@ -12,7 +12,7 @@ use App\Enums\ArticleType;
 use App\Settings\Sections\General;
 use App\Settings\Settings;
 use App\Support\RichText;
-use Illuminate\Support\Carbon;
+use App\Support\SiteTime;
 
 /**
  * ornek.php içeriğini, sitedeki blokların görünümlere verdiği verinin aynısına
@@ -114,8 +114,8 @@ final class Sample
             ], $repeaters['slides'] ?? []), fn (array $slide) => $slide['picture'] !== null)),
             links: array_map($this->link(...), $repeaters['links'] ?? []),
             event: isset($content['event_start']) ? [
-                'start' => Carbon::parse($content['event_start']),
-                'end' => Carbon::parse($content['event_end']),
+                'start' => SiteTime::local($content['event_start']),
+                'end' => SiteTime::local($content['event_end']),
                 'place' => $content['event_place']['tr'],
                 'past' => false,
             ] : null,
@@ -138,7 +138,7 @@ final class Sample
             url: '/haberler/'.$article['slug']['tr'],
             summary: $article['summary']['tr'],
             type: ArticleType::from($article['type'])->publicLabel(),
-            date: Carbon::parse($article['publish_start_date']),
+            date: SiteTime::local($article['publish_start_date']),
             category: $this->category($article['category']),
             author: [
                 'name' => $article['author_name'],

@@ -12,7 +12,7 @@ use Throwable;
 /** Kurulumdan önceki denetim. Yalnızca düzeltilmesi gerekenleri, nasıl düzeltileceğiyle döndürür. */
 class Requirements
 {
-    private const EXTENSIONS = ['ctype', 'dom', 'exif', 'fileinfo', 'iconv', 'mbstring', 'openssl', 'pdo_mysql', 'session', 'simplexml', 'tokenizer'];
+    private const EXTENSIONS = ['ctype', 'curl', 'dom', 'exif', 'fileinfo', 'iconv', 'mbstring', 'openssl', 'pdo_mysql', 'session', 'simplexml', 'tokenizer'];
 
     public function __construct(private readonly Site $site, private readonly Installation $installation) {}
 

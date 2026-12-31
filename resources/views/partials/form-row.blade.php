@@ -10,7 +10,7 @@
     $describedBy = implode(' ', array_filter([$input['help'] !== '' ? "$id-yardim" : null, $fileNote !== '' ? "$id-dosya" : null, $error !== '' ? "$id-hata" : null]));
     $control = new Illuminate\View\ComponentAttributeBag(array_filter([
         'id' => $id, 'name' => $many ? $name.'[]' : $name, 'required' => $input['required'], 'autocomplete' => $type->autocomplete(),
-        'placeholder' => $input['placeholder'], 'aria-invalid' => $error !== '' ? 'true' : null, 'aria-describedby' => $describedBy ?: null,
+        'placeholder' => e($input['placeholder']), 'aria-invalid' => $error !== '' ? 'true' : null, 'aria-describedby' => $describedBy ?: null,
     ]));
     $note = $input['required'] || $type === FormFieldType::Section ? '' : '('.__('site.contact.optional').')';
     $today = App\Support\SiteTime::now()->toDateString();

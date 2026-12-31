@@ -75,7 +75,8 @@ switch_to() {
 }
 
 cache() {
-    artisan "$1" config:cache --quiet && artisan "$1" route:cache --quiet && artisan "$1" view:cache --quiet
+    # Önbellekte .env değerleri de durur; dosyayı yalnızca sahibi okur.
+    (umask 077; artisan "$1" config:cache --quiet) && artisan "$1" route:cache --quiet && artisan "$1" view:cache --quiet
 }
 
 case "$command" in
@@ -112,6 +113,10 @@ release)
     mv "$staging" "$release"
 
     abort() {
+        # Geçişten hemen sonra kesildiyse yayındaki sürüm silinmez; önce öncekine dönülür.
+        if [[ "$(current)" == "$version" ]]; then
+            if [[ -n "$previous" ]]; then switch_to "$previous"; else rm -f "$root/current"; fi
+        fi
         [[ -z "$previous" ]] || artisan "$root/current" up --quiet || true
         rm -rf "$release"
         log "BASARISIZ" "${previous:--}" "$version"

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('api_keys', function (Blueprint $table) {
+        Schema::hasTable('api_keys') || Schema::create('api_keys', function (Blueprint $table) {
             $table->id();
             $table->string('name', 80);
             // Anahtarın kendisi saklanmaz; yalnızca özeti ve panelde tanınması için başı durur.

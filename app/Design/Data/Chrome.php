@@ -78,9 +78,9 @@ final readonly class Chrome
             social: General::socialLinks($general),
             hours: self::pairs($settings->text('genel.hours')),
             imprint: self::pairs($settings->text('genel.imprint')),
-            categories: array_map(fn (string $key) => $design->category($key, $locale) + [
+            categories: array_map(fn (string|int $key) => $design->category((string) $key, $locale) + [
                 'url' => $newsUrl.'?kategori='.$key,
-                'active' => request()->query('kategori') === $key,
+                'active' => request()->query('kategori') === (string) $key,
             ], array_keys($design->categories())),
             texts: collect(General::TEXTS)->mapWithKeys(fn (string $text) => [$text => $settings->text('genel.'.$text)])->all(),
             search: $design->service('search'),

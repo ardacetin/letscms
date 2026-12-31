@@ -14,7 +14,7 @@ abstract class ContentRequest extends Request
     public function rulesForCreate(): array
     {
         return $this->rulesForTranslatedFields([], [
-            'title' => ['required', 'string', 'max:200'],
+            'title' => $this->titleRules(),
             'slug' => $this->slugRules(),
         ]);
     }
@@ -22,7 +22,7 @@ abstract class ContentRequest extends Request
     public function rulesForUpdate(): array
     {
         return $this->rulesForTranslatedFields($this->ownRules() + ['blocks' => ['nullable', 'array', app(EditorBlocks::class)->rule($this)]], [
-            'title' => ['required', 'string', 'max:200'],
+            'title' => $this->titleRules(),
             'slug' => $this->slugRules(),
             'summary' => ['nullable', 'string', 'max:300'],
             'seo_title' => ['nullable', 'string', 'max:200'],
@@ -33,6 +33,11 @@ abstract class ContentRequest extends Request
     protected function ownRules(): array
     {
         return [];
+    }
+
+    protected function titleRules(): array
+    {
+        return ['required', 'string', 'max:200'];
     }
 
     protected function slugRules(): array

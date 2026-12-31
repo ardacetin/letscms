@@ -2,6 +2,7 @@
 
 namespace App\Settings\Sections;
 
+use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Panel\PanelLanguage;
 use App\Settings\Field;
@@ -11,6 +12,7 @@ use App\Site\Languages;
 use App\Site\Site;
 use Closure;
 use DateTimeZone;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class General extends Section
@@ -50,7 +52,7 @@ class General extends Section
             'name' => config('site.name'),
             'languages' => $this->site->installLocales(),
             'default_locale' => $this->site->installLocales()[0],
-            'timezone' => config('app.timezone'),
+            'timezone' => 'Europe/Istanbul',
             'panel_language' => config('site.panel_language'),
         ];
     }
@@ -61,7 +63,7 @@ class General extends Section
             'Kurumsal kimlik' => [
                 Field::text('name', 'Site adı', 120)->rules('required')->siteOnly(),
                 Field::text('base_url', 'Temel URL')->siteOnly()->placeholder('https://www.ornek.org')
-                    ->note('Arama motorları ve paylaşımlar için tam adres. Boşsa kurulumdaki adres geçerlidir: :url. Alan adı bu siteye yönlenmiş olmalıdır.', ['url' => config('app.url')])
+                    ->note('Arama motorları ve paylaşımlar için tam adres. Boşsa kurulumdaki adres geçerlidir: :url. Alan adı bu siteye yönlenmiş olmalıdır.', ['url' => config('app.server_url')])
                     ->rules($this->ownHost(...)),
                 Field::media('logo', 'Logo')->note('Saydam zeminli PNG veya WebP. Boş bırakılırsa site adı yazıyla görünür.'),
                 Field::media('favicon', 'Site simgesi (favicon)', 1)->note('Kare PNG, en az 192 × 192 piksel.'),
@@ -77,7 +79,7 @@ class General extends Section
                     ->note('Giriş ekranı, API iletileri ve kendi dilini seçmemiş kullanıcılar için. Her kullanıcı profilinden kendi dilini seçebilir.'),
             ],
             'İletişim bilgileri' => [
-                Field::text('email', 'E-posta')->siteOnly()->rules('email')->note('Sitede görünür. Form alıcıları Formlar ve e-posta bölümündedir.'),
+                Field::text('email', 'E-posta')->siteOnly()->rules('email')->note('Sitede görünür. Form alıcıları formun kendisinde yazılır.'),
                 Field::text('phone', 'Telefon', 40)->siteOnly()->rules('regex:/^[0-9 +()\-]+$/'),
                 Field::textarea('address', 'Adres')->siteOnly(),
                 Field::text('map_url', 'Harita adresi', 500)->siteOnly()->rules('url:https')->placeholder('https://')
@@ -133,11 +135,22 @@ class General extends Section
     }
 
     /** Başka bir alan adı yazılırsa arama motorları yanlış siteye gider. */
+    /**
+     * Yönetici yeni alan adını, paneli o adresten açarak tanıtır. Host başlığını istemci yazar; parola
+     * sıfırlama bağlantısını yönlendirebileceği için başka kullanıcınınki sayılmaz.
+     */
+    private function openedHost(): ?string
+    {
+        $user = app()->runningInConsole() && ! app()->runningUnitTests() ? null : Auth::guard('twill_users')->user();
+
+        return $user?->can('panel', [PanelArea::Administration, PanelAction::Edit]) ? request()->getHost() : null;
+    }
+
     private function ownHost(string $attribute, mixed $value, Closure $fail): void
     {
         $parts = parse_url((string) $value);
         $plain = fn (?string $host) => preg_replace('/^www\./', '', strtolower((string) $host));
-        $known = array_map($plain, [parse_url((string) config('app.url'), PHP_URL_HOST), app()->runningInConsole() ? null : request()->getHost()]);
+        $known = array_map($plain, [parse_url((string) config('app.url'), PHP_URL_HOST), parse_url((string) config('app.server_url'), PHP_URL_HOST), $this->openedHost()]);
 
         if (! in_array($parts['scheme'] ?? '', ['http', 'https'], true) || isset($parts['path']) && trim($parts['path'], '/') !== '' || isset($parts['query'])) {
             $fail(__('Temel URL yalnızca alan adından oluşmalı. Ör. https://www.ornek.org'));

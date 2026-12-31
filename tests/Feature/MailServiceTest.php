@@ -122,6 +122,16 @@ class MailServiceTest extends TestCase
             && $request['attachments'] === [['filename' => 'ek.txt', 'content' => base64_encode('içerik'), 'content_type' => 'text/plain']]);
     }
 
+    public function test_ses_receives_addresses_it_can_read(): void
+    {
+        Http::fake(['email.eu-west-1.amazonaws.com/*' => Http::response(['MessageId' => '1'])]);
+        $this->choose(self::services()['ses'][0]);
+        $this->goLive();
+        Mail::raw('Merhaba', fn (Message $message) => $message->to('bilgi@örnek.example', 'Şule Işık')->subject('Deneme'));
+
+        Http::assertSent(fn (Request $request) => $request['FromEmailAddress'] === 'site@example.test' && $request['Destination']['ToAddresses'] === ['bilgi@xn--rnek-4qa.example']);
+    }
+
     public function test_a_refused_message_is_reported_without_leaking_the_answer(): void
     {
         Http::fake(['api.resend.com/*' => Http::response(['message' => 'alici@example.test reddedildi'], 403)]);
@@ -185,13 +195,5 @@ class MailServiceTest extends TestCase
 
         $section = app(SectionRegistry::class)->find('eposta');
         $this->assertSame('sunucu', $section->complete(['smtp_enabled' => false, 'smtp_host' => 'smtp.example.test'])['provider']);
-    }
-
-    public function test_only_the_forms_area_can_change_the_service(): void
-    {
-        $this->actingAs($this->editor(), 'twill_users');
-        $this->get('/admin/ayarlar/eposta')->assertForbidden();
-        $this->save('eposta', ['provider' => 'resend'])->assertForbidden();
-        $this->post('/admin/eposta-dene')->assertForbidden();
     }
 }

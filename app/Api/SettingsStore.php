@@ -47,6 +47,13 @@ class SettingsStore
         $section = $this->find($input, Scope::DraftSettings, PanelAction::Edit);
         $key = $section->key();
         $data = Validator::validate($input, ['version' => ['required', 'integer'], 'values' => ['required', 'array']]);
+
+        return EditGuard::exclusive("ayar:$key", fn () => $this->write($section, $key, $data));
+    }
+
+    private function write(Section $section, string $key, array $data): array
+    {
+        $this->settings->reload();
         abort_if((int) $data['version'] !== EditGuard::version("ayar:$key"), 409, __('Ayarlar siz okuduktan sonra değişti. Yeniden okuyup değişikliği güncel hâline uygulayın.'));
 
         $open = $this->open($section);

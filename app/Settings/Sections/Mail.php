@@ -5,6 +5,7 @@ namespace App\Settings\Sections;
 use App\Enums\PanelArea;
 use App\Settings\Field;
 use App\Settings\Problem;
+use App\Settings\Secrets;
 use App\Settings\Section;
 use App\Site\Languages;
 
@@ -48,7 +49,18 @@ class Mail extends Section
 
     public function area(): PanelArea
     {
-        return PanelArea::Forms;
+        // Parola sıfırlama iletileri de bu servisle gider; servisi değiştiren, yöneticinin hesabını ele geçirebilir.
+        return PanelArea::Administration;
+    }
+
+    /** Kayıtlı parola, girildiği sunucudan başkasına gönderilmez. */
+    public function protect(array $previous, array $content): array
+    {
+        if ($content['smtp_host'] !== $previous['smtp_host'] && $content['smtp_password'] === $previous['smtp_password']) {
+            $content['smtp_password'] = null;
+        }
+
+        return $content;
     }
 
     public function description(): string
@@ -111,10 +123,10 @@ class Mail extends Section
     public function problems(array $content, callable $all): array
     {
         $missing = match ($content['provider']) {
-            'smtp' => blank($content['smtp_host']) ? 'SMTP sunucusu' : null,
-            'resend' => $content['resend_key'] === null ? 'Resend API anahtarı' : null,
-            'unosend' => $content['unosend_key'] === null ? 'Unosend API anahtarı' : null,
-            'ses' => blank($content['ses_key_id']) ? 'Erişim anahtarı kimliği (Access key ID)' : ($content['ses_secret'] === null ? 'Gizli erişim anahtarı (Secret access key)' : null),
+            'smtp' => blank($content['smtp_host']) ? 'SMTP sunucusu' : (filled($content['smtp_username']) && ! Secrets::exists($content['smtp_password']) ? 'Parola' : null),
+            'resend' => ! Secrets::exists($content['resend_key']) ? 'Resend API anahtarı' : null,
+            'unosend' => ! Secrets::exists($content['unosend_key']) ? 'Unosend API anahtarı' : null,
+            'ses' => blank($content['ses_key_id']) ? 'Erişim anahtarı kimliği (Access key ID)' : (! Secrets::exists($content['ses_secret']) ? 'Gizli erişim anahtarı (Secret access key)' : null),
             default => null,
         };
 

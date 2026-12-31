@@ -9,6 +9,7 @@ use App\Api\Scope;
 use App\Enums\PanelAction;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 
 /** REST yollarını ortak işlemlere bağlar. İşlemin adı yolun "operation" değerindedir. */
 class RestController
@@ -27,8 +28,9 @@ class RestController
     public function upload(Request $request, ContentStore $content, Access $access): JsonResponse
     {
         $access->require(Scope::WriteContent, PanelAction::Edit);
+        $file = $request->file('file');
         $alt = $request->input('alt_text');
 
-        return response()->json($content->upload($request->file('file'), is_string($alt) ? $alt : null), 201);
+        return response()->json($content->upload($file instanceof UploadedFile ? $file : null, is_string($alt) ? $alt : null), 201);
     }
 }

@@ -379,7 +379,7 @@ final class Field
             $known = is_array($row) ? $defaults->get($row[$this->matchBy] ?? '') : null;
 
             foreach ($known === null ? [] : $this->fields as $child) {
-                if ($child->translatable && array_filter((array) ($row[$child->name] ?? [])) !== []) {
+                if ($child->translatable && is_array($row[$child->name] ?? null) && array_filter($row[$child->name]) !== []) {
                     $row[$child->name] += $known[$child->name] ?? [];
                 }
             }

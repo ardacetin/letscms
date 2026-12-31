@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('webhook_deliveries', function (Blueprint $table) {
+        Schema::hasTable('webhook_deliveries') || Schema::create('webhook_deliveries', function (Blueprint $table) {
             $table->id();
             // Alıcının tekrar gelen bildirimi ayırt ettiği kimlik; yeniden denemede değişmez.
             $table->uuid('message_id');

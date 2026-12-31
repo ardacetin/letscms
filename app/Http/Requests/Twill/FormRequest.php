@@ -59,22 +59,32 @@ class FormRequest extends Request
 
             if ($type === FormFieldType::Rating || $type === FormFieldType::Scale) {
                 $low = $type === FormFieldType::Rating ? 1 : (int) ($question['low'] ?? 0);
-                $rules["$path.high"] = ['nullable', 'integer', 'between:'.($low + 1).','.($low + 10)];
+                // Boş bırakılan üst sınır 5 (puan) veya 10 (ölçek) sayılır.
+                $rules["$path.high"] = [$type === FormFieldType::Scale && ($low < 0 || $low > 9) ? 'required' : 'nullable', 'integer', 'between:'.($low + 1).','.($low + 10)];
+            }
+
+            if ($type === FormFieldType::Number && is_numeric($question['low'] ?? null)) {
+                $rules["$path.high"][] = 'min:'.(int) $question['low'];
             }
 
             // Kayıtlı sorular listede; sıra değiştirilip bağlı soru öne geçirilirse koşul hiç sağlanamaz.
             $rules["$path.when_field"] = ['nullable', function (string $attribute, mixed $value, Closure $fail) use ($before) {
-                if (! in_array((string) $value, $before, true)) {
+                if (! isset($before[(string) $value])) {
                     $fail(__('Bağlı olunan soru bu alandan önce gelmeli. Soruyu yukarı taşıyın veya "Her zaman göster" seçin.'));
                 }
             }];
 
             if (filled($question['when_field'] ?? null) && ! in_array($question['when_rule'] ?? '', ['dolu', 'bos'], true)) {
                 $rules["$path.when_value"][] = 'required';
+
+                // Onay kutusunun ve dosyanın karşılaştırılacak bir metni yoktur; koşul hiç sağlanmazdı.
+                if (in_array($before[(string) $question['when_field']] ?? null, [FormFieldType::Checkbox, FormFieldType::Newsletter, FormFieldType::File], true)) {
+                    $rules["$path.when_rule"] = [fn (string $attribute, mixed $value, Closure $fail) => $fail(__('Onay kutusuna veya dosyaya bağlı soruda "yanıtlandıysa" ya da "yanıtlanmadıysa" seçin.'))];
+                }
             }
 
             if ($type?->isLayout() === false) {
-                $before[] = (string) ($question['id'] ?? '');
+                $before[(string) ($question['id'] ?? '')] = $type;
             }
         }
 

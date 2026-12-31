@@ -1,6 +1,6 @@
 # E-posta gönderimi
 
-Panel yolu: **Formlar ve e-posta > E-posta gönderimi**. Seçilen servis, form bildirimlerini ve panelin parola sıfırlama iletilerini gönderir. Her kurulum kendi servisini seçer.
+Panel yolu: **Kullanıcılar ve geçmiş > E-posta gönderimi**. Yalnızca yönetici değiştirir; parola sıfırlama iletileri de buradan geçtiği için bu yetki devredilmez. Seçilen servis, form bildirimlerini ve panelin parola sıfırlama iletilerini gönderir. Her kurulum kendi servisini seçer.
 
 | Servis | Panelde istenen | Serviste yapılacak |
 | --- | --- | --- |

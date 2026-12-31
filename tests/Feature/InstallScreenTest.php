@@ -167,6 +167,18 @@ class InstallScreenTest extends TestCase
         $this->post('/kurulum', ['database_password' => Str::random(24)])->assertStatus(422);
     }
 
+    public function test_new_migrations_under_the_same_version_name_are_noticed(): void
+    {
+        $this->post('/kurulum', $this->form)->assertOk();
+        $marker = $this->directory.'/isaret.json';
+        $state = json_decode(File::get($marker), true);
+        $this->assertGreaterThan(5, $state['migrations']);
+
+        File::put($marker, json_encode(['migrations' => $state['migrations'] - 1] + $state));
+        DB::table('migrations')->where('id', DB::table('migrations')->max('id'))->delete();
+        $this->get('/kurulum')->assertOk()->assertSee('Sürümü tamamlayın');
+    }
+
     public function test_database_outage_never_reopens_the_installer(): void
     {
         File::put($this->directory.'/isaret.json', '{"version":"v0.0.1"}');

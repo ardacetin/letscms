@@ -67,6 +67,12 @@ abstract class Section
         return [];
     }
 
+    /** Taslağa yazılmadan önce son düzeltme: birlikte değişmesi gereken alanlar. */
+    public function protect(array $previous, array $content): array
+    {
+        return $content;
+    }
+
     /** Yalnızca yöneticinin elle doldurabileceği ek kurallar. */
     protected function extraRules(array $payload): array
     {

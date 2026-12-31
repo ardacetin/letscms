@@ -225,7 +225,7 @@ class SiteDesign
     /** @return array{key: string, label: string, tone: int}|null */
     public function category(?string $key, string $locale): ?array
     {
-        $position = array_search($key, array_keys($this->categories), true);
+        $position = array_search($key, array_map(strval(...), array_keys($this->categories)), true);
 
         return $position === false ? null : [
             'key' => $key,

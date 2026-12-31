@@ -8,6 +8,7 @@ use App\Newsletter\Services\Mailchimp;
 use App\Settings\ConsentServices;
 use App\Settings\Field;
 use App\Settings\Problem;
+use App\Settings\Secrets;
 use App\Settings\Section;
 use App\Site\Languages;
 use App\Site\Site;
@@ -156,7 +157,7 @@ class Integrations extends Section
 
         $provider = $content['newsletter_provider'];
 
-        if (Newsletter::connected($content) && $content[$provider.'_key'] === null) {
+        if (Newsletter::connected($content) && ! Secrets::exists($content[$provider.'_key'])) {
             $problems[] = new Problem(__(':service için API anahtarını yazın.', ['service' => Newsletter::NAMES[$provider]]));
         }
 

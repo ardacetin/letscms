@@ -2,7 +2,7 @@
 
 namespace App\Mail\Services;
 
-use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -20,7 +20,7 @@ abstract class ServiceTransport extends AbstractTransport
     {
         try {
             $response = $this->request(Http::timeout(15)->connectTimeout(5)->withoutRedirecting()->acceptJson(), $message);
-        } catch (ConnectionException) {
+        } catch (HttpClientException) {
             throw new MailServiceException($this->name());
         }
 

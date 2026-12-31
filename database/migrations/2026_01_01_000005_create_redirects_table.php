@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('redirects', function (Blueprint $table) {
+        Schema::hasTable('redirects') || Schema::create('redirects', function (Blueprint $table) {
             createDefaultTableFields($table);
             $table->string('from_path', 500)->index();
             $table->string('to_path', 500);

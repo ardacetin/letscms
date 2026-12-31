@@ -5,11 +5,11 @@ namespace App\Models;
 use A17\Twill\Models\Behaviors\HasBlocks;
 use A17\Twill\Models\Behaviors\HasMedias;
 use A17\Twill\Models\Behaviors\HasRevisions;
-use A17\Twill\Models\Behaviors\HasSlug;
 use A17\Twill\Models\Behaviors\HasTranslation;
 use A17\Twill\Models\Model;
 use App\Enums\ArticleType;
 use App\Models\Concerns\HasSeo;
+use App\Models\Concerns\KeepsSlugs;
 use App\Panel\TracksEdits;
 use App\Webhook\AnnouncesChanges;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,8 +21,8 @@ class Article extends Model
     use HasMedias;
     use HasRevisions;
     use HasSeo;
-    use HasSlug;
     use HasTranslation;
+    use KeepsSlugs;
     use TracksEdits;
 
     protected $fillable = ['published', 'type', 'publish_start_date', 'category', 'author_name', 'noindex'];

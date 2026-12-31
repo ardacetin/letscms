@@ -18,6 +18,7 @@ use App\Repositories\PageRepository;
 use App\Site\Site;
 use App\Support\RichText;
 use App\Support\SiteUrls;
+use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -80,7 +81,11 @@ class ContentStore
 
     public function update(array $input): array
     {
-        $item = $this->find($input);
+        return $this->exclusive($input, $this->applyUpdate(...));
+    }
+
+    private function applyUpdate(Page|Article $item, array $input): array
+    {
         $type = $input['type'];
         $changes = $this->input($type, $input);
         $this->needsPublish($item);
@@ -101,7 +106,11 @@ class ContentStore
 
     public function publish(array $input, bool $published): array
     {
-        $item = $this->find($input);
+        return $this->exclusive($input, fn (Page|Article $item, array $input) => $this->applyPublish($item, $input, $published));
+    }
+
+    private function applyPublish(Page|Article $item, array $input, bool $published): array
+    {
         abort_if(! $published && $item instanceof Page && $item->isHome(), 422, __('Ana sayfa yayından kaldırılamaz.'));
         $this->sameVersion($item, $input);
         $this->repository($input['type'])->updateBasic($item->id, ['published' => $published]);
@@ -111,7 +120,11 @@ class ContentStore
 
     public function delete(array $input): array
     {
-        $item = $this->find($input);
+        return $this->exclusive($input, $this->applyDelete(...));
+    }
+
+    private function applyDelete(Page|Article $item, array $input): array
+    {
         $this->needsPublish($item);
         abort_if($item instanceof Page && ! $item->canDeleteSafely(), 422, __('Ana sayfa silinemez.'));
         $this->sameVersion($item, $input);
@@ -141,6 +154,12 @@ class ContentStore
         }
 
         return $this->describeMedia($media->fresh());
+    }
+
+    /** @param Closure(Page|Article, array): array $work aynı kayda gelen iki istek sırayla işlenir */
+    private function exclusive(array $input, Closure $work): array
+    {
+        return EditGuard::exclusive($this->record($this->find($input)), fn () => $work($this->find($input), $input));
     }
 
     private function find(array $input): Page|Article
@@ -226,6 +245,7 @@ class ContentStore
         }
 
         if (array_key_exists('publish_at', $input)) {
+            // Saat dilimi yazılmamışsa sitenin saatidir.
             $payload['publish_start_date'] = $input['publish_at'] === null ? null
                 : Carbon::parse($input['publish_at'], config('site.timezone'))->setTimezone(config('app.timezone'))->format('Y-m-d H:i:s');
         }

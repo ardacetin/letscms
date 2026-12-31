@@ -13,6 +13,7 @@ use App\Settings\Secrets;
 use App\Settings\Section;
 use App\Settings\SectionRegistry;
 use App\Settings\Settings;
+use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -54,6 +55,7 @@ class SettingsController
             'hasDraft' => $this->settings->draft($section) !== null,
             'version' => $this->settings->version($section),
             'secrets' => $this->secrets($current, $content),
+            'canPublish' => $this->allowed($section, PanelAction::Publish),
         ];
 
         ViewFactory::share('form', $data);
@@ -62,6 +64,11 @@ class SettingsController
     }
 
     public function update(Request $request, string $section): JsonResponse
+    {
+        return $this->exclusive([$section], fn () => $this->saveForm($request, $section));
+    }
+
+    private function saveForm(Request $request, string $section): JsonResponse
     {
         if ($conflict = EditGuard::conflict("ayar:$section")) {
             return response()->json(['message' => $conflict, 'variant' => 'error']);
@@ -127,6 +134,8 @@ class SettingsController
             'notices' => $this->settings->draft($section) === null ? [] : $this->publisher->notices($keys),
             'versions' => SettingVersion::query()->where('section', $section)->orderByDesc('number')->paginate(15),
             'version' => $this->settings->version($section),
+            // Birlikte yayımlanacak taslaklar, yönetici bu ekrana baktıktan sonra değişmiş olmasın.
+            'seen' => collect($together)->mapWithKeys(fn (string $key) => [$key => EditGuard::version("ayar:$key")])->all(),
             'log' => SettingLog::query()->where('section', $section)->latest('id')->limit(12)->get(),
             'can' => collect(PanelAction::cases())->mapWithKeys(fn (PanelAction $action) => [$action->value => $this->allowed($section, $action)])->all(),
             'token' => EditGuard::sign("ayar:$section", ''),
@@ -135,48 +144,65 @@ class SettingsController
 
     public function publish(Request $request, string $section): RedirectResponse
     {
-        if ($conflict = EditGuard::conflict("ayar:$section")) {
-            return $this->back($section)->withErrors(['yayin' => $conflict]);
-        }
+        $data = $request->validate(['not' => ['nullable', 'string', 'max:200'], 'birlikte' => ['array'], 'birlikte.*' => ['string'], 'surumler' => ['array'], 'surumler.*' => ['integer']]);
+        $keys = array_values(array_unique([$section, ...array_filter($data['birlikte'] ?? [], fn (string $key) => $this->allowed($key, PanelAction::Publish))]));
 
-        $data = $request->validate(['not' => ['nullable', 'string', 'max:200'], 'birlikte' => ['array'], 'birlikte.*' => ['string']]);
-        $keys = [$section, ...array_filter($data['birlikte'] ?? [], fn (string $key) => $this->allowed($key, PanelAction::Publish))];
+        return $this->exclusive($keys, function () use ($section, $keys, $data) {
+            $changed = collect($data['surumler'] ?? [])->only($keys)->first(fn (mixed $version, string $key) => (int) $version !== EditGuard::version("ayar:$key"));
 
-        try {
-            $this->publisher->publish(array_values(array_unique($keys)), $data['not'] ?? null);
-        } catch (ValidationException $exception) {
-            return redirect()->route('twill.ayar.yayin', [$section, 'birlikte' => array_slice($keys, 1)])->withErrors($exception->errors());
-        }
+            if ($conflict = EditGuard::conflict("ayar:$section") ?? ($changed === null ? null : __('Birlikte yayımlanacak bölümlerden biri siz bu ekrana baktıktan sonra değişti. Değişiklikleri yeniden inceleyin.'))) {
+                return $this->back($section)->withErrors(['yayin' => $conflict]);
+            }
 
-        foreach ($keys as $key) {
-            EditGuard::touch("ayar:$key");
-        }
+            try {
+                $this->publisher->publish($keys, $data['not'] ?? null);
+            } catch (ValidationException $exception) {
+                return redirect()->route('twill.ayar.yayin', [$section, 'birlikte' => array_slice($keys, 1)])->withErrors($exception->errors());
+            }
 
-        return $this->back($section)->with('durum', __('Yayımlandı. Site yeni ayarlarla açılıyor.'));
+            foreach ($keys as $key) {
+                EditGuard::touch("ayar:$key");
+            }
+
+            return $this->back($section)->with('durum', __('Yayımlandı. Site yeni ayarlarla açılıyor.'));
+        });
     }
 
     public function discard(string $section): RedirectResponse
     {
-        $this->publisher->discardDraft($section);
-        EditGuard::touch("ayar:$section");
+        return $this->changeDraft($section, function () use ($section) {
+            $this->publisher->discardDraft($section);
 
-        return $this->back($section)->with('durum', __('Taslak silindi. Yayındaki ayarlar değişmedi.'));
+            return __('Taslak silindi. Yayındaki ayarlar değişmedi.');
+        });
     }
 
     public function defaults(string $section): RedirectResponse
     {
-        $this->publisher->restoreDefaults($section);
-        EditGuard::touch("ayar:$section");
+        return $this->changeDraft($section, function () use ($section) {
+            $this->publisher->restoreDefaults($section);
 
-        return $this->back($section)->with('durum', $this->settings->draft($section) === null
-            ? __('Yayındaki ayarlar zaten varsayılanlarla aynı.')
-            : __('Varsayılanlar taslağa alındı. Site, yayımlayana kadar değişmez.'));
+            return $this->settings->draft($section) === null
+                ? __('Yayındaki ayarlar zaten varsayılanlarla aynı.')
+                : __('Varsayılanlar taslağa alındı. Site, yayımlayana kadar değişmez.');
+        });
     }
 
     /** Sorunun önerdiği çözümü ilgili bölümlerin taslaklarına yazar. */
     public function fix(Request $request, string $section, int $index): RedirectResponse
     {
         $keys = [$section, ...array_filter((array) $request->input('birlikte'), 'is_string')];
+
+        return $this->exclusive($keys, fn () => $this->applyFix($section, $keys, $index));
+    }
+
+    /** @param list<string> $keys */
+    private function applyFix(string $section, array $keys, int $index): RedirectResponse
+    {
+        if ($conflict = EditGuard::conflict("ayar:$section")) {
+            return $this->back($section)->withErrors(['yayin' => $conflict]);
+        }
+
         $fix = $this->publisher->problems($keys)[$index]->fix ?? [];
         abort_if($fix === [], 404);
 
@@ -201,15 +227,17 @@ class SettingsController
             'live' => $this->settings->version($section),
             'changes' => $current->changes($this->settings->live($section), $current->complete($version->content)),
             'can' => $this->allowed($section, PanelAction::Restore),
+            'token' => EditGuard::sign("ayar:$section", ''),
         ]);
     }
 
     public function restore(string $section, int $number): RedirectResponse
     {
-        $this->publisher->restoreVersion($section, $number);
-        EditGuard::touch("ayar:$section");
+        return $this->changeDraft($section, function () use ($section, $number) {
+            $this->publisher->restoreVersion($section, $number);
 
-        return $this->back($section)->with('durum', __(':number. sürüm taslağa alındı. Siteye yansıması için yayımlayın.', ['number' => $number]));
+            return __(':number. sürüm taslağa alındı. Siteye yansıması için yayımlayın.', ['number' => $number]);
+        });
     }
 
     public function forgetSecret(string $section, string $field): RedirectResponse
@@ -220,6 +248,39 @@ class SettingsController
         $this->publisher->log($section, 'gizli-deger', [__(':field silindi', ['field' => $this->sections->find($section)->fields()[$field]->label])]);
 
         return redirect()->route('twill.ayar.edit', $section)->with('durum', __('Kayıtlı değer silindi.'));
+    }
+
+    /** @param Closure(): string $change taslağı değiştirir ve durum iletisini döndürür */
+    private function changeDraft(string $section, Closure $change): RedirectResponse
+    {
+        return $this->exclusive([$section], function () use ($section, $change) {
+            if ($conflict = EditGuard::conflict("ayar:$section")) {
+                return $this->back($section)->withErrors(['yayin' => $conflict]);
+            }
+
+            $message = $change();
+            EditGuard::touch("ayar:$section");
+
+            return $this->back($section)->with('durum', $message);
+        });
+    }
+
+    /**
+     * Ayarlar istek başında okunur; kilit alınınca güncel hâli yeniden okunur.
+     *
+     * @template T
+     *
+     * @param  list<string>  $sections
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    private function exclusive(array $sections, Closure $work): mixed
+    {
+        return EditGuard::exclusive(array_map(fn (string $key) => "ayar:$key", $sections), function () use ($work) {
+            $this->settings->reload();
+
+            return $work();
+        });
     }
 
     private function back(string $section): RedirectResponse

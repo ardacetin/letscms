@@ -15,7 +15,7 @@ Panel yolu: **Entegrasyonlar > Bağlı servisler > Bülten**. Alan iki yerde ç�
 ## Bilinmesi gerekenler
 
 - Mailchimp ve MailerLite kaydını bu sunucu yapar. Ziyaretçinin tarayıcısı servise bağlanmaz, servis çerez bırakmaz; bu yüzden çerez izni gerekmez. Yine de servisi aydınlatma metninize yazın.
-- E-posta adresi sitede saklanmaz ve günlüğe yazılmaz. Hata olursa yalnızca servisin adı ve yanıt kodu yazılır.
+- E-posta adresi sitede saklanmaz ve günlüğe yazılmaz; bir formla birlikte yazıldıysa ve form eksikse, sayfa yeniden açılana kadar şifreli oturum dosyasında durur. Hata olursa yalnızca servisin adı ve yanıt kodu yazılır.
 - Mailchimp'ten ayrılmış biri yeniden kaydolursa onay iletisi alır; bağlantıya basmadan listeye dönmez. MailerLite böyle bir kaydı reddeder; ziyaretçi "yapılamadı" iletisini görür.
 - Canlı olmayan kurulum gerçek kayıt göndermez, ziyaretçiye başarı iletisi gösterir. Önizlemede düğme kapalıdır.
 - Aynı bağlantıdan on dakikada en fazla `CONTACT_RATE_LIMIT` kadar form ve bülten gönderimi kabul edilir. Görünmeyen bir alan basit botları ayıklar.

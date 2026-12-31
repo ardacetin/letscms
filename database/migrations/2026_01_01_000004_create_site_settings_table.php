@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('site_settings', function (Blueprint $table) {
+        Schema::hasTable('site_settings') || Schema::create('site_settings', function (Blueprint $table) {
             createDefaultTableFields($table);
             $table->string('name', 120);
             $table->string('email')->nullable();

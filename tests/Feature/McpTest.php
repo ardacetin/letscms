@@ -121,7 +121,8 @@ class McpTest extends TestCase
         app(Settings::class)->reload();
         $this->assertNotSame('0212 222 22 22', app(Settings::class)->get('genel.phone'));
         $this->assertTrue($this->tool($key, 'get_settings', ['section' => 'yetkiler'])['isError']);
-        $this->assertStringNotContainsString('smtp_password', json_encode($this->tool($key, 'get_settings', ['section' => 'eposta'])));
+        $this->assertTrue($this->tool($key, 'get_settings', ['section' => 'eposta'])['isError']);
+        $this->assertStringNotContainsString('mailchimp_key', json_encode($this->tool($key, 'get_settings', ['section' => 'entegrasyonlar'])));
     }
 
     public function test_every_tool_description_and_schema_is_usable(): void
