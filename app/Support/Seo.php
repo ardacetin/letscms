@@ -21,6 +21,7 @@ class Seo
         public readonly string $type = 'website',
         public readonly ?string $publishedAt = null,
         public readonly bool $indexable = true,
+        public readonly ?string $modifiedAt = null,
     ) {}
 
     /** @param array<string, string> $alternates dil => yol */
@@ -52,6 +53,7 @@ class Seo
             type: $item instanceof Article ? 'article' : 'website',
             publishedAt: $item instanceof Article ? $item->publish_start_date?->toIso8601String() : null,
             indexable: $path !== null && ! $item->noindex && $settings->get('seo.indexable'),
+            modifiedAt: $item instanceof Article ? max($item->updated_at, $item->publish_start_date)?->toIso8601String() : null,
         );
     }
 

@@ -1,3 +1,4 @@
+@php App\Http\Middleware\SecurityHeaders::restrictScripts(); @endphp
 <!doctype html>
 <html lang="{{ $locale }}">
 <head>

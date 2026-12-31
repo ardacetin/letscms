@@ -25,10 +25,14 @@
 @endif
 @if ($seo->publishedAt)
     <meta property="article:published_time" content="{{ $seo->publishedAt }}">
+    <meta property="article:modified_time" content="{{ $seo->modifiedAt }}">
 @endif
 @if ($seo->image)
     <meta property="og:image" content="{{ $seo->image }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
+@endif
+@if (isset($item) && $seo->indexable && $graph = app(App\Support\StructuredData::class)->for($item, $seo))
+    <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
 @endif

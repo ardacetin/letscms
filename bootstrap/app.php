@@ -5,6 +5,7 @@ use App\Http\Middleware\ApplySiteSettings;
 use App\Http\Middleware\AuthorizePanel;
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\EnsureValidSite;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend([EnsureValidSite::class, EnsureInstalled::class, ApplySiteSettings::class]);
+        $middleware->prepend([SecurityHeaders::class, EnsureValidSite::class, EnsureInstalled::class, ApplySiteSettings::class]);
         $middleware->appendToGroup('web', AuthorizePanel::class);
         // Ziyaretçinin tarayıcısındaki betik yazar ve okur.
         $middleware->encryptCookies(except: ['tercih_*']);

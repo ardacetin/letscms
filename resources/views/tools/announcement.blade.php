@@ -11,5 +11,5 @@
 </section>
 @if ($band['dismissible'])
     {{-- Kapatılmış bant, sayfa çizilmeden gizlenir; içerik zıplamaz. --}}
-    <script>try{let b=document.currentScript.previousElementSibling,r=JSON.parse((b.dataset.repeat==='oturum'?sessionStorage:localStorage).getItem(b.dataset.store)||'{}');if(r.id===b.dataset.band&&r.until>Date.now())b.hidden=true}catch(e){}</script>
+    <script nonce="{{ Vite::cspNonce() }}">try{let b=document.currentScript.previousElementSibling,r=JSON.parse((b.dataset.repeat==='oturum'?sessionStorage:localStorage).getItem(b.dataset.store)||'{}');if(r.id===b.dataset.band&&r.until>Date.now())b.hidden=true}catch(e){}</script>
 @endif

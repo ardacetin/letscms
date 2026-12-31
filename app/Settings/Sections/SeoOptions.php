@@ -44,6 +44,14 @@ class SeoOptions extends Section
                 Field::toggle('indexable', 'Arama motorları siteyi listeleyebilir')->default(true)
                     ->note('Kapalıyken robots.txt bütün siteyi kapatır ve sayfalara noindex eklenir. Canlı olmayan kurulumlar her zaman kapalıdır.'),
             ],
+            'Yapısal veri' => [
+                Field::toggle('structured_data', 'Kurum, haber ve sayfa yolu bilgisini arama motorlarına ver')->default(true)
+                    ->note('Genel ayarlardaki ad, logo, iletişim ve sosyal hesaplar ile haberlerin tarih ve yazar bilgisi schema.org biçiminde eklenir. Sayfanın görünümü değişmez.'),
+                Field::select('organization_type', 'Kurum türü', [
+                    'Organization' => 'Kurum veya şirket', 'NGO' => 'Vakıf veya dernek', 'EducationalOrganization' => 'Eğitim kurumu', 'LocalBusiness' => 'Yerel işletme',
+                    'MedicalOrganization' => 'Sağlık kurumu', 'GovernmentOrganization' => 'Kamu kurumu', 'NewsMediaOrganization' => 'Haber kuruluşu',
+                ])->default('Organization'),
+            ],
             'Site haritası' => [
                 Field::toggle('sitemap', 'Site haritası yayımlansın')->default(true)->note('/sitemap.xml adresinde, yalnızca yayındaki içerik.'),
                 Field::choices('sitemap_types', 'Haritaya girenler', ['pages' => 'Sayfalar', 'news' => 'Haberler', 'announcement' => 'Duyurular'])
