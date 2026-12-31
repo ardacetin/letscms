@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Twill;
 
+use App\Assistant\Assistant;
+use App\Assistant\AssistantException;
 use App\Mail\Services\MailServiceException;
 use App\Newsletter\Newsletter;
 use App\Newsletter\NewsletterException;
@@ -83,6 +85,26 @@ class ConnectionTestController
         return $back->with('durum', $lists === []
             ? __(':service bağlantısı çalışıyor ama hesapta liste yok.', ['service' => $label])
             : __(':service bağlantısı çalışıyor. Listeler ve kimlikleri: :lists', ['service' => $label, 'lists' => collect($lists)->map(fn (string $name, string|int $id) => "$name ($id)")->implode(', ')]));
+    }
+
+    /** Taslaktaki anahtarı ve model adını, metin ürettirmeden dener. */
+    public function assistant(): RedirectResponse
+    {
+        $content = $this->settings->draft('yapay-zeka') ?? $this->settings->live('yapay-zeka');
+        $back = redirect()->route('twill.ayar.yayin', 'yapay-zeka');
+        $service = Assistant::service($content);
+
+        if (! Secrets::exists($content[$content['provider'].'_key'])) {
+            return $back->withErrors(['sina' => __(':service için API anahtarını yazıp taslağı kaydedin.', ['service' => $service->name()])]);
+        }
+
+        try {
+            $service->check();
+        } catch (AssistantException $exception) {
+            return $back->withErrors(['sina' => $exception->advice()]);
+        }
+
+        return $back->with('durum', __(':service bağlantısı çalışıyor; :model modeli kullanılabiliyor. Bakiyeyi :service panelinden denetleyin.', ['service' => $service->name(), 'model' => $service->model]));
     }
 
     public function mail(Request $request, MailTransport $transport): RedirectResponse

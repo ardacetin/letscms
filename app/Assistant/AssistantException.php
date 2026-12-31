@@ -25,6 +25,8 @@ class AssistantException extends RuntimeException
 
     public const LIMIT = 'sinir';
 
+    public const IMAGE = 'gorsel';
+
     public function __construct(public readonly string $reason, public readonly string $service = '', public readonly ?int $status = null)
     {
         parent::__construct(trim("$service: $reason ".($status ?? '')));
@@ -60,6 +62,7 @@ class AssistantException extends RuntimeException
             self::REFUSED => __(':service bu metin için yanıt vermeyi reddetti. İsteği değiştirip yeniden deneyin.', $values),
             self::TOO_LONG => __('Metin tek seferde işlenemeyecek kadar uzun. Daha kısa bir bölümle deneyin.'),
             self::LIMIT => __('Sitenin bu ayki yapay zekâ istek sınırı doldu. Yönetici sınırı Entegrasyonlar > Yapay zekâ bölümünden yükseltebilir.'),
+            self::IMAGE => __('Görsel okunamadı. Dosyayı JPG veya PNG olarak yeniden yükleyip deneyin.'),
             default => __(':service okunabilir bir sonuç döndürmedi. Yeniden deneyin.', $values),
         };
     }

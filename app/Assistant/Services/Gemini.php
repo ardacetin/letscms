@@ -9,16 +9,24 @@ use Illuminate\Http\Client\PendingRequest;
 /** https://ai.google.dev/api/interactions-api?api-version=v1 */
 class Gemini extends Service
 {
-    private const URL = 'https://generativelanguage.googleapis.com/v1/';
-
     public function name(): string
     {
         return 'Gemini';
     }
 
+    public static function recommended(): string
+    {
+        return 'gemini-3.8-flash';
+    }
+
+    protected function url(): string
+    {
+        return 'https://generativelanguage.googleapis.com/v1/';
+    }
+
     public function answer(string $system, string $input, array $schema, ?string $image = null): Answer
     {
-        $response = $this->call('POST', self::URL.'interactions', [
+        $response = $this->call('POST', 'interactions', [
             'model' => $this->model,
             'system_instruction' => $system,
             'input' => [
@@ -42,12 +50,6 @@ class Gemini extends Service
             (int) $response->json('usage.total_input_tokens'),
             (int) $response->json('usage.total_output_tokens') + (int) $response->json('usage.total_thought_tokens'),
         );
-    }
-
-    public function models(): array
-    {
-        return array_map(fn (string $name) => str($name)->after('models/')->value(),
-            array_column($this->call('GET', self::URL.'models', ['pageSize' => 200])->json('models') ?? [], 'name'));
     }
 
     protected function authorize(PendingRequest $http): PendingRequest

@@ -2,6 +2,7 @@
 
 use A17\Twill\Facades\TwillRoutes;
 use App\Http\Controllers\Twill\ApiKeyController;
+use App\Http\Controllers\Twill\AssistantController;
 use App\Http\Controllers\Twill\ConnectionTestController;
 use App\Http\Controllers\Twill\ConsentRecordController;
 use App\Http\Controllers\Twill\HistoryController;
@@ -72,6 +73,9 @@ Route::controller(WebhookController::class)->prefix('bildirimler')->name('bildir
 
 Route::post('baglanti-sina/{service}', ConnectionTestController::class)->name('baglanti-sina.test');
 Route::post('eposta-dene', [ConnectionTestController::class, 'mail'])->name('eposta-dene.test');
+
+Route::post('yapay-zeka', AssistantController::class)->middleware('throttle:yapay-zeka')->name('yapay-zeka.run');
+Route::post('yapay-zeka-dene', [ConnectionTestController::class, 'assistant'])->name('yapay-zeka-dene.test');
 
 Route::get('gecmis', HistoryController::class)->name('gecmis.index');
 

@@ -9,16 +9,24 @@ use Illuminate\Http\Client\PendingRequest;
 /** https://platform.claude.com/docs/en/api/messages */
 class Claude extends Service
 {
-    private const URL = 'https://api.anthropic.com/v1/';
-
     public function name(): string
     {
         return 'Claude';
     }
 
+    public static function recommended(): string
+    {
+        return 'claude-opus-5-6';
+    }
+
+    protected function url(): string
+    {
+        return 'https://api.anthropic.com/v1/';
+    }
+
     public function answer(string $system, string $input, array $schema, ?string $image = null): Answer
     {
-        $response = $this->call('POST', self::URL.'messages', [
+        $response = $this->call('POST', 'messages', [
             'model' => $this->model,
             'max_tokens' => self::MAX_TOKENS,
             'system' => $system,
@@ -41,11 +49,6 @@ class Claude extends Service
             collect($response->json('content'))->where('type', 'text')->implode('text', ''),
             (int) $response->json('usage.input_tokens'), (int) $response->json('usage.output_tokens'),
         );
-    }
-
-    public function models(): array
-    {
-        return array_column($this->call('GET', self::URL.'models', ['limit' => 100])->json('data') ?? [], 'id');
     }
 
     protected function authorize(PendingRequest $http): PendingRequest

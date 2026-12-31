@@ -21,9 +21,15 @@ abstract class Service
     /** Paylaşımlı sunucuda istek askıda kalmasın. */
     public const TIMEOUT = 90;
 
-    final public function __construct(#[\SensitiveParameter] protected readonly string $key, protected readonly string $model) {}
+    final public function __construct(#[\SensitiveParameter] protected readonly string $key, public readonly string $model) {}
 
     abstract public function name(): string;
+
+    /** Panelde model adı boş bırakıldığında kullanılan model. */
+    abstract public static function recommended(): string;
+
+    /** Servisin sabit adresi; panelden değiştirilemez, anahtar başka yere gönderilemez. */
+    abstract protected function url(): string;
 
     /**
      * @param  array<string, mixed>  $schema  yanıtın uyacağı JSON şeması
@@ -31,16 +37,19 @@ abstract class Service
      */
     abstract public function answer(string $system, string $input, array $schema, ?string $image = null): Answer;
 
-    /** @return list<string> hesabın kullanabildiği modeller; ücretsizdir */
-    abstract public function models(): array;
+    /** Anahtarı ve model adını, metin ürettirmeden (ücretsiz) dener. */
+    public function check(): void
+    {
+        $this->call('GET', 'models/'.rawurlencode($this->model));
+    }
 
     abstract protected function authorize(PendingRequest $http): PendingRequest;
 
-    protected function call(string $method, string $url, array $data = []): Response
+    protected function call(string $method, string $path, array $data = []): Response
     {
         try {
             $response = $this->authorize(Http::timeout($method === 'GET' ? 10 : self::TIMEOUT)->connectTimeout(5)->withoutRedirecting()->acceptJson())
-                ->send($method, $url, [$method === 'GET' ? 'query' : 'json' => $data]);
+                ->send($method, $this->url().$path, $data === [] ? [] : ['json' => $data]);
         } catch (HttpClientException) {
             throw new AssistantException(AssistantException::CONNECTION, $this->name());
         }

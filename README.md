@@ -29,6 +29,7 @@ Neyin nasıl denendiği [özellik tablosunda](#bütün-özellikler), denenmeyenl
 | **Ziyaretçi araçları** | Erişilebilirlik paneli, duyuru bandı, hızlı iletişim, yukarı dön düğmesi |
 | **SEO** | Üst veriler, paylaşım görseli, yapısal veri, site haritası, 301 yönlendirmeleri |
 | **Bağlantılar** | REST API, imzalı webhook, yapay zekâ araçları için MCP sunucusu |
+| **Yapay zekâ** | Metin alanlarında yazma, düzeltme, özetleme, çeviri, SEO ve görselden alternatif metin; site sahibinin kendi Claude, ChatGPT veya Gemini anahtarıyla |
 | **Yönetim** | Bölüm bölüm yetki, değişiklik geçmişi, eşzamanlı kayıt koruması, siteler arasında taşınan ayar paketi |
 
 Uygulama kurum sitesi ve orta ölçekli yayın için düşünüldü. Mağaza, üyelik sistemi, eklenti pazarı ve tema mağazası yoktur; bunlar planlanmıyor.
@@ -44,6 +45,10 @@ Uygulama kurum sitesi ve orta ölçekli yayın için düşünüldü. Mağaza, ü
 | ![43 görünümün listesi](docs/gorseller/panel-tasarim-kutuphanesi.webp) | ![Etkinlik kaydı formunun soruları](docs/gorseller/panel-form-olusturucu.webp) |
 | **Sayfa düzenleme** | **Çerez tercihleri** |
 | ![Ana sayfanın alanları ve blokları](docs/gorseller/panel-sayfa.webp) | ![Çerez bildiriminin yerleşim ve renk ayarları](docs/gorseller/panel-cerez.webp) |
+
+**Yapay zekâ yardımı.** Öneriyi önce okur, isterseniz düzeltir, sonra alana yerleştirirsiniz.
+
+![Özet alanı için hazırlanan öneri ve sağda sayfa çevirisi düğmeleri](docs/gorseller/panel-yapay-zeka.webp)
 
 **Özet.** Açılış ekranı neyin açık olduğunu ve neyin eksik kaldığını gösterir.
 
@@ -81,7 +86,7 @@ Aynı uygulama, aynı içerik modeli; fark yalnızca paneldeki seçimlerdir. "Da
 | [Kurulum ve sürüm yükleme](docs/dagitim.md) | [Tasarım kütüphanesi](docs/tasarim-kutuphanesi.md) | [API](docs/api.md) |
 | [Hostinger ve Plesk](docs/hosting.md) | [Formlar](docs/formlar.md) | [Webhook](docs/webhook.md) |
 | [Kararlar ve bilinen eksikler](docs/kararlar.md) | [E-posta servisleri](docs/eposta.md) | [MCP](docs/mcp.md) |
-| [Yol haritası](docs/yol-haritasi.md) | [Bülten](docs/bulten.md), [Diller](docs/diller.md) | |
+| [Yol haritası](docs/yol-haritasi.md) | [Bülten](docs/bulten.md), [Diller](docs/diller.md) | [Yapay zekâ yardımı](docs/yapay-zeka.md) |
 
 ## Teknoloji
 
@@ -180,6 +185,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | YouTube, Google Maps | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; gerçek servisle denenmedi |
 | Bülten: Mailchimp, MailerLite veya dış kayıt adresi; alt bilgide ve sayfa bloğunda ([docs/bulten.md](docs/bulten.md)) | Entegrasyonlar > Bağlı servisler > Bülten | Entegrasyonlar | Kapalı; alan sitede görünmez | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | Dış arama ve bağış adresi | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Boş; denetim sitede görünmez | O geçti |
+| Yapay zekâ yardımı: Claude, ChatGPT veya Gemini; yazma, düzeltme, özet, çeviri, SEO, alternatif metin ([docs/yapay-zeka.md](docs/yapay-zeka.md)) | Entegrasyonlar > Yapay zekâ | Ayar: yalnızca yönetici. Kullanım: yönetici ve, açıksa, editörler | Kapalı; ayda 500 istek | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | API açma ve istek sınırı ([docs/api.md](docs/api.md)) | Entegrasyonlar > API ve MCP erişimi | Yalnızca yönetici | Kapalı; anahtar başına dakikada 60 istek | O geçti |
 | MCP: yapay zekâ araçları ([docs/mcp.md](docs/mcp.md)) | Entegrasyonlar > API ve MCP erişimi | Yalnızca yönetici | Kapalı | O geçti; resmî istemci kitaplığıyla iki protokol kuşağı denendi |
 | API anahtarları: açma, izin, süre, iptal | Entegrasyonlar > API anahtarları | Yalnızca yönetici | Boş; süre 90 gün önerilir | O, T geçti |
