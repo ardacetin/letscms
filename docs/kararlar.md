@@ -89,6 +89,11 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 - Üretilen zengin metin sunucuda düzenleyicinin kabul ettiği etiketlere indirilir.
 - Gerçek Claude, OpenAI ve Gemini hesabıyla denenmedi; istek ve yanıt biçimleri servislerin belgelerinden alındı, testlerde istekler yakalandı.
 
+## Alt sayfalar
+
+- `pages.parent_id` tek alandır. Twill'in iç içe liste desteği (nestedset) ek sütun, ağaç onarımı ve sürükleyerek anında yayın getirdiği için kullanılmadı; seçim formdadır, taslak ve sürüme girer.
+- Adresin son bölümü sayfayı tek başına belirler, çünkü Twill adres bölümlerini dil içinde tek tutar. Eski adres için kayıt tutulmaz: önceki bölümler bir sayfanın şimdiki veya eski adresiyse güncel adrese 301 verilir.
+
 ## Tablo, sütun, alıntı ve akordeon
 
 - Tablo, Twill düzenleyicisinin hazır tablo aracıyla yazılır; özel panel bileşeni yoktur. Sitedeki başlık, yaslama ve kaydırma `RichTextTable` içinde kurulur, düzenleyicinin stili alınmaz.

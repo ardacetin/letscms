@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'breadcrumb' => 'Путь к странице',
     'breadcrumb_home' => 'Главная',
     'breadcrumb_news' => 'Новости',
     'skip_to_content' => 'Перейти к содержанию',

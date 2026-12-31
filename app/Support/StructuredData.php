@@ -69,6 +69,12 @@ class StructuredData
             $steps[] = [__('site.breadcrumb_news'), $this->urls->absolute($this->urls->newsIndex($locale))];
         }
 
+        if ($item instanceof Page) {
+            foreach ($item->openAncestors($locale) as $parent) {
+                $steps[] = [(string) $parent->title, $this->urls->absolute($this->urls->page($parent, $locale))];
+            }
+        }
+
         $steps[] = [(string) $item->title, $seo->canonical];
 
         return [

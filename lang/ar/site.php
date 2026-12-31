@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'breadcrumb' => 'مسار الصفحة',
     'breadcrumb_home' => 'الرئيسية',
     'breadcrumb_news' => 'الأخبار',
     'skip_to_content' => 'انتقل إلى المحتوى',

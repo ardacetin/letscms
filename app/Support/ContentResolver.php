@@ -6,6 +6,7 @@ use A17\Twill\Models\Contracts\TwillModelContract;
 use App\Enums\PageTemplate;
 use App\Models\Article;
 use App\Models\Page;
+use App\Models\Slugs\PageSlug;
 use App\Repositories\ArticleRepository;
 use App\Repositories\PageRepository;
 use App\Site\Site;
@@ -71,11 +72,10 @@ class ContentResolver
         try {
             $item = match (count($segments)) {
                 0 => $this->homePage(),
-                1 => $this->pages->forSlug($segments[0], ['medias', 'blocks.files']),
-                2 => $this->isNewsBase($segments[0], $locale)
+                2 => ($this->isNewsBase($segments[0], $locale)
                     ? $this->articles->forSlug($segments[1], ['medias', 'blocks.files'])
-                    : null,
-                default => null,
+                    : null) ?? $this->page($segments),
+                default => $this->page($segments),
             };
 
             $current = $item ? $this->urls->for($item, $locale) : null;
@@ -84,6 +84,24 @@ class ContentResolver
         } finally {
             app()->setLocale($previous);
         }
+    }
+
+    /**
+     * Adresin son bölümü sayfayı tek başına belirler. Önceki bölümler şimdiki veya eski
+     * sayfa adresleriyse sayfa bulunur; taşınmış sayfayı denetleyici güncel adrese yönlendirir.
+     *
+     * @param  list<string>  $segments
+     */
+    private function page(array $segments): Page|TwillModelContract|null
+    {
+        $slug = array_pop($segments);
+
+        if (count($segments) >= PageTree::LEVELS
+            || array_any($segments, fn (string $parent) => ! PageSlug::query()->where(['locale' => app()->getLocale(), 'slug' => $parent])->exists())) {
+            return null;
+        }
+
+        return $this->pages->forSlug($slug, ['medias', 'blocks.files']);
     }
 
     private function homePage(): Page|TwillModelContract|null

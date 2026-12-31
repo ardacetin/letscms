@@ -25,7 +25,7 @@ class SitemapController
                     ->withActiveTranslations($locale)
                     ->where('noindex', false)
                     ->when($model === Article::class, fn ($query) => $query->whereIn('type', $types), fn ($query) => $query->when(! in_array('pages', $types, true), fn ($none) => $none->whereRaw('1 = 0')))
-                    ->with('slugs')
+                    ->with($model::ADDRESS)
                     ->orderBy('id')
                     ->lazyById()
                     ->each(function (Page|Article $item) use (&$entries, $urls, $locale) {

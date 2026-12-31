@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'breadcrumb' => 'Fil d’Ariane',
     'breadcrumb_home' => 'Accueil',
     'breadcrumb_news' => 'Actualités',
     'skip_to_content' => 'Aller au contenu',

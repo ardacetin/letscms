@@ -60,7 +60,7 @@ abstract class ContentRequest extends Request
 
     public function attributes(): array
     {
-        $attributes = ['template' => __('Sayfa düzeni'), 'type' => __('Tür')];
+        $attributes = ['template' => __('Sayfa düzeni'), 'type' => __('Tür'), 'parent_id' => __('Üst sayfa')];
 
         foreach (['title' => __('Başlık'), 'slug' => __('Adres'), 'summary' => __('Özet'), 'seo_title' => __('SEO başlığı'), 'seo_description' => __('SEO açıklaması')] as $field => $label) {
             foreach (getLocales() as $locale) {

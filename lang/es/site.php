@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'breadcrumb' => 'Ruta de navegación',
     'breadcrumb_home' => 'Inicio',
     'breadcrumb_news' => 'Noticias',
     'skip_to_content' => 'Ir al contenido',

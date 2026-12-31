@@ -66,6 +66,7 @@ class Operations
             'cover_id' => ['type' => ['integer', 'null'], 'description' => __('Kapak görselinin medya numarası.')],
             'seo_title' => $text(__('Arama sonucu başlığı.')), 'seo_description' => $text(__('Arama sonucu açıklaması, 120-160 karakter.')),
             'noindex' => ['type' => 'boolean', 'description' => __('Arama motorlarında görünmesin.')],
+            'parent_id' => ['type' => ['integer', 'null'], 'description' => __('Yalnızca pages. Üst sayfanın numarası; ana düzey için null.')],
             'kind' => ['type' => 'string', 'enum' => ['news', 'announcement'], 'description' => __('Yalnızca articles.')],
             'category' => ['type' => ['string', 'null'], 'description' => __('Yalnızca articles. Panelde tanımlı kategorinin kısa adı.')],
             'author_name' => ['type' => ['string', 'null'], 'description' => __('Yalnızca articles.')], 'author_title' => $text(__('Yalnızca articles. Yazarın görevi.')),

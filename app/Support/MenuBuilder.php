@@ -22,7 +22,7 @@ class MenuBuilder
         $pages = Page::query()
             ->published()
             ->withActiveTranslations($locale)
-            ->with('slugs')
+            ->with(Page::ADDRESS)
             ->findMany($items->map(fn ($item) => self::pageId($item))->filter()->unique())
             ->keyBy('id');
 

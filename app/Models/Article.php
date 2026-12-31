@@ -25,6 +25,9 @@ class Article extends Model
     use KeepsSlugs;
     use TracksEdits;
 
+    /** Adresin üretilmesi için gereken ilişkiler; listelerde önceden yüklenir. */
+    public const ADDRESS = ['slugs'];
+
     protected $fillable = ['published', 'type', 'publish_start_date', 'category', 'author_name', 'noindex'];
 
     protected $attributes = ['type' => 'news'];

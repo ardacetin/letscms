@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'breadcrumb' => 'Sayfa yolu',
     'breadcrumb_home' => 'Ana sayfa',
     'breadcrumb_news' => 'Haberler',
     'skip_to_content' => 'İçeriğe geç',

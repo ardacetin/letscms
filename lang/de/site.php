@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'breadcrumb' => 'Seitenpfad',
     'breadcrumb_home' => 'Startseite',
     'breadcrumb_news' => 'Aktuelles',
     'skip_to_content' => 'Zum Inhalt springen',

@@ -75,7 +75,7 @@ class Outbox
     public function flush(): void
     {
         foreach ($this->contents as [$item, $before]) {
-            $now = $item::query()->with(['translations', 'slugs'])->find($item->getKey());
+            $now = $item::query()->with(['translations', ...$item::ADDRESS])->find($item->getKey());
             $after = (bool) $now?->published;
             $event = match (true) {
                 $before && $now === null => Event::Deleted,

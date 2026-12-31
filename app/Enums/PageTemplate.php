@@ -24,4 +24,10 @@ enum PageTemplate: string
     {
         return $this !== self::Standard;
     }
+
+    /** Ana sayfanın adresi köktür, haber listesinin altında haberler durur; ikisi de ağaca girmez. */
+    public function allowsHierarchy(): bool
+    {
+        return ! in_array($this, [self::Home, self::News], true);
+    }
 }

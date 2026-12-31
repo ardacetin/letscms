@@ -52,7 +52,7 @@ class ContentStore
             'per_page' => ['nullable', 'integer', 'between:1,50'],
         ]);
 
-        $items = self::TYPES[$input['type']]::query()->with(['translations', 'slugs'])
+        $items = self::TYPES[$input['type']]::query()->with(['translations', ...self::TYPES[$input['type']]::ADDRESS])
             ->when($input['status'] ?? null, fn ($query, $status) => $query->where('published', $status === 'published'))
             ->when($input['search'] ?? null, fn ($query, $search) => $query->whereHas('translations', fn ($query) => $query->where('title', 'like', '%'.addcslashes($search, '%_\\').'%')))
             ->orderByDesc('id')
@@ -126,7 +126,7 @@ class ContentStore
     private function applyDelete(Page|Article $item, array $input): array
     {
         $this->needsPublish($item);
-        abort_if($item instanceof Page && ! $item->canDeleteSafely(), 422, __('Ana sayfa silinemez.'));
+        abort_if($item instanceof Page && ($obstacle = $item->deleteObstacle()) !== null, 422, $obstacle ?? '');
         $this->sameVersion($item, $input);
         $this->repository($input['type'])->delete($item->id);
 
@@ -209,7 +209,7 @@ class ContentStore
             'category' => ['sometimes', 'nullable', 'string'],
             'author_name' => ['sometimes', 'nullable', 'string', 'max:120'],
             'publish_at' => ['sometimes', 'nullable', 'date'],
-        ] : []));
+        ] : ['parent_id' => ['sometimes', 'nullable', 'integer']]));
     }
 
     /** API alanlarını Twill formunun gönderdiği biçimin üstüne işler. */
@@ -238,7 +238,7 @@ class ContentStore
             $payload['languages'] = array_map(fn (string $locale) => ['value' => $locale, 'published' => in_array($locale, $open, true)], getLocales());
         }
 
-        foreach (['noindex' => 'noindex', ...($type === 'articles' ? ['kind' => 'type', 'category' => 'category', 'author_name' => 'author_name'] : [])] as $from => $to) {
+        foreach (['noindex' => 'noindex', ...($type === 'articles' ? ['kind' => 'type', 'category' => 'category', 'author_name' => 'author_name'] : ['parent_id' => 'parent_id'])] as $from => $to) {
             if (array_key_exists($from, $input)) {
                 $payload[$to] = $input[$from];
             }
@@ -334,7 +334,7 @@ class ContentStore
         ] + ($item instanceof Article ? [
             'kind' => $item->type, 'category' => $item->category, 'author_name' => $item->author_name,
             'author_title' => $texts('author_title'), 'publish_at' => $starts?->toIso8601String(),
-        ] : ['template' => $item->template]);
+        ] : ['template' => $item->template, 'parent_id' => $item->parent_id]);
     }
 
     private function describeMedia(Media $media): array
