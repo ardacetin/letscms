@@ -89,6 +89,12 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 - Üretilen zengin metin sunucuda düzenleyicinin kabul ettiği etiketlere indirilir.
 - Gerçek Claude, OpenAI ve Gemini hesabıyla denenmedi; istek ve yanıt biçimleri servislerin belgelerinden alındı, testlerde istekler yakalandı.
 
+## Tablo, sütun, alıntı ve akordeon
+
+- Tablo, Twill düzenleyicisinin hazır tablo aracıyla yazılır; özel panel bileşeni yoktur. Sitedeki başlık, yaslama ve kaydırma `RichTextTable` içinde kurulur, düzenleyicinin stili alınmaz.
+- Tablo yalnızca kendi bloğunda vardır; "Zengin metin" araç çubuğuna eklenmez.
+- Akordeon, tarayıcının `<details>` öğesidir.
+
 ## Fotoğraf galerisi
 
 - Büyük görünüm tarayıcının `<dialog>` öğesidir; hazır galeri kütüphanesi eklenmedi. Zemini temadan bağımsız siyahtır, fotoğrafın rengiyle yarışmaz.

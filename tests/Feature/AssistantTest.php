@@ -135,6 +135,16 @@ class AssistantTest extends TestCase
         Http::assertSent(fn (Request $request) => str_contains($request['system'], 'English (en)') && str_contains($request['messages'][0]['content'][0]['text'], '"kaynak_dil":"Türkçe"'));
     }
 
+    public function test_a_table_survives_only_where_one_was_sent(): void
+    {
+        $this->connect();
+        $table = '<table><tbody><tr><th><p>Süre</p></th></tr><tr><td><p>2 hafta</p></td></tr></tbody></table>';
+        Http::fake(['*' => Http::response(self::reply('claude', ['summary' => $table.'<script>alert(1)</script>']))]);
+
+        $this->ask(item: ['text' => str_replace('hafta', 'hfta', $table), 'html' => true])->assertOk()->assertJsonPath('results.summary', $table);
+        $this->ask(item: ['text' => '<p>Süre</p>', 'html' => true])->assertUnprocessable();
+    }
+
     public function test_requests_are_checked_before_anything_is_sent(): void
     {
         $this->connect();
