@@ -130,8 +130,8 @@ class Settings
                 'meta' => $row->meta === null ? [] : json_decode($row->meta, true),
             ]])->all();
         } catch (QueryException $exception) {
-            // Migration çalışmadan önce (kurulum, composer komutları) site.json varsayılanları geçerlidir.
-            if (app()->runningInConsole() && in_array($exception->getCode(), ['42S02', 1049, 2002, 1045], false)) {
+            // Migration çalışmadan önce (kurulum, composer komutları, veritabanı olmayan paketleme makinesi) site.json varsayılanları geçerlidir.
+            if (app()->runningInConsole() && in_array($exception->getCode(), ['42S02', 1044, 1045, 1049, 1698, 2002], false)) {
                 return $this->records = [];
             }
 
