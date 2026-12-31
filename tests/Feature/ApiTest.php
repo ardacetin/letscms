@@ -232,6 +232,13 @@ class ApiTest extends TestCase
         $version = $this->api($key, 'get', "pages/$home->id")->json('version');
         $this->api($key, 'post', "pages/$home->id/unpublish", ['version' => $version])->assertUnprocessable();
         $this->api($key, 'delete', "pages/$home->id", ['version' => $version])->assertUnprocessable();
+        $this->api($key, 'post', 'pages', ['title' => ['tr' => 'Ekip'], 'parent_id' => $home->id])->assertUnprocessable();
+        $about = $this->page('Kurumsal', 'kurumsal');
+        $team = $this->api($key, 'post', 'pages', ['title' => ['tr' => 'Ekip'], 'parent_id' => $about->id])->assertSuccessful()->assertJsonPath('parent_id', $about->id)->json();
+        $this->assertStringEndsWith('/kurumsal/ekip', $team['urls']['tr']);
+        $version = $this->api($key, 'get', "pages/$about->id")->json('version');
+        $this->api($key, 'delete', "pages/$about->id", ['version' => $version])->assertUnprocessable()->assertJsonPath('message', 'Alt sayfası olan sayfa silinemez. Önce alt sayfalarını taşıyın veya silin.');
+        $this->api($key, 'patch', "pages/{$team['id']}", ['version' => $team['version'], 'parent_id' => null])->assertOk()->assertJsonPath('parent_id', null);
         $this->api($key, 'get', 'pages/999')->assertNotFound()->assertJsonStructure(['message']);
         $this->api($key, 'get', 'olmayan')->assertNotFound();
     }

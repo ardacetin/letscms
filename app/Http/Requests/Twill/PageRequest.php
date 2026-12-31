@@ -6,6 +6,7 @@ use App\Design\Family;
 use App\Design\SiteDesign;
 use App\Enums\PageTemplate;
 use App\Models\Page;
+use App\Support\PageTree;
 use Closure;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -31,9 +32,28 @@ class PageRequest extends ContentRequest
     {
         return [
             'template' => ['sometimes', 'required', Rule::enum(PageTemplate::class), $this->uniqueTemplateRule()],
+            'parent_id' => ['nullable', 'integer', $this->parentRule()],
             'form_id' => ['nullable', Rule::exists('forms', 'id')->whereNull('deleted_at')],
             'card_design' => ['nullable', Rule::in([SiteDesign::SITE_DEFAULT, ...app(SiteDesign::class)->allowed(Family::Card)])],
         ];
+    }
+
+    private function pageId(): ?int
+    {
+        $id = $this->route('page') ?? $this->route('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    private function parentRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) {
+            $hierarchy = PageTemplate::tryFrom((string) $this->input('template'))?->allowsHierarchy() ?? true;
+
+            if ($hierarchy && ! isset(app(PageTree::class)->parentChoices($this->pageId())[(int) $value])) {
+                $fail(__('Seçtiğiniz sayfa üst sayfa olamaz. Sayfa kendisinin veya alt sayfasının altına konamaz, adres en fazla :levels düzeydir.', ['levels' => PageTree::LEVELS]));
+            }
+        };
     }
 
     private function uniqueTemplateRule(): Closure
@@ -45,7 +65,13 @@ class PageRequest extends ContentRequest
                 return;
             }
 
-            $id = $this->route('page') ?? $this->route('id');
+            $id = $this->pageId();
+
+            if (! $template->allowsHierarchy() && $id && Page::query()->where('parent_id', $id)->exists()) {
+                $fail(__('Bu sayfanın alt sayfaları var; ":template" düzenine geçmeden önce onları taşıyın.', ['template' => $template->label()]));
+
+                return;
+            }
 
             $other = Page::query()
                 ->where('template', $template->value)

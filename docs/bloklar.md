@@ -38,3 +38,15 @@ Söz, kişi veya kurum, görev ve fotoğraf. Tek alıntı büyük basılır, bir
 ## Akordeon
 
 Basınca açılan en fazla 40 satır; sık sorulan sorular için uygundur. Betik gerektirmez. Metni boş satır gösterilmez. Kapalı satırdaki metin site içi aramada da bulunur.
+
+## Alt sayfalar
+
+Sayfa formundaki **Üst sayfa** alanı sayfayı başka bir sayfanın altına koyar. "Ekibimiz" sayfası "Kurumsal" altına konunca adresi `/kurumsal/ekibimiz` olur; en fazla üç düzey kurulur.
+
+- Taslak sürüm olarak kaydedilen seçim adresi değiştirmez; yayımlanınca değişir.
+- Sayfanın veya üst sayfasının adresi değişince eski adres tek adımda yenisine yönlenir. Ayrıca yönlendirme kaydı gerekmez.
+- Alt sayfada başlığın üstünde sayfa yolu görünür; arama motorlarına da aynı yol verilir.
+- Üst sayfa yayından kalkarsa alt sayfa aynı adreste açık kalır, sayfa yolunda kapalı sayfa gösterilmez. Üst sayfa bir dilde yazılmamışsa o dilin adresinde atlanır.
+- Ana sayfa ve haber listesi ağaca girmez. Alt sayfası olan sayfa silinemez.
+- Menü kendiliğinden değişmez; alt bağlantılar **Menüler** bölümünden eklenir.
+- Bir dilde her sayfanın adres bölümü tektir. Farklı üst sayfaların altında aynı ad kullanılırsa ikincisine `-2` eklenir.

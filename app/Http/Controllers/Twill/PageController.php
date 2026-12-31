@@ -16,6 +16,10 @@ use App\Design\SiteDesign;
 use App\Enums\PageTemplate;
 use App\Http\Controllers\Twill\Concerns\EditsContent;
 use App\Models\Form as FormModel;
+use App\Models\Page;
+use App\Support\PageTree;
+use App\Support\SiteUrls;
+use Illuminate\Support\Str;
 
 class PageController extends ModuleController
 {
@@ -27,6 +31,7 @@ class PageController extends ModuleController
     {
         $this->setUpContent(__('Sayfa'), __('Sayfa başlığı'));
         $this->setPermalinkBase('');
+        $this->eagerLoadListingRelations(['translations', 'slugs', 'medias', 'children', 'parent.translations']);
     }
 
     public function getForm(TwillModelContract $model): Form
@@ -41,6 +46,15 @@ class PageController extends ModuleController
                     PageTemplate::cases(),
                 )))
                 ->default(PageTemplate::Standard->value),
+            Select::make()
+                ->name('parent_id')
+                ->label(__('Üst sayfa'))
+                ->note(__('Sayfanın adresi üst sayfanın adresiyle başlar, ör. /kurumsal/ekibimiz. Değişince eski adres yenisine yönlenir.'))
+                ->placeholder(__('Yok, ana düzeyde'))
+                ->clearable()
+                ->options(Options::make(collect(app(PageTree::class)->parentChoices($model->id))
+                    ->map(fn (string $title, int $id) => Option::make($id, $title))->values()->all()))
+                ->connectedTo('template', [PageTemplate::Standard->value, PageTemplate::Contact->value], ['keepAlive' => true]),
             Select::make()
                 ->name('form_id')
                 ->label(__('Sayfadaki form'))
@@ -69,6 +83,18 @@ class PageController extends ModuleController
         ], __('İç sayfalarda başlığın yanında, paylaşımlarda önizleme olarak görünür.'));
     }
 
+    /** Formun üstündeki adres; dil ön ekini ve üst sayfaları içerir. */
+    protected function getLocalizedPermalinkBase(): array
+    {
+        $id = $this->request->route('page');
+        $page = $id === null ? null : Page::withTrashed()->find($id);
+        $urls = app(SiteUrls::class);
+
+        return $page === null || $page->isHome() ? [] : collect(getLocales())
+            ->mapWithKeys(fn (string $locale) => [$locale => trim(Str::beforeLast((string) $urls->page($page, $locale), '/'), '/')])
+            ->filter()->all();
+    }
+
     protected function additionalIndexTableColumns(): TableColumns
     {
         return parent::additionalIndexTableColumns()->add(
@@ -76,6 +102,11 @@ class PageController extends ModuleController
                 ->field('template')
                 ->title(__('Düzen'))
                 ->customRender(fn (TwillModelContract $page) => $page->templateEnum()->label()),
+        )->add(
+            Text::make()
+                ->field('parent_id')
+                ->title(__('Üst sayfa'))
+                ->customRender(fn (TwillModelContract $page) => e((string) $page->parent?->title)),
         );
     }
 }

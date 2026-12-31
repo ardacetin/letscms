@@ -39,7 +39,14 @@ class SiteUrls
 
         $slug = $page->getSlug($locale);
 
-        return $slug === '' ? null : $this->prefix($locale).'/'.$slug;
+        if ($slug === '') {
+            return null;
+        }
+
+        // Üst sayfa o dilde yazılmamışsa adreste atlanır; yayında olmaması adresi değiştirmez.
+        $parents = array_filter(array_map(fn (Page $parent) => $parent->getSlug($locale), $page->ancestors()));
+
+        return $this->prefix($locale).'/'.implode('/', [...$parents, $slug]);
     }
 
     public function article(Article $article, string $locale): ?string

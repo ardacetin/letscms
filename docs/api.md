@@ -41,7 +41,7 @@ curl https://www.ornek.org/api/v1/articles \
   -d '{"title": {"tr": "Yeni atölye"}, "summary": {"tr": "Kayıtlar başladı."}, "body": {"tr": "<p>Metin</p>"}, "publish_at": "2026-05-04T09:00:00+03:00"}'
 ```
 
-Alanlar: `title`, `slug`, `summary`, `body`, `languages`, `cover_id`, `seo_title`, `seo_description`, `noindex`; haberlerde ayrıca `kind` (`news`, `announcement`), `category`, `author_name`, `author_title`, `publish_at`.
+Alanlar: `title`, `slug`, `summary`, `body`, `languages`, `cover_id`, `seo_title`, `seo_description`, `noindex`; sayfalarda ayrıca `parent_id` (üst sayfanın numarası, ana düzey için `null`); haberlerde ayrıca `kind` (`news`, `announcement`), `category`, `author_name`, `author_title`, `publish_at`.
 
 ## Bilinmesi gerekenler
 

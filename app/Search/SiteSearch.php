@@ -110,7 +110,7 @@ class SiteSearch
     private function results(Collection $rows, SearchTerms $terms, string $locale): array
     {
         $items = collect(self::TYPES)->map(fn (string $model, string $type) => $model::query()
-            ->with(['translations', 'slugs', 'blocks'])->findMany($rows->where('item_type', $type)->pluck('item_id'))->keyBy('id'));
+            ->with(['translations', 'blocks', ...$model::ADDRESS])->findMany($rows->where('item_type', $type)->pluck('item_id'))->keyBy('id'));
 
         return $rows->map(function (object $row) use ($items, $terms, $locale) {
             $item = $items[$row->item_type][$row->item_id] ?? null;
