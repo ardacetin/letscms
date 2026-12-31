@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Twill;
 
+use App\Mail\Services\MailServiceException;
 use App\Settings\ConsentServices;
 use App\Settings\MailTransport;
 use App\Settings\Settings;
@@ -10,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 /** Yönetici istediğinde sunucudan yapılan bağlantı denemeleri. Ziyaretçi verisi gitmez. */
@@ -58,8 +60,15 @@ class ConnectionTestController
         $back = redirect()->route('twill.ayar.yayin', 'eposta');
 
         try {
-            $transport->mailer()->raw(__('Bu ileti, panelden istenen gönderim denemesidir.'), fn (Message $message) => $message
+            Mail::raw(__('Bu ileti, panelden istenen gönderim denemesidir.'), fn (Message $message) => $message
                 ->to($user->email)->subject(__(':name: deneme e-postası', ['name' => $this->settings->live('genel')['name']])));
+        } catch (MailServiceException $exception) {
+            return $back->withErrors(['sina' => match (true) {
+                $exception->status === null => __(':service adresine ulaşılamadı. Sunucunun dış bağlantı izinlerini denetleyin.', ['service' => $exception->service]),
+                in_array($exception->status, [401, 403], true) => __(':service anahtarı veya gönderici adresini kabul etmedi (yanıt kodu :status). Anahtarın gönderim yetkisini ve alan adının serviste doğrulandığını denetleyin.', ['service' => $exception->service, 'status' => $exception->status]),
+                $exception->status === 429 => __(':service gönderim sınırınızın dolduğunu bildirdi. Hesabınızın kotasını denetleyin.', ['service' => $exception->service]),
+                default => __(':service iletiyi kabul etmedi (yanıt kodu :status). Gönderici adresinin alan adını serviste doğrulayın.', ['service' => $exception->service, 'status' => $exception->status]),
+            }]);
         } catch (Throwable $exception) {
             // Hata metni sunucu adresi ve kullanıcı adı taşıyabilir; ekrana ve kayda türü yazılır.
             report(new \RuntimeException(__('Deneme e-postası gönderilemedi: :class', ['class' => $exception::class])));
@@ -68,7 +77,7 @@ class ConnectionTestController
         }
 
         return $back->with('durum', MailTransport::sendsRealMail()
-            ? __('Deneme e-postası :email adresine gönderildi. Gelen kutunuzu denetleyin.', ['email' => $user->email])
+            ? __('Deneme e-postası :service ile :email adresine gönderildi. Gelen kutunuzu denetleyin.', ['email' => $user->email, 'service' => $transport->service() ?? __('sunucu ayarı')])
             : __('Bu kurulum canlı değil; e-posta hazırlandı ama gönderilmedi.'));
     }
 }

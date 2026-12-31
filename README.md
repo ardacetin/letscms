@@ -45,7 +45,7 @@ Aynı işi terminalden yapmak için `php artisan migrate --seed` ve `php artisan
 
 `site:demo` ikinci kez çalıştırıldığında var olan kayıtlara dokunmaz ve yeni kopya oluşturmaz. Canlı ortamda `--force` olmadan çalışmaz.
 
-Canlı ortam dışında panelde SMTP hesabı tanımlı olsa bile kullanılmaz; `.env` içinde `MAIL_MAILER=array` olduğu sürece hiçbir e-posta gönderilmez. `log` kullanmayın; mesaj gövdesini günlüğe yazar.
+Canlı ortam dışında panelde e-posta servisi seçilmiş olsa bile kullanılmaz; `.env` içinde `MAIL_MAILER=array` olduğu sürece hiçbir e-posta gönderilmez. `log` kullanmayın; mesaj gövdesini günlüğe yazar.
 
 ### Site değiştirmek
 
@@ -110,7 +110,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Bildirimler (webhook): üç adres, olay seçimi, imza ([docs/webhook.md](docs/webhook.md)) | Entegrasyonlar > Bildirimler (webhook) | Yalnızca yönetici | Kapalı | O geçti; yerel TLS sunucusuyla denendi |
 | Bildirim kayıtları: deneme, yeniden gönderme | Entegrasyonlar > Bildirim kayıtları | Yalnızca yönetici | Kayıtlar 30 gün | O, T geçti |
 | Formlar: alan, zorunluluk, alıcı, iletiler | Formlar ve e-posta > Formlar | Formlar ve e-posta | Ad, e-posta, mesaj alanlı bir form | O, T geçti |
-| Gönderici, SMTP, bildirim şablonu, deneme iletisi | Formlar ve e-posta > E-posta gönderimi | Formlar ve e-posta | Kapalı; sunucudaki `.env` hesabı | O geçti; gerçek SMTP ile denenmedi |
+| E-posta servisi: SMTP, Resend, Amazon SES veya Unosend; gönderici, bildirim şablonu, deneme iletisi ([docs/eposta.md](docs/eposta.md)) | Formlar ve e-posta > E-posta gönderimi | Formlar ve e-posta | Sunucudaki `.env` hesabı | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | Üst veriler, paylaşım görseli, arama motoru, site haritası | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Canlıda açık, diğer ortamlarda kapalı | O, T geçti |
 | Yapısal veri (kurum, haber, sayfa yolu) ve kurum türü | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Açık; tür "Kurum veya şirket" | O, T geçti |
 | 301 yönlendirmeleri | SEO ve yönlendirmeler > Yönlendirmeler | SEO ve yönlendirmeler | Boş | O, T geçti |

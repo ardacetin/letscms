@@ -16,6 +16,9 @@ return [
 
     'default' => env('MAIL_MAILER', 'array'),
 
+    // Panelde "Sunucunun kendi ayarı" seçiliyken kullanılan postacı (App\Settings\MailTransport).
+    'server_default' => env('MAIL_MAILER', 'array'),
+
     /*
     |--------------------------------------------------------------------------
     | Mailer Configurations

@@ -2,16 +2,22 @@
 
 namespace App\Settings;
 
-use Illuminate\Contracts\Mail\Mailer;
+use App\Mail\Services\JsonTransport;
+use App\Mail\Services\SesTransport;
+use App\Settings\Sections\Mail as MailSection;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 
 /**
- * Panelden girilen gönderici ve SMTP hesabı. SMTP yalnızca canlı ortamda devreye
- * girer: yerelde ve testte .env içindeki "array" postacısı kalır, e-posta gitmez.
+ * Panelde seçilen gönderim servisi. Yalnızca canlı ortamda devreye girer: yerelde ve
+ * testte .env içindeki "array" postacısı kalır, e-posta gitmez.
+ *
+ * Seçilen servis uygulamanın varsayılan postacısı olur; form bildirimleri gibi panelin
+ * parola sıfırlama iletileri de onunla gider.
  */
 class MailTransport
 {
-    private const MAILER = 'panel';
+    public const MAILER = 'panel';
 
     public function __construct(private readonly Settings $settings) {}
 
@@ -20,35 +26,43 @@ class MailTransport
         return app()->isProduction();
     }
 
-    public function usesPanelAccount(): bool
+    /** @return string|null servisin adı; sunucunun ayarı kullanılıyorsa null */
+    public function service(): ?string
     {
-        return $this->settings->get('eposta.smtp_enabled') && filled($this->settings->get('eposta.smtp_host')) && self::sendsRealMail();
+        $provider = $this->settings->live('eposta')['provider'];
+
+        return $provider === 'sunucu' || ! self::sendsRealMail() ? null : MailSection::providers()[$provider];
     }
 
-    /** Parola yalnızca gönderim anında çözülür. */
-    public function mailer(): Mailer
+    /** Ayarlar her uygulandığında çağrılır (Runtime). */
+    public function apply(): void
     {
-        if (! $this->usesPanelAccount()) {
-            return Mail::mailer();
-        }
-
-        $account = $this->settings->live('eposta');
-        config(['mail.mailers.'.self::MAILER => [
-            'transport' => 'smtp',
-            'scheme' => $account['smtp_encryption'] === 'ssl' ? 'smtps' : 'smtp',
-            'host' => $account['smtp_host'],
-            'port' => $account['smtp_port'],
-            'username' => $account['smtp_username'],
-            'password' => Secrets::reveal($account['smtp_password']),
-            'require_tls' => $account['smtp_encryption'] === 'tls',
-            'timeout' => 10,
-        ]]);
+        config([
+            'mail.default' => $this->service() === null ? config('mail.server_default') : self::MAILER,
+            'mail.mailers.'.self::MAILER => ['transport' => self::MAILER],
+        ]);
         Mail::purge(self::MAILER);
+        Mail::extend(self::MAILER, $this->transport(...));
+    }
 
-        try {
-            return Mail::mailer(self::MAILER);
-        } finally {
-            config(['mail.mailers.'.self::MAILER => null]);
-        }
+    /** Parola ve anahtar yalnızca ilk gönderim anında çözülür. */
+    private function transport(): TransportInterface
+    {
+        $account = $this->settings->live('eposta');
+
+        return match ($account['provider']) {
+            'resend', 'unosend' => new JsonTransport($account['provider'], (string) Secrets::reveal($account[$account['provider'].'_key'])),
+            'ses' => new SesTransport($account['ses_region'], $account['ses_key_id'], (string) Secrets::reveal($account['ses_secret'])),
+            default => Mail::createSymfonyTransport([
+                'transport' => 'smtp',
+                'scheme' => $account['smtp_encryption'] === 'ssl' ? 'smtps' : 'smtp',
+                'host' => $account['smtp_host'],
+                'port' => $account['smtp_port'],
+                'username' => $account['smtp_username'],
+                'password' => Secrets::reveal($account['smtp_password']),
+                'require_tls' => $account['smtp_encryption'] === 'tls',
+                'timeout' => 10,
+            ]),
+        };
     }
 }

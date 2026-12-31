@@ -100,7 +100,7 @@ tar -xzOf yeni-site-v1.0.0.tar.gz yeni-site-v1.0.0/bin/site > site && chmod +x s
 ./site init ~/kurulum yeni-site-v1.0.0.tar.gz
 ```
 
-`init`, `~/kurulum/shared/.env` dosyasını oluşturur ve bu kuruluma özgü `APP_KEY` üretir. Dosyayı açıp `APP_NAME`, `APP_URL`, `DB_*`, `CONTACT_RECIPIENT` ve `MAIL_*` değerlerini doldurun. `APP_NAME` ile `CONTACT_RECIPIENT` yalnızca ilk kurulumda okunur. Panelde SMTP hesabı tanımlanırsa `MAIL_*` yerine o kullanılır. `APP_KEY` değerini bir parola yöneticisinde de saklayın.
+`init`, `~/kurulum/shared/.env` dosyasını oluşturur ve bu kuruluma özgü `APP_KEY` üretir. Dosyayı açıp `APP_NAME`, `APP_URL`, `DB_*`, `CONTACT_RECIPIENT` ve `MAIL_*` değerlerini doldurun. `APP_NAME` ile `CONTACT_RECIPIENT` yalnızca ilk kurulumda okunur. Panelde e-posta servisi seçilirse `MAIL_*` yerine o kullanılır ([eposta.md](eposta.md)). `APP_KEY` değerini bir parola yöneticisinde de saklayın.
 
 İlk sürümü yükleyin:
 

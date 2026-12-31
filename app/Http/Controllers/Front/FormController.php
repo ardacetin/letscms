@@ -5,15 +5,15 @@ namespace App\Http\Controllers\Front;
 use App\Http\Requests\Front\SubmitFormRequest;
 use App\Mail\FormMessage;
 use App\Models\Form;
-use App\Settings\MailTransport;
 use App\Webhook\Outbox;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 class FormController
 {
-    public function __invoke(SubmitFormRequest $request, Form $form, MailTransport $transport, Outbox $outbox): RedirectResponse
+    public function __invoke(SubmitFormRequest $request, Form $form, Outbox $outbox): RedirectResponse
     {
         $recipients = $form->recipientList();
 
@@ -24,7 +24,7 @@ class FormController
         }
 
         try {
-            $transport->mailer()->to($recipients)->send(new FormMessage($form, $request->answers()));
+            Mail::to($recipients)->send(new FormMessage($form, $request->answers()));
         } catch (Throwable $exception) {
             // Yazılanlar ve gönderen bilgisi bilinçli olarak loglanmaz.
             Log::error('Form e-postası gönderilemedi.', ['form' => $form->id, 'exception' => $exception::class]);

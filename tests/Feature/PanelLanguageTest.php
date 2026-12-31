@@ -80,7 +80,7 @@ class PanelLanguageTest extends TestCase
         $form = collect(FormController::groups())->flatMap(fn (array $fields, string $title) => [$title, ...collect($fields)->flatMap($this->fieldTexts(...))]);
 
         // Kendiliğinden İngilizce olan ve çevrilmeyen adlar.
-        $names = ['STARTTLS (587)', 'SSL/TLS (465)', 'https://www.google.com/maps/embed?pb='];
+        $names = ['Amazon SES', 'STARTTLS (587)', 'SSL/TLS (465)', 'https://www.google.com/maps/embed?pb='];
         $turkish = fn (string $text) => ! isset($english[$text]) && ! in_array($text, $english, true) && ! in_array($text, $names, true)
             && ! in_array($text, Languages::available(), true) && preg_match('/\pL{3}/u', $text) && ! preg_match('/^[\w.@:\/+-]+$/', $text);
         $missing = $code->merge($views)->merge($designs)->merge($settings)->merge($form)->unique()->filter($turkish)->values()->all();

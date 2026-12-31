@@ -10,6 +10,32 @@ use App\Site\Languages;
 
 class Mail extends Section
 {
+    /** AWS'nin SES v2 adresi yayımladığı bölgeler. */
+    private const SES_REGIONS = [
+        'us-east-1' => 'ABD Doğu (Virginia) us-east-1',
+        'us-east-2' => 'ABD Doğu (Ohio) us-east-2',
+        'us-west-1' => 'ABD Batı (Kaliforniya) us-west-1',
+        'us-west-2' => 'ABD Batı (Oregon) us-west-2',
+        'ca-central-1' => 'Kanada (Merkez) ca-central-1',
+        'eu-central-1' => 'Avrupa (Frankfurt) eu-central-1',
+        'eu-west-1' => 'Avrupa (İrlanda) eu-west-1',
+        'eu-west-2' => 'Avrupa (Londra) eu-west-2',
+        'eu-west-3' => 'Avrupa (Paris) eu-west-3',
+        'eu-north-1' => 'Avrupa (Stockholm) eu-north-1',
+        'eu-south-1' => 'Avrupa (Milano) eu-south-1',
+        'ap-south-1' => 'Asya (Mumbai) ap-south-1',
+        'ap-southeast-1' => 'Asya (Singapur) ap-southeast-1',
+        'ap-southeast-2' => 'Asya (Sidney) ap-southeast-2',
+        'ap-southeast-3' => 'Asya (Cakarta) ap-southeast-3',
+        'ap-northeast-1' => 'Asya (Tokyo) ap-northeast-1',
+        'ap-northeast-2' => 'Asya (Seul) ap-northeast-2',
+        'ap-northeast-3' => 'Asya (Osaka) ap-northeast-3',
+        'il-central-1' => 'İsrail (Tel Aviv) il-central-1',
+        'me-south-1' => 'Orta Doğu (Bahreyn) me-south-1',
+        'af-south-1' => 'Afrika (Cape Town) af-south-1',
+        'sa-east-1' => 'Güney Amerika (São Paulo) sa-east-1',
+    ];
+
     public function key(): string
     {
         return 'eposta';
@@ -27,25 +53,52 @@ class Mail extends Section
 
     public function description(): string
     {
-        return __('Form bildirimlerinin göndericisi, SMTP hesabı ve bildirim şablonu. Alıcılar her formun kendi sayfasındadır.');
+        return __('Sitenin gönderdiği bütün e-postaların servisi, göndericisi ve bildirim şablonu. Alıcılar her formun kendi sayfasındadır.');
+    }
+
+    /** @return array<string, string> kayıtlı ad => panelde görünen ad */
+    public static function providers(): array
+    {
+        return ['sunucu' => 'Sunucunun kendi ayarı', 'smtp' => 'SMTP', 'resend' => 'Resend', 'ses' => 'Amazon SES', 'unosend' => 'Unosend'];
+    }
+
+    /** Servis seçimi eklenmeden önce kaydedilen içerikte yalnızca SMTP açma düğmesi vardı. */
+    public function complete(?array $content): array
+    {
+        if (! isset($content['provider']) && ! empty($content['smtp_enabled'])) {
+            $content['provider'] = 'smtp';
+        }
+
+        return parent::complete($content);
     }
 
     protected function groups(): array
     {
+        $secret = 'Şifreli saklanır ve bir daha gösterilmez. Değiştirmek için yenisini yazın, boş bırakırsanız kayıtlı değer kalır.';
+
         return [
             'Gönderici' => [
                 Field::text('from_name', 'Gönderici adı', 120)->siteOnly()->note('Boşsa site adı kullanılır.')->rules('not_regex:/[\r\n]/'),
                 Field::text('from_address', 'Gönderici adresi')->siteOnly()->rules('email')
                     ->note('Sitenin alan adına ait bir adres olmalı. Boşsa kurulumdaki adres kullanılır.'),
             ],
-            'SMTP hesabı' => [
-                Field::toggle('smtp_enabled', 'Buradaki SMTP hesabını kullan')->siteOnly()
-                    ->note('Kapalıyken sunucu kurulumundaki e-posta ayarı geçerlidir. Canlı olmayan kurulum hiçbir zaman gerçek e-posta göndermez.'),
-                Field::text('smtp_host', 'Sunucu')->siteOnly()->rules('regex:/^[a-z0-9.\-]+$/i')->placeholder('smtp.ornek.org'),
-                Field::number('smtp_port', 'Port', 1, 65535)->siteOnly()->default(587),
-                Field::select('smtp_encryption', 'Şifreleme', ['tls' => 'STARTTLS (587)', 'ssl' => 'SSL/TLS (465)'])->siteOnly()->default('tls'),
-                Field::text('smtp_username', 'Kullanıcı adı')->siteOnly(),
-                Field::secret('smtp_password', 'Parola')->note('Şifreli saklanır ve bir daha gösterilmez. Değiştirmek için yeni parolayı yazın, boş bırakırsanız kayıtlı parola kalır.'),
+            'Gönderim servisi' => [
+                Field::select('provider', 'E-postayı gönderecek servis', self::providers())->siteOnly()->default('sunucu')
+                    ->note('Form bildirimleri ve panelin parola sıfırlama iletileri bu servisle gider. Seçilmeyen servislerin bilgileri silinmez. Canlı olmayan kurulum hiçbir zaman gerçek e-posta göndermez.'),
+                Field::text('smtp_host', 'Sunucu')->siteOnly()->showWhen('provider', 'smtp')->rules('regex:/^[a-z0-9.\-]+$/i')->placeholder('smtp.ornek.org'),
+                Field::number('smtp_port', 'Port', 1, 65535)->siteOnly()->showWhen('provider', 'smtp')->default(587),
+                Field::select('smtp_encryption', 'Şifreleme', ['tls' => 'STARTTLS (587)', 'ssl' => 'SSL/TLS (465)'])->siteOnly()->showWhen('provider', 'smtp')->default('tls'),
+                Field::text('smtp_username', 'Kullanıcı adı')->siteOnly()->showWhen('provider', 'smtp'),
+                Field::secret('smtp_password', 'Parola')->showWhen('provider', 'smtp')->note($secret),
+                Field::secret('resend_key', 'Resend API anahtarı')->showWhen('provider', 'resend')->placeholder('re_…')
+                    ->note('Resend’de API Keys sayfasından, yalnızca gönderim (Sending access) yetkisiyle oluşturun. Gönderici alan adını Domains sayfasında doğrulayın.'),
+                Field::select('ses_region', 'Amazon SES bölgesi', self::SES_REGIONS)->siteOnly()->default('eu-central-1')->showWhen('provider', 'ses')
+                    ->note('Alan adını doğruladığınız bölge.'),
+                Field::text('ses_key_id', 'Erişim anahtarı kimliği (Access key ID)', 128)->siteOnly()->showWhen('provider', 'ses')->rules('regex:/^[A-Z0-9]{16,128}$/')
+                    ->note('AWS IAM’de yalnızca ses:SendEmail ve ses:SendRawEmail izni olan ayrı bir kullanıcı açın. SMTP kullanıcı adı burada çalışmaz.'),
+                Field::secret('ses_secret', 'Gizli erişim anahtarı (Secret access key)')->showWhen('provider', 'ses')->note($secret),
+                Field::secret('unosend_key', 'Unosend API anahtarı')->showWhen('provider', 'unosend')->placeholder('un_…')
+                    ->note('Unosend’de API Keys sayfasından oluşturun, gönderici alan adını Domains sayfasında doğrulayın. Açılma ve tıklama izlemesi her iletide kapatılır.'),
             ],
             'Bildirim şablonu' => [
                 Field::textarea('intro', 'Giriş metni', 500)->translatable()->default(Languages::copy('site.mail.intro'))
@@ -57,12 +110,17 @@ class Mail extends Section
 
     public function problems(array $content, callable $all): array
     {
-        if (! $content['smtp_enabled']) {
-            return [];
-        }
+        $missing = match ($content['provider']) {
+            'smtp' => blank($content['smtp_host']) ? 'SMTP sunucusu' : null,
+            'resend' => $content['resend_key'] === null ? 'Resend API anahtarı' : null,
+            'unosend' => $content['unosend_key'] === null ? 'Unosend API anahtarı' : null,
+            'ses' => blank($content['ses_key_id']) ? 'Erişim anahtarı kimliği (Access key ID)' : ($content['ses_secret'] === null ? 'Gizli erişim anahtarı (Secret access key)' : null),
+            default => null,
+        };
 
-        return blank($content['smtp_host']) || blank($content['from_address'])
-            ? [new Problem(__('SMTP hesabı açıkken sunucu ve gönderici adresi dolu olmalı.'))]
-            : [];
+        return array_values(array_filter([
+            $missing ? new Problem(__('Seçilen e-posta servisi için bu alan dolu olmalı: :field', ['field' => __($missing)])) : null,
+            $content['provider'] !== 'sunucu' && blank($content['from_address']) ? new Problem(__('Seçilen e-posta servisi için gönderici adresi dolu olmalı.')) : null,
+        ]));
     }
 }

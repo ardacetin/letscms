@@ -2,7 +2,9 @@
 
 namespace Tests\Support;
 
+use App\Settings\Field;
 use App\Settings\Publisher;
+use App\Settings\SectionRegistry;
 use App\Settings\Settings;
 
 /** Panel ayarlarını, panelin kullandığı yayın yolundan değiştirir. */
@@ -28,6 +30,31 @@ trait ManagesSettings
         }
 
         app(Publisher::class)->publish(array_keys($sections));
+    }
+
+    /** Panel formunun gönderdiği biçimde kaydeder. */
+    protected function save(string $section, array $values, array $query = [])
+    {
+        $settings = app(Settings::class);
+        $content = $values + ($settings->draft($section) ?? $settings->live($section));
+        $payload = ['repeaters' => [], 'medias' => []];
+
+        foreach (app(SectionRegistry::class)->find($section)->fields() as $name => $field) {
+            match ($field->type) {
+                'repeater' => $payload['repeaters'][$name] = $content[$name],
+                'media' => $payload['medias'][$name] = $content[$name],
+                'secret' => isset($values[$name]) ? $payload[Field::input($name)] = $values[$name] : null,
+                default => $payload[Field::input($name)] = $content[$name],
+            };
+        }
+
+        return $this->putJson("/admin/ayarlar/$section".($query ? '?'.http_build_query($query) : ''), $payload);
+    }
+
+    /** Panelin yayın düğmesi. */
+    protected function publish(string $section, array $together = [])
+    {
+        return $this->post("/admin/ayarlar/$section/yayin", ['birlikte' => $together]);
     }
 
     /** İzin isteyen bir servisin yayımlanabilmesi için gereken en küçük ayar. */
