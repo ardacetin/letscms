@@ -53,5 +53,5 @@ Diğer kısıtlar:
 ## Bilinmesi gerekenler
 
 - **HTTPS ve www:** Yönlendirmeyi hosting panelinden açın. `APP_URL` ve paneldeki temel adres, kullanılan tam adres olmalıdır.
-- **Sürüm geçişi:** PHP eski dosya yolunu kısa süre hatırlayabilir. Eski sayfa görünürse PHP-FPM'i panelden yeniden başlatın.
+- **Sürüm geçişi:** `public/index.php` çalışan sürümü her istekte yeniden bulur, PHP'yi yeniden başlatmak gerekmez. Bu davranış v0.3.5 ile geldi; daha eski bir sürümden ilk geçişte eski sayfa görünürse PHP-FPM'i hosting panelinden bir kez yeniden başlatın.
 - **Cloudflare gibi bir vekil:** Uygulama vekil başlıklarına güvenmez, çünkü yanlış ayar IP sınırını aşmayı kolaylaştırır. Vekil arkasında form sınırı ziyaretçileri aynı IP sayabilir. Gerekirse Laravel'in `trustProxies` ayarını yalnızca vekilin IP aralığıyla ekleyin.
