@@ -71,9 +71,9 @@ class ContentResolver
         try {
             $item = match (count($segments)) {
                 0 => $this->homePage(),
-                1 => $this->pages->forSlug($segments[0], ['medias', 'blocks']),
+                1 => $this->pages->forSlug($segments[0], ['medias', 'blocks.files']),
                 2 => $this->isNewsBase($segments[0], $locale)
-                    ? $this->articles->forSlug($segments[1], ['medias', 'blocks'])
+                    ? $this->articles->forSlug($segments[1], ['medias', 'blocks.files'])
                     : null,
                 default => null,
             };
@@ -92,7 +92,7 @@ class ContentResolver
             ->published()
             ->where('template', PageTemplate::Home->value)
             ->withActiveTranslations()
-            ->with(['slugs', 'medias', 'blocks'])
+            ->with(['slugs', 'medias', 'blocks.files'])
             ->first();
     }
 

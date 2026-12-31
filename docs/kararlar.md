@@ -48,7 +48,7 @@
 - Panel metninin anahtarı Türkçe cümlenin kendisidir (`lang/en.json`); ayrı bir anahtar listesi tutulmaz. Panelin dili yalnızca çeviri işlevini değiştirir, `app()->getLocale()` içerik dilinde kalır (`App\Panel\PanelLanguage`).
 - Bildirim hataları, geçmiş işlemleri ve sürüm notları Türkçe saklanır, gösterilirken çevrilir.
 - Ziyaretçi tarayıcı diline göre kendiliğinden yönlendirilmez: arama motorları ve paylaşılan bağlantılar için her adres hep aynı dili gösterir.
-- Editöre açık blokların varsayılanı altı bloğun hepsidir.
+- Editöre açık blokların varsayılanı bütün bloklardır.
 - Formun IP başına istek sınırı sunucuda kalır (`CONTACT_RATE_LIMIT`), çünkü güvenlik sınırıdır.
 
 ## Araçlar ve çerezler
@@ -89,6 +89,12 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 - Üretilen zengin metin sunucuda düzenleyicinin kabul ettiği etiketlere indirilir.
 - Gerçek Claude, OpenAI ve Gemini hesabıyla denenmedi; istek ve yanıt biçimleri servislerin belgelerinden alındı, testlerde istekler yakalandı.
 
+## Belgeler
+
+- Twill'in dosya kütüphanesi kullanılır; ayrı bir belge modülü yoktur. Twill türü yalnızca tarayıcıda denetlediğinden sunucu denetimi `DocumentUploadRequest` sınıfındadır.
+- Silinen dosya görsellerin tersine diskten de silinir: kaldırılan bir belgenin eski adresinden açılmaya devam etmesi beklenmez.
+- Belgeler herkese açık dizinde durur. Üyeye özel indirme, üyelik sistemi olmadığından yoktur.
+
 ## Site içi arama
 
 - Arama, `search_texts` tablosundaki sadeleştirilmiş metinde yapılır. Tablo içerikten yeniden üretilir; boşaltılması veri kaybettirmez.
@@ -107,7 +113,7 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 Twill 3.6.0 bu metinleri derlenmiş JavaScript veya PHP içinde sabit yazıyor. `vendor/` değiştirilmediği için dil dosyasıyla çevrilemiyorlar:
 
 - "Your submission could not be validated, please fix and retry" uyarısı ve oturum/istek hataları
-- Yükleme penceresindeki "Uploading", "Upload Error", "Cancel" ve uzantı uyarısı
+- Yükleme penceresindeki "File size", "Uploading", "Upload Error", "Cancel" ve uzantı uyarısı
 - Kullanıcı listesindeki Name, Email, Role, Last Login başlıkları ve "Publisher" rol adı
 - Kullanıcı sayfasındaki "Registered at", "Last login at", "Resend registration email"
 - "Remove from bulk edit", "Made with Twill", "Source code"

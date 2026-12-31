@@ -2,6 +2,7 @@
 
 namespace App\Settings\Sections;
 
+use A17\Twill\Models\File;
 use App\Enums\PanelArea;
 use App\Models\Page;
 use App\Settings\Field;
@@ -60,9 +61,10 @@ class Menus extends Section
     private function linkFields(bool $withChildren): array
     {
         return [
-            Field::select('page', 'İç sayfa', fn () => ['' => 'Seçilmedi (dış adres)'] + $this->pages()),
-            Field::text('label', 'Menü metni', 60)->translatable()->note('İç sayfada boş bırakılırsa sayfa başlığı kullanılır. Dış adreste zorunludur.'),
-            Field::text('url', 'Dış adres', 500)->placeholder('https://')->note('Yalnızca iç sayfa seçilmediğinde kullanılır.')
+            Field::select('page', 'İç sayfa', fn () => ['' => 'Seçilmedi'] + $this->pages()),
+            Field::select('file', 'Belge', fn () => ['' => 'Seçilmedi'] + $this->files())->note('Yalnızca iç sayfa seçilmediğinde kullanılır. Belgeler medya kütüphanesinin "Dosyalar" sekmesine yüklenir.'),
+            Field::text('label', 'Menü metni', 60)->translatable()->note('İç sayfada boş bırakılırsa sayfa başlığı kullanılır. Belgede ve dış adreste zorunludur.'),
+            Field::text('url', 'Dış adres', 500)->placeholder('https://')->note('Yalnızca iç sayfa ve belge seçilmediğinde kullanılır.')
                 ->rules(function (string $attribute, mixed $value, Closure $fail) {
                     if (ExternalUrl::clean($value) === null) {
                         $fail('Dış adres https:// ile başlamalı.');
@@ -82,6 +84,12 @@ class Menus extends Section
             ->mapWithKeys(fn (Page $page) => [(string) $page->id => $page->title.($page->published ? '' : ' (taslak)')])->all();
     }
 
+    /** @return array<string, string> */
+    private function files(): array
+    {
+        return File::query()->orderBy('filename')->orderBy('id')->pluck('filename', 'id')->mapWithKeys(fn (string $name, int $id) => [(string) $id => $name])->all();
+    }
+
     protected function extraRules(array $payload): array
     {
         $rules = [];
@@ -89,7 +97,9 @@ class Menus extends Section
         foreach (array_keys(self::PLACES) as $place) {
             foreach ($payload[$place] ?? [] as $index => $link) {
                 if (blank($link['page'] ?? null)) {
-                    $rules["repeaters.$place.$index.url"] = ['required'];
+                    if (blank($link['file'] ?? null)) {
+                        $rules["repeaters.$place.$index.url"] = ['required'];
+                    }
 
                     if (collect($link['label'] ?? [])->filter()->isEmpty()) {
                         $rules["repeaters.$place.$index.label.".config('site.default_locale')] = ['required'];

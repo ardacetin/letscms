@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\Document;
+
 // Yalnızca Twill varsayılanlarından ayrılan değerler. Kalanı pakette tanımlıdır.
 return [
     'admin_app_path' => trim(env('ADMIN_APP_PATH', 'admin'), '/'),
@@ -18,7 +20,7 @@ return [
         // Eski ayar uçlarını /admin/settings/* kapatır. Site ayarları ayrı,
         // yalnızca yöneticiye açık bir modüldür.
         'settings' => false,
-        'file-library' => false,
+        'file-library' => true,
         'buckets' => false,
         'site-link' => true,
         'users-management' => true,
@@ -39,6 +41,14 @@ return [
         'translatable_metadatas_fields' => ['alt_text', 'caption'],
     ],
 
+    // Kabul edilen türlerin içerik denetimi DocumentUploadRequest'tedir.
+    'file_library' => [
+        'allowed_extensions' => array_keys(Document::TYPES),
+        'filesize_limit' => (int) env('FILE_LIBRARY_FILESIZE_LIMIT', 16),
+        // Silinen veya yenisiyle değiştirilen belge eski adresinden de açılmasın.
+        'cascade_delete' => true,
+    ],
+
     'glide' => [
         // İmzasız istekle rastgele boyutta görsel üretilmesini engeller.
         'use_signed_urls' => true,
@@ -51,6 +61,8 @@ return [
     'block_editor' => [
         'block_single_layout' => 'layouts.block',
         'use_twill_blocks' => [],
+        // Belge seçilebilen alanların adları; listede olmayan alanın dosyası kaydedilmez.
+        'files' => ['document', 'link_file'],
         'crops' => [
             'image' => [
                 'default' => [

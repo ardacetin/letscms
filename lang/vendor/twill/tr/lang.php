@@ -19,6 +19,8 @@ return [
         ],
     ],
     'fields' => [
+        // Twill düğmeyi "etiket + alan adı" olarak birleştirir: "Bir belge seçin".
+        'files' => ['add-label' => 'Bir'],
         'browser' => [
             'add-label' => 'Seç:',
         ],

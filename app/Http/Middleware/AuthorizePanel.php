@@ -86,7 +86,7 @@ class AuthorizePanel
             // Kullanıcı kuralları Twill'in kendi kapılarında: yönetici olmayan yalnızca kendi profilini açar.
             'users' => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit)
                 || in_array((string) $name, ['users.edit', 'users.update'], true) && (int) $request->route('user') === $user->id,
-            'media-library' => $this->access->allowsAny($user, $request->isMethod('GET') ? PanelAction::View : PanelAction::Edit),
+            'media-library', 'file-library' => $this->access->allowsAny($user, $request->isMethod('GET') ? PanelAction::View : PanelAction::Edit),
             'blocks', 'search' => $this->access->allows($user, PanelArea::Content, PanelAction::View),
             'onizleme' => $this->access->allowsAny($user, PanelAction::View),
             'kutuphane' => $this->access->allows($user, PanelArea::Appearance, $request->isMethod('GET') ? PanelAction::View : PanelAction::Edit),
