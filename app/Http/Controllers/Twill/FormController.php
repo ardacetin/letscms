@@ -30,8 +30,8 @@ class FormController extends ModuleController
 
     protected function setUpController(): void
     {
-        $this->setTitleColumnLabel('Form adı');
-        $this->setTitleFormLabel('Form adı (yalnızca panelde ve bildirim e-postasında görünür)');
+        $this->setTitleColumnLabel(__('Form adı'));
+        $this->setTitleFormLabel(__('Form adı (yalnızca panelde ve bildirim e-postasında görünür)'));
         $this->setSearchColumns(['title']);
         $this->disablePermalink();
         $this->enableDraftRevisions = true;
@@ -42,12 +42,12 @@ class FormController extends ModuleController
     public static function questionFields(): array
     {
         return [
-            Field::text('label', 'Soru veya alan adı', 120)->translatable(),
-            Field::select('type', 'Alan türü', FormFieldType::options())->default('metin'),
-            Field::toggle('required', 'Doldurulması zorunlu'),
-            Field::text('help', 'Yardım metni', 200)->translatable(),
-            Field::number('max', 'En fazla karakter', 10, 5000)->note('Boşsa türün kendi sınırı geçerlidir.'),
-            Field::textarea('choices', 'Seçenekler', 2000, 4)->translatable()->note('Yalnızca açılır listede kullanılır. Her satıra bir seçenek yazın.'),
+            Field::text('label', __('Soru veya alan adı'), 120)->translatable(),
+            Field::select('type', __('Alan türü'), FormFieldType::options())->default('metin'),
+            Field::toggle('required', __('Doldurulması zorunlu')),
+            Field::text('help', __('Yardım metni'), 200)->translatable(),
+            Field::number('max', __('En fazla karakter'), 10, 5000)->note(__('Boşsa türün kendi sınırı geçerlidir.')),
+            Field::textarea('choices', __('Seçenekler'), 2000, 4)->translatable()->note(__('Yalnızca açılır listede kullanılır. Her satıra bir seçenek yazın.')),
         ];
     }
 
@@ -56,15 +56,15 @@ class FormController extends ModuleController
     {
         return [
             'Bildirim' => [
-                Field::textarea('recipients', 'Alıcı e-posta adresleri', 1000, 2)->note('Birden çok adresi virgülle ayırın. Boşsa form gönderilemez.'),
-                Field::text('subject', 'E-posta konusu', 120)->translatable()->note('Boşsa "Web sitesinden yeni mesaj" yazılır.'),
+                Field::textarea('recipients', __('Alıcı e-posta adresleri'), 1000, 2)->note(__('Birden çok adresi virgülle ayırın. Boşsa form gönderilemez.')),
+                Field::text('subject', __('E-posta konusu'), 120)->translatable()->note(__('Boşsa "Web sitesinden yeni mesaj" yazılır.')),
             ],
             'Ziyaretçinin gördüğü metinler' => [
-                Field::text('heading', 'Başlık', 120)->translatable()->note('Boş bırakılan metinlerde hazır karşılığı kullanılır.'),
-                Field::textarea('intro', 'Açıklama', 500)->translatable(),
-                Field::text('button', 'Gönderme düğmesi', 40)->translatable(),
-                Field::textarea('success', 'Başarı mesajı', 300)->translatable(),
-                Field::textarea('error', 'Gönderilemedi mesajı', 300)->translatable(),
+                Field::text('heading', __('Başlık'), 120)->translatable()->note(__('Boş bırakılan metinlerde hazır karşılığı kullanılır.')),
+                Field::textarea('intro', __('Açıklama'), 500)->translatable(),
+                Field::text('button', __('Gönderme düğmesi'), 40)->translatable(),
+                Field::textarea('success', __('Başarı mesajı'), 300)->translatable(),
+                Field::textarea('error', __('Gönderilemedi mesajı'), 300)->translatable(),
             ],
         ];
     }
@@ -72,10 +72,10 @@ class FormController extends ModuleController
     public function getForm(TwillModelContract $model): Form
     {
         $form = parent::getForm($model);
-        $form->add(Field::repeater('fields', 'Alan', self::questionFields(), 'label', 20)->trigger('Alan ekle')->toTwill());
+        $form->add(Field::repeater('fields', __('Alan'), self::questionFields(), 'label', 20)->trigger(__('Alan ekle'))->toTwill());
 
         foreach (self::groups() as $title => $fields) {
-            $form->addFieldset(Fieldset::make()->title($title)->id(str($title)->slug())->fields(array_map(fn (Field $field) => $field->toTwill(true), $fields)));
+            $form->addFieldset(Fieldset::make()->title(__($title))->id(str($title)->slug())->fields(array_map(fn (Field $field) => $field->toTwill(true), $fields)));
         }
 
         return $form;
@@ -95,9 +95,9 @@ class FormController extends ModuleController
     protected function additionalIndexTableColumns(): TableColumns
     {
         return parent::additionalIndexTableColumns()
-            ->add(Text::make()->field('recipients')->title('Alıcılar')
-                ->customRender(fn (TwillModelContract $form) => e(implode(', ', $form->recipientList()) ?: 'tanımlı değil')))
-            ->add(Text::make()->field('fields')->title('Alan sayısı')
+            ->add(Text::make()->field('recipients')->title(__('Alıcılar'))
+                ->customRender(fn (TwillModelContract $form) => e(implode(', ', $form->recipientList()) ?: __('tanımlı değil'))))
+            ->add(Text::make()->field('fields')->title(__('Alan sayısı'))
                 ->customRender(fn (TwillModelContract $form) => (string) count($form->fields ?? [])));
     }
 }

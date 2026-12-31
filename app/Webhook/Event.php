@@ -15,13 +15,13 @@ enum Event: string
     public function label(): string
     {
         return match ($this) {
-            self::Published => 'Sayfa veya haber yayımlandı',
-            self::Updated => 'Yayındaki içerik değişti',
-            self::Unpublished => 'İçerik yayından kaldırıldı',
-            self::Deleted => 'Yayındaki içerik silindi',
-            self::FormSubmitted => 'Form gönderildi (yazılanlar bildirime girmez)',
-            self::SettingsPublished => 'Site ayarı yayımlandı',
-            self::Test => 'Deneme',
+            self::Published => __('Sayfa veya haber yayımlandı'),
+            self::Updated => __('Yayındaki içerik değişti'),
+            self::Unpublished => __('İçerik yayından kaldırıldı'),
+            self::Deleted => __('Yayındaki içerik silindi'),
+            self::FormSubmitted => __('Form gönderildi (yazılanlar bildirime girmez)'),
+            self::SettingsPublished => __('Site ayarı yayımlandı'),
+            self::Test => __('Deneme'),
         };
     }
 

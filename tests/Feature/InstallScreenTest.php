@@ -70,6 +70,20 @@ class InstallScreenTest extends TestCase
         $this->assertSame([], Schema::getTableListing(DB::getDatabaseName()));
     }
 
+    public function test_installer_speaks_english_and_hands_its_language_to_the_panel(): void
+    {
+        $this->withHeader('Accept-Language', 'en-US,en;q=0.9')->get('/kurulum')->assertOk()->assertSee('Set up the site')->assertSee('<html lang="en"', false)
+            ->assertSee('Database password')->assertDontSee('Siteyi kurun');
+        $this->withHeader('Accept-Language', 'de')->get('/kurulum')->assertSee('Siteyi kurun');
+        $this->withHeader('Accept-Language', 'tr')->get('/kurulum?dil=en')->assertSee('Set up the site')->assertSee('name="dil" value="en"', false);
+
+        $this->post('/kurulum', ['dil' => 'en', 'database_password' => 'x'] + $this->form)->assertSee('does not match DB_PASSWORD');
+        $this->post('/kurulum', ['dil' => 'en'] + $this->form)->assertOk()->assertSee('Installation complete');
+        $this->assertSame('en', User::query()->sole()->language);
+        $this->assertSame('en', app(Settings::class)->get('genel.panel_language'));
+        $this->get('/')->assertSee('<html lang="tr"', false);
+    }
+
     public function test_form_creates_tables_settings_and_the_admin_then_disappears(): void
     {
         $this->post('/kurulum', $this->form)->assertOk()->assertSee('Kurulum tamamlandı')->assertDontSee($this->form['password']);

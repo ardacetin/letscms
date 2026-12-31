@@ -26,7 +26,7 @@ class Privacy extends Section
 
     public function title(): string
     {
-        return 'Çerez tercihleri';
+        return __('Çerez tercihleri');
     }
 
     public function area(): PanelArea
@@ -36,7 +36,7 @@ class Privacy extends Section
 
     public function description(): string
     {
-        return 'Çerez bildirimi, tercih penceresi, kategoriler ve çerez envanteri. Buradaki metinler başlangıç önerisidir; her site için hukuk danışmanınızla gözden geçirin. Sistem mevzuata uygunluk garantisi vermez.';
+        return __('Çerez bildirimi, tercih penceresi, kategoriler ve çerez envanteri. Buradaki metinler başlangıç önerisidir; her site için hukuk danışmanınızla gözden geçirin. Sistem mevzuata uygunluk garantisi vermez.');
     }
 
     public static function preferenceCookie(Site $site): string
@@ -167,41 +167,41 @@ class Privacy extends Section
 
         if (! $privacy['enabled']) {
             $problems[] = new Problem(
-                "Çerez bildirimi kapalıyken izin isteyen servisler açık kalamaz: $names.",
+                __('Çerez bildirimi kapalıyken izin isteyen servisler açık kalamaz: :names.', ['names' => $names]),
                 ['entegrasyonlar' => collect($services)->mapWithKeys(fn (array $service) => [$service['key'].'_enabled' => false])->all()],
-                'Bu servisleri de kapat',
+                __('Bu servisleri de kapat'),
             );
         }
 
         if (! $privacy['reviewed']) {
-            $problems[] = new Problem("İzin isteyen servisler ($names) için metinleri, dayanakları ve süreleri gözden geçirip Çerez tercihleri bölümündeki işareti koyun.");
+            $problems[] = new Problem(__('İzin isteyen servisler (:names) için metinleri, dayanakları ve süreleri gözden geçirip Çerez tercihleri bölümündeki işareti koyun.', ['names' => $names]));
         }
 
         if (blank($privacy['policy_page'])) {
-            $problems[] = new Problem('İzin isteyen servis açıkken çerez politikası sayfası seçili olmalı.');
+            $problems[] = new Problem(__('İzin isteyen servis açıkken çerez politikası sayfası seçili olmalı.'));
         }
 
         $known = array_column($privacy['categories'], 'slug');
 
         foreach ($services as $service) {
             if ($unknown = array_diff($service['categories'], $known)) {
-                $problems[] = new Problem("$service[label] artık var olmayan bir kategoriye bağlı: ".implode(', ', $unknown).'.');
+                $problems[] = new Problem(__(':service artık var olmayan bir kategoriye bağlı: :unknown.', ['service' => $service['label'], 'unknown' => implode(', ', $unknown)]));
             }
 
             if (in_array(ConsentServices::REQUIRED, $service['categories'], true)) {
-                $problems[] = new Problem("$service[label] zorunlu kategoride olamaz.");
+                $problems[] = new Problem(__(':service zorunlu kategoride olamaz.', ['service' => $service['label']]));
             }
 
             $rows = array_filter($privacy['inventory'], fn (array $row) => $row['service'] === $service['key']);
 
             if ($rows === []) {
                 $problems[] = new Problem(
-                    "$service[label] çerez envanterinde yok; ziyaretçi neye izin verdiğini göremez.",
+                    __(':service çerez envanterinde yok; ziyaretçi neye izin verdiğini göremez.', ['service' => $service['label']]),
                     ['gizlilik' => ['inventory' => [...$privacy['inventory'], ...ConsentServices::suggestedInventory($service['key'], $service['categories'][0] ?? 'pazarlama')]]],
-                    'Önerilen satırları envantere ekle',
+                    __('Önerilen satırları envantere ekle'),
                 );
             } elseif (array_diff(array_column($rows, 'category'), $service['categories'])) {
-                $problems[] = new Problem("$service[label] için envanterdeki kategori, servisin kategorisiyle aynı olmalı.");
+                $problems[] = new Problem(__(':service için envanterdeki kategori, servisin kategorisiyle aynı olmalı.', ['service' => $service['label']]));
             }
         }
 
@@ -214,12 +214,12 @@ class Privacy extends Section
         $problems = [];
 
         if (! in_array(ConsentServices::REQUIRED, $slugs, true)) {
-            $problems[] = new Problem('"zorunlu" kısa adlı kategori silinemez.');
+            $problems[] = new Problem(__('"zorunlu" kısa adlı kategori silinemez.'));
         }
 
         foreach ($content['categories'] as $category) {
             if (collect([$category['name'], $category['text']])->contains(fn (array $text) => blank($text[config('site.default_locale')] ?? null))) {
-                $problems[] = new Problem("\"$category[slug]\" kategorisinin adı ve açıklaması varsayılan dilde dolu olmalı.");
+                $problems[] = new Problem(__('":slug" kategorisinin adı ve açıklaması varsayılan dilde dolu olmalı.', ['slug' => $category['slug']]));
             }
         }
 
@@ -227,17 +227,17 @@ class Privacy extends Section
             $tracks = $row['tracking'] || filled($row['service']) || preg_match(self::TRACKERS, "$row[name] $row[cookie]") === 1;
 
             if ($row['category'] === ConsentServices::REQUIRED && $tracks) {
-                $problems[] = new Problem("\"$row[cookie]\" ($row[name]) ölçüm veya izleme içindir; zorunlu kategoride olamaz.");
+                $problems[] = new Problem(__('":cookie" (:name) ölçüm veya izleme içindir; zorunlu kategoride olamaz.', ['cookie' => $row['cookie'], 'name' => $row['name']]));
             }
 
             if (! in_array($row['category'], $slugs, true)) {
-                $problems[] = new Problem("\"$row[cookie]\" satırının kategorisi yok.");
+                $problems[] = new Problem(__('":cookie" satırının kategorisi yok.', ['cookie' => $row['cookie']]));
             }
         }
 
         foreach (['title', 'text', 'accept', 'reject', 'manage', 'save', 'link'] as $name) {
             if (blank($content[$name][config('site.default_locale')] ?? null)) {
-                $problems[] = new Problem('"'.$this->fields()[$name]->label.'" varsayılan dilde boş bırakılamaz.');
+                $problems[] = new Problem(__('":name" varsayılan dilde boş bırakılamaz.', ['name' => $this->fields()[$name]->label]));
             }
         }
 
@@ -246,6 +246,6 @@ class Privacy extends Section
 
     public function notices(array $content, callable $all): array
     {
-        return $content['reviewed'] ? [] : ['Metinler, hukuki dayanaklar ve süreler henüz bu site için gözden geçirilmedi.'];
+        return $content['reviewed'] ? [] : [__('Metinler, hukuki dayanaklar ve süreler henüz bu site için gözden geçirilmedi.')];
     }
 }

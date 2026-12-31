@@ -1,31 +1,31 @@
-@extends('panel.layout', ['title' => 'API anahtarları', 'lead' => 'Başka bir yazılım siteye bu anahtarla bağlanır. Anahtar, onu açan kişinin adına çalışır ve yetkisini aşamaz; o kullanıcı kapatılırsa anahtar da durur.'])
+@extends('panel.layout', ['title' => __('API anahtarları'), 'lead' => __('Başka bir yazılım siteye bu anahtarla bağlanır. Anahtar, onu açan kişinin adına çalışır ve yetkisini aşamaz; o kullanıcı kapatılırsa anahtar da durur.')])
 
 @section('panel')
     @if ($plain)
         <div class="pnl-note pnl-note--ok" role="status">
-            <p><label for="yeni-anahtar"><strong>Yeni anahtar.</strong> Şimdi kopyalayın; bir daha gösterilmez.</label></p>
+            <p><label for="yeni-anahtar"><strong>{{ __('Yeni anahtar.') }}</strong> {{ __('Şimdi kopyalayın; bir daha gösterilmez.') }}</label></p>
             <p class="pnl-form"><input id="yeni-anahtar" readonly value="{{ $plain }}" autocomplete="off" spellcheck="false" onfocus="this.select()"></p>
         </div>
     @endif
     @unless ($open)
-        <p class="pnl-note pnl-note--warn">API ve MCP kapalı; anahtarlar çalışmaz. <a href="{{ route('twill.ayar.edit', 'api') }}">API ve MCP erişimi</a> bölümünden açıp yayımlayın.</p>
+        <p class="pnl-note pnl-note--warn">{{ __('API ve MCP kapalı; anahtarlar çalışmaz. Aşağıdaki bölümden açıp yayımlayın.') }} <a href="{{ route('twill.ayar.edit', 'api') }}">{{ __('API ve MCP erişimi') }}</a></p>
     @endunless
 
     @if ($keys->isEmpty())
-        <p class="pnl-note">Henüz anahtar yok.</p>
+        <p class="pnl-note">{{ __('Henüz anahtar yok.') }}</p>
     @else
         <table class="pnl-table">
-            <thead><tr><th scope="col">Ad</th><th scope="col">İzinler</th><th scope="col">Açan</th><th scope="col">Son kullanım</th><th scope="col">Durum</th><th scope="col"><span class="pnl-hidden">İşlem</span></th></tr></thead>
+            <thead><tr><th scope="col">{{ __('Ad') }}</th><th scope="col">{{ __('İzinler') }}</th><th scope="col">{{ __('Açan') }}</th><th scope="col">{{ __('Son kullanım') }}</th><th scope="col">{{ __('Durum') }}</th><th scope="col"><span class="pnl-hidden">{{ __('İşlem') }}</span></th></tr></thead>
             <tbody>
                 @foreach ($keys as $key)
-                    @php $state = $key->revoked_at ? 'İptal edildi' : ($key->expires_at?->isPast() ? 'Süresi doldu' : ($key->expires_at ? App\Support\SiteTime::local($key->expires_at)->translatedFormat('j F Y').' tarihine kadar' : 'Süresiz')); @endphp
+                    @php $state = $key->revoked_at ? __('İptal edildi') : ($key->expires_at?->isPast() ? __('Süresi doldu') : ($key->expires_at ? __(':date tarihine kadar', ['date' => App\Support\SiteTime::local($key->expires_at)->translatedFormat('j F Y')]) : __('Süresiz'))); @endphp
                     <tr>
                         <th scope="row">{{ $key->name }}<br><span class="pnl-muted">{{ $key->hint }}…</span></th>
-                        <td data-label="İzinler">{{ implode(', ', $key->scopes) }}</td>
-                        <td data-label="Açan">{{ $key->owner?->name ?? 'Silinmiş kullanıcı' }}</td>
-                        <td data-label="Son kullanım">{{ App\Support\SiteTime::local($key->last_used_at)?->translatedFormat('j F Y H:i') ?? 'Hiç' }}</td>
-                        <td data-label="Durum">{{ $state }}</td>
-                        <td>@if (! $key->revoked_at)<form method="post" action="{{ route('twill.api-anahtarlari.revoke', $key->id) }}">@csrf @method('delete')<button class="pnl-button pnl-button--quiet" aria-label="{{ $key->name }} anahtarını iptal et">İptal et</button></form>@endif</td>
+                        <td data-label="{{ __('İzinler') }}">{{ implode(', ', $key->scopes) }}</td>
+                        <td data-label="{{ __('Açan') }}">{{ $key->owner?->name ?? __('Silinmiş kullanıcı') }}</td>
+                        <td data-label="{{ __('Son kullanım') }}">{{ App\Support\SiteTime::local($key->last_used_at)?->translatedFormat('j F Y H:i') ?? __('Hiç') }}</td>
+                        <td data-label="{{ __('Durum') }}">{{ $state }}</td>
+                        <td>@if (! $key->revoked_at)<form method="post" action="{{ route('twill.api-anahtarlari.revoke', $key->id) }}">@csrf @method('delete')<button class="pnl-button pnl-button--quiet" aria-label="{{ __(':name anahtarını iptal et', ['name' => $key->name]) }}">{{ __('İptal et') }}</button></form>@endif</td>
                     </tr>
                 @endforeach
             </tbody>
@@ -33,23 +33,23 @@
     @endif
 
     <section class="pnl-section">
-        <h2>Yeni anahtar</h2>
+        <h2>{{ __('Yeni anahtar') }}</h2>
         <form method="post" action="{{ route('twill.api-anahtarlari.store') }}" class="pnl-form">
             @csrf
-            <label for="ad">Anahtarın adı</label>
+            <label for="ad">{{ __('Anahtarın adı') }}</label>
             <input id="ad" name="ad" value="{{ $plain ? '' : old('ad') }}" maxlength="80" required aria-describedby="ad-ipucu">
-            <span id="ad-ipucu" class="pnl-muted">Bağlanacak yazılımın adını yazın. Her yazılıma ayrı anahtar açın.</span>
+            <span id="ad-ipucu" class="pnl-muted">{{ __('Bağlanacak yazılımın adını yazın. Her yazılıma ayrı anahtar açın.') }}</span>
             <fieldset>
-                <legend><strong>İzinler</strong></legend>
+                <legend><strong>{{ __('İzinler') }}</strong></legend>
                 @foreach ($scopes as $scope)
                     <label class="pnl-check"><input type="checkbox" name="izinler[]" value="{{ $scope->value }}" @checked(! $plain && in_array($scope->value, (array) old('izinler'), true))><span>{{ $scope->label() }} <span class="pnl-muted">({{ $scope->value }})</span></span></label>
                 @endforeach
             </fieldset>
-            <label for="sure">Geçerlilik</label>
+            <label for="sure">{{ __('Geçerlilik') }}</label>
             <select id="sure" name="sure">
                 @foreach ($days as $value => $label)<option value="{{ $value }}" @selected((string) $value === '90')>{{ $label }}</option>@endforeach
             </select>
-            <button class="pnl-button pnl-button--main">Anahtar aç</button>
+            <button class="pnl-button pnl-button--main">{{ __('Anahtar aç') }}</button>
         </form>
     </section>
 @endsection

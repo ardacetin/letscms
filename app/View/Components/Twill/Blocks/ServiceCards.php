@@ -17,7 +17,7 @@ class ServiceCards extends BlockComponent
 {
     public static function getBlockTitle(): string
     {
-        return 'Hizmet kartları';
+        return __('Hizmet kartları');
     }
 
     public static function getBlockIcon(): string
@@ -40,16 +40,16 @@ class ServiceCards extends BlockComponent
     public function getForm(): Form
     {
         return Form::make([
-            Input::make()->name('title')->label('Bölüm başlığı')->maxLength(120)->translatable(),
-            Radios::make()->name('layout')->label('Yerleşim')->inline()
-                ->options(Options::make([Option::make('grid', 'Kart ızgarası'), Option::make('list', 'Satır listesi')]))
+            Input::make()->name('title')->label(__('Bölüm başlığı'))->maxLength(120)->translatable(),
+            Radios::make()->name('layout')->label(__('Yerleşim'))->inline()
+                ->options(Options::make([Option::make('grid', __('Kart ızgarası')), Option::make('list', __('Satır listesi'))]))
                 ->default('grid'),
-            InlineRepeater::make()->name('cards')->label('Hizmet')->triggerText('Hizmet ekle')
+            InlineRepeater::make()->name('cards')->label(__('Hizmet'))->triggerText(__('Hizmet ekle'))
                 ->titleField('title')->hideTitlePrefix()->max(12)
                 ->fields([
-                    Input::make()->name('title')->label('Başlık')->maxLength(80)->translatable(),
-                    Input::make()->name('text')->label('Açıklama')->type('textarea')->rows(3)->maxLength(240)->translatable(),
-                    Medias::make()->name('card_image')->label('Görsel')->withoutVideoUrl()->withoutCaption()->max(1),
+                    Input::make()->name('title')->label(__('Başlık'))->maxLength(80)->translatable(),
+                    Input::make()->name('text')->label(__('Açıklama'))->type('textarea')->rows(3)->maxLength(240)->translatable(),
+                    Medias::make()->name('card_image')->label(__('Görsel'))->withoutVideoUrl()->withoutCaption()->max(1),
                     ...static::linkFields(),
                 ]),
         ]);

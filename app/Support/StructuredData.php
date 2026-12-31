@@ -12,12 +12,15 @@ class StructuredData
 {
     public function __construct(private readonly Settings $settings, private readonly SiteUrls $urls) {}
 
-    /** @return list<array<string, mixed>> */
-    public function for(Page|Article $item, Seo $seo): array
+    /** Blade "@context" sözcüğünü kendi yönergesi sanıp bozduğu için belge görünümde değil burada yazılır. */
+    public function json(Page|Article $item, Seo $seo): string
     {
-        if (! $this->settings->get('seo.structured_data')) {
-            return [];
-        }
+        return json_encode(['@context' => 'https://schema.org', '@graph' => $this->for($item, $seo)], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function for(Page|Article $item, Seo $seo): array
+    {
 
         $home = $item instanceof Page && $item->isHome();
 

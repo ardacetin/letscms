@@ -21,7 +21,7 @@ class MediaUploadRequest extends MediaRequest
 
                 // "x.php.jpg" bazı Apache ayarlarında betik olarak çalışır.
                 if (! in_array($extension, $extensions, true) || preg_match('/\.(ph|cgi|pl|py|sh|asp|js|htm)[^.]*\./i', (string) $value)) {
-                    $fail('Yalnızca şu görsel türleri yüklenebilir: '.implode(', ', $extensions).'.');
+                    $fail(__('Yalnızca şu görsel türleri yüklenebilir: :extensions.', ['extensions' => implode(', ', $extensions)]));
                 }
             }],
             // Uzantıya değil dosyanın içeriğine bakar.
@@ -36,6 +36,6 @@ class MediaUploadRequest extends MediaRequest
 
     public function attributes(): array
     {
-        return ['qqfile' => 'Görsel', 'qqfilename' => 'Dosya adı'];
+        return ['qqfile' => __('Görsel'), 'qqfilename' => __('Dosya adı')];
     }
 }

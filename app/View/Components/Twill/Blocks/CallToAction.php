@@ -11,7 +11,7 @@ class CallToAction extends BlockComponent
 {
     public static function getBlockTitle(): string
     {
-        return 'Çağrı alanı';
+        return __('Çağrı alanı');
     }
 
     public static function getBlockIcon(): string
@@ -27,10 +27,10 @@ class CallToAction extends BlockComponent
     public function getForm(): Form
     {
         return Form::make([
-            Input::make()->name('title')->label('Başlık')->maxLength(120)->translatable()
-                ->note('Boş bırakılan dilde bu blok görünmez.'),
-            Input::make()->name('text')->label('Metin')->type('textarea')->rows(3)->maxLength(300)->translatable(),
-            ...static::linkFields('Buton metni'),
+            Input::make()->name('title')->label(__('Başlık'))->maxLength(120)->translatable()
+                ->note(__('Boş bırakılan dilde bu blok görünmez.')),
+            Input::make()->name('text')->label(__('Metin'))->type('textarea')->rows(3)->maxLength(300)->translatable(),
+            ...static::linkFields(__('Buton metni')),
         ]);
     }
 

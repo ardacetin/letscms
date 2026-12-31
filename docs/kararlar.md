@@ -43,6 +43,8 @@
 - Tema renkleri ve ölçüleri yayında sayfaya CSS değişkeni olarak yazılır. Editör ve yönetici serbest CSS, JavaScript veya takip kodu giremez.
 - SMTP parolası `APP_KEY` ile şifrelenir. `APP_KEY` kaybolursa parola yeniden girilir.
 - Panelde seçilebilen diller, `lang/<kod>/site.php` dosyası olan dillerdir. Ayrıntı: [diller.md](diller.md).
+- Panel metninin anahtarı Türkçe cümlenin kendisidir (`lang/en.json`); ayrı bir anahtar listesi tutulmaz. Panelin dili yalnızca çeviri işlevini değiştirir, `app()->getLocale()` içerik dilinde kalır (`App\Panel\PanelLanguage`).
+- Bildirim hataları, geçmiş işlemleri ve sürüm notları Türkçe saklanır, gösterilirken çevrilir.
 - Ziyaretçi tarayıcı diline göre kendiliğinden yönlendirilmez: arama motorları ve paylaşılan bağlantılar için her adres hep aynı dili gösterir.
 - Editöre açık blokların varsayılanı altı bloğun hepsidir.
 - Formun IP başına istek sınırı sunucuda kalır (`CONTACT_RATE_LIMIT`), çünkü güvenlik sınırıdır.

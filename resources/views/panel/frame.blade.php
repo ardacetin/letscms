@@ -1,6 +1,6 @@
 {{-- Gerçek sayfayı üç genişlikte gösteren çerçeve. Genişlik, çerçevenin gerçek görünüm genişliğidir. --}}
 <!doctype html>
-<html lang="tr">
+<html lang="{{ config('twill.locale') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,15 +11,15 @@
 <body>
     <header class="frame-bar">
         <strong>{{ $title }}</strong>
-        <span>{{ $drafts ? 'Kayıtlı taslaklar gösteriliyor. Site değişmedi.' : 'Taslak yok; yayındaki ayarlar gösteriliyor.' }}</span>
-        <div role="group" aria-label="Önizleme genişliği" class="frame-widths">
+        <span>{{ $drafts ? __('Kayıtlı taslaklar gösteriliyor. Site değişmedi.') : __('Taslak yok; yayındaki ayarlar gösteriliyor.') }}</span>
+        <div role="group" aria-label="{{ __('Önizleme genişliği') }}" class="frame-widths">
             @foreach ([390, 768, 1440] as $width)
                 <button type="button" data-width="{{ $width }}" aria-pressed="{{ $width === 1440 ? 'true' : 'false' }}">{{ $width }}</button>
             @endforeach
         </div>
     </header>
     <main class="frame-stage" data-stage>
-        <iframe src="{{ $source }}" title="Sayfa önizlemesi" data-frame></iframe>
+        <iframe src="{{ $source }}" title="{{ __('Sayfa önizlemesi') }}" data-frame></iframe>
     </main>
 </body>
 </html>

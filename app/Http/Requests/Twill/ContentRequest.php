@@ -44,16 +44,16 @@ abstract class ContentRequest extends Request
     {
         return function (string $attribute, mixed $value, Closure $fail) {
             if (in_array(Str::slug((string) $value), SitePath::reservedSlugs(), true)) {
-                $fail('Bu adres sistem tarafından kullanılıyor. Başka bir adres yazın.');
+                $fail(__('Bu adres sistem tarafından kullanılıyor. Başka bir adres yazın.'));
             }
         };
     }
 
     public function attributes(): array
     {
-        $attributes = ['template' => 'Sayfa düzeni', 'type' => 'Tür'];
+        $attributes = ['template' => __('Sayfa düzeni'), 'type' => __('Tür')];
 
-        foreach (['title' => 'Başlık', 'slug' => 'Adres', 'summary' => 'Özet', 'seo_title' => 'SEO başlığı', 'seo_description' => 'SEO açıklaması'] as $field => $label) {
+        foreach (['title' => __('Başlık'), 'slug' => __('Adres'), 'summary' => __('Özet'), 'seo_title' => __('SEO başlığı'), 'seo_description' => __('SEO açıklaması')] as $field => $label) {
             foreach (getLocales() as $locale) {
                 $attributes["$field.$locale"] = $label.' ('.strtoupper($locale).')';
             }

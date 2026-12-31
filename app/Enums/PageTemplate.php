@@ -12,10 +12,10 @@ enum PageTemplate: string
     public function label(): string
     {
         return match ($this) {
-            self::Standard => 'Standart sayfa',
-            self::Home => 'Ana sayfa',
-            self::News => 'Haber listesi',
-            self::Contact => 'İletişim (formlu)',
+            self::Standard => __('Standart sayfa'),
+            self::Home => __('Ana sayfa'),
+            self::News => __('Haber listesi'),
+            self::Contact => __('İletişim (formlu)'),
         };
     }
 

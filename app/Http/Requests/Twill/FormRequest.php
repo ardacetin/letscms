@@ -26,7 +26,7 @@ class FormRequest extends Request
         $rules['recipients'][] = function (string $attribute, mixed $value, Closure $fail) {
             foreach (Form::splitRecipients((string) $value) as $address) {
                 if (! filter_var($address, FILTER_VALIDATE_EMAIL)) {
-                    $fail("\"$address\" geçerli bir e-posta adresi değil.");
+                    $fail(__('":address" geçerli bir e-posta adresi değil.', ['address' => $address]));
                 }
             }
         };
@@ -48,7 +48,7 @@ class FormRequest extends Request
 
     public function attributes(): array
     {
-        $attributes = ['title' => 'Form adı'];
+        $attributes = ['title' => __('Form adı')];
 
         foreach (array_merge(...array_values(FormController::groups())) as $field) {
             $attributes += $field->attributes();

@@ -18,7 +18,14 @@ class SeoTest extends TestCase
     {
         $found = preg_match('#<script type="application/ld\+json">(.+?)</script>#s', $this->get($path)->assertOk()->getContent(), $match);
 
-        return $found ? collect(json_decode($match[1], true, flags: JSON_THROW_ON_ERROR)['@graph'])->keyBy('@type')->all() : [];
+        if (! $found) {
+            return [];
+        }
+
+        $document = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('https://schema.org', $document['@context'] ?? null);
+
+        return collect($document['@graph'])->keyBy('@type')->all();
     }
 
     public function test_structured_data_comes_from_the_panel_and_the_content(): void

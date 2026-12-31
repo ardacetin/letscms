@@ -21,7 +21,7 @@ class Integrations extends Section
 
     public function title(): string
     {
-        return 'Bağlı servisler';
+        return __('Bağlı servisler');
     }
 
     public function area(): PanelArea
@@ -31,7 +31,7 @@ class Integrations extends Section
 
     public function description(): string
     {
-        return 'Yalnızca listedeki sağlayıcılar bağlanabilir; kod yapıştırılmaz. İzin isteyen servis, ziyaretçi kategorisine izin verene kadar yüklenmez.';
+        return __('Yalnızca listedeki sağlayıcılar bağlanabilir; kod yapıştırılmaz. İzin isteyen servis, ziyaretçi kategorisine izin verene kadar yüklenmez.');
     }
 
     protected function siteDefaults(): array
@@ -112,11 +112,11 @@ class Integrations extends Section
 
         foreach ($active as $service) {
             if ($service['id'] === '' && $service['key'] !== 'youtube') {
-                $problems[] = new Problem($service['label'].' açık ama kimliği veya adresi boş.');
+                $problems[] = new Problem(__(':service açık ama kimliği veya adresi boş.', ['service' => $service['label']]));
             }
 
             if ($service['categories'] === []) {
-                $problems[] = new Problem($service['label'].' için en az bir çerez kategorisi seçin.');
+                $problems[] = new Problem(__(':service için en az bir çerez kategorisi seçin.', ['service' => $service['label']]));
             }
         }
 
@@ -126,8 +126,8 @@ class Integrations extends Section
     public function notices(array $content, callable $all): array
     {
         return array_values(array_filter([
-            $content['ga4_enabled'] && $content['gtm_enabled'] ? 'GTM kapsayıcısında da aynı GA4 kimliği varsa ziyaretler iki kez sayılır. Kapsayıcının içini panel denetleyemez.' : null,
-            $content['gtm_enabled'] ? 'GTM içindeki etiketlerin hangi veriyi topladığı buradan doğrulanamaz; her etiketi çerez envanterine yazın.' : null,
+            $content['ga4_enabled'] && $content['gtm_enabled'] ? __('GTM kapsayıcısında da aynı GA4 kimliği varsa ziyaretler iki kez sayılır. Kapsayıcının içini panel denetleyemez.') : null,
+            $content['gtm_enabled'] ? __('GTM içindeki etiketlerin hangi veriyi topladığı buradan doğrulanamaz; her etiketi çerez envanterine yazın.') : null,
         ]));
     }
 }

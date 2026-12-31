@@ -54,11 +54,11 @@ class SiteDesign
         foreach ($design['tokens'] ?? [] as $name => $value) {
             ThemeTokens::isValid($name, $value)
                 ? $this->tokens[$name] = $value
-                : $this->errors[] = "design.tokens.$name değeri geçersiz veya izinli değil.";
+                : $this->errors[] = __('design.tokens.:name değeri geçersiz veya izinli değil.', ['name' => $name]);
         }
 
         foreach (array_diff(array_keys($design), [...array_column(Family::cases(), 'value'), 'tokens', 'options']) as $unknown) {
-            $this->errors[] = "design.$unknown tanınmıyor.";
+            $this->errors[] = __('design.:unknown tanınmıyor.', ['unknown' => $unknown]);
         }
 
         $this->readServices($services);
@@ -86,7 +86,7 @@ class SiteDesign
         $default = $family->chosenByEditor() ? ($value['default'] ?? null) : $value;
 
         if ($default !== null && ! in_array($default, $known, true)) {
-            $this->errors[] = "design.$name için \"".(is_scalar($default) ? $default : '?')."\" adlı bir görünüm yok; \"$safe\" kullanılıyor.";
+            $this->errors[] = __('design.:name için ":default" adlı bir görünüm yok; ":safe" kullanılıyor.', ['name' => $name, 'default' => is_scalar($default) ? $default : '?', 'safe' => $safe]);
             $default = null;
         }
 
@@ -101,7 +101,7 @@ class SiteDesign
         $allowed = (array) ($value['allowed'] ?? $known);
 
         foreach (array_diff($allowed, $known) as $unknown) {
-            $this->errors[] = "design.$name.allowed içindeki \"$unknown\" adlı bir görünüm yok.";
+            $this->errors[] = __('design.:name.allowed içindeki ":unknown" adlı bir görünüm yok.', ['name' => $name, 'unknown' => $unknown]);
         }
 
         // Varsayılan her zaman seçilebilir; sıra kayıt listesindeki sıradır.
@@ -117,7 +117,7 @@ class SiteDesign
 
             // Site içi arama sayfası veya https adresi. Diğer her şey bağlı değil sayılır.
             if (! is_string($address) || ! preg_match('#^(https://[^\s"<>]+|/(?!/)[^\s"<>]*)$#', $address)) {
-                $this->errors[] = "services.$name eksik veya geçersiz; bu hizmet sitede gösterilmiyor.";
+                $this->errors[] = __('services.:name eksik veya geçersiz; bu hizmet sitede gösterilmiyor.', ['name' => $name]);
 
                 continue;
             }
@@ -132,7 +132,7 @@ class SiteDesign
             $key = $category['key'] ?? '';
 
             if (! is_string($key) || ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $key) || blank($category['label'][config('site.default_locale')] ?? null)) {
-                $this->errors[] = 'categories içindeki her kaydın küçük harfli bir "key" ve Türkçe "label" değeri olmalı.';
+                $this->errors[] = __('categories içindeki her kaydın küçük harfli bir "key" ve Türkçe "label" değeri olmalı.');
 
                 continue;
             }
@@ -189,7 +189,7 @@ class SiteDesign
     /** @return array<string, string> editörün seçim listesi; ilk sırada site varsayılanı */
     public function choices(Family $family): array
     {
-        return [self::SITE_DEFAULT => 'Site varsayılanı ('.$this->registry->find($family, $this->default($family))['name'].')'] + $this->options($family);
+        return [self::SITE_DEFAULT => __('Site varsayılanı (:name)', ['name' => $this->registry->find($family, $this->default($family))['name']])] + $this->options($family);
     }
 
     /** Seçili üst menü geniş ekranda sol sütun mu? */

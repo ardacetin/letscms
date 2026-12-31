@@ -37,7 +37,7 @@ class EditorBlocks
                 $existing = Block::query()->where(['blockable_type' => $type, 'blockable_id' => $request->route('page') ?? $request->route('article')])->pluck('type')->all();
 
                 if ($new = array_diff($forbidden, $existing)) {
-                    $fail('Bu bloğu ekleme yetkiniz yok: '.implode(', ', array_map(fn (string $name) => ContentOptions::BLOCKS[$name] ?? $name, $new)).'.');
+                    $fail(__('Bu bloğu ekleme yetkiniz yok: :new.', ['new' => implode(', ', array_map(fn (string $name) => __(ContentOptions::BLOCKS[$name] ?? $name), $new))]));
                 }
             }
         };

@@ -12,13 +12,13 @@ class RichText extends BlockComponent
 {
     public static function getBlockTitle(): string
     {
-        return 'Zengin metin';
+        return __('Zengin metin');
     }
 
     public function getForm(): Form
     {
         return Form::make([
-            Wysiwyg::make()->name('text')->label('Metin')->toolbarOptions(RichTextRenderer::TOOLBAR)->translatable(),
+            Wysiwyg::make()->name('text')->label(__('Metin'))->toolbarOptions(RichTextRenderer::TOOLBAR)->translatable(),
         ]);
     }
 

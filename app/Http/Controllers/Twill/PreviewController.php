@@ -23,7 +23,7 @@ class PreviewController
         $path = SitePath::normalize((string) $request->query('yol', '/')) ?? '/';
 
         return view('panel.frame', [
-            'title' => 'Taslak önizlemesi',
+            'title' => __('Taslak önizlemesi'),
             'source' => PreviewResponse::address(SitePath::isReserved($path) ? '/' : $path),
             'drafts' => $this->settings->drafts() !== [],
         ]);

@@ -30,8 +30,8 @@ class HistoryController
             'log' => SettingLog::query()->when(is_string($chosen) && isset($titles[$chosen]), fn ($query) => $query->where('section', $chosen))
                 ->latest('id')->paginate(40, pageName: 'ayar')->withQueryString(),
             'activities' => Activity::query()->with('causer', 'subject')->whereIn('subject_type', array_keys(self::TYPES))->latest('id')->paginate(40, pageName: 'icerik')->withQueryString(),
-            'events' => self::EVENTS,
-            'types' => self::TYPES,
+            'events' => array_map(__(...), self::EVENTS),
+            'types' => array_map(__(...), self::TYPES),
         ]);
     }
 }

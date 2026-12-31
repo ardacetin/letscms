@@ -141,21 +141,21 @@ class LibraryController
     /** "Taslak olarak kaydet": seçimi adlandırıp yeniden kullanmak üzere saklar. */
     public function storePreset(Request $request): RedirectResponse
     {
-        $name = $request->validate(['ad' => ['required', 'string', 'max:80']], attributes: ['ad' => 'Ayar grubunun adı'])['ad'];
+        $name = $request->validate(['ad' => ['required', 'string', 'max:80']], attributes: ['ad' => __('Ayar grubunun adı')])['ad'];
         $preset = DesignPreset::query()->updateOrCreate(['name' => $name], [
             'content' => $this->selection($request),
             'user_name' => $request->user('twill_users')->name,
         ]);
 
         return redirect()->route('twill.kutuphane.builder', ['kimlik' => 'grup-'.$preset->id])
-            ->with('durum', "\"$name\" ".($preset->wasRecentlyCreated ? 'kaydedildi.' : 'güncellendi.').' Site değişmedi.');
+            ->with('durum', __($preset->wasRecentlyCreated ? '":name" kaydedildi. Site değişmedi.' : '":name" güncellendi. Site değişmedi.', ['name' => $name]));
     }
 
     public function destroyPreset(DesignPreset $preset): RedirectResponse
     {
         $preset->delete();
 
-        return redirect()->route('twill.kutuphane.builder')->with('durum', "\"$preset->name\" silindi. Bu gruptan uygulanmış ayarlar yerinde kaldı.");
+        return redirect()->route('twill.kutuphane.builder')->with('durum', __('":name" silindi. Bu gruptan uygulanmış ayarlar yerinde kaldı.', ['name' => $preset->name]));
     }
 
     /** "Temaya uygula": seçimi Tema ayarları taslağına yazar; siteyi ancak yayımlama değiştirir. */
@@ -163,7 +163,7 @@ class LibraryController
     {
         $publisher->saveDraft('gorunum', $this->selection($request), 'uygula');
 
-        return redirect()->route('twill.ayar.yayin', 'gorunum')->with('durum', 'Seçim tema taslağına uygulandı. Site, siz yayımlayana kadar değişmez.');
+        return redirect()->route('twill.ayar.yayin', 'gorunum')->with('durum', __('Seçim tema taslağına uygulandı. Site, siz yayımlayana kadar değişmez.'));
     }
 
     /** İstekteki seçim, bölümün kendi doğrulamasından geçmiş hâliyle. */
@@ -198,18 +198,18 @@ class LibraryController
 
     private function items(): array
     {
-        return $this->registry->all() + array_map(fn (array $block) => $block + ['family' => 'block'], self::BLOCKS);
+        return $this->registry->all() + array_map(fn (array $block) => ['name' => __($block['name']), 'description' => __($block['description']), 'family' => 'block'], self::BLOCKS);
     }
 
     private function shared(): array
     {
         return [
             'items' => $this->items(),
-            'families' => array_column(array_map(fn (Family $family) => [$family->value, $family->label()], Family::cases()), 1, 0) + ['block' => 'Diğer bloklar'],
+            'families' => array_column(array_map(fn (Family $family) => [$family->value, $family->label()], Family::cases()), 1, 0) + ['block' => __('Diğer bloklar')],
             'looks' => Look::all(),
             'states' => Sample::STATES,
             'sketches' => require resource_path('library/semalar.php'),
-            'labels' => config('designs.field_labels'),
+            'labels' => array_map(__(...), config('designs.field_labels')),
         ];
     }
 }

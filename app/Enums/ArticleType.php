@@ -11,8 +11,8 @@ enum ArticleType: string
     public function label(): string
     {
         return match ($this) {
-            self::News => 'Haber',
-            self::Announcement => 'Duyuru',
+            self::News => __('Haber'),
+            self::Announcement => __('Duyuru'),
         };
     }
 

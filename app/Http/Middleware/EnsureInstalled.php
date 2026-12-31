@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Http\Controllers\InstallController;
 use App\Install\EnvFile;
 use App\Install\Installation;
+use App\Panel\PanelLanguage;
 use Closure;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -31,12 +32,15 @@ class EnsureInstalled
             return $next($request);
         }
 
-        app()->setLocale('tr');
+        $language = $request->input('dil');
+        $language = is_string($language) && isset(PanelLanguage::NAMES[$language]) ? $language : $request->getPreferredLanguage(array_keys(PanelLanguage::NAMES));
+        app()->setLocale($language);
+        config(['site.panel_language' => $language]);
 
         if (! $request->is(self::PATH)) {
             return $request->isMethodSafe() && ! $request->expectsJson()
                 ? redirect(self::PATH)->withHeaders(['Cache-Control' => 'no-store'])
-                : response('Kurulum tamamlanmadı.', 503, ['Content-Type' => 'text/plain; charset=utf-8']);
+                : response(__('Kurulum tamamlanmadı.'), 503, ['Content-Type' => 'text/plain; charset=utf-8']);
         }
 
         if (blank(config('app.key'))) {

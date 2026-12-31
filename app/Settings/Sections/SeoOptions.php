@@ -17,7 +17,7 @@ class SeoOptions extends Section
 
     public function title(): string
     {
-        return 'Arama motoru ayarları';
+        return __('Arama motoru ayarları');
     }
 
     public function area(): PanelArea
@@ -27,7 +27,7 @@ class SeoOptions extends Section
 
     public function description(): string
     {
-        return 'Kendi değeri olmayan sayfaların üst verileri, arama motoru görünürlüğü ve site haritası. Tek bir sayfanın değerleri o sayfanın formundadır.';
+        return __('Kendi değeri olmayan sayfaların üst verileri, arama motoru görünürlüğü ve site haritası. Tek bir sayfanın değerleri o sayfanın formundadır.');
     }
 
     protected function groups(): array
@@ -63,6 +63,6 @@ class SeoOptions extends Section
 
     public function notices(array $content, callable $all): array
     {
-        return $content['indexable'] ? [] : ['Bu ayarla site arama sonuçlarından çıkar.'];
+        return $content['indexable'] ? [] : [__('Bu ayarla site arama sonuçlarından çıkar.')];
     }
 }

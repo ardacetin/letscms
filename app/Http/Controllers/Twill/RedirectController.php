@@ -27,8 +27,8 @@ class RedirectController extends ModuleController
     protected function setUpController(): void
     {
         $this->setTitleColumnKey('from_path');
-        $this->setTitleColumnLabel('Eski adres');
-        $this->setTitleFormLabel('Eski adres (ör. /eski-sayfa)');
+        $this->setTitleColumnLabel(__('Eski adres'));
+        $this->setTitleFormLabel(__('Eski adres (ör. /eski-sayfa)'));
         $this->setSearchColumns(['from_path', 'to_path']);
         $this->disablePermalink();
     }
@@ -47,9 +47,9 @@ class RedirectController extends ModuleController
     {
         return Input::make()
             ->name('from_path')
-            ->label('Eski adres')
+            ->label(__('Eski adres'))
             ->placeholder('/eski-sayfa')
-            ->note('Artık kullanılmayan adres, alan adı olmadan.')
+            ->note(__('Artık kullanılmayan adres, alan adı olmadan.'))
             ->required();
     }
 
@@ -57,16 +57,16 @@ class RedirectController extends ModuleController
     {
         return Input::make()
             ->name('to_path')
-            ->label('Yeni adres')
+            ->label(__('Yeni adres'))
             ->placeholder('/yeni-sayfa')
-            ->note('Site içi bir adres yazın. Ziyaretçi tek adımda (301) yeni adrese gider.')
+            ->note(__('Site içi bir adres yazın. Ziyaretçi tek adımda (301) yeni adrese gider.'))
             ->required();
     }
 
     protected function additionalIndexTableColumns(): TableColumns
     {
         return parent::additionalIndexTableColumns()->add(
-            Text::make()->field('to_path')->title('Yeni adres'),
+            Text::make()->field('to_path')->title(__('Yeni adres')),
         );
     }
 }

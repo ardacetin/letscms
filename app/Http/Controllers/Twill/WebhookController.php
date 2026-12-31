@@ -44,9 +44,12 @@ class WebhookController
         $back = redirect()->route('twill.bildirimler.index');
 
         return match ($delivery->status) {
-            'gitti' => $back->with('durum', "Bildirim $delivery->host adresine teslim edildi."),
-            'yerel' => $back->with('durum', 'Bu kurulum canlı değil; bildirim hazırlandı ama gönderilmedi.'),
-            default => $back->withErrors(['bildirim' => 'Bildirim teslim edilemedi. '.$delivery->error.($delivery->response_status ? " Yanıt kodu: $delivery->response_status." : '')]),
+            'gitti' => $back->with('durum', __('Bildirim :host adresine teslim edildi.', ['host' => $delivery->host])),
+            'yerel' => $back->with('durum', __('Bu kurulum canlı değil; bildirim hazırlandı ama gönderilmedi.')),
+            default => $back->withErrors(['bildirim' => implode(' ', array_filter([
+                __('Bildirim teslim edilemedi.'), __($delivery->error),
+                $delivery->response_status ? __('Yanıt kodu: :status.', ['status' => $delivery->response_status]) : '',
+            ]))]),
         };
     }
 }

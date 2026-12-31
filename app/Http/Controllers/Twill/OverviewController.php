@@ -27,31 +27,31 @@ class OverviewController
         $user = $request->user('twill_users');
         $sees = fn (PanelArea $area, PanelAction $action = PanelAction::View) => $user->can('panel', [$area, $action]);
         $visible = array_filter($sections->all(), fn (Section $section) => $sees($section->area()));
-        $on = fn (bool $state) => $state ? 'Açık' : 'Kapalı';
+        $on = fn (bool $state) => mb_ucfirst($state ? __('açık') : __('kapalı'));
         $edit = fn (string $key) => route('twill.ayar.edit', $key);
         $look = $settings->live('gorunum');
-        $name = fn (Family $family, string $id) => $designs->find($family, $id)['name'] ?? 'Bulunamadı';
+        $name = fn (Family $family, string $id) => $designs->find($family, $id)['name'] ?? __('Bulunamadı');
         $active = $services->active($settings->live('entegrasyonlar'));
         $forms = $sees(PanelArea::Forms) ? Form::query()->where('published', true)->get() : collect();
 
         $groups = array_filter([
             'Görünüm' => $sees(PanelArea::Appearance) ? [
-                ['Üst menü', $name(Family::Header, $look['header']), $edit('gorunum')],
-                ['Alt bilgi', $name(Family::Footer, $look['footer']), $edit('gorunum')],
-                ['Varsayılan açılış alanı', $name(Family::Hero, $look['hero_default']), $edit('gorunum')],
-                ['Varsayılan haber görünümü', $name(Family::Card, $look['card_default']), $edit('gorunum')],
+                [__('Üst menü'), $name(Family::Header, $look['header']), $edit('gorunum')],
+                [__('Alt bilgi'), $name(Family::Footer, $look['footer']), $edit('gorunum')],
+                [__('Varsayılan açılış alanı'), $name(Family::Hero, $look['hero_default']), $edit('gorunum')],
+                [__('Varsayılan haber görünümü'), $name(Family::Card, $look['card_default']), $edit('gorunum')],
             ] : null,
             'Site araçları' => $sees(PanelArea::Tools) ? collect($sections->area(PanelArea::Tools))
                 ->map(fn (Section $section, string $key) => [$section->title(), $on($settings->live($key)['enabled']), $edit($key)])->values()->all() : null,
             'Gizlilik ve servisler' => $sees(PanelArea::Privacy) || $sees(PanelArea::Integrations) ? array_values(array_filter([
-                $sees(PanelArea::Privacy) ? ['Çerez bildirimi', $on($settings->live('gizlilik')['enabled']), $edit('gizlilik')] : null,
-                $sees(PanelArea::Integrations) ? ['İzin isteyen servisler', $active === [] ? 'Açık servis yok' : implode(', ', array_column($active, 'label')), $edit('entegrasyonlar')] : null,
+                $sees(PanelArea::Privacy) ? [__('Çerez bildirimi'), $on($settings->live('gizlilik')['enabled']), $edit('gizlilik')] : null,
+                $sees(PanelArea::Integrations) ? [__('İzin isteyen servisler'), $active === [] ? __('Açık servis yok') : implode(', ', array_column($active, 'label')), $edit('entegrasyonlar')] : null,
             ])) : null,
             'Site' => array_values(array_filter([
-                $sees(PanelArea::General) ? ['Durum', $settings->live('genel')['maintenance'] ? 'Bakım modunda' : 'Yayında', $edit('genel')] : null,
-                $sees(PanelArea::Seo) ? ['Arama motorları', $settings->live('seo')['indexable'] ? 'Siteyi dizine ekleyebilir' : 'Siteyi dizine eklemesi istenmiyor', $edit('seo')] : null,
-                $sees(PanelArea::Forms) ? ['Form bildirimleri', $forms->contains(fn (Form $form) => $form->recipientList() === []) ? 'Alıcısı olmayan form var' : ($mail->usesPanelAccount() ? 'Paneldeki SMTP hesabıyla' : 'Sunucu ayarıyla'), route('twill.forms.index')] : null,
-                $sees(PanelArea::Content) ? ['Yayındaki içerik', Page::query()->where('published', true)->count().' sayfa, '.Article::query()->where('published', true)->count().' haber ve duyuru', route('twill.pages.index')] : null,
+                $sees(PanelArea::General) ? [__('Durum'), $settings->live('genel')['maintenance'] ? __('Bakım modunda') : __('Yayında'), $edit('genel')] : null,
+                $sees(PanelArea::Seo) ? [__('Arama motorları'), $settings->live('seo')['indexable'] ? __('Siteyi dizine ekleyebilir') : __('Siteyi dizine eklemesi istenmiyor'), $edit('seo')] : null,
+                $sees(PanelArea::Forms) ? [__('Form bildirimleri'), $forms->contains(fn (Form $form) => $form->recipientList() === []) ? __('Alıcısı olmayan form var') : ($mail->usesPanelAccount() ? __('Paneldeki SMTP hesabıyla') : __('Sunucu ayarıyla')), route('twill.forms.index')] : null,
+                $sees(PanelArea::Content) ? [__('Yayındaki içerik'), __(':pages sayfa, :articles haber ve duyuru', ['pages' => Page::query()->where('published', true)->count(), 'articles' => Article::query()->where('published', true)->count()]), route('twill.pages.index')] : null,
             ])),
         ]);
 

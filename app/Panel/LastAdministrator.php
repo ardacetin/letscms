@@ -35,7 +35,7 @@ class LastAdministrator
             ->whereNotNull('registered_at')->exists();
 
         if (! $exists) {
-            throw ValidationException::withMessages(['role' => 'Bu, paneli yönetebilen son hesap. Önce başka bir yönetici ekleyin.']);
+            throw ValidationException::withMessages(['role' => __('Bu, paneli yönetebilen son hesap. Önce başka bir yönetici ekleyin.')]);
         }
     }
 }

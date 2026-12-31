@@ -3,6 +3,7 @@
 namespace App\Settings\Sections;
 
 use App\Enums\PanelArea;
+use App\Panel\PanelLanguage;
 use App\Settings\Field;
 use App\Settings\Problem;
 use App\Settings\Section;
@@ -30,7 +31,7 @@ class General extends Section
 
     public function title(): string
     {
-        return 'Genel ayarlar';
+        return __('Genel ayarlar');
     }
 
     public function area(): PanelArea
@@ -40,7 +41,7 @@ class General extends Section
 
     public function description(): string
     {
-        return 'Site adı, logo, diller, iletişim bilgileri ve bakım modu.';
+        return __('Site adı, logo, diller, iletişim bilgileri ve bakım modu.');
     }
 
     protected function siteDefaults(): array
@@ -50,6 +51,7 @@ class General extends Section
             'languages' => $this->site->installLocales(),
             'default_locale' => $this->site->installLocales()[0],
             'timezone' => config('app.timezone'),
+            'panel_language' => config('site.panel_language'),
         ];
     }
 
@@ -59,7 +61,7 @@ class General extends Section
             'Kurumsal kimlik' => [
                 Field::text('name', 'Site adı', 120)->rules('required')->siteOnly(),
                 Field::text('base_url', 'Temel URL')->siteOnly()->placeholder('https://www.ornek.org')
-                    ->note('Arama motorları ve paylaşımlar için tam adres. Boşsa kurulumdaki adres geçerlidir: '.config('app.url').'. Alan adı bu siteye yönlenmiş olmalıdır.')
+                    ->note('Arama motorları ve paylaşımlar için tam adres. Boşsa kurulumdaki adres geçerlidir: :url. Alan adı bu siteye yönlenmiş olmalıdır.', ['url' => config('app.url')])
                     ->rules($this->ownHost(...)),
                 Field::media('logo', 'Logo')->note('Saydam zeminli PNG veya WebP. Boş bırakılırsa site adı yazıyla görünür.'),
                 Field::media('favicon', 'Site simgesi (favicon)', 1)->note('Kare PNG, en az 192 × 192 piksel.'),
@@ -71,6 +73,8 @@ class General extends Section
                     ->note('Bu dilin adreslerinde dil ön eki yoktur. Değiştirildiğinde eski adresler yeni adreslere yönlenir.'),
                 Field::select('timezone', 'Saat dilimi', fn () => array_combine($zones = DateTimeZone::listIdentifiers(), $zones))->rules('required')
                     ->note('Sitede gösterilen tarih ve saatler için.'),
+                Field::select('panel_language', 'Panelin dili', PanelLanguage::NAMES)->rules('required')
+                    ->note('Giriş ekranı, API iletileri ve kendi dilini seçmemiş kullanıcılar için. Her kullanıcı profilinden kendi dilini seçebilir.'),
             ],
             'İletişim bilgileri' => [
                 Field::text('email', 'E-posta')->siteOnly()->rules('email')->note('Sitede görünür. Form alıcıları Formlar ve e-posta bölümündedir.'),
@@ -112,20 +116,20 @@ class General extends Section
     public function problems(array $content, callable $all): array
     {
         $problems = in_array($content['default_locale'], $content['languages'], true) ? [] : [
-            new Problem('Varsayılan dil, sitede kullanılan diller arasında işaretli olmalı.', [
+            new Problem(__('Varsayılan dil, sitede kullanılan diller arasında işaretli olmalı.'), [
                 'genel' => ['languages' => [...$content['languages'], $content['default_locale']]],
-            ], 'Varsayılan dili de aç'),
+            ], __('Varsayılan dili de aç')),
         ];
 
         // Dil ön eki, aynı adresli sayfayı görünmez yapar.
         $taken = DB::table('page_slugs')->where('active', true)->whereNull('deleted_at')->whereIn('slug', $content['languages'])->distinct()->pluck('slug');
 
-        return [...$problems, ...$taken->map(fn (string $slug) => new Problem("Bir sayfanın adresi \"/$slug\". Bu adres artık dil ön eki olacak; önce sayfanın adresini değiştirin."))->all()];
+        return [...$problems, ...$taken->map(fn (string $slug) => new Problem(__('Bir sayfanın adresi "/:slug". Bu adres artık dil ön eki olacak; önce sayfanın adresini değiştirin.', ['slug' => $slug])))->all()];
     }
 
     public function notices(array $content, callable $all): array
     {
-        return $content['maintenance'] ? ['Bakım modu açık yayımlanacak: ziyaretçiler siteyi göremez.'] : [];
+        return $content['maintenance'] ? [__('Bakım modu açık yayımlanacak: ziyaretçiler siteyi göremez.')] : [];
     }
 
     /** Başka bir alan adı yazılırsa arama motorları yanlış siteye gider. */
@@ -136,11 +140,11 @@ class General extends Section
         $known = array_map($plain, [parse_url((string) config('app.url'), PHP_URL_HOST), app()->runningInConsole() ? null : request()->getHost()]);
 
         if (! in_array($parts['scheme'] ?? '', ['http', 'https'], true) || isset($parts['path']) && trim($parts['path'], '/') !== '' || isset($parts['query'])) {
-            $fail('Temel URL yalnızca alan adından oluşmalı. Ör. https://www.ornek.org');
+            $fail(__('Temel URL yalnızca alan adından oluşmalı. Ör. https://www.ornek.org'));
         } elseif (! in_array($plain($parts['host'] ?? ''), $known, true)) {
-            $fail('Temel URL bu kurulumun alan adıyla eşleşmiyor. Önce alan adını bu siteye yönlendirin, paneli yeni adresten açıp yeniden deneyin.');
+            $fail(__('Temel URL bu kurulumun alan adıyla eşleşmiyor. Önce alan adını bu siteye yönlendirin, paneli yeni adresten açıp yeniden deneyin.'));
         } elseif (app()->isProduction() && $parts['scheme'] !== 'https') {
-            $fail('Temel URL https:// ile başlamalı.');
+            $fail(__('Temel URL https:// ile başlamalı.'));
         }
     }
 }

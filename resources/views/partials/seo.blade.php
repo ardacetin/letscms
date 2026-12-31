@@ -36,6 +36,6 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 @endif
-@if (isset($item) && $seo->indexable && $graph = app(App\Support\StructuredData::class)->for($item, $seo))
-    <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+@if (isset($item) && $seo->indexable && app(App\Settings\Settings::class)->get('seo.structured_data'))
+    <script type="application/ld+json">{!! app(App\Support\StructuredData::class)->json($item, $seo) !!}</script>
 @endif

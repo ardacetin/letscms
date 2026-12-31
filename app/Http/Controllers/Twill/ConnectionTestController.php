@@ -27,11 +27,11 @@ class ConnectionTestController
         $back = redirect()->route('twill.ayar.yayin', 'entegrasyonlar');
 
         if ($service === 'meta') {
-            return $back->withErrors(['sina' => 'Meta Pixel kimliği buradan doğrulanamaz: Meta, geçersiz kimliğe de aynı dosyayı verir. Yayımladıktan sonra Meta Etkinlik Yöneticisi’nden bakın.']);
+            return $back->withErrors(['sina' => __('Meta Pixel kimliği buradan doğrulanamaz: Meta, geçersiz kimliğe de aynı dosyayı verir. Yayımladıktan sonra Meta Etkinlik Yöneticisi’nden bakın.')]);
         }
 
         if ($id === '' && $service !== 'youtube') {
-            return $back->withErrors(['sina' => "$label için önce kimliği yazıp taslağı kaydedin."]);
+            return $back->withErrors(['sina' => __(':label için önce kimliği yazıp taslağı kaydedin.', ['label' => $label])]);
         }
 
         $url = match ($service) {
@@ -44,12 +44,12 @@ class ConnectionTestController
         try {
             $response = Http::timeout(8)->withoutRedirecting()->get($url);
         } catch (ConnectionException) {
-            return $back->withErrors(['sina' => "$label sunucusuna ulaşılamadı. Sunucunun dış bağlantı izinlerini denetleyin."]);
+            return $back->withErrors(['sina' => __(':label sunucusuna ulaşılamadı. Sunucunun dış bağlantı izinlerini denetleyin.', ['label' => $label])]);
         }
 
         return $response->successful()
-            ? $back->with('durum', "$label yanıt verdi".($id === '' ? '.' : " ve kimliği tanıdı: $label.").' Verinin doğru hesaba düştüğünü sağlayıcının kendi panelinden doğrulayın.')
-            : $back->withErrors(['sina' => "$label bu kimliği kabul etmedi (yanıt kodu {$response->status()}). Kimliği denetleyin."]);
+            ? $back->with('durum', __(':label yanıt verdi. Verinin doğru hesaba düştüğünü sağlayıcının kendi panelinden doğrulayın.', ['label' => $label]))
+            : $back->withErrors(['sina' => __(':label bu kimliği kabul etmedi (yanıt kodu :status). Kimliği denetleyin.', ['label' => $label, 'status' => $response->status()])]);
     }
 
     public function mail(Request $request, MailTransport $transport): RedirectResponse
@@ -58,17 +58,17 @@ class ConnectionTestController
         $back = redirect()->route('twill.ayar.yayin', 'eposta');
 
         try {
-            $transport->mailer()->raw('Bu ileti, panelden istenen gönderim denemesidir.', fn (Message $message) => $message
-                ->to($user->email)->subject($this->settings->live('genel')['name'].': deneme e-postası'));
+            $transport->mailer()->raw(__('Bu ileti, panelden istenen gönderim denemesidir.'), fn (Message $message) => $message
+                ->to($user->email)->subject(__(':name: deneme e-postası', ['name' => $this->settings->live('genel')['name']])));
         } catch (Throwable $exception) {
             // Hata metni sunucu adresi ve kullanıcı adı taşıyabilir; ekrana ve kayda türü yazılır.
-            report(new \RuntimeException('Deneme e-postası gönderilemedi: '.$exception::class));
+            report(new \RuntimeException(__('Deneme e-postası gönderilemedi: :class', ['class' => $exception::class])));
 
-            return $back->withErrors(['sina' => 'Deneme e-postası gönderilemedi. Sunucu, port, şifreleme, kullanıcı adı ve parolayı denetleyin.']);
+            return $back->withErrors(['sina' => __('Deneme e-postası gönderilemedi. Sunucu, port, şifreleme, kullanıcı adı ve parolayı denetleyin.')]);
         }
 
         return $back->with('durum', MailTransport::sendsRealMail()
-            ? "Deneme e-postası $user->email adresine gönderildi. Gelen kutunuzu denetleyin."
-            : 'Bu kurulum canlı değil; e-posta hazırlandı ama gönderilmedi.');
+            ? __('Deneme e-postası :email adresine gönderildi. Gelen kutunuzu denetleyin.', ['email' => $user->email])
+            : __('Bu kurulum canlı değil; e-posta hazırlandı ama gönderilmedi.'));
     }
 }

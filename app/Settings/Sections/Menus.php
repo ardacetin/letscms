@@ -23,7 +23,7 @@ class Menus extends Section
 
     public function title(): string
     {
-        return 'Menüler';
+        return __('Menüler');
     }
 
     public function area(): PanelArea
@@ -38,7 +38,7 @@ class Menus extends Section
 
     public function description(): string
     {
-        return 'Sıra, sürükleyerek değiştirilir. Seçilen sayfanın adresi değişse de bağlantı çalışır; o dilde yayında olmayan sayfa menüde görünmez.';
+        return __('Sıra, sürükleyerek değiştirilir. Seçilen sayfanın adresi değişse de bağlantı çalışır; o dilde yayında olmayan sayfa menüde görünmez.');
     }
 
     protected function groups(): array

@@ -1,6 +1,6 @@
 <?php
 
-// Kurulum ekranındaki alanlar. Ekran yalnızca Türkçedir.
+// Kurulum ekranındaki alanlar.
 return [
     'fields' => [
         'site_name' => 'Site adı',

@@ -36,9 +36,9 @@ class EditGuard
             return null;
         }
 
-        $who = $lock->user_name ?: 'Başka bir kullanıcı';
+        $who = $lock->user_name ?: __('Başka bir kullanıcı');
 
-        return "$who siz bu sayfayı açtıktan sonra kayıt yaptı. Değişikliğiniz kaydedilmedi. Yazdıklarınızı kopyalayıp sayfayı yenileyin.";
+        return __(':who siz bu sayfayı açtıktan sonra kayıt yaptı. Değişikliğiniz kaydedilmedi. Yazdıklarınızı kopyalayıp sayfayı yenileyin.', ['who' => $who]);
     }
 
     public static function touch(string $record): void

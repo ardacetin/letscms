@@ -13,12 +13,12 @@ class BackToTop extends Tool
 
     public function title(): string
     {
-        return 'Yukarı dön düğmesi';
+        return __('Yukarı dön düğmesi');
     }
 
     public function description(): string
     {
-        return 'Uzun sayfada başa döndüren düğme. Hareketi azaltan ziyaretçide sayfa kaymadan başa gelir.';
+        return __('Uzun sayfada başa döndüren düğme. Hareketi azaltan ziyaretçide sayfa kaymadan başa gelir.');
     }
 
     protected function groups(): array

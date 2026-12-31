@@ -25,14 +25,14 @@ use Closure;
 abstract class BlockComponent extends TwillBlockComponent
 {
     /** @return list<object> iç sayfa veya dış adres seçilebilen bağlantı alanları */
-    protected static function linkFields(string $labelTitle = 'Bağlantı metni'): array
+    protected static function linkFields(?string $labelTitle = null): array
     {
         return [
-            Input::make()->name('link_label')->label($labelTitle)->maxLength(60)->translatable(),
-            Browser::make()->name('link_page')->label('İç sayfa')->modules([Page::class])->max(1)
-                ->note('Yayında olmayan sayfanın bağlantısı sitede görünmez.'),
-            Input::make()->name('link_url')->label('Dış adres')->placeholder('https://')
-                ->note('Yalnızca iç sayfa seçilmediğinde kullanılır.'),
+            Input::make()->name('link_label')->label($labelTitle ?? __('Bağlantı metni'))->maxLength(60)->translatable(),
+            Browser::make()->name('link_page')->label(__('İç sayfa'))->modules([Page::class])->max(1)
+                ->note(__('Yayında olmayan sayfanın bağlantısı sitede görünmez.')),
+            Input::make()->name('link_url')->label(__('Dış adres'))->placeholder('https://')
+                ->note(__('Yalnızca iç sayfa seçilmediğinde kullanılır.')),
         ];
     }
 
@@ -41,7 +41,7 @@ abstract class BlockComponent extends TwillBlockComponent
     {
         $design = app(SiteDesign::class);
 
-        return Select::make()->name('design')->label('Görünüm')->note($note)
+        return Select::make()->name('design')->label(__('Görünüm'))->note($note)
             ->options(Options::make(collect($design->choices($family))
                 ->map(fn (string $name, string $id) => Option::make($id, $name))->values()->all()))
             ->default(SiteDesign::SITE_DEFAULT);
@@ -52,7 +52,7 @@ abstract class BlockComponent extends TwillBlockComponent
     {
         return ['design' => ['nullable', function (string $attribute, mixed $value, Closure $fail) use ($family) {
             if ($value !== SiteDesign::SITE_DEFAULT && ! in_array($value, app(SiteDesign::class)->allowed($family), true)) {
-                $fail('Seçilen görünüm bu sitede kullanılamıyor. Listeden başka bir görünüm seçin.');
+                $fail(__('Seçilen görünüm bu sitede kullanılamıyor. Listeden başka bir görünüm seçin.'));
             }
         }]];
     }
@@ -76,7 +76,7 @@ abstract class BlockComponent extends TwillBlockComponent
     {
         return ['link_url' => ['nullable', 'string', 'max:500', function (string $attribute, mixed $value, Closure $fail) {
             if (ExternalUrl::clean($value) === null) {
-                $fail('Dış adres https:// ile başlamalı.');
+                $fail(__('Dış adres https:// ile başlamalı.'));
             }
         }]];
     }

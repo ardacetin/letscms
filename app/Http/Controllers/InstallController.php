@@ -40,7 +40,7 @@ class InstallController
         $lock = fopen(storage_path('framework/kurulum.lock'), 'c');
 
         if (! $lock || ! flock($lock, LOCK_EX | LOCK_NB)) {
-            return $this->form('Kurulum şu anda başka bir pencerede sürüyor. Bitmesini bekleyip sayfayı yenileyin.', 409);
+            return $this->form(__('Kurulum şu anda başka bir pencerede sürüyor. Bitmesini bekleyip sayfayı yenileyin.'), 409);
         }
 
         try {
@@ -52,8 +52,7 @@ class InstallController
             Log::error('Kurulum tamamlanamadı.', ['tür' => $exception::class, 'kod' => $exception->getCode()]);
 
             return $this->form(
-                'Kurulum yarıda kaldı (kod: '.($exception->getCode() ?: class_basename($exception)).'). Yeniden deneyebilirsiniz; tamamlanan adımlar atlanır. '
-                .'Sorun sürerse storage/logs dizinindeki günlüğe bakın.',
+                __('Kurulum yarıda kaldı (kod: :exception). Yeniden deneyebilirsiniz; tamamlanan adımlar atlanır. Sorun sürerse storage/logs dizinindeki günlüğe bakın.', ['exception' => $exception->getCode() ?: class_basename($exception)]),
                 500,
                 old: $request->only('site_name', 'name', 'email'),
             );

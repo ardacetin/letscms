@@ -25,7 +25,7 @@ class PageController extends ModuleController
 
     protected function setUpController(): void
     {
-        $this->setUpContent('Sayfa', 'Sayfa başlığı');
+        $this->setUpContent(__('Sayfa'), __('Sayfa başlığı'));
         $this->setPermalinkBase('');
     }
 
@@ -34,8 +34,8 @@ class PageController extends ModuleController
         return $this->contentForm(parent::getForm($model), [
             Select::make()
                 ->name('template')
-                ->label('Sayfa düzeni')
-                ->note('Ana sayfa, haber listesi ve iletişim düzenleri sitede birer kez kullanılabilir.')
+                ->label(__('Sayfa düzeni'))
+                ->note(__('Ana sayfa, haber listesi ve iletişim düzenleri sitede birer kez kullanılabilir.'))
                 ->options(Options::make(array_map(
                     fn (PageTemplate $template) => Option::make($template->value, $template->label()),
                     PageTemplate::cases(),
@@ -43,30 +43,30 @@ class PageController extends ModuleController
                 ->default(PageTemplate::Standard->value),
             Select::make()
                 ->name('form_id')
-                ->label('Sayfadaki form')
-                ->note('Formlar bölümünde hazırlanan bir form. İletişim düzeninde boş bırakılırsa ilk form görünür.')
-                ->placeholder('Seçilmedi')
+                ->label(__('Sayfadaki form'))
+                ->note(__('Formlar bölümünde hazırlanan bir form. İletişim düzeninde boş bırakılırsa ilk form görünür.'))
+                ->placeholder(__('Seçilmedi'))
                 ->clearable()
                 ->options(Options::make(FormModel::query()->orderBy('id')->get()
-                    ->map(fn (FormModel $form) => Option::make($form->id, $form->title.($form->published ? '' : ' (yayında değil)')))->all()))
+                    ->map(fn (FormModel $form) => Option::make($form->id, $form->title.($form->published ? '' : __(' (yayında değil)'))))->all()))
                 ->connectedTo('template', [PageTemplate::Standard->value, PageTemplate::Contact->value], ['keepAlive' => true]),
             Select::make()
                 ->name('card_design')
-                ->label('Haber kartı görünümü')
-                ->note('Listedeki haberlerin nasıl dizileceğini belirler.')
+                ->label(__('Haber kartı görünümü'))
+                ->note(__('Listedeki haberlerin nasıl dizileceğini belirler.'))
                 ->options(Options::make(collect(app(SiteDesign::class)->choices(Family::Card))
                     ->map(fn (string $name, string $id) => Option::make($id, $name))->values()->all()))
                 ->default(SiteDesign::SITE_DEFAULT)
                 ->connectedTo('template', PageTemplate::News->value, ['keepAlive' => true]),
             Input::make()
                 ->name('summary')
-                ->label('Özet')
+                ->label(__('Özet'))
                 ->type('textarea')
                 ->rows(3)
                 ->maxLength(300)
-                ->note('Sayfa başlığının altında ve arama sonuçlarında kullanılır.')
+                ->note(__('Sayfa başlığının altında ve arama sonuçlarında kullanılır.'))
                 ->translatable(),
-        ], 'İç sayfalarda başlığın yanında, paylaşımlarda önizleme olarak görünür.');
+        ], __('İç sayfalarda başlığın yanında, paylaşımlarda önizleme olarak görünür.'));
     }
 
     protected function additionalIndexTableColumns(): TableColumns
@@ -74,7 +74,7 @@ class PageController extends ModuleController
         return parent::additionalIndexTableColumns()->add(
             Text::make()
                 ->field('template')
-                ->title('Düzen')
+                ->title(__('Düzen'))
                 ->customRender(fn (TwillModelContract $page) => $page->templateEnum()->label()),
         );
     }

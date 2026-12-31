@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\ApiKey;
+use App\Panel\PanelLanguage;
 use App\Settings\Settings;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -25,27 +26,28 @@ class AuthenticateApi
     {
         $settings = $this->settings->live('api');
         abort_unless($settings[$channel.'_enabled'], 404);
+        PanelLanguage::use($request->getPreferredLanguage(array_unique([config('twill.locale'), ...array_keys(PanelLanguage::NAMES)])));
 
         if (app()->isProduction() && ! $request->isSecure()) {
-            return $this->refuse(403, 'Yalnızca https:// ile bağlanın.');
+            return $this->refuse(403, __('Yalnızca https:// ile bağlanın.'));
         }
 
         $guesses = 'api-yanlis|'.sha1($request->ip().config('app.key'));
 
         if (RateLimiter::tooManyAttempts($guesses, self::WRONG_KEYS)) {
-            return $this->refuse(429, 'Çok fazla geçersiz anahtar denendi.', ['Retry-After' => (string) RateLimiter::availableIn($guesses)]);
+            return $this->refuse(429, __('Çok fazla geçersiz anahtar denendi.'), ['Retry-After' => (string) RateLimiter::availableIn($guesses)]);
         }
 
         if (! $key = ApiKey::findValid($request->bearerToken())) {
             RateLimiter::hit($guesses, 600);
 
-            return $this->refuse(401, 'Anahtar yok, geçersiz, iptal edilmiş veya süresi dolmuş.', ['WWW-Authenticate' => 'Bearer']);
+            return $this->refuse(401, __('Anahtar yok, geçersiz, iptal edilmiş veya süresi dolmuş.'), ['WWW-Authenticate' => 'Bearer']);
         }
 
         $counter = 'api|'.$key->id;
 
         if (RateLimiter::tooManyAttempts($counter, $settings['rate'])) {
-            return $this->refuse(429, 'Bu anahtarın dakikalık istek sınırı doldu.', ['Retry-After' => (string) RateLimiter::availableIn($counter)]);
+            return $this->refuse(429, __('Bu anahtarın dakikalık istek sınırı doldu.'), ['Retry-After' => (string) RateLimiter::availableIn($counter)]);
         }
 
         RateLimiter::hit($counter);

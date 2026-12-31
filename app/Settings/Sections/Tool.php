@@ -81,11 +81,11 @@ abstract class Tool extends Section
         [$start, $end] = [SiteTime::local($content['starts_at'] ?? null), SiteTime::local($content['ends_at'] ?? null)];
 
         if ($start && $end && $end->lte($start)) {
-            $problems[] = new Problem('Bitiş, başlangıçtan sonra olmalı.');
+            $problems[] = new Problem(__('Bitiş, başlangıçtan sonra olmalı.'));
         }
 
         if ($content['scope'] === 'dahil' && $content['scope_types'] === [] && $content['scope_pages'] === []) {
-            $problems[] = new Problem('"Yalnızca seçilenlerde" için en az bir içerik türü veya sayfa seçin.');
+            $problems[] = new Problem(__('"Yalnızca seçilenlerde" için en az bir içerik türü veya sayfa seçin.'));
         }
 
         // WCAG 2.5.3: sesle kumanda eden ziyaretçi düğmeyi gördüğü metinle çağırır.
@@ -93,12 +93,12 @@ abstract class Tool extends Section
             $name = $content['accessible_name'][$locale] ?? '';
 
             if ($name !== '' && ! str_contains(mb_strtolower($name), mb_strtolower($label))) {
-                $problems[] = new Problem("Ekran okuyucu adı, düğmede görünen \"$label\" metnini aynen içermeli.");
+                $problems[] = new Problem(__('Ekran okuyucu adı, düğmede görünen ":label" metnini aynen içermeli.', ['label' => $label]));
             }
         }
 
         if (($content['icon'] ?? null) === 'yok' && array_filter($content['label'] ?? []) === []) {
-            $problems[] = new Problem('Düğmede simge veya metinden en az biri olmalı.');
+            $problems[] = new Problem(__('Düğmede simge veya metinden en az biri olmalı.'));
         }
 
         return $problems;

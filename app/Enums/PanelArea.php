@@ -19,16 +19,16 @@ enum PanelArea: string
     public function label(): string
     {
         return match ($this) {
-            self::General => 'Genel ayarlar',
-            self::Appearance => 'Görünüm',
-            self::Content => 'İçerik',
-            self::Menus => 'Menüler',
-            self::Tools => 'Site araçları',
-            self::Privacy => 'Gizlilik ve çerezler',
-            self::Integrations => 'Entegrasyonlar',
-            self::Forms => 'Formlar ve e-posta',
-            self::Seo => 'SEO ve yönlendirmeler',
-            self::Administration => 'Kullanıcılar ve geçmiş',
+            self::General => __('Genel ayarlar'),
+            self::Appearance => __('Görünüm'),
+            self::Content => __('İçerik'),
+            self::Menus => __('Menüler'),
+            self::Tools => __('Site araçları'),
+            self::Privacy => __('Gizlilik ve çerezler'),
+            self::Integrations => __('Entegrasyonlar'),
+            self::Forms => __('Formlar ve e-posta'),
+            self::Seo => __('SEO ve yönlendirmeler'),
+            self::Administration => __('Kullanıcılar ve geçmiş'),
         };
     }
 

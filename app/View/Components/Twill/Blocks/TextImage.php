@@ -20,7 +20,7 @@ class TextImage extends BlockComponent
 {
     public static function getBlockTitle(): string
     {
-        return 'Metin ve görsel';
+        return __('Metin ve görsel');
     }
 
     public static function getBlockIcon(): string
@@ -43,15 +43,15 @@ class TextImage extends BlockComponent
     public function getForm(): Form
     {
         return Form::make([
-            Input::make()->name('title')->label('Başlık')->maxLength(120)->translatable(),
-            Wysiwyg::make()->name('text')->label('Açıklama')->toolbarOptions(RichTextRenderer::TOOLBAR)->translatable(),
-            Medias::make()->name('text_image')->label('Görsel')
-                ->note('Alternatif metni ve görsel altı yazısını görselin yanındaki "Bilgileri düzenle" ile yazın.')
+            Input::make()->name('title')->label(__('Başlık'))->maxLength(120)->translatable(),
+            Wysiwyg::make()->name('text')->label(__('Açıklama'))->toolbarOptions(RichTextRenderer::TOOLBAR)->translatable(),
+            Medias::make()->name('text_image')->label(__('Görsel'))
+                ->note(__('Alternatif metni ve görsel altı yazısını görselin yanındaki "Bilgileri düzenle" ile yazın.'))
                 ->withoutVideoUrl()->max(1),
-            Input::make()->name('video')->label('YouTube videosu')->maxLength(200)->placeholder('https://www.youtube.com/watch?v=')
-                ->note('Boş bırakılabilir. Video, ziyaretçi izin verene kadar yüklenmez; yukarıdaki görsel önizleme olarak görünür. Entegrasyonlar bölümünde YouTube kapalıysa yalnızca bağlantı çıkar.'),
-            Radios::make()->name('side')->label('Görselin yeri')->inline()
-                ->options(Options::make([Option::make('right', 'Sağda'), Option::make('left', 'Solda')]))
+            Input::make()->name('video')->label(__('YouTube videosu'))->maxLength(200)->placeholder('https://www.youtube.com/watch?v=')
+                ->note(__('Boş bırakılabilir. Video, ziyaretçi izin verene kadar yüklenmez; yukarıdaki görsel önizleme olarak görünür. Entegrasyonlar bölümünde YouTube kapalıysa yalnızca bağlantı çıkar.')),
+            Radios::make()->name('side')->label(__('Görselin yeri'))->inline()
+                ->options(Options::make([Option::make('right', __('Sağda')), Option::make('left', __('Solda'))]))
                 ->default('right'),
         ]);
     }
@@ -60,7 +60,7 @@ class TextImage extends BlockComponent
     {
         return [
             'side' => ['nullable', 'in:left,right'],
-            'video' => ['nullable', 'string', fn (string $attribute, mixed $value, Closure $fail) => VideoUrl::id($value) ?? $fail('YouTube video sayfasının adresini yapıştırın.')],
+            'video' => ['nullable', 'string', fn (string $attribute, mixed $value, Closure $fail) => VideoUrl::id($value) ?? $fail(__('YouTube video sayfasının adresini yapıştırın.'))],
         ];
     }
 

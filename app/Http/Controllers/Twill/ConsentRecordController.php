@@ -34,9 +34,9 @@ class ConsentRecordController
     public function purge(Settings $settings, Publisher $publisher): RedirectResponse
     {
         $count = $this->expired($settings->live('gizlilik')['record_days'])->delete();
-        $publisher->log('gizlilik', 'kayit-sil', ["$count kayıt"]);
+        $publisher->log('gizlilik', 'kayit-sil', [__(':count kayıt', ['count' => $count])]);
 
-        return redirect()->route('twill.tercih-kayitlari.index')->with('durum', "Saklama süresi dolan $count kayıt silindi.");
+        return redirect()->route('twill.tercih-kayitlari.index')->with('durum', __('Saklama süresi dolan :count kayıt silindi.', ['count' => $count]));
     }
 
     private function expired(int $days): Builder

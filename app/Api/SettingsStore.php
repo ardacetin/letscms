@@ -47,12 +47,12 @@ class SettingsStore
         $section = $this->find($input, Scope::DraftSettings, PanelAction::Edit);
         $key = $section->key();
         $data = Validator::validate($input, ['version' => ['required', 'integer'], 'values' => ['required', 'array']]);
-        abort_if((int) $data['version'] !== EditGuard::version("ayar:$key"), 409, 'Ayarlar siz okuduktan sonra değişti. Yeniden okuyup değişikliği güncel hâline uygulayın.');
+        abort_if((int) $data['version'] !== EditGuard::version("ayar:$key"), 409, __('Ayarlar siz okuduktan sonra değişti. Yeniden okuyup değişikliği güncel hâline uygulayın.'));
 
         $open = $this->open($section);
 
         if ($unknown = array_diff_key($data['values'], $open)) {
-            abort(422, 'Bu bölümde değiştirilebilir böyle bir alan yok: '.implode(', ', array_keys($unknown)));
+            abort(422, __('Bu bölümde değiştirilebilir böyle bir alan yok: :unknown', ['unknown' => implode(', ', array_keys($unknown))]));
         }
 
         $content = $data['values'] + ($this->settings->draft($key) ?? $this->settings->live($key));
@@ -71,7 +71,7 @@ class SettingsStore
     {
         $key = Validator::validate($input, ['section' => ['required', 'string']])['section'];
         $section = $this->sections->all()[$key] ?? null;
-        abort_if($section === null || ! $section->area()->delegable(), 404, 'Böyle bir ayar bölümü yok veya API ile açılmaz.');
+        abort_if($section === null || ! $section->area()->delegable(), 404, __('Böyle bir ayar bölümü yok veya API ile açılmaz.'));
         $this->access->require($scope, $action, $section->area());
 
         return $section;

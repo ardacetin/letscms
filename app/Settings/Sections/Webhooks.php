@@ -36,7 +36,7 @@ class Webhooks extends Section
 
     public function description(): string
     {
-        return 'Seçilen olaylarda verdiğiniz adrese imzalı bir bildirim gider. Form bildiriminde yalnızca formun adı ve zamanı bulunur, ziyaretçinin yazdıkları bulunmaz. Gidenler "Bildirim kayıtları" ekranındadır.';
+        return __('Seçilen olaylarda verdiğiniz adrese imzalı bir bildirim gider. Form bildiriminde yalnızca formun adı ve zamanı bulunur, ziyaretçinin yazdıkları bulunmaz. Gidenler "Bildirim kayıtları" ekranındadır.');
     }
 
     protected function groups(): array
@@ -57,7 +57,7 @@ class Webhooks extends Section
                             $fail('İmza anahtarı whsec_ ile başlamalı ve ardından base64 metin gelmeli.');
                         }
                     })
-                    ->note('Alıcı, bildirimin bu siteden geldiğini bununla doğrular. Alıcı bir anahtar vermediyse şunu hem buraya hem alıcıya yazın: whsec_'.base64_encode(random_bytes(32)).' (her açılışta yenisi önerilir; kaydettikten sonra gösterilmez).'),
+                    ->note('Alıcı, bildirimin bu siteden geldiğini bununla doğrular. Alıcı bir anahtar vermediyse şunu hem buraya hem alıcıya yazın: :key (her açılışta yenisi önerilir; kaydettikten sonra gösterilmez).', ['key' => 'whsec_'.base64_encode(random_bytes(32))]),
             ];
         }
 
@@ -70,7 +70,7 @@ class Webhooks extends Section
 
         for ($slot = 1; $slot <= self::SLOTS; $slot++) {
             if ($content["enabled_$slot"] && (blank($content["url_$slot"]) || $content["events_$slot"] === [] || $content["secret_$slot"] === null)) {
-                $problems[] = new Problem("$slot. adres açıkken adresi, en az bir olayı ve imza anahtarı dolu olmalı.");
+                $problems[] = new Problem(__(':slot. adres açıkken adresi, en az bir olayı ve imza anahtarı dolu olmalı.', ['slot' => $slot]));
             }
         }
 

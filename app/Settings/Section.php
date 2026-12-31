@@ -111,7 +111,7 @@ abstract class Section
         $form = Form::make();
 
         foreach ($this->groups() as $title => $fields) {
-            $form->addFieldset(Fieldset::make()->title($title)->id(str($title)->slug()->value())
+            $form->addFieldset(Fieldset::make()->title(__($title))->id(str($title)->slug()->value())
                 ->fields(array_map(fn (Field $field) => $field->toTwill(), $fields)));
         }
 

@@ -23,7 +23,7 @@ class LatestNews extends BlockComponent
 
     public static function getBlockTitle(): string
     {
-        return 'Son haberler';
+        return __('Son haberler');
     }
 
     public static function getBlockIcon(): string
@@ -39,15 +39,15 @@ class LatestNews extends BlockComponent
     public function getForm(): Form
     {
         return Form::make([
-            static::designField(Family::Card, 'Haberlerin nasıl dizileceğini belirler.'),
-            Input::make()->name('title')->label('Bölüm başlığı')->maxLength(120)->translatable(),
-            Select::make()->name('article_type')->label('İçerik türü')
+            static::designField(Family::Card, __('Haberlerin nasıl dizileceğini belirler.')),
+            Input::make()->name('title')->label(__('Bölüm başlığı'))->maxLength(120)->translatable(),
+            Select::make()->name('article_type')->label(__('İçerik türü'))
                 ->options(Options::make([
-                    Option::make('all', 'Haberler ve duyurular'),
-                    ...array_map(fn (ArticleType $type) => Option::make($type->value, 'Yalnızca '.mb_strtolower($type->label())), ArticleType::cases()),
+                    Option::make('all', __('Haberler ve duyurular')),
+                    ...array_map(fn (ArticleType $type) => Option::make($type->value, __('Yalnızca :type', ['type' => mb_strtolower($type->label())])), ArticleType::cases()),
                 ]))
                 ->default('all'),
-            Input::make()->name('count')->label('Gösterilecek kayıt sayısı')->type('number')
+            Input::make()->name('count')->label(__('Gösterilecek kayıt sayısı'))->type('number')
                 ->min(1)->max(self::MAX)->default(3),
         ]);
     }
