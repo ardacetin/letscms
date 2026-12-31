@@ -4,6 +4,7 @@ namespace App\Settings;
 
 use A17\Twill\Models\User;
 use App\Enums\PanelAction;
+use App\Install\Installation;
 use App\Models\SettingSection;
 use App\Repositories\SettingSectionRepository;
 use Illuminate\Database\QueryException;
@@ -131,7 +132,7 @@ class Settings
             ]])->all();
         } catch (QueryException $exception) {
             // Migration çalışmadan önce (kurulum, composer komutları, veritabanı olmayan paketleme makinesi) site.json varsayılanları geçerlidir.
-            if (app()->runningInConsole() && in_array($exception->getCode(), ['42S02', 1044, 1045, 1049, 1698, 2002], false)) {
+            if ((app()->runningInConsole() || app(Installation::class)->running) && in_array($exception->getCode(), ['42S02', 1044, 1045, 1049, 1698, 2002], false)) {
                 return $this->records = [];
             }
 

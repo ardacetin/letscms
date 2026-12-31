@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Design\DesignRegistry;
 use App\Design\SiteDesign;
 use App\Design\ThemeDefaults;
+use App\Install\Installation;
 use App\Settings\ConsentPolicy;
 use App\Settings\ConsentServices;
 use App\Settings\Installer;
@@ -30,6 +31,15 @@ class SiteServiceProvider extends ServiceProvider
 
         foreach ([SectionRegistry::class, Settings::class, Runtime::class, ThemeDefaults::class, ConsentServices::class, ConsentPolicy::class] as $shared) {
             $this->app->singleton($shared);
+        }
+
+        $this->app->singleton(Installation::class, fn () => new Installation(storage_path('app/kurulum.json')));
+
+        // SSH'sız kurulumda web kökü uygulamanın dışındadır; bağlantı kurulmaz, medya doğrudan orada durur.
+        if (! is_dir(base_path('public'))) {
+            foreach (['filesystems.disks.public.root', 'filesystems.disks.twill_media_library.root', 'filesystems.disks.twill_file_library.root', 'twill.glide.source'] as $path) {
+                config([$path => str_replace(storage_path('app/public'), public_path('storage'), (string) config($path))]);
+            }
         }
 
         // Runtime, ayarlar değiştiğinde bu nesneyi yeniden kurdurur.

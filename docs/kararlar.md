@@ -12,6 +12,13 @@
 - SVG yükleme kapalıdır (içinde betik taşıyabilir). Logo için PNG veya WebP kullanın. Twill'in dosya kitaplığı da kapalıdır.
 - `kuzey-atolye` kurmaca bir ikinci sitedir; yalıtımı denemek için vardır.
 
+## Kurulum
+
+- Kurulum ekranı, `.env` içindeki veritabanı parolasını sorar. Böylece yeni açılan adresi ilk bulan kişi siteyi üstlenemez.
+- Ekranın kalıcı bir adresi yoktur; yönetici hesabı varsa hiç açılmaz. Kurulu sitede veritabanı kesintisi de ekranı açmaz. Durum `storage/app/kurulum.json` dosyasında durur; silinirse veritabanına bakılıp yeniden yazılır.
+- Tarayıcıdan kurulan sitede otomatik yedek ve komutla geri dönüş yoktur; bunlar için SSH ile kurulum gerekir.
+- Canlıda kurulum yalnızca HTTPS üzerinden yapılır, çünkü formda iki parola vardır.
+
 ## Tasarım kütüphanesi
 
 - Üst menü ve alt bilgi Görünüm yetkisi ister, editör göremez. `site.json` yalnızca ilk kurulumun varsayılanıdır; geçerli seçim veritabanındadır.

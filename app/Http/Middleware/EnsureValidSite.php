@@ -17,7 +17,10 @@ class EnsureValidSite
         if (! $this->site->isValid()) {
             Log::critical('Site açılamadı: '.$this->site->error());
 
-            return response('Site yapılandırması eksik.', 503, [
+            $hint = is_file(app()->environmentFilePath()) || app()->configurationIsCached()
+                ? '' : ' .env.example dosyasını .env adıyla kopyalayıp veritabanı bilgilerini yazın.';
+
+            return response('Site yapılandırması eksik.'.$hint, 503, [
                 'Content-Type' => 'text/plain; charset=utf-8',
                 'Retry-After' => '3600',
             ]);

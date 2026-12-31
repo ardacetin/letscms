@@ -84,8 +84,32 @@ for other in ${others[@]+"${others[@]}"}; do
     fi
 done
 
+# SSH'sız kurulum için ikinci paket: yalnızca "public_html" web köküne gider, geri kalan
+# "uygulama" dizininde onun yanında durur. .env ve veri dosyası içermez.
+flat="$work/web"
+mkdir -p "$flat"
+cp -a "$package" "$flat/uygulama"
+mv "$flat/uygulama/public" "$flat/public_html"
+rm -rf "$flat/uygulama/bin"
+cp "$source/bootstrap/cache/packages.php" "$flat/uygulama/bootstrap/cache/"
+[[ ! -s "$flat/public_html/storage" ]] || fail "Web paketinde medya var."
+sed -i -e "s/^SITE_KEY=.*/SITE_KEY=$site/" -e 's/^APP_ENV=.*/APP_ENV=production/' -e 's/^APP_DEBUG=.*/APP_DEBUG=false/' \
+    -e 's/^SESSION_SECURE_COOKIE=.*/SESSION_SECURE_COOKIE=true/' -e 's/^MAIL_MAILER=.*/MAIL_MAILER=smtp/' \
+    -e 's/^DB_HOST=.*/DB_HOST=localhost/' "$flat/uygulama/.env.example"
+(cd "$flat" && php -r '
+    $zip = new ZipArchive; $zip->open($argv[1], ZipArchive::CREATE | ZipArchive::OVERWRITE) === true || exit(1);
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(".", FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST) as $path => $file) {
+        $name = substr($path, 2);
+        if ($file->isLink()) { fwrite(STDERR, "Bağlantı: $name\n"); exit(1); }
+        $file->isDir() ? $zip->addEmptyDir($name) : $zip->addFile($path, $name);
+        $zip->setExternalAttributesName($file->isDir() ? "$name/" : $name, ZipArchive::OPSYS_UNIX, ($file->isDir() ? 040755 : 0100644) << 16);
+    }
+    exit($zip->close() ? 0 : 1);' "$work/$name-web.zip") || fail "Web paketi oluşturulamadı."
+
 mkdir -p "$root/dist"
+mv "$work/$name-web.zip" "$root/dist/$name-web.zip"
 tar -czf "$output.tmp" -C "$work" --owner=0 --group=0 "$name"
 mv "$output.tmp" "$output"
 (cd "$root/dist" && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
 echo "Paket hazır: $output ($(du -h "$output" | cut -f1))"
+echo "SSH'sız kurulum için: $root/dist/$name-web.zip ($(du -h "$root/dist/$name-web.zip" | cut -f1))"
