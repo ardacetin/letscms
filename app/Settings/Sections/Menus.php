@@ -13,6 +13,9 @@ class Menus extends Section
 {
     public const PLACES = ['header' => 'Üst menü', 'utility' => 'Yardımcı menü', 'footer' => 'Alt menü'];
 
+    /** @var array<string, string>|null */
+    private ?array $titles = null;
+
     public function key(): string
     {
         return 'menuler';
@@ -41,8 +44,16 @@ class Menus extends Section
     protected function groups(): array
     {
         return collect(self::PLACES)->mapWithKeys(fn (string $label, string $place) => [
-            $label => [Field::repeater($place, 'Bağlantı', $this->linkFields($place === 'header'), 'label')->trigger('Bağlantı ekle')->siteOnly()],
+            $label => [Field::repeater($place, 'Bağlantı', $this->linkFields($place === 'header'), 'summary')->trigger('Bağlantı ekle')->siteOnly()],
         ])->all();
+    }
+
+    /** Metni boş bırakılan bağlantı da listede sayfa başlığıyla tanınır. */
+    public function describeRow(string $repeater, array $row): array
+    {
+        $label = ($row['label'][config('site.default_locale')] ?? '') ?: ($this->titles ??= $this->pages())[$row['page'] ?? ''] ?? $row['url'] ?? '';
+
+        return $row + ['summary' => (($row['child'] ?? false) ? '– ' : '').$label];
     }
 
     /** @return list<Field> */

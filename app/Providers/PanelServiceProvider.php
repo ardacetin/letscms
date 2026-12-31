@@ -18,6 +18,7 @@ use App\Panel\PanelLink;
 use App\Settings\SectionRegistry;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 /** Twill panelinin rolleri, yetki kapısı ve menüsü. */
@@ -36,6 +37,10 @@ class PanelServiceProvider extends ServiceProvider
 
         // @can('panel', [PanelArea::Appearance, PanelAction::Publish])
         Gate::define('panel', fn (User $user, PanelArea $area, PanelAction $action) => app(PanelAccess::class)->allows($user, $area, $action));
+
+        // Dokuz bölüm Twill'in tek satırlık menüsüne sığmaz; yalnızca yerleşim düzeltilir.
+        View::composer('twill::partials.head', fn (\Illuminate\View\View $view) => $view->getFactory()
+            ->startPush('extra_css', '<style>'.file_get_contents(resource_path('panel/header.css')).'</style>'));
 
         // Geçersiz SITE_KEY'de menü kurulmaz; web isteği zaten 503 alır.
         foreach ($this->navigation() as $link) {

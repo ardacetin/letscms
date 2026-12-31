@@ -75,7 +75,7 @@ class FormController extends ModuleController
         $form->add(Field::repeater('fields', 'Alan', self::questionFields(), 'label', 20)->trigger('Alan ekle')->toTwill());
 
         foreach (self::groups() as $title => $fields) {
-            $form->addFieldset(Fieldset::make()->title($title)->id(str($title)->slug())->fields(array_map(fn (Field $field) => $field->toTwill(), $fields)));
+            $form->addFieldset(Fieldset::make()->title($title)->id(str($title)->slug())->fields(array_map(fn (Field $field) => $field->toTwill(true), $fields)));
         }
 
         return $form;

@@ -69,18 +69,20 @@ class SettingsController
 
         $current = $this->sections->find($section);
 
+        $previous = $this->settings->draft($section) ?? $this->settings->live($section);
+
         try {
-            $content = $current->validated($request->all());
+            $content = $current->validated($request->all(), $previous);
         } catch (ValidationException $exception) {
             // Twill formu hataları alan adına göre düz bir listede bekler.
-            return response()->json($exception->errors(), 422);
+            return response()->json(collect($exception->errors())->mapWithKeys(fn (array $messages, string $name) => [
+                str_starts_with($name, 'repeaters.') ? $name : Field::input($name) => $messages,
+            ]), 422);
         }
-
-        $previous = $this->settings->draft($section) ?? $this->settings->live($section);
 
         foreach ($current->fields() as $name => $field) {
             if ($field->type === 'secret') {
-                $value = $request->input($name);
+                $value = $request->input(Field::input($name));
                 $content[$name] = filled($value) ? Secrets::store($section, $name, (string) $value) : $previous[$name];
             }
         }

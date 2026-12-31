@@ -9,6 +9,8 @@ use App\Mail\FormMessage;
 use App\Models\Form;
 use App\Models\Page;
 use App\Models\SettingLog;
+use App\Repositories\SettingSectionRepository;
+use App\Settings\Field;
 use App\Settings\Installer;
 use App\Settings\SectionRegistry;
 use App\Settings\Settings;
@@ -45,8 +47,8 @@ class SettingsTest extends TestCase
             match ($field->type) {
                 'repeater' => $payload['repeaters'][$name] = $content[$name],
                 'media' => $payload['medias'][$name] = $content[$name],
-                'secret' => isset($values[$name]) ? $payload[$name] = $values[$name] : null,
-                default => $payload[$name] = $content[$name],
+                'secret' => isset($values[$name]) ? $payload[Field::input($name)] = $values[$name] : null,
+                default => $payload[Field::input($name)] = $content[$name],
             };
         }
 
@@ -104,6 +106,23 @@ class SettingsTest extends TestCase
         $this->assertSame(['SUPERADMIN'], SettingLog::query()->where('action', 'yayin')->distinct()->pluck('user_name')->all());
     }
 
+    /** Tarayıcıda yakalanan iki hata: aynı numaralı satırlar birbirine yazılıyor, [] olan çok dilli değer kayboluyordu. */
+    public function test_repeater_rows_are_sent_to_the_form_with_unique_ids_and_every_locale(): void
+    {
+        $section = app(SectionRegistry::class)->find('gizlilik');
+        $content = app(Settings::class)->live('gizlilik');
+        $content['categories'][0]['basis'] = [];
+        $section->form()->registerDynamicRepeaters();
+        $fields = app(SettingSectionRepository::class)->formFields($section, $content);
+
+        $ids = array_merge(...array_map(fn (array $rows) => array_column($rows, 'id'), array_values($fields['repeaters'])));
+        $this->assertGreaterThan(5, count($ids));
+        $this->assertSame($ids, array_unique($ids));
+
+        $basis = collect($fields['repeaterFields']['categories'])->firstWhere('name', 'blocks['.$ids[0].'][basis]');
+        $this->assertSame(['tr', 'en'], array_keys($basis['value']));
+    }
+
     public function test_defaults_and_discard_only_touch_the_draft(): void
     {
         $this->publishSettings('genel', ['name' => 'Kıyı Ofisi']);
@@ -134,9 +153,9 @@ class SettingsTest extends TestCase
     {
         $this->actingAs($this->admin(), 'twill_users');
         $query = function () {
-            preg_match('/surum=(\d+)&(?:amp;)?oturum=([0-9a-f-]{36})/', $this->get('/admin/ayarlar/genel')->getContent(), $match);
+            preg_match('/acilis=(\d+\.[0-9a-f-]{36})/', $this->get('/admin/ayarlar/genel')->getContent(), $match);
 
-            return ['surum' => $match[1], 'oturum' => $match[2]];
+            return ['acilis' => $match[1]];
         };
         [$first, $second] = [$query(), $query()];
 
@@ -147,11 +166,15 @@ class SettingsTest extends TestCase
 
         // Aynı kural içerik formlarında da geçerli.
         $page = Page::query()->first();
-        $html = $this->get("/admin/pages/$page->id/edit")->getContent();
-        preg_match_all('/surum=(\d+)/', $html, $versions);
+        $address = function () use ($page) {
+            preg_match('/acilis=\d+\.[0-9a-f-]{36}/', $this->get("/admin/pages/$page->id/edit")->getContent(), $match);
+
+            return "/admin/pages/$page->id?$match[0]";
+        };
+        [$first, $second] = [$address(), $address()];
         $payload = ['title' => ['tr' => 'Ana sayfa'], 'slug' => ['tr' => 'ana-sayfa'], 'template' => 'home', 'published' => true, 'languages' => [['value' => 'tr', 'published' => true]]];
-        $this->putJson("/admin/pages/$page->id?surum={$versions[1][0]}&oturum=a", $payload)->assertOk()->assertJsonPath('variant', 'success');
-        $this->putJson("/admin/pages/$page->id?surum={$versions[1][0]}&oturum=b", ['title' => ['tr' => 'Ezen']] + $payload)->assertJsonPath('variant', 'error');
+        $this->putJson($first, $payload)->assertOk()->assertJsonPath('variant', 'success');
+        $this->putJson($second, ['title' => ['tr' => 'Ezen']] + $payload)->assertJsonPath('variant', 'error');
         $this->assertSame('Ana sayfa', $page->refresh()->title);
     }
 

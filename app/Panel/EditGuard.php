@@ -16,10 +16,10 @@ class EditGuard
 {
     public static function sign(string $record, string $url): string
     {
-        return $url.(str_contains($url, '?') ? '&' : '?').http_build_query([
-            'surum' => (int) DB::table('edit_locks')->where('record', $record)->value('version'),
-            'oturum' => (string) Str::uuid(),
-        ]);
+        $version = (int) DB::table('edit_locks')->where('record', $record)->value('version');
+
+        // Twill adresi HTML gibi kaçışlayarak betiğe yazar; "&" bozulacağı için tek parametre kullanılır.
+        return $url.'?acilis='.$version.'.'.Str::uuid();
     }
 
     /** Çakışma varsa kullanıcıya gösterilecek ileti. */
@@ -27,7 +27,9 @@ class EditGuard
     {
         $lock = DB::table('edit_locks')->where('record', $record)->first();
 
-        if (! $lock || ! request()->has('surum') || (int) request('surum') === (int) $lock->version || $lock->token === request('oturum')) {
+        [$version, $token] = self::opened();
+
+        if (! $lock || $version === null || $version === (int) $lock->version || $lock->token === $token) {
             return null;
         }
 
@@ -40,10 +42,18 @@ class EditGuard
     {
         DB::table('edit_locks')->updateOrInsert(['record' => $record], fn (bool $exists) => [
             'version' => $exists ? DB::raw('version + 1') : 1,
-            'token' => is_string(request('oturum')) ? Str::limit(request('oturum'), 40, '') : null,
+            'token' => self::opened()[1],
             'user_name' => Auth::guard('twill_users')->user()?->name,
             'updated_at' => now(),
             ...($exists ? [] : ['created_at' => now()]),
         ]);
+    }
+
+    /** @return array{int|null, string|null} form açılırkenki sürüm ve sekmenin anahtarı */
+    private static function opened(): array
+    {
+        $opened = request()->query('acilis');
+
+        return is_string($opened) && preg_match('/^(\d+)\.([0-9a-f-]{36})$/', $opened, $match) ? [(int) $match[1], $match[2]] : [null, null];
     }
 }

@@ -45,6 +45,7 @@ class PageController extends ModuleController
                 ->name('form_id')
                 ->label('Sayfadaki form')
                 ->note('Formlar bölümünde hazırlanan bir form. İletişim düzeninde boş bırakılırsa ilk form görünür.')
+                ->placeholder('Seçilmedi')
                 ->clearable()
                 ->options(Options::make(FormModel::query()->orderBy('id')->get()
                     ->map(fn (FormModel $form) => Option::make($form->id, $form->title.($form->published ? '' : ' (yayında değil)')))->all()))

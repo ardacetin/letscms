@@ -221,28 +221,41 @@ final class Field
         return ['default' => [['name' => 'default', 'ratio' => $this->ratio]]];
     }
 
-    public function toTwill(): object
+    /** Twill "title", "languages", "published" gibi adları kendisi kullanır; ön ek çakışmayı önler. */
+    public static function input(string $name): string
     {
+        return 'ayar_'.$name;
+    }
+
+    /** @param bool $plainName tekrarlı satırlarda ve Form kaydında alanlar kendi adıyla gönderilir */
+    public function toTwill(bool $plainName = false): object
+    {
+        $named = $plainName || in_array($this->type, ['repeater', 'media'], true) ? fn (string $name) => $name : self::input(...);
         $field = match ($this->type) {
             'text' => Input::make()->maxLength($this->max),
             'textarea' => Input::make()->type('textarea')->rows($this->rows)->maxLength($this->max),
             'number' => Input::make()->type('number')->min($this->min)->max($this->max),
             'secret' => Input::make()->type('password'),
             'select' => Select::make()->options($this->twillOptions()),
-            'choices' => Checkboxes::make()->options($this->twillOptions()),
+            'choices' => Checkboxes::make()->options($this->twillOptions())->columns(count($this->options()) > 3 ? 2 : 0),
             'toggle' => Checkbox::make(),
             'color' => Color::make(),
             'date' => DatePicker::make()->time24h()->allowClear(),
             'media' => Medias::make()->withoutVideoUrl()->withoutCaption()->max(1),
             'repeater' => InlineRepeater::make()->triggerText($this->trigger ?? $this->label.' ekle')
                 ->titleField($this->titleField)->hideTitlePrefix()->max($this->max)
-                ->fields(array_map(fn (self $child) => $child->toTwill(), $this->fields)),
+                ->fields(array_map(fn (self $child) => $child->toTwill(true), $this->fields)),
         };
 
-        $field->name($this->name)->label(self::safe($this->label));
+        $field->name($named($this->name))->label(self::safe($this->label));
 
         if ($this->note !== null) {
             $this->type === 'media' ? $field->fieldNote(self::safe($this->note)) : $field->note(self::safe($this->note));
+        }
+
+        // Twill boş değerli seçeneğin adını kapalı listede göstermez.
+        if ($this->type === 'select' && isset($this->options()[''])) {
+            $field->placeholder($this->options()['']);
         }
 
         if ($this->placeholder !== null) {
@@ -259,7 +272,7 @@ final class Field
         }
 
         if ($this->visible !== null) {
-            $field->connectedTo($this->visible[0], $this->visible[1], ['keepAlive' => true]);
+            $field->connectedTo($named($this->visible[0]), $this->visible[1], ['keepAlive' => true]);
         }
 
         return $field;

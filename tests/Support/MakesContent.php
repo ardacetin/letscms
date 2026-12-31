@@ -60,7 +60,8 @@ trait MakesContent
     protected function block(int $id, string $type, array $content): array
     {
         return [
-            'id' => $id,
+            // Panel yeni bloğa zaman damgası verir; küçük sayı veritabanındaki başka bir blokla çakışabilir.
+            'id' => 1_700_000_000_000 + $id,
             'type' => 'a17-block-app-'.$type,
             'editor_name' => 'default',
             'content' => $content,

@@ -24,6 +24,12 @@ abstract class Section
 
     abstract public function area(): PanelArea;
 
+    /** Tekrarlı satırın paneldeki kapalı görünümü için eklenen alanlar. Kaydedilmez. */
+    public function describeRow(string $repeater, array $row): array
+    {
+        return $row;
+    }
+
     /** Panel menüsünde altında durduğu başlık. Yetkisi area() ile denetlenir. */
     public function menuArea(): PanelArea
     {
@@ -109,8 +115,12 @@ abstract class Section
         return $form;
     }
 
-    /** Form gönderimini doğrular ve saklanan biçime getirir. Gizli alanlar burada işlenmez. */
-    public function validated(array $payload): array
+    /**
+     * Form gönderimini doğrular ve saklanan biçime getirir. Gizli alanlar burada işlenmez.
+     *
+     * @param  array<string, mixed>  $current  koşulu sağlanmadığı için formda görünmeyen alanların değeri buradan korunur
+     */
+    public function validated(array $payload, array $current = []): array
     {
         // Twill tekrarlı satırları "repeaters", görselleri "medias" altında gönderir.
         $input = [];
@@ -119,7 +129,8 @@ abstract class Section
             $input[$name] = match ($field->type) {
                 'repeater' => $payload['repeaters'][$name] ?? [],
                 'media' => $payload['medias'][$name] ?? [],
-                default => $payload[$name] ?? null,
+                'secret' => $payload[Field::input($name)] ?? null,
+                default => array_key_exists(Field::input($name), $payload) ? $payload[Field::input($name)] : ($current[$name] ?? null),
             };
         }
 
