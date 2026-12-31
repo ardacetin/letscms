@@ -9,6 +9,7 @@ use A17\Twill\Repositories\Behaviors\HandleSlugs;
 use A17\Twill\Repositories\Behaviors\HandleTranslations;
 use A17\Twill\Repositories\ModuleRepository;
 use App\Models\Page;
+use App\Repositories\Concerns\TracksBulkEdits;
 
 class PageRepository extends ModuleRepository
 {
@@ -17,6 +18,7 @@ class PageRepository extends ModuleRepository
     use HandleRevisions;
     use HandleSlugs;
     use HandleTranslations;
+    use TracksBulkEdits;
 
     public function __construct(Page $model)
     {

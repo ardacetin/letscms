@@ -7,6 +7,7 @@ use App\Models\SettingLog;
 use App\Models\SettingSection;
 use App\Models\SettingVersion;
 use App\Repositories\SettingSectionRepository;
+use App\Webhook\Outbox;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -132,6 +133,7 @@ class Publisher
         });
 
         $this->runtime->refresh();
+        app(Outbox::class)->settings($keys);
     }
 
     /** İlk kurulum veya eski sürümden aktarma: sorgusuz ilk yayın. */

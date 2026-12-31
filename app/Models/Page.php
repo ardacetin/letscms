@@ -15,9 +15,11 @@ use App\Design\SiteDesign;
 use App\Enums\PageTemplate;
 use App\Models\Concerns\HasSeo;
 use App\Panel\TracksEdits;
+use App\Webhook\AnnouncesChanges;
 
 class Page extends Model
 {
+    use AnnouncesChanges;
     use HasBlocks;
     use HasMedias;
     use HasRevisions;

@@ -109,7 +109,10 @@ class PanelServiceProvider extends ServiceProvider
         return match ($area) {
             PanelArea::Appearance => [PanelLink::to('Tasarım kütüphanesi', 'kutuphane.index', prefix: 'kutuphane.')],
             PanelArea::Privacy => [PanelLink::to('Tercih kayıtları', 'tercih-kayitlari.index')],
-            PanelArea::Integrations => [PanelLink::to('API anahtarları', 'api-anahtarlari.index')->onlyWhen(fn () => $this->sees(PanelArea::Administration))],
+            PanelArea::Integrations => array_map(fn (PanelLink $link) => $link->onlyWhen(fn () => $this->sees(PanelArea::Administration)), [
+                PanelLink::to('API anahtarları', 'api-anahtarlari.index'),
+                PanelLink::to('Bildirim kayıtları', 'bildirimler.index'),
+            ]),
             PanelArea::Seo => [$this->module('redirects', 'Yönlendirmeler')],
             PanelArea::Administration => [
                 PanelLink::to('Geçmiş', 'gecmis.index'),

@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Webhook;
+
+use App\Models\Article;
+use App\Models\Form;
+use App\Models\Page;
+use App\Models\WebhookDelivery;
+use App\Settings\Sections\Webhooks;
+use App\Settings\Settings;
+use App\Site\Site;
+use App\Support\SiteUrls;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+
+/**
+ * İstek boyunca olanları toplar, yanıt gönderildikten sonra bildirir. Başarısız istekte
+ * hiçbir şey bildirilmez. İçeriğin önceki ve sonraki hâli karşılaştırılır; bu yüzden bir
+ * kayıt işlemi modeli kaç kez yazarsa yazsın tek bildirim çıkar.
+ */
+class Outbox
+{
+    private const NEXT = 'webhook-siradaki';
+
+    /** Teslim edilemeyen bildirimin yeniden denenme aralıkları (dakika). */
+    private const RETRIES = [1, 5, 30, 120, 720];
+
+    private const KEEP_DAYS = 30;
+
+    /** @var array<string, array{Page|Article, bool}> kayıt => model ve istekten önceki yayın durumu */
+    private array $contents = [];
+
+    /** @var list<array{Event, array}> */
+    private array $events = [];
+
+    public function __construct(private readonly Settings $settings, private readonly Sender $sender) {}
+
+    public function content(Page|Article $item): void
+    {
+        if ($this->listens()) {
+            $this->contents[$item->getTable().':'.$item->getKey()] ??= [$item, (bool) $item->getRawOriginal('published') && $item->getRawOriginal('deleted_at') === null];
+            $this->later();
+        }
+    }
+
+    public function form(Form $form): void
+    {
+        $this->push(Event::FormSubmitted, ['form_id' => $form->id, 'form' => $form->title, 'locale' => app()->getLocale()]);
+    }
+
+    /** @param list<string> $sections */
+    public function settings(array $sections): void
+    {
+        $this->push(Event::SettingsPublished, ['sections' => $sections]);
+    }
+
+    /** Panelden istenen deneme; hemen gönderilir. */
+    public function test(int $slot): WebhookDelivery
+    {
+        return $this->attempt($this->store(Event::Test, ['message' => 'Bu bir denemedir.'], $slot));
+    }
+
+    public function retry(WebhookDelivery $delivery): WebhookDelivery
+    {
+        return $this->attempt($delivery);
+    }
+
+    /** Yanıttan sonra çalışır. */
+    public function flush(): void
+    {
+        foreach ($this->contents as [$item, $before]) {
+            $now = $item::query()->with(['translations', 'slugs'])->find($item->getKey());
+            $after = (bool) $now?->published;
+            $event = match (true) {
+                $before && $now === null => Event::Deleted,
+                $before && ! $after => Event::Unpublished,
+                ! $before && $after => Event::Published,
+                $before && $after => Event::Updated,
+                default => null,
+            };
+            $event === null || $this->events[] = [$event, $this->describe($now ?? $item)];
+        }
+
+        $events = $this->events;
+        $this->contents = $this->events = [];
+
+        foreach ($events as [$event, $data]) {
+            foreach ($this->slots($event) as $slot) {
+                $this->store($event, $data, $slot);
+            }
+        }
+
+        $this->sendDue();
+    }
+
+    /** Cron olmadığı için gecikmiş denemeleri siteye gelen istekler başlatır. */
+    public function sendDueIfAny(): void
+    {
+        $next = Cache::get(self::NEXT);
+
+        if ($next !== null && $next <= now()->getTimestamp()) {
+            $this->sendDue();
+        }
+    }
+
+    public function sendDue(): void
+    {
+        WebhookDelivery::query()->where('created_at', '<', now()->subDays(self::KEEP_DAYS))->delete();
+
+        foreach (WebhookDelivery::query()->where('status', 'bekliyor')->where('next_attempt_at', '<=', now())->orderBy('id')->limit(6)->get() as $delivery) {
+            // İki istek aynı bildirimi birlikte göndermesin.
+            $mine = WebhookDelivery::query()->whereKey($delivery->id)->where('status', 'bekliyor')->where('next_attempt_at', '<=', now())
+                ->update(['next_attempt_at' => now()->addMinutes(2)]);
+            $mine && $this->attempt($delivery);
+        }
+
+        $next = WebhookDelivery::query()->where('status', 'bekliyor')->min('next_attempt_at');
+        $next === null ? Cache::forget(self::NEXT) : Cache::forever(self::NEXT, Carbon::parse($next)->getTimestamp());
+    }
+
+    private function push(Event $event, array $data): void
+    {
+        if ($this->listens()) {
+            $this->events[] = [$event, $data];
+            $this->later();
+        }
+    }
+
+    private function later(): void
+    {
+        defer(fn () => $this->flush(), self::class);
+    }
+
+    private function listens(): bool
+    {
+        $content = $this->settings->live('webhook');
+
+        return collect(range(1, Webhooks::SLOTS))->contains(fn (int $slot) => $content["enabled_$slot"]);
+    }
+
+    /** @return list<int> */
+    private function slots(Event $event): array
+    {
+        $content = $this->settings->live('webhook');
+
+        return array_values(array_filter(range(1, Webhooks::SLOTS), fn (int $slot) => $content["enabled_$slot"] && in_array($event->value, $content["events_$slot"], true)));
+    }
+
+    private function store(Event $event, array $data, int $slot): WebhookDelivery
+    {
+        return WebhookDelivery::query()->create([
+            'message_id' => (string) Str::uuid(), 'slot' => $slot, 'event' => $event->value,
+            'host' => (string) parse_url((string) $this->settings->live('webhook')["url_$slot"], PHP_URL_HOST),
+            'payload' => ['type' => $event->value, 'timestamp' => now()->toIso8601String(), 'data' => $data],
+            'status' => 'bekliyor', 'next_attempt_at' => now(),
+        ]);
+    }
+
+    private function attempt(WebhookDelivery $delivery): WebhookDelivery
+    {
+        $content = $this->settings->live('webhook');
+        $slot = $delivery->slot;
+
+        if (! Sender::sendsReal()) {
+            $delivery->update(['status' => 'yerel', 'next_attempt_at' => null]);
+
+            return $delivery;
+        }
+
+        if (! $content["enabled_$slot"]) {
+            $delivery->update(['status' => 'olmadi', 'error' => 'Adres kapatıldı.', 'next_attempt_at' => null]);
+
+            return $delivery;
+        }
+
+        [$status, $error] = $this->sender->send($content["url_$slot"], $content["secret_$slot"], $delivery->message_id, $delivery->payload);
+        $done = $error === null;
+        $wait = $delivery->event === Event::Test->value ? null : (self::RETRIES[$delivery->attempts] ?? null);
+        $delivery->update([
+            'host' => (string) parse_url($content["url_$slot"], PHP_URL_HOST), 'attempts' => $delivery->attempts + 1,
+            'status' => $done ? 'gitti' : ($wait === null ? 'olmadi' : 'bekliyor'),
+            'response_status' => $status, 'error' => $error, 'next_attempt_at' => $done || $wait === null ? null : now()->addMinutes($wait),
+        ]);
+
+        return $delivery;
+    }
+
+    private function describe(Page|Article $item): array
+    {
+        $urls = app(SiteUrls::class);
+
+        return [
+            'id' => $item->id,
+            'type' => $item->getTable(),
+            'title' => $item->translations->pluck('title', 'locale')->filter()->all(),
+            'urls' => collect(app(Site::class)->locales())->mapWithKeys(fn (string $locale) => [$locale => $urls->for($item, $locale)])->filter()->map($urls->absolute(...))->all(),
+            'publish_at' => $item instanceof Article ? $item->publish_start_date?->toIso8601String() : null,
+        ];
+    }
+}
