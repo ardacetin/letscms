@@ -9,6 +9,7 @@ use A17\Twill\Repositories\Behaviors\HandleSlugs;
 use A17\Twill\Repositories\Behaviors\HandleTranslations;
 use A17\Twill\Repositories\ModuleRepository;
 use App\Models\Article;
+use App\Repositories\Concerns\TracksBulkEdits;
 
 class ArticleRepository extends ModuleRepository
 {
@@ -17,6 +18,7 @@ class ArticleRepository extends ModuleRepository
     use HandleRevisions;
     use HandleSlugs;
     use HandleTranslations;
+    use TracksBulkEdits;
 
     public function __construct(Article $model)
     {

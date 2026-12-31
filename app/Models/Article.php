@@ -11,10 +11,12 @@ use A17\Twill\Models\Model;
 use App\Enums\ArticleType;
 use App\Models\Concerns\HasSeo;
 use App\Panel\TracksEdits;
+use App\Webhook\AnnouncesChanges;
 use Illuminate\Database\Eloquent\Builder;
 
 class Article extends Model
 {
+    use AnnouncesChanges;
     use HasBlocks;
     use HasMedias;
     use HasRevisions;

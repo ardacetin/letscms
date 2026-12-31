@@ -13,6 +13,7 @@ use App\Settings\Runtime;
 use App\Settings\SectionRegistry;
 use App\Settings\Settings;
 use App\Site\Site;
+use App\Webhook\Outbox;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\NoPendingMigrations;
 use Illuminate\Support\Facades\Event;
@@ -29,7 +30,7 @@ class SiteServiceProvider extends ServiceProvider
             config('site.default_locale'),
         ));
 
-        foreach ([SectionRegistry::class, Settings::class, Runtime::class, ThemeDefaults::class, ConsentServices::class, ConsentPolicy::class] as $shared) {
+        foreach ([SectionRegistry::class, Settings::class, Runtime::class, ThemeDefaults::class, ConsentServices::class, ConsentPolicy::class, Outbox::class] as $shared) {
             $this->app->singleton($shared);
         }
 

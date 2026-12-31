@@ -66,7 +66,7 @@ class AuthorizePanel
             'kutuphane' => $this->access->allows($user, PanelArea::Appearance, $request->isMethod('GET') ? PanelAction::View : PanelAction::Edit),
             'ayar' => $this->section($user, $request, (string) $name->after('.')),
             'tercih-kayitlari' => $this->access->allows($user, PanelArea::Privacy, $request->isMethod('GET') ? PanelAction::View : PanelAction::Publish),
-            'api-anahtarlari' => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),
+            'api-anahtarlari', 'bildirimler' => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),
             'eposta-dene' => $this->access->allows($user, PanelArea::Forms, PanelAction::Edit),
             'baglanti-sina' => $this->access->allows($user, PanelArea::Integrations, PanelAction::Edit),
             default => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),

@@ -10,6 +10,7 @@ use App\Http\Controllers\Twill\OverviewController;
 use App\Http\Controllers\Twill\PackageController;
 use App\Http\Controllers\Twill\PreviewController;
 use App\Http\Controllers\Twill\SettingsController;
+use App\Http\Controllers\Twill\WebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -61,6 +62,12 @@ Route::controller(ApiKeyController::class)->prefix('api-anahtarlari')->name('api
     Route::get('/', 'index')->name('index');
     Route::post('/', 'store')->name('store');
     Route::delete('{key}', 'revoke')->whereNumber('key')->name('revoke');
+});
+
+Route::controller(WebhookController::class)->prefix('bildirimler')->name('bildirimler.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('deneme/{slot}', 'test')->whereNumber('slot')->name('test');
+    Route::post('{delivery}/yeniden', 'retry')->whereNumber('delivery')->name('retry');
 });
 
 Route::post('baglanti-sina/{service}', ConnectionTestController::class)->name('baglanti-sina.test');

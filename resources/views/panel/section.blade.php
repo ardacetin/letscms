@@ -27,7 +27,7 @@
     @section('sideFieldsets')
         <div class="pnl-aside pnl-aside--box" v-pre>
             @foreach ($secrets as $name => $secret)
-                <p><strong>Kayıtlı {{ mb_strtolower($secret['label']) }}</strong> {{ $secret['mask'] }}</p>
+                <p><strong>{{ $secret['label'] }}</strong> kayıtlı: {{ $secret['mask'] }}</p>
                 <button type="submit" class="pnl-button" form="gizli-{{ $name }}">Kayıtlı değeri sil</button>
             @endforeach
         </div>
