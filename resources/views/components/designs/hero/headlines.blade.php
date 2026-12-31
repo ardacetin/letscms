@@ -17,7 +17,7 @@
                     <x-picture :image="$lead->picture" sizes="(min-width: 64rem) 52rem, 92vw" eager class="aspect-video" />
                 @endif
                 <div class="{{ $lead->picture && $rest ? 'mt-5' : '' }}">
-                    <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[.9375rem] text-muted"><x-ui.label :item="$lead" solid /><x-ui.date :date="$lead->date" /></p>
+                    <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-note text-muted"><x-ui.label :item="$lead" solid /><x-ui.date :date="$lead->date" /></p>
                     <x-ui.heading :as="$sub" size="type-title" class="mt-3"><a href="{{ $lead->url }}" class="no-underline after:absolute after:inset-0 group-hover:underline">{{ $lead->title }}</a></x-ui.heading>
                     @if ($lead->summary !== '')
                         <p class="mt-4 max-w-[62ch] text-lead text-muted">{{ $lead->summary }}</p>

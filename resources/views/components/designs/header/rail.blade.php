@@ -25,7 +25,7 @@
                 </ul>
             </nav>
         @endif
-        <div class="mt-auto hidden space-y-5 text-[.9375rem] leading-snug text-muted xl:block">
+        <div class="mt-auto hidden space-y-5 text-note leading-snug text-muted xl:block">
             @if ($site->text('tagline') !== '')
                 <p>{{ $site->text('tagline') }}</p>
             @endif

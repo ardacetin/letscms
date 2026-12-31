@@ -13,7 +13,7 @@
                 @if ($hero->facts)
                     <dl class="grid grow content-start gap-x-8 gap-y-5 bg-brand p-gutter text-on-brand max-lg:grid-cols-2 {{ $picture ? 'lg:p-8 xl:p-10' : 'lg:grid-cols-4 lg:py-10' }}">
                         @foreach ($hero->facts as $fact)
-                            <div><dt class="text-[.9375rem]">{{ $fact['label'] }}</dt><dd class="type-small text-xl leading-snug">{{ $fact['value'] }}</dd></div>
+                            <div><dt class="text-note">{{ $fact['label'] }}</dt><dd class="type-small text-xl leading-snug">{{ $fact['value'] }}</dd></div>
                         @endforeach
                     </dl>
                 @endif

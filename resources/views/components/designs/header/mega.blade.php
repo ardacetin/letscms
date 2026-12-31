@@ -29,7 +29,7 @@
                                                             <a href="{{ $child['url'] }}" @if ($child['active']) aria-current="page" @endif class="group block border-t border-line py-4 no-underline">
                                                                 <span class="type-small block text-lg leading-snug group-hover:underline group-aria-[current=page]:underline">{{ $child['label'] }}</span>
                                                                 @if ($child['description'] !== '')
-                                                                    <span class="mt-1 block text-[.9375rem] leading-snug text-muted">{{ $child['description'] }}</span>
+                                                                    <span class="mt-1 block text-note leading-snug text-muted">{{ $child['description'] }}</span>
                                                                 @endif
                                                             </a>
                                                         </li>

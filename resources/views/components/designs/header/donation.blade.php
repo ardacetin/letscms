@@ -3,10 +3,10 @@
         <div class="flex min-w-0 items-center gap-6 py-3 pl-gutter">
             <a href="{{ $site->homeUrl }}" class="shrink-0 text-ink no-underline"><x-ui.brand :$site class="h-10 w-auto lg:h-16" text-class="type-small text-xl leading-none sm:text-2xl lg:text-3xl" /></a>
             @if ($site->text('tagline') !== '')
-                <p class="hidden max-w-[24ch] border-l border-line pl-6 text-[.9375rem] leading-snug text-muted xl:block">{{ $site->text('tagline') }}</p>
+                <p class="hidden max-w-[24ch] border-l border-line pl-6 text-note leading-snug text-muted xl:block">{{ $site->text('tagline') }}</p>
             @endif
         </div>
-        <div class="flex items-stretch gap-3 lg:gap-9 {{ $site->donation ? '' : 'pr-gutter' }}">
+        <div class="flex items-stretch gap-3 lg:gap-9 {{ $site->donation ? '' : 'pr-gutter' }} in-data-metin:max-lg:pl-gutter">
             @if ($site->menu)
                 <nav aria-label="{{ __('site.main_navigation') }}" class="hidden items-center lg:flex"><x-ui.nav :items="$site->menu" gap="gap-x-7" class="justify-end" align="end" /></nav>
             @endif

@@ -7,7 +7,7 @@
         @elseif ($site->text('tagline') !== '')
             <p class="hidden text-center text-lead text-muted lg:block">{{ $site->text('tagline') }}</p>
         @endif
-        <div class="hidden items-center justify-end gap-6 text-[.9375rem] text-muted lg:col-start-3 lg:flex">
+        <div class="hidden items-center justify-end gap-6 text-note text-muted lg:col-start-3 lg:flex">
             <x-ui.date :date="now()" format="j F Y, l" />
             <x-ui.languages :$site />
         </div>

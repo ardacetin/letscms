@@ -49,7 +49,7 @@ while IFS= read -r other; do
     others+=("$other"); rm -rf "${source:?}/resources/sites/$other"
 done < <(find "$source/resources/sites" -mindepth 1 -maxdepth 1 -printf '%f\n' | grep -vxF "$site")
 
-# Yerel tasarım kataloğu da çıkar: örnek içeriği, fotoğrafları ve yazı tipleri derlemeye girmez.
+# Geliştirme ortamının kurgusal kimlikleri de çıkar. Ortak kütüphane (resources/library) pakettedir.
 rm -rf "${source:?}/tasarim-kutuphanesi"
 
 cd "$source"
@@ -62,9 +62,10 @@ composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction -
 php artisan vendor:publish --provider='A17\Twill\TwillServiceProvider' --tag=assets --force --quiet
 
 # Yalnızca çalışma zamanında gerekenler (izin listesi).
-mkdir -p "$package/resources" "$package/bin"
+mkdir -p "$package/resources/css" "$package/bin"
 cp -a artisan composer.json composer.lock app bootstrap config database lang public routes storage vendor "$package/"
-cp -a resources/views resources/sites "$package/resources/"
+cp -a resources/views resources/library resources/panel resources/sites "$package/resources/"
+cp -a resources/css/app.css "$package/resources/css/" # panel, tema varsayılanlarını buradan okur
 cp -a bin/site "$package/bin/"
 cp -a .env.example "$package/"
 rm -f "$package"/bootstrap/cache/*.php "$package/public/hot"

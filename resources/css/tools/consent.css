@@ -1,12 +1,12 @@
 @import './dialog.css';
 
 /* Çerez bildirimi. Üç düğme aynı kuralı paylaşır: boyu, rengi ve ağırlığı eşittir. */
-.consent { position: fixed; z-index: 45; color: var(--c-ink); background: var(--c-paper); font-size: 1rem; line-height: 1.5; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; }
+.consent { position: fixed; z-index: 45; color: var(--c-ink); background: var(--c-paper); font-size: calc(1rem * var(--metin, 1)); line-height: 1.5; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; }
 .consent[data-tone='acik'] { --c-paper: #fff; --c-ink: #17191c; }
 .consent[data-tone='koyu'] { --c-paper: #17191c; --c-ink: #fff; }
 .consent[data-tone='marka'] { --c-paper: var(--color-brand); --c-ink: var(--color-on-brand); }
 .consent[hidden] { display: none; }
-.consent h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; margin-bottom: .375rem; padding-right: 3rem; }
+.consent h2 { font-size: calc(1.25rem * var(--metin, 1)); font-weight: 700; line-height: 1.25; margin-bottom: .375rem; padding-right: 3rem; }
 .consent h2:focus { outline: 0; }
 .consent img { height: 2rem; width: auto; margin-bottom: .75rem; }
 .consent-links { margin-top: .375rem; }
@@ -41,14 +41,14 @@ html:has(section.consent:not([hidden])) { scroll-padding-bottom: var(--consent-h
 .consent-category { padding: 1rem 0; border-top: 1px solid var(--color-line); margin-top: 1rem; }
 .consent-category + .consent-category { margin-top: 0; }
 .consent-category-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.consent-category h3 { font-size: 1.125rem; font-weight: 700; }
+.consent-category h3 { font-size: calc(1.125rem * var(--metin, 1)); font-weight: 700; }
 .consent-category input { appearance: none; flex: none; width: 3.25rem; height: 1.875rem; border: 2px solid var(--color-ink); border-radius: 1rem; background: var(--color-paper); cursor: pointer; }
 .consent-category input::before { content: ''; display: block; width: 1.125rem; height: 1.125rem; margin: .25rem; border-radius: 50%; background: var(--color-ink); }
 .consent-category input:checked { background: var(--color-ink); }
 .consent-category input:checked::before { margin-left: auto; background: var(--color-paper); }
 .consent-category summary { display: inline-block; padding: .5rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
-.consent-small { font-size: .9375rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }
-.cookie-list { font-size: .9375rem; }
+.consent-small { font-size: calc(.9375rem * var(--metin, 1)); padding: 1rem 0; border-top: 1px solid var(--color-line); }
+.cookie-list { font-size: calc(.9375rem * var(--metin, 1)); }
 .cookie-list li { padding: .75rem 0; border-top: 1px solid var(--color-line); overflow-wrap: anywhere; }
 .cookie-list dl > div { display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; }
 .cookie-list dt { color: var(--color-muted); }
