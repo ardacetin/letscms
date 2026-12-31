@@ -80,6 +80,15 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 - Form bildirimi ziyaretçinin yazdıklarını taşımaz; mesaj gövdesi saklanmaz kuralı burada da geçerlidir.
 - Alan adı önce çözülür, bütün adresleri denetlenir ve bağlantı denetlenen IP'ye sabitlenir. Böylece ikinci DNS yanıtıyla iç ağa geçilemez.
 
+## Yapay zekâ yardımı
+
+- Üç servis için üç SDK yerine Laravel'in HTTP istemcisiyle yazılmış üç küçük sınıf kullanılır. Kullanılan tek işlem "metin gönder, JSON al"; üç paketin sürüm takibi bundan pahalı.
+- Üretim akış hâlinde değil tek yanıtta gelir. Paylaşımlı hostingde açık bağlantı tutmak gerekmez; uzun sayfa çevirisi tarayıcıda parçalara bölünür.
+- Claude'un reddedilen isteği başka modele geçiren `fallbacks` seçeneği beta olduğu için kullanılmaz; kullanıcı ret iletisini görür ve isteğini değiştirir.
+- Twill'in hazır bir uzantı noktası olmadığından düğmeler, alanların Vue bileşenine dışarıdan bağlanır (`resources/panel/assistant.js`); özel Vue bileşeni ve Twill derlemesi yoktur. Twill sürümü yükseltilince ilk denenecek yerlerden biridir: alan bulunamazsa düğme çıkmaz, panelin kalanı çalışır.
+- Üretilen zengin metin sunucuda düzenleyicinin kabul ettiği etiketlere indirilir.
+- Gerçek Claude, OpenAI ve Gemini hesabıyla denenmedi; istek ve yanıt biçimleri servislerin belgelerinden alındı, testlerde istekler yakalandı.
+
 ## Dağıtım
 
 - Paket tar.gz dosyasıdır ve elle yüklenir. CI'ın canlı sunucu erişimi yoktur.

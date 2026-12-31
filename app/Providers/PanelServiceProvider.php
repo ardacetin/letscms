@@ -7,12 +7,14 @@ use A17\Twill\Facades\TwillPermissions;
 use A17\Twill\Http\Requests\Admin\MediaRequest;
 use A17\Twill\Models\User;
 use A17\Twill\Services\Listings\Filters\BasicFilter;
+use App\Assistant\Assistant;
 use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Enums\PanelRole;
 use App\Http\Requests\Twill\MediaUploadRequest;
 use App\Panel\PanelAccess;
 use App\Panel\ProtectAccounts;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -37,6 +39,15 @@ class PanelServiceProvider extends ServiceProvider
         // Dokuz bölüm Twill'in tek satırlık menüsüne sığmaz; yalnızca yerleşim düzeltilir.
         View::composer('twill::partials.head', fn (\Illuminate\View\View $view) => $view->getFactory()
             ->startPush('extra_css', '<style>'.file_get_contents(resource_path('panel/header.css')).'</style>'));
+
+        // Yapay zekâ yardımcısı kapalıyken veya kullanıcıya kapalıyken hiçbir dosyası yüklenmez.
+        View::composer('twill::layouts.main', function (\Illuminate\View\View $view) {
+            $user = Auth::guard('twill_users')->user();
+
+            if ($user !== null && app(Assistant::class)->enabled() && app(Assistant::class)->allows($user)) {
+                $view->getFactory()->startPush('extra_js', view('panel.assistant')->render());
+            }
+        });
 
         // Rol adları sınıf sabitidir ve yetki denetiminde kullanılır; yalnızca listede çevrilir.
         View::composer(['twill::users.create', 'twill::users.form'], fn (\Illuminate\View\View $view) => $view->with('roleList', collect($view->getData()['roleList'] ?? [])

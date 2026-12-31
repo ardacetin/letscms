@@ -76,6 +76,10 @@ class AppServiceProvider extends ServiceProvider
         // IP yalnızca bir dakikalık sayaçta, özet olarak durur; tercih kaydına yazılmaz.
         RateLimiter::for('tercih', fn (Request $request) => Limit::perMinute(20)->by('tercih|'.sha1($request->ip().config('app.key'))));
 
+        // Yapay zekâ servisi site sahibinin hesabından ücretlidir.
+        RateLimiter::for('yapay-zeka', fn (Request $request) => Limit::perMinute(30)->by('yapay-zeka|'.$request->user('twill_users')?->id)
+            ->response(fn () => response()->json(['message' => __('Çok sık istek gönderildi. Bir dakika bekleyip yeniden deneyin.')], 429)));
+
         Password::defaults(fn () => Password::min(12)->letters()->numbers());
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use A17\Twill\Facades\TwillRoutes;
 use A17\Twill\Models\User;
+use App\Assistant\Assistant;
 use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Models\Article;
@@ -35,7 +36,7 @@ class AuthorizePanel
     /** Yetki kararını veren alanlar. Twill bunları adresten de okur; karar ile işlem aynı değere baksın. */
     private const DECISIVE = ['id', 'ids', 'published', 'publish', 'active', 'cmsSaveType', 'role', 'role_id'];
 
-    public function __construct(private readonly PanelAccess $access, private readonly SectionRegistry $sections, private readonly ProtectAccounts $accounts) {}
+    public function __construct(private readonly PanelAccess $access, private readonly SectionRegistry $sections, private readonly ProtectAccounts $accounts, private readonly Assistant $assistant) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -91,7 +92,8 @@ class AuthorizePanel
             'kutuphane' => $this->access->allows($user, PanelArea::Appearance, $request->isMethod('GET') ? PanelAction::View : PanelAction::Edit),
             'ayar' => $this->section($user, $request, (string) $name->after('.')),
             'tercih-kayitlari' => $this->access->allows($user, PanelArea::Privacy, $request->isMethod('GET') ? PanelAction::View : PanelAction::Publish),
-            'api-anahtarlari', 'bildirimler', 'eposta-dene' => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),
+            'api-anahtarlari', 'bildirimler', 'eposta-dene', 'yapay-zeka-dene' => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),
+            'yapay-zeka' => $this->assistant->allows($user),
             'baglanti-sina' => $this->access->allows($user, PanelArea::Integrations, PanelAction::Edit),
             default => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),
         };
