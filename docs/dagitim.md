@@ -83,7 +83,7 @@ cd ~/kurulum/current && $PHP artisan site:admin
 
 Alan adının kökünü `~/kurulum/current/public` yapın, [doğrulama](#doğrulama) adımlarını uygulayın ve `deploy/installations.json` içine sürümü yazın.
 
-Boş site açıldığında ana sayfa 404 verir. Panelde şablonu "Ana sayfa" olan bir sayfa yayımlayın.
+Boş site açıldığında ana sayfa 404 verir. Panelde "Sayfa düzeni" alanı "Ana sayfa" olan bir sayfa yayımlayın.
 
 ## Sürüm yükleme
 

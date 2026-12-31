@@ -3,7 +3,7 @@
 ## Uygulama
 
 - Depo boş olduğu için uygulama doğrudan proje köküne kuruldu; iç içe `twill-starter` dizini açılmadı.
-- Sayfada "şablon" alanı var: ana sayfa, haber listesi ve iletişim birer kez seçilebilir. Haberlerin adresi, haber listesi sayfasının adresini izler.
+- Sayfada "Sayfa düzeni" alanı var: ana sayfa, haber listesi ve iletişim birer kez seçilebilir. Haberlerin adresi, haber listesi sayfasının adresini izler.
 - Yayın tarihi Twill'in yayın başlangıç alanıdır. Tarihler `SITE_TIMEZONE` ile saklanır ve gösterilir, çünkü Twill paneli saat dilimi çevirmez. Kurulumdan sonra bu değeri değiştirmeyin.
 - `/en` yalnızca ana sayfanın yayında İngilizce çevirisi varsa açılır.
 - Yönlendirme, o adreste yayında içerik yoksa uygulanır. Eski URL adları ve sondaki eğik çizgi de tek 301 ile çözülür.
