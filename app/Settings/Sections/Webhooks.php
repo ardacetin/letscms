@@ -5,6 +5,7 @@ namespace App\Settings\Sections;
 use App\Enums\PanelArea;
 use App\Settings\Field;
 use App\Settings\Problem;
+use App\Settings\Secrets;
 use App\Settings\Section;
 use App\Webhook\Event;
 use Closure;
@@ -69,7 +70,7 @@ class Webhooks extends Section
         $problems = [];
 
         for ($slot = 1; $slot <= self::SLOTS; $slot++) {
-            if ($content["enabled_$slot"] && (blank($content["url_$slot"]) || $content["events_$slot"] === [] || $content["secret_$slot"] === null)) {
+            if ($content["enabled_$slot"] && (blank($content["url_$slot"]) || $content["events_$slot"] === [] || ! Secrets::exists($content["secret_$slot"]))) {
                 $problems[] = new Problem(__(':slot. adres açıkken adresi, en az bir olayı ve imza anahtarı dolu olmalı.', ['slot' => $slot]));
             }
         }

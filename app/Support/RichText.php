@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use A17\Twill\Facades\TwillUtil;
 use Illuminate\Support\HtmlString;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
@@ -28,7 +27,7 @@ class RichText
             return new HtmlString('');
         }
 
-        return new HtmlString(self::sanitizer()->sanitize(TwillUtil::parseInternalLinks($html)));
+        return new HtmlString(self::sanitizer()->sanitize($html));
     }
 
     private static function sanitizer(): HtmlSanitizer

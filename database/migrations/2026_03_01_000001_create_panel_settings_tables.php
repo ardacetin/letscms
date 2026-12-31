@@ -12,7 +12,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('setting_sections', function (Blueprint $table) {
+        Schema::hasTable('setting_sections') || Schema::create('setting_sections', function (Blueprint $table) {
             $table->id();
             $table->string('key', 40)->unique();
             $table->json('live')->nullable();
@@ -25,7 +25,7 @@ return new class extends Migration
             $table->softDeletes();
         });
 
-        Schema::create('setting_versions', function (Blueprint $table) {
+        Schema::hasTable('setting_versions') || Schema::create('setting_versions', function (Blueprint $table) {
             $table->id();
             $table->string('section', 40);
             $table->unsignedInteger('number');
@@ -40,7 +40,7 @@ return new class extends Migration
         });
 
         // Şifreli değerler değişmez satırlardır; ayar içeriği yalnızca satır kimliğini taşır.
-        Schema::create('setting_secrets', function (Blueprint $table) {
+        Schema::hasTable('setting_secrets') || Schema::create('setting_secrets', function (Blueprint $table) {
             $table->id();
             $table->string('section', 40);
             $table->string('field', 60);
@@ -48,7 +48,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('setting_logs', function (Blueprint $table) {
+        Schema::hasTable('setting_logs') || Schema::create('setting_logs', function (Blueprint $table) {
             $table->id();
             $table->string('section', 40)->index();
             $table->string('action', 30);
@@ -59,7 +59,7 @@ return new class extends Migration
         });
 
         // Son kaydı kimin, hangi açık formdan yaptığı. Eşzamanlı düzenleme denetimi için.
-        Schema::create('edit_locks', function (Blueprint $table) {
+        Schema::hasTable('edit_locks') || Schema::create('edit_locks', function (Blueprint $table) {
             $table->id();
             $table->string('record', 80)->unique();
             $table->unsignedInteger('version')->default(0);
@@ -68,7 +68,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('design_presets', function (Blueprint $table) {
+        Schema::hasTable('design_presets') || Schema::create('design_presets', function (Blueprint $table) {
             $table->id();
             $table->string('name', 80)->unique();
             $table->json('content');
@@ -77,7 +77,7 @@ return new class extends Migration
         });
 
         // Çerez tercihi kaydı. IP, tarayıcı bilgisi veya kullanıcı kimliği tutulmaz.
-        Schema::create('consent_records', function (Blueprint $table) {
+        Schema::hasTable('consent_records') || Schema::create('consent_records', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->index();
             $table->string('action', 20);

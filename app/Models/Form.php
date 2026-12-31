@@ -41,8 +41,8 @@ class Form extends Model
     }
 
     /**
-     * Geçerli dilde gösterilecek satırlar: sorular, ara başlıklar ve adımlar. "name" sıradan üretilir; panelde
-     * yazılan metin HTML adına dönüşmez.
+     * Geçerli dilde gösterilecek satırlar: sorular, ara başlıklar ve adımlar. "name" sorunun kimliğinden
+     * üretilir; form açıkken soruların sırası değişirse yanıtlar başka soruya kaymaz.
      *
      * @return list<array{name: string, page: ?string, type: FormFieldType, label: string, help: string, required: bool, max: int, options: list<string>, when: ?array{field: string, rule: string, values: list<string>}, ...}>
      */
@@ -55,7 +55,7 @@ class Form extends Model
         $known = [];
 
         foreach (array_values($this->fields ?? []) as $index => $field) {
-            $name = 'alan_'.($index + 1);
+            $name = 'alan_'.(ctype_digit((string) ($field['id'] ?? '')) ? $field['id'] : $index + 1);
             $type = FormFieldType::tryFrom($field['type'] ?? '') ?? FormFieldType::Text;
             $written = fn (string $key) => (string) (($field[$key][$locale] ?? '') ?: ($field[$key][$default] ?? ''));
             $label = (string) (($field['label'][$locale] ?? '') ?: self::knownLabel((string) ($field['label'][$default] ?? ''), $default, $locale));
@@ -78,8 +78,11 @@ class Form extends Model
                 'max' => min((int) ($field['max'] ?? 0) ?: $type->maxLength(), $type->maxLength()),
                 'options' => $lines($written('choices')),
                 'own' => $lines($field['choices'][$default] ?? ''),
-                'low' => is_numeric($field['low'] ?? null) ? (int) $field['low'] : match ($type) {
-                    FormFieldType::Rating => 1, FormFieldType::Scale => 0, default => null,
+                'low' => match (true) {
+                    // Türü değişen soruda gizli kalan eski değer sayılmaz; puan hep 1'den başlar.
+                    $type === FormFieldType::Rating => 1,
+                    is_numeric($field['low'] ?? null) => (int) $field['low'],
+                    default => $type === FormFieldType::Scale ? 0 : null,
                 },
                 'high' => is_numeric($field['high'] ?? null) ? (int) $field['high'] : match ($type) {
                     FormFieldType::Rating => 5, FormFieldType::Scale => 10, default => null,

@@ -3,9 +3,8 @@ document.querySelectorAll('[data-band]').forEach((band) => {
     const button = band.querySelector('[data-band-close]');
     button.hidden = false;
     button.addEventListener('click', () => {
-        const store = band.dataset.repeat === 'oturum' ? sessionStorage : localStorage;
-
         try {
+            const store = band.dataset.repeat === 'oturum' ? sessionStorage : localStorage;
             store.setItem(band.dataset.store, JSON.stringify({ id: band.dataset.band, until: Date.now() + Number(band.dataset.days) * 86400000 }));
         } catch { /* Depolama kapalıysa bant yalnızca bu sayfada kapanır. */ }
 

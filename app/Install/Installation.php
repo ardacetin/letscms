@@ -5,6 +5,7 @@ namespace App\Install;
 use App\Site\Release;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
@@ -21,9 +22,10 @@ class Installation
 
     public function ready(): bool
     {
-        $installed = $this->installedVersion();
+        $installed = $this->installed();
+        $current = $this->state();
 
-        if ($installed === Release::current()) {
+        if ($installed !== null && array_intersect_key($installed, $current) === $current) {
             return true;
         }
 
@@ -35,6 +37,7 @@ class Installation
         }
 
         if ($ready) {
+            $this->forgetCompiledViews();
             $this->markReady();
         }
 
@@ -43,14 +46,14 @@ class Installation
 
     public function markReady(): void
     {
-        @file_put_contents($this->marker, json_encode(['version' => Release::current(), 'date' => now()->toIso8601String()]), LOCK_EX);
+        @file_put_contents($this->marker, json_encode($this->state() + ['date' => now()->toIso8601String()]), LOCK_EX);
     }
 
     public function hasAdmin(): bool
     {
         $users = config('twill.users_table', 'twill_users');
 
-        return Schema::hasTable($users) && DB::table($users)->where('role', 'SUPERADMIN')->whereNull('deleted_at')->exists();
+        return Schema::hasTable($users) && DB::table($users)->whereIn('role', ['SUPERADMIN', 'ADMIN'])->whereNull('deleted_at')->exists();
     }
 
     /** Ayarlar daha önce yazıldıysa site adı kurulumda yeniden sorulmaz. */
@@ -85,10 +88,33 @@ class Installation
         return app('migrator');
     }
 
-    private function installedVersion(): ?string
+    /**
+     * Elle yüklenen dosyaların tarihi eski olabilir; Laravel yalnızca tarihe baktığı için
+     * başka sürümün derlenmiş görünümünü kullanmayı sürdürür.
+     */
+    public function forgetCompiledViews(): void
+    {
+        if (! is_dir(base_path('public'))) {
+            File::delete(File::glob(config('view.compiled').'/*.php'));
+        }
+    }
+
+    /**
+     * Dosyalar tek tek yüklenirken sürüm bilgisi migration dosyalarından önce gelebilir.
+     * Dosya sayısı da tutulduğu için sonradan gelen migration kurulumu yeniden açar.
+     *
+     * @return array{version: ?string, migrations: int}
+     */
+    private function state(): array
+    {
+        return ['version' => Release::current(), 'migrations' => count(glob(database_path('migrations/*.php')) ?: [])];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function installed(): ?array
     {
         $data = is_file($this->marker) ? json_decode((string) file_get_contents($this->marker), true) : null;
 
-        return $data['version'] ?? null;
+        return is_array($data) ? $data : null;
     }
 }

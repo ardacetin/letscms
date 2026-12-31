@@ -2,6 +2,7 @@
 
 namespace App\Panel;
 
+use Closure;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,6 +24,28 @@ class EditGuard
     public static function version(string $record): int
     {
         return (int) DB::table('edit_locks')->where('record', $record)->value('version');
+    }
+
+    /**
+     * Denetim ile yazma arasına başka bir kayıt giremez.
+     *
+     * @template T
+     *
+     * @param  string|list<string>  $records
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public static function exclusive(string|array $records, Closure $work): mixed
+    {
+        $records = collect((array) $records)->unique()->sort()->values();
+
+        return DB::transaction(function () use ($records, $work) {
+            $table = DB::table('edit_locks');
+            $table->clone()->insertOrIgnore($records->map(fn (string $record) => ['record' => $record, 'created_at' => now(), 'updated_at' => now()])->all());
+            $table->clone()->whereIn('record', $records)->orderBy('record')->lockForUpdate()->get();
+
+            return $work();
+        });
     }
 
     /** Çakışma varsa kullanıcıya gösterilecek ileti. */

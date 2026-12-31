@@ -71,7 +71,7 @@ class Package
                 $validator = $section->validator([$name => $value] + $current);
 
                 // Tek alanı geçersiz olan paket bütünüyle reddedilmez; o alan mevcut hâlinde kalır.
-                if (Arr::first($validator->errors()->keys(), fn (string $error) => $error === $name || str_starts_with($error, "$name.") || str_starts_with($error, "repeaters.$name."))) {
+                if (Arr::first($validator->errors()->keys(), fn (string $error) => in_array($error, [$name, "repeaters.$name"], true) || str_starts_with($error, "$name.") || str_starts_with($error, "repeaters.$name."))) {
                     $warnings[] = __(':section: ":name" bu sitede geçerli değil, mevcut değer korundu.', ['section' => $section->title(), 'name' => $section->fields()[$name]->label]);
                     unset($known[$name]);
                 }

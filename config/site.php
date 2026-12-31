@@ -21,7 +21,7 @@ return [
     // Panelin ilk dili. Kurulum ekranının dili yazılır; sonrası panelde, Genel ayarlar bölümündedir.
     'panel_language' => 'tr',
 
-    // Ziyaretçiye gösterilen saatler. Panelden değiştirilir; kayıtlar app.timezone ile durur.
+    // Ziyaretçiye gösterilen saatler. Panelden değiştirilir; kayıtlar evrensel saatle (app.timezone) durur.
     'timezone' => 'Europe/Istanbul',
 
     'contact' => [

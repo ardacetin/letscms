@@ -12,7 +12,9 @@ use App\Site\Site;
 use App\Support\SiteUrls;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * İstek boyunca olanları toplar, yanıt gönderildikten sonra bildirir. Başarısız istekte
@@ -63,7 +65,10 @@ class Outbox
 
     public function retry(WebhookDelivery $delivery): WebhookDelivery
     {
-        return $this->attempt($delivery);
+        $this->attempt($delivery);
+        $this->schedule();
+
+        return $delivery;
     }
 
     /** Yanıttan sonra çalışır. */
@@ -115,6 +120,12 @@ class Outbox
             $mine && $this->attempt($delivery);
         }
 
+        $this->schedule();
+    }
+
+    /** Sıradaki denemenin zamanı; her istekte tabloya bakılmasın diye önbellekte durur. */
+    private function schedule(): void
+    {
         $next = WebhookDelivery::query()->where('status', 'bekliyor')->min('next_attempt_at');
         $next === null ? Cache::forget(self::NEXT) : Cache::forever(self::NEXT, Carbon::parse($next)->getTimestamp());
     }
@@ -174,7 +185,14 @@ class Outbox
             return $delivery;
         }
 
-        [$status, $error] = $this->sender->send($content["url_$slot"], $content["secret_$slot"], $delivery->message_id, $delivery->payload);
+        try {
+            [$status, $error] = $this->sender->send($content["url_$slot"], $content["secret_$slot"], $delivery->message_id, $delivery->payload);
+        } catch (Throwable $exception) {
+            // Beklenmeyen hata da bir denemedir; bildirim sonsuza dek beklemesin, sıradakiler takılmasın.
+            Log::error('Bildirim gönderilemedi.', ['delivery' => $delivery->id, 'exception' => $exception::class]);
+            [$status, $error] = [null, 'Bildirim hazırlanırken hata oluştu.'];
+        }
+
         $done = $error === null;
         $wait = $delivery->event === Event::Test->value ? null : (self::RETRIES[$delivery->attempts] ?? null);
         $delivery->update([

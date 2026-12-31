@@ -27,7 +27,7 @@
                         <li>
                             <span>{{ $problem->message }}</span>
                             @if ($problem->fix !== [] && $can['duzenle'])
-                                <form method="post" action="{{ route('twill.ayar.duzelt', [$key, $index]) }}">
+                                <form method="post" action="{{ route('twill.ayar.duzelt', [$key, $index]).$token }}">
                                     @csrf
                                     @foreach ($together as $other)<input type="hidden" name="birlikte[]" value="{{ $other }}">@endforeach
                                     <button class="pnl-button">{{ $problem->fixLabel }}</button>
@@ -57,7 +57,7 @@
                 @endif
                 <form method="post" action="{{ route('twill.ayar.yayimla', $key).$token }}" class="pnl-form">
                     @csrf
-                    @foreach ($together as $other)<input type="hidden" name="birlikte[]" value="{{ $other }}">@endforeach
+                    @foreach ($together as $other)<input type="hidden" name="birlikte[]" value="{{ $other }}"><input type="hidden" name="surumler[{{ $other }}]" value="{{ $seen[$other] }}">@endforeach
                     <label for="not">{{ __('Sürüm notu') }} <span class="pnl-muted">{{ __('(isteğe bağlı)') }}</span></label>
                     <input id="not" name="not" maxlength="200" value="{{ old('not') }}">
                     <button class="pnl-button pnl-button--main" @disabled($problems !== [])>{{ $together === [] ? __('Yayımla') : __(':count bölümü birlikte yayımla', ['count' => count($together) + 1]) }}</button>
@@ -94,6 +94,6 @@
         @include('panel.log', ['log' => $log, 'titles' => null])
     </section>
 
-    <form id="varsayilan" method="post" action="{{ route('twill.ayar.varsayilan', $key) }}">@csrf</form>
-    <form id="taslak-sil" method="post" action="{{ route('twill.ayar.taslak-sil', $key) }}">@csrf</form>
+    <form id="varsayilan" method="post" action="{{ route('twill.ayar.varsayilan', $key).$token }}">@csrf</form>
+    <form id="taslak-sil" method="post" action="{{ route('twill.ayar.taslak-sil', $key).$token }}">@csrf</form>
 @endsection

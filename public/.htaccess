@@ -14,7 +14,7 @@
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
     # Yüklenen dosyalar arasında betik çalışmaz.
-    RewriteRule ^storage/.*\.(php\d?|phtml|phar|cgi|pl|py|sh)$ - [F,NC]
+    RewriteRule ^storage/.*\.(php\d?|phtml|phar|cgi|pl|py|sh)(/|$) - [F,NC]
 
     # Sondaki "/" uygulamada tek 301 ile çözülür; burada ayrıca yönlendirilmez.
 

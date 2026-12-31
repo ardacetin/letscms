@@ -1,10 +1,13 @@
 {{-- Panelde kurulan form. Alanlar, metinler ve alıcılar Formlar bölümünden gelir. Betik yüklenmese de bütün adımlar alt alta görünür ve form çalışır. --}}
 @php
-    $status = $form->isOpen() ? (session('form_status', [])[$form->id] ?? null) : 'closed';
+    $open = $form->isOpen();
+    $status = session('form_status', [])[$form->id] ?? null;
+    // Son yeri alan ziyaretçi de gönderiminin ulaştığını görür.
+    $status = $open || $status === 'sent' ? $status : 'closed';
     $bag = $errors->getBag('form-'.$form->id);
     // Sayfada birden çok form varsa yazılanlar yalnızca gönderilen forma döner.
     $mine = $bag->any() || $status === 'failed';
-    $pages = $status === 'closed' && ! $preview ? [] : $form->pages();
+    $pages = ! $open && ! $preview ? [] : $form->pages();
     $questions = collect($pages)->flatMap(fn (array $page) => $page['rows'])->reject(fn (array $row) => $row['type']->isLayout() || $row['type'] === App\Enums\FormFieldType::Hidden);
     $optional = $questions->contains('required', false);
     $steps = count($pages);

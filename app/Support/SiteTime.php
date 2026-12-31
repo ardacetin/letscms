@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 use Throwable;
 
 /**
- * Sitenin panelden seçilen saat dilimi. Kayıtlar kurulumun sabit saat diliminde
+ * Sitenin panelden seçilen saat dilimi. Kayıtlar evrensel saatle
  * (config app.timezone) durur; yalnızca ziyaretçiye ve panele gösterilen saat değişir.
  */
 class SiteTime

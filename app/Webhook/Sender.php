@@ -3,7 +3,7 @@
 namespace App\Webhook;
 
 use App\Settings\Secrets;
-use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -47,7 +47,7 @@ class Sender
                 ->withOptions(['curl' => [CURLOPT_RESOLVE => ["$host:443:".implode(',', array_map(fn (string $ip) => str_contains($ip, ':') ? "[$ip]" : $ip, $addresses))]]])
                 ->withHeaders(['webhook-id' => $id, 'webhook-timestamp' => (string) $time, 'webhook-signature' => self::signature($key, $id, $time, $body)])
                 ->withBody($body, 'application/json')->post($url);
-        } catch (ConnectionException) {
+        } catch (HttpClientException) {
             return [null, 'Bağlantı kurulamadı veya 5 saniyede yanıt gelmedi.'];
         }
 

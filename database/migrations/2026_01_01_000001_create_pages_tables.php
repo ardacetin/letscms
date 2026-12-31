@@ -8,12 +8,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('pages', function (Blueprint $table) {
+        Schema::hasTable('pages') || Schema::create('pages', function (Blueprint $table) {
             createDefaultTableFields($table);
             $table->string('template', 20)->default('standard')->index();
         });
 
-        Schema::create('page_translations', function (Blueprint $table) {
+        Schema::hasTable('page_translations') || Schema::create('page_translations', function (Blueprint $table) {
             createDefaultTranslationsTableFields($table, 'page');
             $table->string('title', 200)->nullable();
             $table->text('summary')->nullable();
@@ -21,12 +21,12 @@ return new class extends Migration
             $table->string('seo_description', 320)->nullable();
         });
 
-        Schema::create('page_slugs', function (Blueprint $table) {
+        Schema::hasTable('page_slugs') || Schema::create('page_slugs', function (Blueprint $table) {
             createDefaultSlugsTableFields($table, 'page');
             $table->index(['slug', 'locale']);
         });
 
-        Schema::create('page_revisions', function (Blueprint $table) {
+        Schema::hasTable('page_revisions') || Schema::create('page_revisions', function (Blueprint $table) {
             createDefaultRevisionsTableFields($table, 'page');
         });
     }

@@ -3,7 +3,7 @@
 namespace App\Newsletter\Services;
 
 use App\Newsletter\NewsletterException;
-use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -27,7 +27,7 @@ abstract class Service
         try {
             $response = $this->authorize(Http::timeout(10)->connectTimeout(5)->withoutRedirecting()->acceptJson())
                 ->send($method, $url, [$method === 'GET' ? 'query' : 'json' => $data]);
-        } catch (ConnectionException) {
+        } catch (HttpClientException) {
             throw new NewsletterException($this->name());
         }
 

@@ -1,6 +1,6 @@
 # Formlar
 
-Panel yolu: **Formlar ve e-posta > Formlar**. Formu, sorularını, metinlerini ve gönderimden sonra olacakları "Formlar ve e-posta" yetkisi olan kullanıcı yönetir. Her değişiklik taslak olarak kaydedilebilir, önizlenir, yayımlanır ve sürüm geçmişinden geri alınır.
+Panel yolu: **Formlar > Formlar**. Formu, sorularını, metinlerini ve gönderimden sonra olacakları "Formlar" yetkisi olan kullanıcı yönetir. Her değişiklik taslak olarak kaydedilebilir, önizlenir, yayımlanır ve sürüm geçmişinden geri alınır.
 
 ## Yeni form
 
@@ -33,7 +33,7 @@ Sorular tam veya yarım satır olabilir. Bir form en çok 60 satırdır.
 
 ## Gönderimden sonra
 
-- Yanıtlar alıcılara e-postayla gider ([e-posta servisleri](eposta.md)). **Sitede saklanmaz, günlüğe yazılmaz.** Site yalnızca gönderim sayısını tutar.
+- Yanıtlar alıcılara e-postayla gider ([e-posta servisleri](eposta.md)). **Sitede saklanmaz, günlüğe yazılmaz.** Site yalnızca gönderim sayısını tutar. Eksik doldurulan formun yazıları, ziyaretçiye geri gösterilene kadar şifreli oturum dosyasında durur.
 - Dosyalar bildirime eklenir; sunucuda yalnızca istek sürerken geçici olarak durur. Bir gönderimin toplamı en fazla 10 MB'tır. Sunucunun `upload_max_filesize` ve `post_max_size` değerleri daha küçükse panel ve form o değeri uygular.
 - **Otomatik yanıt** açılırsa ilk e-posta alanındaki adrese sabit bir ileti gider. Kişinin yazdıkları bu iletiye konmaz; başkasının adresini yazan biri formu kendi metnini yollamak için kullanamaz.
 - Başarı metni gösterilir veya seçilen sayfa açılır.
@@ -41,9 +41,9 @@ Sorular tam veya yarım satır olabilir. Bir form en çok 60 satırdır.
 
 ## Süre, sınır ve istenmeyen gönderim
 
-Açılış ve kapanış zamanı sitenin saat dilimindedir. Gönderim sınırına ulaşan form kapanır ve kapalı metnini gösterir. Sınır, aynı anda gelen birkaç gönderimle az farkla aşılabilir.
+Açılış ve kapanış zamanını seçerken kendi bilgisayarınızın saati geçerlidir. Gönderim sınırına ulaşan form kapanır ve kapalı metnini gösterir. Sınır, aynı anda gelen birkaç gönderimle az farkla aşılabilir.
 
-Her formda görünmeyen bir tuzak alan, çok hızlı gönderim denetimi ve adres başına on dakikalık gönderim sınırı vardır. Dış doğrulama servisi (reCAPTCHA vb.) kullanılmaz; ziyaretçinin tarayıcısı üçüncü tarafa bağlanmaz.
+Her formda görünmeyen bir tuzak alan, çok hızlı gönderim denetimi ve adres başına on dakikalık gönderim sınırı vardır. Eksik veya hatalı doldurulan form gönderim hakkından düşmez. Dış doğrulama servisi (reCAPTCHA vb.) kullanılmaz; ziyaretçinin tarayıcısı üçüncü tarafa bağlanmaz.
 
 ## Yeni soru türü eklemek
 

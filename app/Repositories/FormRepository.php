@@ -8,6 +8,7 @@ use A17\Twill\Repositories\Behaviors\HandleRevisions;
 use A17\Twill\Repositories\ModuleRepository;
 use App\Forms\Templates;
 use App\Models\Form;
+use App\Repositories\Concerns\TracksBulkEdits;
 use App\Site\Languages;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
@@ -16,6 +17,7 @@ class FormRepository extends ModuleRepository
 {
     use HandleJsonRepeaters;
     use HandleRevisions;
+    use TracksBulkEdits;
 
     protected $jsonRepeaters = ['fields'];
 

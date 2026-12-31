@@ -26,7 +26,7 @@ enum PanelArea: string
             self::Tools => __('Site araçları'),
             self::Privacy => __('Gizlilik ve çerezler'),
             self::Integrations => __('Entegrasyonlar'),
-            self::Forms => __('Formlar ve e-posta'),
+            self::Forms => __('Formlar'),
             self::Seo => __('SEO ve yönlendirmeler'),
             self::Administration => __('Kullanıcılar ve geçmiş'),
         };

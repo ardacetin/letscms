@@ -2,9 +2,11 @@
 
 namespace App\Repositories\Concerns;
 
+use App\Models\Article;
+use App\Models\Page;
 use App\Panel\EditGuard;
 use App\Webhook\Outbox;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /** Twill toplu işlemlerde model olayı üretmez; değişen kayıtlar burada işaretlenir. */
 trait TracksBulkEdits
@@ -12,24 +14,18 @@ trait TracksBulkEdits
     public function updateBasic(int|string|null|array $id, array $values, array $scopes = []): bool
     {
         if (is_array($id)) {
-            $this->track($this->model->newQuery()->whereIn('id', $id));
+            $this->model->newQuery()->whereIn('id', $id)->get()->each(function ($record) {
+                $record instanceof Page || $record instanceof Article ? app(Outbox::class)->content($record) : null;
+                EditGuard::touch($record->getTable().':'.$record->getKey());
+            });
         }
 
         return parent::updateBasic($id, $values, $scopes);
     }
 
+    /** Tek tek geri alınır; toplu sorgu silinirken kapatılan adresleri geri getirmez. */
     public function bulkRestore(array $ids): bool
     {
-        $this->track($this->model::withTrashed()->whereIn('id', $ids));
-
-        return parent::bulkRestore($ids);
-    }
-
-    private function track(Builder $records): void
-    {
-        $records->get()->each(function ($record) {
-            app(Outbox::class)->content($record);
-            EditGuard::touch($record->getTable().':'.$record->getKey());
-        });
+        return DB::transaction(fn () => collect($ids)->every(fn (int|string $id) => $this->restore($id)));
     }
 }

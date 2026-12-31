@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -64,10 +66,12 @@ class AppServiceProvider extends ServiceProvider
             ]);
         });
 
-        RateLimiter::for('form', fn (Request $request) => Limit::perMinutes(
-            10,
-            config('site.contact.rate_limit'),
-        )->by('form|'.$request->ip()));
+        // Eksik doldurulan form gönderim hakkından düşmez; onun ayrı ve daha geniş bir sınırı vardır.
+        RateLimiter::for('form', fn (Request $request) => [
+            Limit::perMinutes(10, config('site.contact.rate_limit') * 6)->by('form-istek|'.$request->ip()),
+            Limit::perMinutes(10, config('site.contact.rate_limit'))->by('form|'.$request->ip())
+                ->after(fn (Response $response) => ! ($response->exception ?? null) instanceof ValidationException),
+        ]);
 
         // IP yalnızca bir dakikalık sayaçta, özet olarak durur; tercih kaydına yazılmaz.
         RateLimiter::for('tercih', fn (Request $request) => Limit::perMinute(20)->by('tercih|'.sha1($request->ip().config('app.key'))));

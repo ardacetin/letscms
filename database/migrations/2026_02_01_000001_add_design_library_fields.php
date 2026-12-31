@@ -10,20 +10,20 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('articles', function (Blueprint $table) {
+        Schema::hasColumn('articles', 'category') || Schema::table('articles', function (Blueprint $table) {
             $table->string('category', 60)->nullable()->index();
             $table->string('author_name', 120)->nullable();
         });
 
-        Schema::table('article_translations', function (Blueprint $table) {
+        Schema::hasColumn('article_translations', 'author_title') || Schema::table('article_translations', function (Blueprint $table) {
             $table->string('author_title', 120)->nullable();
         });
 
-        Schema::table('pages', function (Blueprint $table) {
+        Schema::hasColumn('pages', 'card_design') || Schema::table('pages', function (Blueprint $table) {
             $table->string('card_design', 60)->nullable();
         });
 
-        Schema::table('site_settings', function (Blueprint $table) {
+        Schema::hasColumn('site_settings', 'map_url') || Schema::table('site_settings', function (Blueprint $table) {
             $table->string('map_url', 500)->nullable();
             $table->json('texts')->nullable();
         });

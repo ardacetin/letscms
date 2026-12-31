@@ -11,6 +11,7 @@ use App\Models\Form;
 use App\Models\Page;
 use App\Models\Redirect;
 use App\Panel\PanelAccess;
+use App\Panel\ProtectAccounts;
 use App\Settings\SectionRegistry;
 use Closure;
 use Illuminate\Http\Request;
@@ -31,7 +32,10 @@ class AuthorizePanel
         'redirects' => [PanelArea::Seo, Redirect::class],
     ];
 
-    public function __construct(private readonly PanelAccess $access, private readonly SectionRegistry $sections) {}
+    /** Yetki kararını veren alanlar. Twill bunları adresten de okur; karar ile işlem aynı değere baksın. */
+    private const DECISIVE = ['id', 'ids', 'published', 'publish', 'active', 'cmsSaveType', 'role', 'role_id'];
+
+    public function __construct(private readonly PanelAccess $access, private readonly SectionRegistry $sections, private readonly ProtectAccounts $accounts) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -39,10 +43,31 @@ class AuthorizePanel
 
         // Oturumu olmayanı Twill giriş ekranına gönderir.
         if ($user !== null && TwillRoutes::isTwillRequest()) {
+            $this->refuseAmbiguous($request);
             abort_unless($this->authorized($user, $request), 403);
+
+            // Toplu işlem model olayı üretmez; son yönetici denetimi burada yapılır.
+            if ($request->routeIs('twill.users.bulkPublish') && ! $request->boolean('publish')) {
+                $this->accounts->ensureAnother(array_map(intval(...), explode(',', (string) $request->input('ids'))));
+            }
         }
 
         return $next($request);
+    }
+
+    private function refuseAmbiguous(Request $request): void
+    {
+        if ($request->isMethod('GET')) {
+            return;
+        }
+
+        abort_if(array_intersect_key($request->query->all(), array_flip(self::DECISIVE)) !== [], 400);
+
+        // "5abc" burada kayıt sayılmaz ama veritabanında 5 ile eşleşir.
+        foreach (['id' => '/^\d+$/', 'ids' => '/^\d+(,\d+)*$/'] as $field => $format) {
+            $value = $request->input($field);
+            abort_unless($value === null || is_scalar($value) && preg_match($format, (string) $value), 400);
+        }
     }
 
     private function authorized(User $user, Request $request): bool
@@ -66,8 +91,7 @@ class AuthorizePanel
             'kutuphane' => $this->access->allows($user, PanelArea::Appearance, $request->isMethod('GET') ? PanelAction::View : PanelAction::Edit),
             'ayar' => $this->section($user, $request, (string) $name->after('.')),
             'tercih-kayitlari' => $this->access->allows($user, PanelArea::Privacy, $request->isMethod('GET') ? PanelAction::View : PanelAction::Publish),
-            'api-anahtarlari', 'bildirimler' => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),
-            'eposta-dene' => $this->access->allows($user, PanelArea::Forms, PanelAction::Edit),
+            'api-anahtarlari', 'bildirimler', 'eposta-dene' => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),
             'baglanti-sina' => $this->access->allows($user, PanelArea::Integrations, PanelAction::Edit),
             default => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),
         };
@@ -77,8 +101,9 @@ class AuthorizePanel
     {
         $action = match ($route) {
             'edit', 'yayin', 'surum' => PanelAction::View,
-            'update', 'taslak-sil', 'varsayilan', 'duzelt', 'gizli-sil' => PanelAction::Edit,
-            'yayimla' => PanelAction::Publish,
+            'update', 'taslak-sil', 'varsayilan', 'duzelt' => PanelAction::Edit,
+            // Silinen parola yayında da kullanılamaz; siteyi değiştirir.
+            'yayimla', 'gizli-sil' => PanelAction::Publish,
             'geri-al' => PanelAction::Restore,
         };
 
@@ -89,7 +114,11 @@ class AuthorizePanel
     {
         [$area, $model] = self::MODULES[$module];
         $saveType = (string) $request->input('cmsSaveType');
-        $ids = array_filter([$request->route(rtrim($module, 's')), $request->input('id'), ...explode(',', (string) $request->input('ids'))], 'is_numeric');
+        $record = $request->route(rtrim($module, 's'));
+        abort_unless($record === null || ctype_digit((string) $record), 404);
+        $ids = array_filter([$record, $request->input('id'), ...explode(',', (string) $request->input('ids'))], 'is_numeric');
+        // "01" gibi değerleri veritabanı da "yayında" sayar.
+        $goesLive = ! in_array($request->input('published'), [null, false, 0, '0', '', 'false'], true);
         $live = fn () => $ids !== [] && $model::withTrashed()->whereKey($ids)->where('published', true)->exists();
 
         $needed = match ($route) {
@@ -100,7 +129,7 @@ class AuthorizePanel
             // Taslak sürüm ayrı durur ve siteyi değiştirmez; yayındaki kaydı güncellemek yayımlamaktır.
             'store', 'update' => [PanelAction::Edit,
                 ...(str_starts_with($saveType, 'restore') ? [PanelAction::Restore] : []),
-                ...(! str_starts_with($saveType, 'draft-revision') && ($request->boolean('published') || $live()) ? [PanelAction::Publish] : [])],
+                ...(! ($route === 'update' && str_starts_with($saveType, 'draft-revision')) && ($goesLive || $live()) ? [PanelAction::Publish] : [])],
             'destroy', 'bulkDelete', 'restore', 'bulkRestore', 'forceDelete', 'bulkForceDelete' => [PanelAction::Edit, ...($live() ? [PanelAction::Publish] : [])],
             default => [PanelAction::Edit, PanelAction::Publish],
         };

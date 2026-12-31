@@ -8,6 +8,7 @@ use App\Panel\PanelLanguage;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
 /** Paneli kullanıcının dilinde açar ve menüsünü kurar. */
@@ -23,6 +24,11 @@ class OpenPanel
             // Blok ve sayfa önizlemesi ziyaretçinin gördüğü sitedir; düğme ve etiketleri sitenin dilindedir.
             if ($request->routeIs('twill.*.preview')) {
                 app()->setLocale(app()->getLocale());
+            }
+
+            // Parola bağlantısı, isteğin bildirdiği alan adına değil sitenin kendi adresine gider.
+            if ($request->routeIs('twill.password.reset.email')) {
+                URL::forceRootUrl(config('app.url'));
             }
 
             if ($user !== null) {

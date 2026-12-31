@@ -333,6 +333,76 @@ class FormBuilderTest extends TestCase
         $refused('repeaters.fields', array_map(fn (int $id) => $question($id, []), range(1, Form::MAX_FIELDS + 1)));
     }
 
+    public function test_panel_rejects_ranges_and_conditions_nobody_can_satisfy(): void
+    {
+        $form = $this->form([['type' => 'metin']]);
+        $this->actingAs($this->admin(), 'twill_users');
+        $question = fn (int $id, array $more) => $more + ['id' => $id, 'type' => 'metin', 'label' => ['tr' => "Soru $id"]];
+        $save = fn (array ...$fields) => $this->putJson("/admin/forms/$form->id", ['title' => 'Form', 'published' => true, 'recipients' => 'a@example.test', 'repeaters' => ['fields' => $fields]]);
+
+        $save($question(1, ['type' => 'olcek', 'low' => -1000000]))->assertUnprocessable();
+        $save($question(1, ['type' => 'olcek', 'low' => 20]))->assertUnprocessable();
+        $save($question(1, ['type' => 'sayi', 'low' => 20, 'high' => 10]))->assertUnprocessable();
+        $save($question(1, ['type' => 'onay']), $question(2, ['when_field' => '1', 'when_rule' => 'esit', 'when_value' => 'Evet']))->assertUnprocessable();
+        $save($question(1, ['type' => 'onay']), $question(2, ['when_field' => '1', 'when_rule' => 'dolu']))->assertOk();
+        $save($question(1, ['type' => 'olcek', 'low' => 1]))->assertOk();
+
+        // Sayıdan puana çevrilen soruda gizli kalan eski alt sınır yok sayılır.
+        $save($question(1, ['type' => 'puan', 'low' => 18]))->assertOk();
+        $this->assertSame([1, 5], [$form->refresh()->rows()[0]['low'], $form->rows()[0]['high']]);
+    }
+
+    public function test_sample_text_stays_text(): void
+    {
+        $this->form(array_map(fn (string $type) => ['type' => $type, 'placeholder' => ['tr' => '"><b data-x>'.$type]], ['metin', 'uzun-metin', 'adres']));
+        $this->get('/form-sayfasi')->assertOk()->assertDontSee('<b data-x>', false)->assertSee('placeholder="&quot;&gt;&lt;b data-x&gt;metin"', false);
+    }
+
+    public function test_the_last_visitor_sees_the_success_text(): void
+    {
+        $form = $this->form([['type' => 'metin']], ['max_submissions' => 1, 'success' => ['tr' => 'Kaydınız alındı.'], 'closed' => ['tr' => 'Kayıtlar doldu.']]);
+        $this->from('/form-sayfasi')->followingRedirects()->post("/form/$form->id", ['alan_1' => 'son'])->assertSee('Kaydınız alındı.')->assertDontSee('Kayıtlar doldu.')->assertDontSee('data-form ', false);
+        $this->get('/form-sayfasi')->assertSee('Kayıtlar doldu.');
+    }
+
+    public function test_answers_follow_the_question_not_its_position(): void
+    {
+        $form = $this->form([['type' => 'metin', 'label' => ['tr' => 'Şehir']], ['type' => 'metin', 'label' => ['tr' => 'Meslek']]]);
+        $form->update(['fields' => array_reverse($form->fields)]);
+        $this->submit($form, ['alan_1' => 'İzmir', 'alan_2' => 'Marangoz'])->assertSessionHas('form_status', [$form->id => 'sent']);
+        $this->assertStringContainsString('Şehir: İzmir', $this->mailed());
+    }
+
+    public function test_answers_are_read_as_the_visitor_typed_them(): void
+    {
+        $form = $this->form([
+            ['type' => 'web'],
+            ['type' => 'metin', 'required' => true, 'when_field' => '1', 'when_rule' => 'esit', 'when_value' => 'ornek.org'],
+            ['type' => 'adres', 'max' => 10],
+            ['type' => 'guvenlik', 'choices' => ['tr' => 'dört']],
+        ]);
+        $answers = ['alan_1' => 'ornek.org', 'alan_3' => "1234\r\n56789", 'alan_4' => 'dört'];
+
+        $this->submit($form, $answers)->assertSessionHasErrors(['alan_2'], errorBag: "form-$form->id")->assertSessionDoesntHaveErrors(['alan_1', 'alan_3'], errorBag: "form-$form->id");
+        $this->submit($form, ['alan_4' => ['dizi']] + $answers)->assertRedirect()->assertSessionHasErrors(['alan_4'], errorBag: "form-$form->id");
+        $this->submit($form, ['alan_2' => 'yanıt'] + $answers)->assertSessionHas('form_status', [$form->id => 'sent']);
+        $this->assertStringContainsString('https://ornek.org', $this->mailed());
+    }
+
+    public function test_incomplete_attempts_do_not_use_up_the_sending_limit(): void
+    {
+        config(['site.contact.rate_limit' => 2]);
+        $form = $this->form([['type' => 'metin', 'required' => true]]);
+
+        foreach (range(1, 4) as $ignored) {
+            $this->submit($form, ['alan_1' => ''])->assertSessionHasErrors(errorBag: "form-$form->id");
+        }
+
+        $this->submit($form, ['alan_1' => 'bir'])->assertRedirect();
+        $this->submit($form, ['alan_1' => 'iki'])->assertRedirect();
+        $this->submit($form, ['alan_1' => 'üç'])->assertTooManyRequests();
+    }
+
     public function test_copy_is_a_draft_with_its_own_counter_and_needs_permission(): void
     {
         $form = $this->form([['type' => 'metin']]);

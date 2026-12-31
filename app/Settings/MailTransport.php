@@ -38,7 +38,8 @@ class MailTransport
     public function apply(): void
     {
         config([
-            'mail.default' => $this->service() === null ? config('mail.server_default') : self::MAILER,
+            // Canlıdan kopyalanan .env gerçek hesabı taşıyabilir; canlı olmayan kurulum yine de göndermez.
+            'mail.default' => ! self::sendsRealMail() ? 'array' : ($this->service() === null ? config('mail.server_default') : self::MAILER),
             'mail.mailers.'.self::MAILER => ['transport' => self::MAILER],
         ]);
         Mail::purge(self::MAILER);

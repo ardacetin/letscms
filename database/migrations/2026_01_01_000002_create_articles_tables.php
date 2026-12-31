@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('articles', function (Blueprint $table) {
+        Schema::hasTable('articles') || Schema::create('articles', function (Blueprint $table) {
             createDefaultTableFields($table);
             $table->string('type', 20)->default('news');
             // Yayın tarihi. İleri tarihli kayıt o ana kadar sitede görünmez.
@@ -16,7 +16,7 @@ return new class extends Migration
             $table->index(['published', 'publish_start_date']);
         });
 
-        Schema::create('article_translations', function (Blueprint $table) {
+        Schema::hasTable('article_translations') || Schema::create('article_translations', function (Blueprint $table) {
             createDefaultTranslationsTableFields($table, 'article');
             $table->string('title', 200)->nullable();
             $table->text('summary')->nullable();
@@ -24,12 +24,12 @@ return new class extends Migration
             $table->string('seo_description', 320)->nullable();
         });
 
-        Schema::create('article_slugs', function (Blueprint $table) {
+        Schema::hasTable('article_slugs') || Schema::create('article_slugs', function (Blueprint $table) {
             createDefaultSlugsTableFields($table, 'article');
             $table->index(['slug', 'locale']);
         });
 
-        Schema::create('article_revisions', function (Blueprint $table) {
+        Schema::hasTable('article_revisions') || Schema::create('article_revisions', function (Blueprint $table) {
             createDefaultRevisionsTableFields($table, 'article');
         });
     }

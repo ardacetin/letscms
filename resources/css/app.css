@@ -216,8 +216,9 @@
     .star {
         @apply relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center;
 
+        /* Seçili kutunun yazısı açık renktir; çerçeve kutunun dışında, zeminde görünmelidir. */
         &:has(:focus-visible) {
-            outline: var(--focus-width) solid var(--color-focus);
+            outline: var(--focus-width) solid var(--color-ink);
             outline-offset: var(--focus-offset);
         }
     }

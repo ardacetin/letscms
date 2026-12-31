@@ -39,8 +39,16 @@ class SubmitFormRequest extends FormRequest
             app()->setLocale($this->input('locale'));
         }
 
+        // Koşullar, tarayıcıdaki gibi ziyaretçinin yazdığı hâle bakar; aşağıdaki düzeltmeler sonra gelir.
+        $this->asked();
+
         foreach ($this->form()->inputs() as $input) {
             $value = $this->input($input['name']);
+
+            // Tarayıcı satır sonunu bir karakter sayar ama iki karakter gönderir; sınır ikisinde de aynı olsun.
+            if (in_array($input['type'], [FormFieldType::Message, FormFieldType::Address], true) && is_string($value)) {
+                $this->merge([$input['name'] => str_replace("\r\n", "\n", $value)]);
+            }
 
             if ($input['type'] === FormFieldType::Url && is_string($value) && preg_match('#^[^\s/:]+\.[^\s:]+$#', $value)) {
                 $this->merge([$input['name'] => 'https://'.$value]);
@@ -89,7 +97,7 @@ class SubmitFormRequest extends FormRequest
                 'gelecek' => ["after_or_equal:$today"], 'gecmis' => ["before_or_equal:$today"], default => [],
             }],
             FormFieldType::Time => ['date_format:H:i'],
-            FormFieldType::Quiz => ['string', 'max:190', function (string $attribute, mixed $value, Closure $fail) use ($input) {
+            FormFieldType::Quiz => ['bail', 'string', 'max:190', function (string $attribute, mixed $value, Closure $fail) use ($input) {
                 if (! in_array(self::plain((string) $value), array_map(self::plain(...), $input['options']), true)) {
                     $fail(__('site.form.quiz'));
                 }

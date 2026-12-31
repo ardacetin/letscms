@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\SiteTime;
+
 /*
  * Kataloğun örnek içeriği: kurmaca bir liman kenti. site:demo ile aynı biçimdedir;
  * bu yüzden aynı içerik gerçek bir siteye yüklenip önizlemeyle karşılaştırılabilir.
@@ -62,7 +64,7 @@ $article = fn (int $daysAgo, string $category, ?string $picture, string $slug, s
 ];
 
 $page = fn (string $title, string $slug) => ['title' => $tr($title), 'slug' => $tr($slug)];
-$event = now()->addDays(40)->setTime(20, 30);
+$event = SiteTime::now()->addDays(40)->setTime(20, 30);
 
 return [
     'images' => $images,

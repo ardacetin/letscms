@@ -15,6 +15,7 @@ use A17\Twill\Services\Listings\TableColumns;
 use App\Design\SiteDesign;
 use App\Enums\ArticleType;
 use App\Http\Controllers\Twill\Concerns\EditsContent;
+use App\Support\SiteTime;
 use App\Support\SiteUrls;
 
 class ArticleController extends ModuleController
@@ -79,7 +80,7 @@ class ArticleController extends ModuleController
             ->add(Text::make()->field('type')->title(__('Tür'))
                 ->customRender(fn (TwillModelContract $article) => $article->typeEnum()->label()))
             ->add(Text::make()->field('publish_start_date')->title(__('Yayın tarihi'))->sortable()
-                ->customRender(fn (TwillModelContract $article) => $article->publish_start_date?->format('d.m.Y H:i') ?? ''));
+                ->customRender(fn (TwillModelContract $article) => SiteTime::local($article->publish_start_date)?->format('d.m.Y H:i') ?? ''));
     }
 
     /** Kategoriler İçerik seçenekleri bölümünde tanımlıdır; tanımlı değilse alan görünmez. */

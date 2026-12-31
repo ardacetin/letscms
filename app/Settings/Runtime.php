@@ -11,9 +11,6 @@ use Illuminate\Support\Facades\URL;
 /** Panel ayarlarını Laravel ve Twill yapılandırmasına uygular. Her isteğin başında çalışır. */
 class Runtime
 {
-    /** @var array<string, mixed> kurulumun panelden önceki değerleri */
-    private array $base = [];
-
     public function __construct(private readonly Settings $settings, private readonly Site $site, private readonly MailTransport $mail) {}
 
     public function refresh(): void
@@ -24,23 +21,18 @@ class Runtime
 
     public function apply(): void
     {
-        $this->base += [
-            'url' => config('app.url'),
-            'from' => config('mail.from'),
-        ];
-
         $general = $this->settings->section('genel');
         $this->site->useLocales($general['languages'], $general['default_locale']);
 
         config([
             'app.name' => $general['name'],
-            'app.url' => $general['base_url'] ?? $this->base['url'],
+            'app.url' => $general['base_url'] ?? config('app.server_url'),
             'site.default_locale' => $this->site->defaultLocale(),
             'site.timezone' => $general['timezone'],
             'translatable.locales' => $this->site->locales(),
             'translatable.fallback_locale' => $this->site->defaultLocale(),
             'twill.locale' => $general['panel_language'],
-            'mail.from.address' => $this->settings->get('eposta.from_address') ?? $this->base['from']['address'],
+            'mail.from.address' => $this->settings->get('eposta.from_address') ?? config('mail.server_from'),
             'mail.from.name' => $this->settings->get('eposta.from_name') ?? $general['name'],
         ]);
 

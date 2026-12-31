@@ -31,8 +31,9 @@ class Publisher
     {
         $section = $this->registry->find($key);
         $live = $this->settings->live($key);
-        $content = $section->normalized($content);
-        $changes = $section->changes($this->settings->draft($key) ?? $live, $content);
+        $previous = $this->settings->draft($key) ?? $live;
+        $content = $section->protect($previous, $section->normalized($content));
+        $changes = $section->changes($previous, $content);
 
         // Yayındakiyle aynı olan taslak tutulmaz.
         $this->write($key, ['draft' => $section->changes($live, $content) === [] ? null : $content]);
@@ -106,6 +107,11 @@ class Publisher
     public function publish(array $keys, ?string $note = null): void
     {
         $keys = array_values(array_intersect($keys, $this->settings->drafts()));
+
+        // Düğmeye iki kez basıldı veya taslak bu sırada silindi.
+        if ($keys === []) {
+            return;
+        }
 
         if ($problems = $this->problems($keys)) {
             throw ValidationException::withMessages(['yayin' => array_column($problems, 'message')]);

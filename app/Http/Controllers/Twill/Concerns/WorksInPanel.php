@@ -59,15 +59,17 @@ trait WorksInPanel
         $itemId = $id instanceof TwillModelContract ? $id->getKey() : request()->route(Str::singular($this->moduleName), $id);
         $record = $this->moduleName.':'.(int) $itemId;
 
-        if ($conflict = EditGuard::conflict($record)) {
-            return $this->respondWithError($conflict);
-        }
+        return EditGuard::exclusive($record, function () use ($id, $submoduleId, $record) {
+            if ($conflict = EditGuard::conflict($record)) {
+                return $this->respondWithError($conflict);
+            }
 
-        $response = parent::update($id, $submoduleId);
-        // Kayıt model olayında işaretlenir; taslak sürüm modeli kaydetmediği için burada.
-        EditGuard::touch($record);
+            $response = parent::update($id, $submoduleId);
+            // Kayıt model olayında işaretlenir; taslak sürüm modeli kaydetmediği için burada.
+            EditGuard::touch($record);
 
-        return $response;
+            return $response;
+        });
     }
 
     protected function mayPublish(): bool

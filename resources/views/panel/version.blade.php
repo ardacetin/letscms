@@ -9,7 +9,7 @@
     @else
         @include('panel.changes', ['from' => __('Şimdi yayında'), 'to' => __(':version. sürümde', ['version' => $version->number])])
         @if ($can)
-            <form method="post" action="{{ route('twill.ayar.geri-al', [$section->key(), $version->number]) }}" class="pnl-actions">
+            <form method="post" action="{{ route('twill.ayar.geri-al', [$section->key(), $version->number]).$token }}" class="pnl-actions">
                 @csrf
                 <button class="pnl-button pnl-button--main">{{ __('Bu sürümü taslağa al') }}</button>
                 <span class="pnl-muted">{{ __('Site, taslağı yayımlayana kadar değişmez. Silinen parolalar geri gelmez.') }}</span>

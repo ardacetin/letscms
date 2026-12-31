@@ -4,7 +4,7 @@
 
 - Depo boş olduğu için uygulama doğrudan proje köküne kuruldu; iç içe `twill-starter` dizini açılmadı.
 - Sayfada "Sayfa düzeni" alanı var: ana sayfa, haber listesi ve iletişim birer kez seçilebilir. Haberlerin adresi, haber listesi sayfasının adresini izler.
-- Yayın tarihi Twill'in yayın başlangıç alanıdır. Kayıtlar Europe/Istanbul saatiyle durur, çünkü Twill paneli saat dilimi çevirmez. Paneldeki saat dilimi yalnızca sitede gösterilen saati değiştirir.
+- Yayın tarihi Twill'in yayın başlangıç alanıdır. Bütün kayıtlar evrensel saatle (UTC) durur, çünkü Twill'in tarih seçicisi böyle gönderir ve okur; yönetici seçerken kendi bilgisayarının saatini görür. Paneldeki saat dilimi sitede gösterilen saati belirler.
 - `/en` yalnızca ana sayfanın yayında İngilizce çevirisi varsa açılır.
 - Yönlendirme, o adreste yayında içerik yoksa uygulanır. Eski URL adları ve sondaki eğik çizgi de tek 301 ile çözülür.
 - Alpine.js eklenmedi. Menüler `<details>`, slaytlar yatay kaydırma ile JavaScript olmadan da çalışır. Araçların betiği yalnızca araç açıkken yüklenir.

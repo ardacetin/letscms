@@ -5,7 +5,6 @@ namespace App\Models;
 use A17\Twill\Models\Behaviors\HasBlocks;
 use A17\Twill\Models\Behaviors\HasMedias;
 use A17\Twill\Models\Behaviors\HasRevisions;
-use A17\Twill\Models\Behaviors\HasSlug;
 use A17\Twill\Models\Behaviors\HasTranslation;
 use A17\Twill\Models\Block;
 use A17\Twill\Models\Model;
@@ -14,6 +13,7 @@ use App\Design\Family;
 use App\Design\SiteDesign;
 use App\Enums\PageTemplate;
 use App\Models\Concerns\HasSeo;
+use App\Models\Concerns\KeepsSlugs;
 use App\Panel\TracksEdits;
 use App\Webhook\AnnouncesChanges;
 
@@ -24,8 +24,8 @@ class Page extends Model
     use HasMedias;
     use HasRevisions;
     use HasSeo;
-    use HasSlug;
     use HasTranslation;
+    use KeepsSlugs;
     use TracksEdits;
 
     protected $fillable = ['published', 'template', 'card_design', 'form_id', 'noindex'];

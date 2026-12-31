@@ -35,18 +35,25 @@ class PackageController
         $request->validate(['paket' => ['required', 'file', 'max:512']], attributes: ['paket' => __('Paket dosyası')]);
         $json = (string) $request->file('paket')->get();
         $result = $this->package->inspect($json);
-        $request->session()->put(self::PENDING, $json);
+        $versions = array_map(fn (string $key) => EditGuard::version("ayar:$key"), array_combine($keys = array_keys($result['sections']), $keys));
+        $request->session()->put(self::PENDING, ['json' => $json, 'versions' => $versions]);
 
         return view('panel.package', ['result' => $result, 'titles' => array_map(fn ($section) => $section->title(), $sections->all())]);
     }
 
     public function import(Request $request, Publisher $publisher): RedirectResponse
     {
-        $json = $request->session()->pull(self::PENDING);
-        abort_if($json === null, 419);
+        $pending = $request->session()->pull(self::PENDING);
+        abort_if($pending === null, 419);
 
         $chosen = (array) $request->input('bolumler');
-        $sections = array_intersect_key($this->package->inspect($json)['sections'], array_flip(array_filter($chosen, 'is_string')));
+        $sections = array_intersect_key($this->package->inspect($pending['json'])['sections'], array_flip(array_filter($chosen, 'is_string')));
+
+        foreach ($sections as $key => $section) {
+            if (EditGuard::version("ayar:$key") !== ($pending['versions'][$key] ?? null)) {
+                return redirect()->route('twill.paket.index')->withErrors(['paket' => __('Siz değişiklikleri incelerken ayarlar değişti. Hiçbir şey uygulanmadı; paketi yeniden yükleyin.')]);
+            }
+        }
 
         foreach ($sections as $key => $section) {
             $publisher->saveDraft($key, $section['content'], 'ice-aktar');

@@ -11,8 +11,8 @@ use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Enums\PanelRole;
 use App\Http\Requests\Twill\MediaUploadRequest;
-use App\Panel\LastAdministrator;
 use App\Panel\PanelAccess;
+use App\Panel\ProtectAccounts;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -29,7 +29,7 @@ class PanelServiceProvider extends ServiceProvider
     {
         TwillPermissions::setRoleEnum(PanelRole::class);
         TwillConfig::maxRevisions(30);
-        User::observe(LastAdministrator::class);
+        User::observe(ProtectAccounts::class);
 
         // @can('panel', [PanelArea::Appearance, PanelAction::Publish])
         Gate::define('panel', fn (User $user, PanelArea $area, PanelAction $action) => app(PanelAccess::class)->allows($user, $area, $action));

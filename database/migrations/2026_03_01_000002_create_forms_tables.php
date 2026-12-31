@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('forms', function (Blueprint $table) {
+        Schema::hasTable('forms') || Schema::create('forms', function (Blueprint $table) {
             createDefaultTableFields($table);
             $table->string('title', 120);
             // Alanlar, metinler, alıcılar: hepsi dile göre JSON.
@@ -17,20 +17,20 @@ return new class extends Migration
             $table->text('recipients')->nullable();
         });
 
-        Schema::create('form_revisions', function (Blueprint $table) {
+        Schema::hasTable('form_revisions') || Schema::create('form_revisions', function (Blueprint $table) {
             createDefaultRevisionsTableFields($table, 'form');
         });
 
-        Schema::create('redirect_revisions', function (Blueprint $table) {
+        Schema::hasTable('redirect_revisions') || Schema::create('redirect_revisions', function (Blueprint $table) {
             createDefaultRevisionsTableFields($table, 'redirect');
         });
 
-        Schema::table('pages', function (Blueprint $table) {
+        Schema::hasColumn('pages', 'form_id') || Schema::table('pages', function (Blueprint $table) {
             $table->unsignedBigInteger('form_id')->nullable();
             $table->boolean('noindex')->default(false);
         });
 
-        Schema::table('articles', function (Blueprint $table) {
+        Schema::hasColumn('articles', 'noindex') || Schema::table('articles', function (Blueprint $table) {
             $table->boolean('noindex')->default(false);
         });
     }

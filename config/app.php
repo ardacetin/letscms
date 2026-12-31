@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Panelde "Temel URL" boşken kullanılan adres; yapılandırma önbelleğe alınsa da .env değeri kalır.
+    'server_url' => env('APP_URL', 'http://localhost'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
@@ -65,9 +68,9 @@ return [
     |
     */
 
-    // Kayıtların saati. Sitede gösterilen saat dilimi panelden seçilir. SITE_TIMEZONE yalnızca
-    // bu değerle kurulmuş eski kurulumların kayıtları kaymasın diye okunur; yeni kurulumda yazmayın.
-    'timezone' => env('SITE_TIMEZONE', 'Europe/Istanbul'),
+    // Kayıtlar evrensel saatle durur; Twill'in tarih seçicisi de böyle gönderir ve okur.
+    // Sitede gösterilen saat dilimi panelden seçilir (App\Support\SiteTime).
+    'timezone' => 'UTC',
 
     /*
     |--------------------------------------------------------------------------

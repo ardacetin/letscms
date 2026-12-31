@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('menus', function (Blueprint $table) {
+        Schema::hasTable('menus') || Schema::create('menus', function (Blueprint $table) {
             createDefaultTableFields($table);
             $table->string('key', 20)->unique();
             $table->string('title', 100);

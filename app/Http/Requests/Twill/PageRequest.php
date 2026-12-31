@@ -7,6 +7,7 @@ use App\Design\SiteDesign;
 use App\Enums\PageTemplate;
 use App\Models\Page;
 use Closure;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class PageRequest extends ContentRequest
@@ -14,6 +15,16 @@ class PageRequest extends ContentRequest
     protected function slugRules(): array
     {
         return [...parent::slugRules(), $this->reservedSlugRule()];
+    }
+
+    /** Adres yazılmazsa başlıktan üretilir; aynı kural ona da uygulanır. */
+    protected function titleRules(): array
+    {
+        return [...parent::titleRules(), function (string $attribute, mixed $value, Closure $fail) {
+            if (blank($this->input('slug.'.Str::afterLast($attribute, '.')))) {
+                $this->reservedSlugRule()($attribute, $value, $fail);
+            }
+        }];
     }
 
     protected function ownRules(): array

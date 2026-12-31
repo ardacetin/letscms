@@ -7,8 +7,9 @@ use App\Newsletter\Newsletter;
 use App\Newsletter\NewsletterException;
 use App\Settings\ConsentServices;
 use App\Settings\MailTransport;
+use App\Settings\Secrets;
 use App\Settings\Settings;
-use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Message;
@@ -52,7 +53,7 @@ class ConnectionTestController
 
         try {
             $response = Http::timeout(8)->withoutRedirecting()->get($url);
-        } catch (ConnectionException) {
+        } catch (HttpClientException) {
             return $back->withErrors(['sina' => __(':label sunucusuna ulaşılamadı. Sunucunun dış bağlantı izinlerini denetleyin.', ['label' => $label])]);
         }
 
@@ -67,7 +68,7 @@ class ConnectionTestController
         $back = redirect()->route('twill.ayar.yayin', 'entegrasyonlar');
         $label = Newsletter::NAMES[$service];
 
-        if ($content[$service.'_key'] === null) {
+        if (! Secrets::exists($content[$service.'_key'])) {
             return $back->withErrors(['sina' => __(':service için API anahtarını yazıp taslağı kaydedin.', ['service' => $label])]);
         }
 
