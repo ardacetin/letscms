@@ -146,7 +146,7 @@ class PageTreeTest extends TestCase
         $html = $this->get("/admin/pages/$team->id/edit")->assertOk()->getContent();
         $this->assertStringContainsString('Üst sayfa', $html);
         $this->assertStringContainsString('kurumsal', html_entity_decode($html));
-        $this->getJson('/admin/pages')->assertOk()->assertJsonPath('tableData.1.parent_id', 'Kurumsal &amp; Biz');
+        $this->assertEqualsCanonicalizing(['', 'Kurumsal &amp; Biz'], array_column($this->getJson('/admin/pages')->assertOk()->json('tableData'), 'parent_id'));
 
         // Oturumsuz istek reddedilir.
         auth('twill_users')->logout();
