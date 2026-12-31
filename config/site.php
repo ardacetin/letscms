@@ -37,7 +37,7 @@ return [
     // İçerik adresi veya yönlendirme kaynağı/hedefi olamayacak ilk adres bölümleri.
     // Panel yolu ve ek diller çalışma anında eklenir.
     'reserved_segments' => [
-        'admin', 'img', 'storage', 'build', 'assets', 'form', 'tercih', 'up',
+        'admin', 'api', 'img', 'storage', 'build', 'assets', 'form', 'tercih', 'up',
         'sitemap.xml', 'robots.txt', 'favicon.ico', 'index.php',
     ],
 ];

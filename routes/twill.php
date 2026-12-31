@@ -1,6 +1,7 @@
 <?php
 
 use A17\Twill\Facades\TwillRoutes;
+use App\Http\Controllers\Twill\ApiKeyController;
 use App\Http\Controllers\Twill\ConnectionTestController;
 use App\Http\Controllers\Twill\ConsentRecordController;
 use App\Http\Controllers\Twill\HistoryController;
@@ -54,6 +55,12 @@ Route::controller(LibraryController::class)->prefix('tasarim-kutuphanesi')->name
 Route::controller(ConsentRecordController::class)->prefix('tercih-kayitlari')->name('tercih-kayitlari.')->group(function () {
     Route::get('/', 'index')->name('index');
     Route::delete('suresi-dolan', 'purge')->name('purge');
+});
+
+Route::controller(ApiKeyController::class)->prefix('api-anahtarlari')->name('api-anahtarlari.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->name('store');
+    Route::delete('{key}', 'revoke')->whereNumber('key')->name('revoke');
 });
 
 Route::post('baglanti-sina/{service}', ConnectionTestController::class)->name('baglanti-sina.test');

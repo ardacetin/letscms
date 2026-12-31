@@ -5,6 +5,7 @@ namespace App\Settings;
 use App\Enums\PanelArea;
 use App\Settings\Sections\Accessibility;
 use App\Settings\Sections\Announcement;
+use App\Settings\Sections\ApiAccess;
 use App\Settings\Sections\Appearance;
 use App\Settings\Sections\BackToTop;
 use App\Settings\Sections\ContentOptions;
@@ -23,7 +24,7 @@ class SectionRegistry
     private const SECTIONS = [
         General::class, Appearance::class, Menus::class, ContentOptions::class,
         Accessibility::class, Announcement::class, QuickContact::class, BackToTop::class,
-        Privacy::class, Integrations::class, Mail::class, SeoOptions::class, Permissions::class,
+        Privacy::class, Integrations::class, ApiAccess::class, Mail::class, SeoOptions::class, Permissions::class,
     ];
 
     /** @var array<string, Section>|null */

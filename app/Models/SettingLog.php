@@ -19,6 +19,8 @@ class SettingLog extends Model
         'uygula' => 'Tasarım taslağa uygulandı',
         'gizli-deger' => 'Gizli değer değiştirildi',
         'kayit-sil' => 'Süresi dolan tercih kayıtları silindi',
+        'anahtar-ac' => 'API anahtarı açıldı',
+        'anahtar-iptal' => 'API anahtarı iptal edildi',
         'kurulum' => 'İlk kurulum',
     ];
 

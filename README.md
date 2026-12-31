@@ -103,6 +103,8 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Analytics 4, Tag Manager, Meta Pixel | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | YouTube, Google Maps | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; gerçek servisle denenmedi |
 | Dış arama, bülten ve bağış adresi | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Boş; denetim sitede görünmez | O geçti |
+| API açma ve istek sınırı ([docs/api.md](docs/api.md)) | Entegrasyonlar > API ve MCP erişimi | Yalnızca yönetici | Kapalı; anahtar başına dakikada 60 istek | O geçti |
+| API anahtarları: açma, izin, süre, iptal | Entegrasyonlar > API anahtarları | Yalnızca yönetici | Boş; süre 90 gün önerilir | O, T geçti |
 | Formlar: alan, zorunluluk, alıcı, iletiler | Formlar ve e-posta > Formlar | Formlar ve e-posta | Ad, e-posta, mesaj alanlı bir form | O, T geçti |
 | Gönderici, SMTP, bildirim şablonu, deneme iletisi | Formlar ve e-posta > E-posta gönderimi | Formlar ve e-posta | Kapalı; sunucudaki `.env` hesabı | O geçti; gerçek SMTP ile denenmedi |
 | Üst veriler, paylaşım görseli, arama motoru, site haritası | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Canlıda açık, diğer ortamlarda kapalı | O, T geçti |

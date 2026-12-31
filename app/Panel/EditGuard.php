@@ -16,10 +16,13 @@ class EditGuard
 {
     public static function sign(string $record, string $url): string
     {
-        $version = (int) DB::table('edit_locks')->where('record', $record)->value('version');
-
         // Twill adresi HTML gibi kaçışlayarak betiğe yazar; "&" bozulacağı için tek parametre kullanılır.
-        return $url.'?acilis='.$version.'.'.Str::uuid();
+        return $url.'?acilis='.self::version($record).'.'.Str::uuid();
+    }
+
+    public static function version(string $record): int
+    {
+        return (int) DB::table('edit_locks')->where('record', $record)->value('version');
     }
 
     /** Çakışma varsa kullanıcıya gösterilecek ileti. */
