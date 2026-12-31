@@ -92,7 +92,8 @@ class ContactFormTest extends TestCase
 
     public function test_message_is_never_logged_when_mail_fails(): void
     {
-        Mail::shouldReceive('mailer->to->send')->andThrow(new RuntimeException('SMTP: '.self::VALID['alan_3']));
+        Mail::shouldReceive('purge', 'extend');
+        Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP: '.self::VALID['alan_3']));
         Log::spy();
 
         $this->post($this->url, self::VALID)->assertSessionHas('form_status', [$this->form->id => 'failed']);

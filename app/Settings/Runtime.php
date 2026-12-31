@@ -14,7 +14,7 @@ class Runtime
     /** @var array<string, mixed> kurulumun panelden önceki değerleri */
     private array $base = [];
 
-    public function __construct(private readonly Settings $settings, private readonly Site $site) {}
+    public function __construct(private readonly Settings $settings, private readonly Site $site, private readonly MailTransport $mail) {}
 
     public function refresh(): void
     {
@@ -44,6 +44,7 @@ class Runtime
             'mail.from.name' => $this->settings->get('eposta.from_name') ?? $general['name'],
         ]);
 
+        $this->mail->apply();
         URL::forceScheme(str_starts_with((string) config('app.url'), 'https://') ? 'https' : null);
 
         // Dil listesini bir kez okuyup saklayan yardımcı da tazelenir; yoksa yeni dildeki metin kaydedilmez.

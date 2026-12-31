@@ -50,7 +50,7 @@ class OverviewController
             'Site' => array_values(array_filter([
                 $sees(PanelArea::General) ? [__('Durum'), $settings->live('genel')['maintenance'] ? __('Bakım modunda') : __('Yayında'), $edit('genel')] : null,
                 $sees(PanelArea::Seo) ? [__('Arama motorları'), $settings->live('seo')['indexable'] ? __('Siteyi dizine ekleyebilir') : __('Siteyi dizine eklemesi istenmiyor'), $edit('seo')] : null,
-                $sees(PanelArea::Forms) ? [__('Form bildirimleri'), $forms->contains(fn (Form $form) => $form->recipientList() === []) ? __('Alıcısı olmayan form var') : ($mail->usesPanelAccount() ? __('Paneldeki SMTP hesabıyla') : __('Sunucu ayarıyla')), route('twill.forms.index')] : null,
+                $sees(PanelArea::Forms) ? [__('Form bildirimleri'), $forms->contains(fn (Form $form) => $form->recipientList() === []) ? __('Alıcısı olmayan form var') : (($service = $mail->service()) ? __(':service ile', ['service' => $service]) : __('Sunucu ayarıyla')), route('twill.forms.index')] : null,
                 $sees(PanelArea::Content) ? [__('Yayındaki içerik'), __(':pages sayfa, :articles haber ve duyuru', ['pages' => Page::query()->where('published', true)->count(), 'articles' => Article::query()->where('published', true)->count()]), route('twill.pages.index')] : null,
             ])),
         ]);

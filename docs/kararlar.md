@@ -8,7 +8,7 @@
 - `/en` yalnızca ana sayfanın yayında İngilizce çevirisi varsa açılır.
 - Yönlendirme, o adreste yayında içerik yoksa uygulanır. Eski URL adları ve sondaki eğik çizgi de tek 301 ile çözülür.
 - Alpine.js eklenmedi. Menüler `<details>`, slaytlar yatay kaydırma ile JavaScript olmadan da çalışır. Araçların betiği yalnızca araç açıkken yüklenir.
-- Form mesajı veritabanına veya günlüğe yazılmaz. SMTP hatasında ziyaretçiye hata gösterilir; mesaj saklanmadığı için yeniden gönderilmesi gerekir.
+- Form mesajı veritabanına veya günlüğe yazılmaz. Gönderim hatasında ziyaretçiye hata gösterilir; mesaj saklanmadığı için yeniden gönderilmesi gerekir.
 - SVG yükleme kapalıdır (içinde betik taşıyabilir). Logo için PNG veya WebP kullanın. Twill'in dosya kitaplığı da kapalıdır.
 - `kuzey-atolye` kurmaca bir ikinci sitedir; yalıtımı denemek için vardır.
 
@@ -41,7 +41,8 @@
 
 - Ayarlar bölüm bölüm saklanır; her bölümün bir taslağı ve numaralı sürümleri vardır. Eski `menus` ve `site_settings` tabloları silinmedi: kod geri alınırsa eski sürüm onları kullanır. Yeni sürümde panelden yapılan değişiklik eski sürümde görünmez.
 - Tema renkleri ve ölçüleri yayında sayfaya CSS değişkeni olarak yazılır. Editör ve yönetici serbest CSS, JavaScript veya takip kodu giremez.
-- SMTP parolası `APP_KEY` ile şifrelenir. `APP_KEY` kaybolursa parola yeniden girilir.
+- Servis parolaları ve anahtarları `APP_KEY` ile şifrelenir. `APP_KEY` kaybolursa yeniden girilir.
+- E-posta servisleri için paket kurulmaz; Resend ve Unosend tek JSON isteği, Amazon SES imzalı tek istektir. AWS paketi bu tek istek için on binlerce dosya getirirdi.
 - Panelde seçilebilen diller, `lang/<kod>/site.php` dosyası olan dillerdir. Ayrıntı: [diller.md](diller.md).
 - Panel metninin anahtarı Türkçe cümlenin kendisidir (`lang/en.json`); ayrı bir anahtar listesi tutulmaz. Panelin dili yalnızca çeviri işlevini değiştirir, `app()->getLocale()` içerik dilinde kalır (`App\Panel\PanelLanguage`).
 - Bildirim hataları, geçmiş işlemleri ve sürüm notları Türkçe saklanır, gösterilirken çevrilir.

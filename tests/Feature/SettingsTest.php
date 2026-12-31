@@ -10,7 +10,6 @@ use App\Models\Form;
 use App\Models\Page;
 use App\Models\SettingLog;
 use App\Repositories\SettingSectionRepository;
-use App\Settings\Field;
 use App\Settings\Installer;
 use App\Settings\SectionRegistry;
 use App\Settings\Settings;
@@ -37,29 +36,6 @@ class SettingsTest extends TestCase
     }
 
     /** Panelin formu gibi: bütün alanlar, değişenlerle birlikte gönderilir. */
-    private function save(string $section, array $values, array $query = [])
-    {
-        $settings = app(Settings::class);
-        $content = $values + ($settings->draft($section) ?? $settings->live($section));
-        $payload = ['repeaters' => [], 'medias' => []];
-
-        foreach (app(SectionRegistry::class)->find($section)->fields() as $name => $field) {
-            match ($field->type) {
-                'repeater' => $payload['repeaters'][$name] = $content[$name],
-                'media' => $payload['medias'][$name] = $content[$name],
-                'secret' => isset($values[$name]) ? $payload[Field::input($name)] = $values[$name] : null,
-                default => $payload[Field::input($name)] = $content[$name],
-            };
-        }
-
-        return $this->putJson("/admin/ayarlar/$section".($query ? '?'.http_build_query($query) : ''), $payload);
-    }
-
-    private function publish(string $section, array $together = [])
-    {
-        return $this->post("/admin/ayarlar/$section/yayin", ['birlikte' => $together]);
-    }
-
     /** Belgedeki uçtan uca kabul listesi: her ayar yalnızca panel uçlarından değişir. */
     public function test_admin_changes_every_area_from_the_panel_and_reverts_it(): void
     {
@@ -249,7 +225,7 @@ class SettingsTest extends TestCase
     {
         $secret = 'cok-gizli-parola-4821';
         $this->actingAs($this->admin(), 'twill_users');
-        $this->save('eposta', ['smtp_enabled' => true, 'smtp_host' => 'smtp.example.test', 'from_address' => 'site@example.test', 'smtp_password' => $secret])->assertOk();
+        $this->save('eposta', ['provider' => 'smtp', 'smtp_host' => 'smtp.example.test', 'from_address' => 'site@example.test', 'smtp_password' => $secret])->assertOk();
         $this->publish('eposta')->assertSessionHasNoErrors();
 
         $stored = DB::table('setting_secrets')->sole();
