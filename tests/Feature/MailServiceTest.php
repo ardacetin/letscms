@@ -149,12 +149,14 @@ class MailServiceTest extends TestCase
     }
 
     #[DataProvider('services')]
-    public function test_an_incomplete_service_cannot_be_published(array $content): void
+    public function test_an_incomplete_service_cannot_be_published(array $content, string $url): void
     {
+        Http::fake();
         $this->actingAs($this->admin(), 'twill_users');
         $this->save('eposta', ['provider' => $content['provider'], 'from_address' => 'site@example.test'])->assertOk();
         $this->publish('eposta')->assertSessionHasErrors();
         $this->assertSame('sunucu', app(Settings::class)->live('eposta')['provider']);
+        Http::assertNothingSent();
     }
 
     public function test_keys_are_encrypted_and_never_shown(): void
