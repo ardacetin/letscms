@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use A17\Twill\Models\User;
 use App\Design\SiteDesign;
+use App\Models\Form;
+use App\Settings\MailTransport;
 use App\Site\Release;
 use App\Site\Site;
 use Illuminate\Console\Command;
@@ -93,9 +95,12 @@ class CheckSite extends Command
             $this->note($admins > 0, 'Yönetici', $admins > 0 ? $admins.' süper yönetici' : 'yok; php artisan site:admin çalıştırın');
         }
 
-        $this->note(filled(config('site.contact.recipient')), 'Form alıcısı', filled(config('site.contact.recipient')) ? 'tanımlı' : 'CONTACT_RECIPIENT boş; form gönderilemez');
+        if ($pending === 0) {
+            $empty = Form::query()->where('published', true)->get()->filter(fn (Form $form) => $form->recipientList() === []);
+            $this->note($empty->isEmpty(), 'Form alıcısı', $empty->isEmpty() ? 'tanımlı' : 'panelde boş: '.$empty->pluck('title')->implode(', '));
+        }
 
-        $mailer = config('mail.default');
+        $mailer = app(MailTransport::class)->usesPanelAccount() ? 'paneldeki SMTP hesabı' : config('mail.default');
         $this->note(! app()->isProduction() || ! in_array($mailer, ['array', 'log'], true), 'E-posta', $mailer);
         $this->note(! app()->isProduction() || config('session.secure'), 'Güvenli çerez', config('session.secure') ? 'açık' : 'SESSION_SECURE_COOKIE=false');
     }

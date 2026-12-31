@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers\Twill;
+
+use App\Design\DesignRegistry;
+use App\Design\Family;
+use App\Enums\PanelAction;
+use App\Enums\PanelArea;
+use App\Models\Article;
+use App\Models\Form;
+use App\Models\Page;
+use App\Models\SettingLog;
+use App\Settings\ConsentServices;
+use App\Settings\MailTransport;
+use App\Settings\Section;
+use App\Settings\SectionRegistry;
+use App\Settings\Settings;
+use App\Site\Release;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+
+/** Panelin açılış ekranı: temanın, araçların ve bekleyen işlerin özeti. */
+class OverviewController
+{
+    public function __invoke(Request $request, Settings $settings, SectionRegistry $sections, DesignRegistry $designs, ConsentServices $services, MailTransport $mail): View
+    {
+        $user = $request->user('twill_users');
+        $sees = fn (PanelArea $area, PanelAction $action = PanelAction::View) => $user->can('panel', [$area, $action]);
+        $visible = array_filter($sections->all(), fn (Section $section) => $sees($section->area()));
+        $on = fn (bool $state) => $state ? 'Açık' : 'Kapalı';
+        $edit = fn (string $key) => route('twill.ayar.edit', $key);
+        $look = $settings->live('gorunum');
+        $name = fn (Family $family, string $id) => $designs->find($family, $id)['name'] ?? 'Bulunamadı';
+        $active = $services->active($settings->live('entegrasyonlar'));
+        $forms = $sees(PanelArea::Forms) ? Form::query()->where('published', true)->get() : collect();
+
+        $groups = array_filter([
+            'Görünüm' => $sees(PanelArea::Appearance) ? [
+                ['Üst menü', $name(Family::Header, $look['header']), $edit('gorunum')],
+                ['Alt bilgi', $name(Family::Footer, $look['footer']), $edit('gorunum')],
+                ['Varsayılan açılış alanı', $name(Family::Hero, $look['hero_default']), $edit('gorunum')],
+                ['Varsayılan haber görünümü', $name(Family::Card, $look['card_default']), $edit('gorunum')],
+            ] : null,
+            'Site araçları' => $sees(PanelArea::Tools) ? collect($sections->area(PanelArea::Tools))
+                ->map(fn (Section $section, string $key) => [$section->title(), $on($settings->live($key)['enabled']), $edit($key)])->values()->all() : null,
+            'Gizlilik ve servisler' => $sees(PanelArea::Privacy) || $sees(PanelArea::Integrations) ? array_values(array_filter([
+                $sees(PanelArea::Privacy) ? ['Çerez bildirimi', $on($settings->live('gizlilik')['enabled']), $edit('gizlilik')] : null,
+                $sees(PanelArea::Integrations) ? ['İzin isteyen servisler', $active === [] ? 'Açık servis yok' : implode(', ', array_column($active, 'label')), $edit('entegrasyonlar')] : null,
+            ])) : null,
+            'Site' => array_values(array_filter([
+                $sees(PanelArea::General) ? ['Durum', $settings->live('genel')['maintenance'] ? 'Bakım modunda' : 'Yayında', $edit('genel')] : null,
+                $sees(PanelArea::Seo) ? ['Arama motorları', $settings->live('seo')['indexable'] ? 'Siteyi dizine ekleyebilir' : 'Siteyi dizine eklemesi istenmiyor', $edit('seo')] : null,
+                $sees(PanelArea::Forms) ? ['Form bildirimleri', $forms->contains(fn (Form $form) => $form->recipientList() === []) ? 'Alıcısı olmayan form var' : ($mail->usesPanelAccount() ? 'Paneldeki SMTP hesabıyla' : 'Sunucu ayarıyla'), route('twill.forms.index')] : null,
+                $sees(PanelArea::Content) ? ['Yayındaki içerik', Page::query()->where('published', true)->count().' sayfa, '.Article::query()->where('published', true)->count().' haber ve duyuru', route('twill.pages.index')] : null,
+            ])),
+        ]);
+
+        return view('panel.overview', [
+            'name' => $settings->live('genel')['name'],
+            'groups' => $groups,
+            'drafts' => array_intersect_key($visible, array_flip($settings->drafts())),
+            'reviewNeeded' => $sees(PanelArea::Privacy) && ! $settings->live('gizlilik')['reviewed'],
+            'log' => SettingLog::query()->whereIn('section', array_keys($visible))->latest('id')->limit(8)->get(),
+            'titles' => array_map(fn (Section $section) => $section->title(), $sections->all()),
+            'release' => Release::current(),
+        ]);
+    }
+}

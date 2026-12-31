@@ -275,6 +275,52 @@
         display: none;
     }
 
+    .site-menu-full[open] > summary {
+        position: relative;
+        z-index: 60;
+        background: var(--color-paper);
+        color: var(--color-ink);
+    }
+
+    /* Panelden seçilen sabit üst menü. Görselin üstüne binen ve kenardaki menü yerinde kalır. */
+    .sticky-header > header:not(.absolute) {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+    }
+
+    .embed {
+        @apply relative grid min-h-72 overflow-hidden rounded-media bg-tint text-ink;
+
+        > * {
+            grid-area: 1 / 1;
+        }
+
+        > img, > iframe {
+            @apply size-full object-cover;
+        }
+
+        > iframe {
+            @apply aspect-video h-auto min-h-72 border-0;
+        }
+
+        > .embed-note {
+            @apply z-10 m-3 max-w-md self-end bg-paper p-5 leading-normal;
+        }
+
+        .embed-actions {
+            @apply mt-4 flex flex-wrap items-center gap-x-6 gap-y-3;
+        }
+
+        button {
+            @apply min-h-11 cursor-pointer rounded-control bg-accent px-5 py-2.5 font-semibold text-on-accent;
+        }
+
+        a {
+            @apply underline underline-offset-4;
+        }
+    }
+
     .nav-drop[open] > summary .icon-chevron {
         rotate: 180deg;
     }

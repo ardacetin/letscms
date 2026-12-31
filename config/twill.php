@@ -24,7 +24,8 @@ return [
         'users-management' => true,
         'media-library' => true,
         'block-editor' => true,
-        'dashboard' => true,
+        // Açılış ekranı routes/twill.php içindeki Özet sayfasıdır.
+        'dashboard' => false,
         'search' => true,
         'activitylog' => true,
     ],

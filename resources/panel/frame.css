@@ -1,0 +1,11 @@
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+body { display: flex; flex-direction: column; height: 100dvh; font: 15px/1.4 system-ui, sans-serif; color: #1f1f1f; background: #dcdcdc; }
+.frame-bar { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid #b5b5b5; }
+.frame-bar span { color: #555; }
+.frame-widths { margin-left: auto; display: flex; }
+.frame-widths button { min-width: 56px; min-height: 40px; border: 1px solid #767676; background: #fff; font: inherit; cursor: pointer; }
+.frame-widths button + button { border-left: 0; }
+.frame-widths button[aria-pressed='true'] { background: #1f1f1f; color: #fff; border-color: #1f1f1f; }
+:focus-visible { outline: 3px solid #1558b0; outline-offset: 2px; position: relative; }
+.frame-stage { flex: 1; overflow: hidden; display: flex; justify-content: center; min-height: 0; }
+.frame-stage iframe { flex: none; border: 0; background: #fff; transform-origin: top center; }

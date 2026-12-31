@@ -2,15 +2,22 @@
 
 namespace App\Design;
 
+use App\Settings\Sections\Appearance;
+use App\Settings\Sections\Integrations;
+use App\Settings\Settings;
+
 /**
- * Sitenin tasarım seçimleri: site.json içindeki "design", "services" ve
- * "categories" bölümleri.
+ * Sitenin tasarım seçimleri. Değerler panelden (Görünüm, Bağlı servisler ve
+ * İçerik seçenekleri) gelir; site.json yalnızca ilk kurulumun değerlerini verir.
  *
  * Eski veya geçersiz bir değer sayfayı düşürmez; sıradaki güvenli seçenek
  * kullanılır ve sorun site:check çıktısında görünür.
  */
 class SiteDesign
 {
+    /** Blokta veya sayfada bu değer seçiliyse panelde seçilen site varsayılanı kullanılır. */
+    public const SITE_DEFAULT = 'varsayilan';
+
     /** @var list<string> */
     private array $errors = [];
 
@@ -22,6 +29,9 @@ class SiteDesign
 
     /** @var array<string, scalar> */
     private array $tokens = [];
+
+    /** @var array<string, mixed> üst menünün panelden seçilen davranışı */
+    private array $options;
 
     /** @var array<string, array<string, string>> */
     private array $services = [];
@@ -39,18 +49,33 @@ class SiteDesign
             $this->readFamily($family, $design[$family->value] ?? null);
         }
 
+        $this->options = ($design['options'] ?? []) + ['sticky_header' => false, 'mobile_menu' => 'panel', 'mobile_button' => 'ikisi'];
+
         foreach ($design['tokens'] ?? [] as $name => $value) {
             ThemeTokens::isValid($name, $value)
                 ? $this->tokens[$name] = $value
                 : $this->errors[] = "design.tokens.$name değeri geçersiz veya izinli değil.";
         }
 
-        foreach (array_diff(array_keys($design), [...array_column(Family::cases(), 'value'), 'tokens']) as $unknown) {
+        foreach (array_diff(array_keys($design), [...array_column(Family::cases(), 'value'), 'tokens', 'options']) as $unknown) {
             $this->errors[] = "design.$unknown tanınmıyor.";
         }
 
         $this->readServices($services);
         $this->readCategories($categories);
+    }
+
+    public static function fromSettings(Settings $settings, DesignRegistry $registry, Appearance $appearance): self
+    {
+        return new self(
+            $registry,
+            $appearance->design($settings->section('gorunum')),
+            Integrations::siteServices($settings->section('entegrasyonlar')),
+            array_map(
+                fn (array $category) => ['key' => $category['slug'], 'label' => $category['name']],
+                $settings->section('icerik')['categories'],
+            ),
+        );
     }
 
     private function readFamily(Family $family, mixed $value): void
@@ -161,6 +186,12 @@ class SiteDesign
         );
     }
 
+    /** @return array<string, string> editörün seçim listesi; ilk sırada site varsayılanı */
+    public function choices(Family $family): array
+    {
+        return [self::SITE_DEFAULT => 'Site varsayılanı ('.$this->registry->find($family, $this->default($family))['name'].')'] + $this->options($family);
+    }
+
     /** Seçili üst menü geniş ekranda sol sütun mu? */
     public function hasAside(): bool
     {
@@ -204,6 +235,11 @@ class SiteDesign
         ];
     }
 
+    public function option(string $name): mixed
+    {
+        return $this->options[$name] ?? null;
+    }
+
     /** @return array<string, scalar> */
     public function tokens(): array
     {
@@ -219,19 +255,5 @@ class SiteDesign
     public function fontEntries(): array
     {
         return ThemeTokens::fontEntries($this->tokens);
-    }
-
-    /** site.json içine yazılabilen biçim; yalnızca denetlenmiş değerler. */
-    public function toArray(): array
-    {
-        $result = [];
-
-        foreach (Family::cases() as $family) {
-            $result[$family->value] = $family->chosenByEditor()
-                ? ['default' => $this->default($family), 'allowed' => $this->allowed($family)]
-                : $this->default($family);
-        }
-
-        return $this->tokens === [] ? $result : $result + ['tokens' => $this->tokens];
     }
 }

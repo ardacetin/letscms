@@ -10,7 +10,10 @@ use A17\Twill\Services\Forms\Form;
 use A17\Twill\Services\Forms\Option;
 use A17\Twill\Services\Forms\Options;
 use App\Support\RichText as RichTextRenderer;
+use App\Support\VideoUrl;
+use App\Tools\Consent;
 use App\View\Components\Twill\BlockComponent;
+use Closure;
 use Illuminate\Contracts\View\View;
 
 class TextImage extends BlockComponent
@@ -45,6 +48,8 @@ class TextImage extends BlockComponent
             Medias::make()->name('text_image')->label('Görsel')
                 ->note('Alternatif metni ve görsel altı yazısını görselin yanındaki "Bilgileri düzenle" ile yazın.')
                 ->withoutVideoUrl()->max(1),
+            Input::make()->name('video')->label('YouTube videosu')->maxLength(200)->placeholder('https://www.youtube.com/watch?v=')
+                ->note('Boş bırakılabilir. Video, ziyaretçi izin verene kadar yüklenmez; yukarıdaki görsel önizleme olarak görünür. Entegrasyonlar bölümünde YouTube kapalıysa yalnızca bağlantı çıkar.'),
             Radios::make()->name('side')->label('Görselin yeri')->inline()
                 ->options(Options::make([Option::make('right', 'Sağda'), Option::make('left', 'Solda')]))
                 ->default('right'),
@@ -53,7 +58,10 @@ class TextImage extends BlockComponent
 
     public function getValidationRules(): array
     {
-        return ['side' => ['nullable', 'in:left,right']];
+        return [
+            'side' => ['nullable', 'in:left,right'],
+            'video' => ['nullable', 'string', fn (string $attribute, mixed $value, Closure $fail) => VideoUrl::id($value) ?? $fail('YouTube video sayfasının adresini yapıştırın.')],
+        ];
     }
 
     public function render(): View
@@ -62,6 +70,8 @@ class TextImage extends BlockComponent
             'title' => $this->text('title'),
             'html' => RichTextRenderer::render($this->text('text')),
             'picture' => $this->picture('text_image'),
+            'video' => VideoUrl::id($this->input('video')),
+            'consent' => app(Consent::class)->embed('youtube'),
             'side' => $this->input('side') === 'left' ? 'left' : 'right',
         ]);
     }

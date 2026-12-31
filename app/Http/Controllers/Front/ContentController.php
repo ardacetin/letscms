@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Front;
 use App\Design\SiteDesign;
 use App\Enums\PageTemplate;
 use App\Models\Article;
+use App\Models\Form;
 use App\Models\Page;
+use App\Settings\Settings;
 use App\Support\ContentResolver;
 use App\Support\RedirectResolver;
 use App\Support\Seo;
@@ -20,6 +22,7 @@ class ContentController
         private readonly ContentResolver $content,
         private readonly RedirectResolver $redirects,
         private readonly SiteDesign $design,
+        private readonly Settings $settings,
     ) {}
 
     public function __invoke(Request $request): View|RedirectResponse
@@ -47,7 +50,20 @@ class ContentController
             return $this->permanentRedirect($request, $this->content->resolve($target)?->path ?? $target);
         }
 
+        if ($moved = $this->content->resolveMoved($path)) {
+            return $this->permanentRedirect($request, $moved->path);
+        }
+
         abort(404);
+    }
+
+    /** Seçilen form; iletişim sayfasında seçim yoksa ilk form. */
+    public static function form(Page $page): ?Form
+    {
+        $forms = Form::query()->where('published', true);
+
+        return $page->form_id ? $forms->find($page->form_id)
+            : ($page->templateEnum() === PageTemplate::Contact ? $forms->orderBy('id')->first() : null);
     }
 
     private function permanentRedirect(Request $request, string $path): RedirectResponse
@@ -81,7 +97,7 @@ class ContentController
 
             $articles = Article::query()->publicListing()
                 ->when($category, fn ($query) => $query->where('category', $category))
-                ->paginate(config('site.news_per_page'))
+                ->paginate($this->settings->get('icerik.news_per_page'))
                 ->withPath($path)
                 ->appends(array_filter(['kategori' => $category]));
 
@@ -92,6 +108,7 @@ class ContentController
         return view('site.'.$template->value, [
             'item' => $item,
             'articles' => $articles,
+            'form' => self::form($item),
             'seo' => Seo::forItem($item, $path, $alternates, $articles?->currentPage() ?? 1, $category),
             'alternates' => $alternates,
         ]);

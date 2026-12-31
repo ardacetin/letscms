@@ -3,10 +3,9 @@
 namespace Tests\Feature;
 
 use A17\Twill\Models\User;
-use App\Models\Menu;
 use App\Models\Redirect;
-use App\Models\SiteSetting;
 use App\Repositories\PageRepository;
+use App\Settings\SectionRegistry;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -129,17 +128,17 @@ class PanelTest extends TestCase
     {
         $about = $this->page('Hakkımızda', 'hakkimizda');
         $draft = $this->page('Taslak', 'taslak', ['published' => false]);
-        $menu = Menu::query()->where('key', 'header')->firstOrFail();
-        $item = fn (int $id, array $fields) => $fields + ['id' => $id, 'label' => [], 'url' => null, 'browsers' => []];
-        $link = fn (int $page) => ['browsers' => ['page' => [['id' => $page, 'endpointType' => 'pages']]]];
-        $this->actingAs($this->editor(), 'twill_users');
-        $save = fn (array $items) => $this->putJson("/admin/menus/$menu->id", ['title' => $menu->title, 'repeaters' => ['items' => $items]]);
+        $item = fn (int $id, array $fields) => $fields + ['id' => $id, 'label' => [], 'url' => null, 'page' => null];
+        $this->actingAs($this->admin(), 'twill_users');
+        $save = fn (array $items) => $this->putJson('/admin/ayarlar/menuler', ['repeaters' => ['header' => $items]]);
 
         $save([
             $item(1, ['label' => ['tr' => 'Dış site'], 'url' => 'https://example.com/']),
-            $item(2, $link($about->id)),
-            $item(3, $link($draft->id)),
+            $item(2, ['page' => (string) $about->id]),
+            $item(3, ['page' => (string) $draft->id]),
         ])->assertOk();
+        $this->get('/hakkimizda')->assertDontSee('https://example.com/');
+        $this->post('/admin/ayarlar/menuler/yayin')->assertSessionHasNoErrors();
 
         app(PageRepository::class)->update($about->id, $this->payload(['title' => ['tr' => 'Biz kimiz'], 'slug' => ['tr' => 'biz-kimiz']]));
 
@@ -149,7 +148,8 @@ class PanelTest extends TestCase
         $save([$item(1, ['label' => ['tr' => 'X'], 'url' => 'javascript:alert(1)'])])->assertUnprocessable();
         $save([$item(1, [])])->assertUnprocessable();
         $save([])->assertOk();
-        $this->assertSame([], $menu->refresh()->items);
+        $this->post('/admin/ayarlar/menuler/yayin')->assertSessionHasNoErrors();
+        $this->get('/biz-kimiz')->assertDontSee('https://example.com/');
     }
 
     public static function forbiddenForEditor(): array
@@ -161,8 +161,23 @@ class PanelTest extends TestCase
             ['put', '/admin/users/{admin}'],
             ['delete', '/admin/users/{admin}'],
             ['put', '/admin/users/publish'],
-            ['get', '/admin/siteSetting'],
-            ['put', '/admin/siteSettings/{setting}'],
+            ['get', '/admin/ayarlar/genel'],
+            ['put', '/admin/ayarlar/genel'],
+            ['get', '/admin/ayarlar/genel/yayin'],
+            ['post', '/admin/ayarlar/gorunum/yayin'],
+            ['put', '/admin/ayarlar/menuler'],
+            ['put', '/admin/ayarlar/yetkiler'],
+            ['get', '/admin/ayarlar/eposta'],
+            ['post', '/admin/ayarlar/gizlilik/surum/1'],
+            ['get', '/admin/tercih-kayitlari'],
+            ['delete', '/admin/tercih-kayitlari/suresi-dolan'],
+            ['post', '/admin/baglanti-sina/ga4'],
+            ['post', '/admin/eposta-dene'],
+            ['get', '/admin/gecmis'],
+            ['get', '/admin/ayar-paketi/indir'],
+            ['post', '/admin/ayar-paketi/uygula'],
+            ['get', '/admin/forms'],
+            ['post', '/admin/forms'],
             ['get', '/admin/redirects'],
             ['post', '/admin/redirects'],
             ['put', '/admin/redirects/{redirect}'],
@@ -176,7 +191,6 @@ class PanelTest extends TestCase
     {
         $url = strtr($url, [
             '{admin}' => $this->admin()->id,
-            '{setting}' => SiteSetting::query()->value('id'),
             '{redirect}' => $this->redirectRule('/a', '/b')->id,
         ]);
         $data = ['name' => 'x', 'email' => 'x@example.test', 'role' => 'SUPERADMIN', 'from_path' => '/x', 'to_path' => '/y', 'id' => 1];
@@ -198,22 +212,24 @@ class PanelTest extends TestCase
         $this->assertSame('PUBLISHER', User::query()->findOrFail($editor->id)->role);
     }
 
-    public function test_menus_cannot_be_added_or_deleted_and_wrong_methods_get_405(): void
-    {
-        $id = Menu::query()->value('id');
-        $this->actingAs($this->admin(), 'twill_users');
-
-        $this->postJson('/admin/menus', ['title' => 'x'])->assertMethodNotAllowed();
-        $this->deleteJson("/admin/menus/$id")->assertMethodNotAllowed();
-    }
-
     public function test_admin_can_open_every_section(): void
     {
-        $this->redirectRule('/a', '/b');
+        $redirect = $this->redirectRule('/a', '/b')->id;
+        $this->page('Ana sayfa', 'ana-sayfa', ['template' => 'home']);
+        $page = $this->page('Deneme', 'deneme');
+        $article = $this->article('Haber', 'haber');
         $this->actingAs($this->admin(), 'twill_users');
+        $paths = ['', '/pages', "/pages/$page->id/edit", '/articles', "/articles/$article->id/edit", '/forms', '/forms/1/edit', '/redirects', "/redirects/$redirect/edit", '/users', '/tasarim-kutuphanesi',
+            '/tercih-kayitlari', '/gecmis', '/gecmis?bolum=genel', '/ayar-paketi', '/onizle', '/onizleme'];
 
-        foreach (['', '/pages', '/articles', '/menus', '/redirects', '/siteSetting', '/users'] as $path) {
-            $this->get("/admin$path")->assertOk()->assertDontSee('twill::lang');
+        foreach (app(SectionRegistry::class)->all() as $key => $section) {
+            array_push($paths, "/ayarlar/$key", "/ayarlar/$key/yayin", "/ayarlar/$key/surum/1");
+        }
+
+        foreach ($paths as $path) {
+            $response = $this->get("/admin$path");
+            $this->assertSame(200, $response->status(), $path.' '.$response->exception?->getMessage());
+            $response->assertDontSee('twill::lang');
         }
     }
 }

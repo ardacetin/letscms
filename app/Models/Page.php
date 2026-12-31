@@ -14,6 +14,7 @@ use App\Design\Family;
 use App\Design\SiteDesign;
 use App\Enums\PageTemplate;
 use App\Models\Concerns\HasSeo;
+use App\Panel\TracksEdits;
 
 class Page extends Model
 {
@@ -23,10 +24,13 @@ class Page extends Model
     use HasSeo;
     use HasSlug;
     use HasTranslation;
+    use TracksEdits;
 
-    protected $fillable = ['published', 'template', 'card_design'];
+    protected $fillable = ['published', 'template', 'card_design', 'form_id', 'noindex'];
 
     protected $attributes = ['template' => 'standard'];
+
+    protected $casts = ['noindex' => 'boolean'];
 
     public $translatedAttributes = ['title', 'summary', 'seo_title', 'seo_description'];
 

@@ -3,18 +3,30 @@
 namespace App\Http\Controllers\Twill\Concerns;
 
 use A17\Twill\Services\Forms\Fields\BlockEditor;
+use A17\Twill\Services\Forms\Fields\Checkbox;
 use A17\Twill\Services\Forms\Fields\Input;
 use A17\Twill\Services\Forms\Fields\Medias;
 use A17\Twill\Services\Forms\Fieldset;
 use A17\Twill\Services\Forms\Form;
+use App\Enums\PanelArea;
+use App\Panel\EditorBlocks;
 use App\Support\Seo;
 
 /** Sayfa ve haber formlarının ortak bölümleri ile önizlemesi. */
 trait EditsContent
 {
+    use WorksInPanel;
+
+    protected function panelArea(): PanelArea
+    {
+        return PanelArea::Content;
+    }
+
     protected function setUpContent(string $singular, string $titleLabel): void
     {
         $this->modelTitle = $singular;
+        // Yayındaki kaydın üstüne, siteyi değiştirmeyen taslak sürüm kaydedilebilir.
+        $this->enableDraftRevisions = true;
         $this->setTitleColumnLabel('Başlık');
         $this->setTitleFormLabel($titleLabel);
         $this->setSearchColumns(['title']);
@@ -41,10 +53,7 @@ trait EditsContent
 
         $form->add(
             BlockEditor::make()
-                ->blocks([
-                    'app-hero', 'app-richtext', 'app-textimage',
-                    'app-servicecards', 'app-latestnews', 'app-calltoaction',
-                ]),
+                ->blocks(app(EditorBlocks::class)->allowed()),
         );
 
         $form->addFieldset(
@@ -70,6 +79,10 @@ trait EditsContent
                     ->withoutVideoUrl()
                     ->withoutCaption()
                     ->max(1),
+                Checkbox::make()
+                    ->name('noindex')
+                    ->label('Arama motorlarında görünmesin')
+                    ->note('Sayfa yayında kalır; arama sonuçlarına ve site haritasına girmez.'),
             ]),
         );
 

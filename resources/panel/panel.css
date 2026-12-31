@@ -1,0 +1,54 @@
+/* Twill formu olmayan panel ekranları. Ölçüler ve renkler Twill arayüzünü izler. */
+.pnl { padding: 40px 0 80px; max-width: 1040px; font-size: 15px; line-height: 1.5; color: #262626; }
+.pnl a:not(.pnl-button), .pnl-aside a { color: #1558b0; text-decoration: underline; text-underline-offset: 2px; }
+.pnl :focus-visible, .pnl-aside :focus-visible { outline: 3px solid #1558b0; outline-offset: 2px; }
+.pnl-head { margin-bottom: 24px; }
+.pnl-head h1 { font-size: 28px; line-height: 1.2; font-weight: 600; }
+.pnl-head p { margin-top: 8px; max-width: 70ch; color: #595959; }
+.pnl h2 { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+.pnl-section { margin-top: 40px; }
+.pnl-muted { color: #595959; }
+.pnl-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pnl-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+.pnl-button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border: 1px solid #767676; border-radius: 3px; background: #fff; color: #262626; font: inherit; font-weight: 500; text-decoration: none; cursor: pointer; }
+.pnl-button:hover { border-color: #262626; }
+.pnl-button--main { background: #157a2c; border-color: #157a2c; color: #fff; }
+.pnl-button--main:hover { background: #0f5f21; border-color: #0f5f21; }
+.pnl-button--quiet { border-color: transparent; color: #b3261e; }
+.pnl-button:disabled { background: #e5e5e5; border-color: #e5e5e5; color: #595959; cursor: not-allowed; }
+.pnl-note { margin: 16px 0; padding: 12px 16px; background: #f2f2f2; border-left: 4px solid #767676; max-width: 80ch; }
+.pnl-note--ok { background: #e9f5ec; border-color: #157a2c; }
+.pnl-note--warn { background: #fdf4dd; border-color: #a86400; }
+.pnl-note--stop { background: #fdeceb; border-color: #b3261e; }
+.pnl-problems { border-top: 1px solid #d9d9d9; }
+.pnl-problems li { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #d9d9d9; }
+.pnl-problems li > span { flex: 1 1 26em; }
+.pnl-table { width: 100%; border-collapse: collapse; table-layout: auto; }
+.pnl-table th, .pnl-table td { padding: 10px 16px 10px 0; border-bottom: 1px solid #d9d9d9; text-align: left; vertical-align: top; white-space: pre-line; overflow-wrap: anywhere; }
+.pnl-table thead th { font-weight: 400; color: #595959; }
+.pnl-table tbody th { font-weight: 500; }
+.pnl-table--diff { table-layout: fixed; }
+.pnl-swatch { display: inline-block; width: 16px; height: 16px; margin-right: 8px; border: 1px solid #767676; vertical-align: -3px; }
+.pnl-form { display: grid; gap: 8px; max-width: 620px; margin-bottom: 24px; justify-items: start; }
+.pnl-form label { font-weight: 500; }
+.pnl-form input:not([type='checkbox']):not([type='hidden']), .pnl-form select, .pnl-form textarea { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #767676; border-radius: 3px; background: #fff; font: inherit; }
+.pnl-check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; font-weight: 400 !important; }
+.pnl-check input { margin-top: 4px; }
+.pnl-log li { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 8px 0; border-bottom: 1px solid #e5e5e5; }
+.pnl-log time { color: #595959; }
+.pnl-status { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 32px; }
+.pnl-status li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #d9d9d9; }
+.pnl-status span { text-align: right; color: #595959; }
+.pnl-aside { padding: 16px 20px; font-size: 13px; line-height: 1.5; color: #404040; border-bottom: 1px solid #e5e5e5; }
+.pnl-aside p + p, .pnl-aside ul, .pnl-aside button { margin-top: 10px; }
+.pnl-aside li + li { margin-top: 6px; }
+.pnl-aside--box { margin-top: 20px; background: #fff; border: 1px solid #e5e5e5; }
+.pnl-aside__state span { display: block; color: #595959; }
+@media (max-width: 700px) {
+  .pnl-table thead { position: absolute; clip-path: inset(50%); }
+  .pnl-table tr { display: block; padding: 10px 0; border-bottom: 1px solid #d9d9d9; }
+  .pnl-table th, .pnl-table td { display: block; border: 0; padding: 3px 0; }
+  .pnl-table td[data-label]::before { content: attr(data-label) ': '; color: #595959; }
+  .pnl-log li { grid-template-columns: 1fr; gap: 2px; }
+}
+.pnl-list { list-style: disc; padding-left: 20px; max-width: 80ch; } .pnl-list li + li { margin-top: 6px; }

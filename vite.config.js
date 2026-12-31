@@ -1,10 +1,14 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, loadEnv } from 'vite';
 
-/** Yerel tasarım kataloğu; müşteri paketinde bu dizin yoktur. */
-const catalogue = 'tasarim-kutuphanesi/vite.json';
+/** Panelden sonradan açılabilen her yazı tipi, araç ve ekran pakete girer; sunucuda derleme gerekmez. */
+const files = (directory) => readdirSync(directory).filter((file) => /\.(css|js)$/.test(file)).map((file) => `${directory}/${file}`);
+const shared = ['resources/js/site.js', ...['resources/css/fonts', 'resources/css/tools', 'resources/js/tools', 'resources/panel', 'resources/library'].flatMap(files)];
+
+/** Kurgusal kimliklerin stili; dağıtım paketinde bu dizin yoktur. */
+const fictional = 'tasarim-kutuphanesi/onizleme.css';
 
 /** Site anahtarı kabuktan ya da .env içinden gelir. Geçersizse derleme durur. */
 function resolveSite(mode) {
@@ -26,30 +30,17 @@ function resolveSite(mode) {
         throw new Error(`"${key}" için ${theme} bulunamadı.`);
     }
 
-    // Tema ayarlarında adıyla seçilen yazı tipleri (config/designs.php, "fonts").
-    const tokens = definition.design?.tokens ?? {};
-    const fonts = [...new Set([tokens['font-display'], tokens['font-body']])]
-        .filter((font) => font && font !== 'system')
-        .map((font) => `resources/css/fonts/${font}.css`);
-
-    const missing = fonts.find((font) => !existsSync(font));
-
-    if (missing) {
-        throw new Error(`${file} içinde seçilen yazı tipi yok: ${missing}`);
-    }
-
-    return { key, theme, fonts };
+    return { key, theme };
 }
 
 export default defineConfig(({ mode }) => {
     const site = resolveSite(mode);
-    const extra = existsSync(catalogue) ? JSON.parse(readFileSync(catalogue, 'utf8')) : [];
 
     return {
         plugins: [
             laravel({
-                input: [...new Set([site.theme, 'resources/js/site.js', ...site.fonts, ...extra])],
-                refresh: ['resources/views/**', `resources/sites/${site.key}/views/**`, 'tasarim-kutuphanesi/views/**'],
+                input: [site.theme, ...shared, ...(existsSync(fictional) ? [fictional] : [])],
+                refresh: ['resources/views/**', `resources/sites/${site.key}/views/**`],
             }),
             tailwindcss(),
             {

@@ -2,20 +2,20 @@
 
 namespace App\Support;
 
-use App\Models\Menu;
 use App\Models\Page;
+use App\Settings\Settings;
 use Illuminate\Support\Collection;
 
-/** Menü kayıtlarını geçerli dilde gösterilebilecek bağlantılara çevirir. */
+/** Paneldeki menüleri geçerli dilde gösterilebilecek bağlantılara çevirir. */
 class MenuBuilder
 {
-    public function __construct(private readonly SiteUrls $urls) {}
+    public function __construct(private readonly SiteUrls $urls, private readonly Settings $settings) {}
 
     /** @return list<array{label: string, url: string, external: bool, active: bool, description: string, children: list<array>}> */
     public function items(string $key): array
     {
         $locale = app()->getLocale();
-        $items = collect(Menu::query()->where('key', $key)->value('items') ?? []);
+        $items = collect($this->settings->get('menuler.'.$key) ?? []);
         $current = '/'.trim(request()->path(), '/');
 
         $pages = Page::query()
@@ -73,10 +73,10 @@ class MenuBuilder
         ];
     }
 
-    public static function pageId(array $item): ?int
+    private static function pageId(array $item): ?int
     {
-        $id = $item['browsers']['page'][0]['id'] ?? null;
+        $id = $item['page'] ?? null;
 
-        return $id === null ? null : (int) $id;
+        return blank($id) ? null : (int) $id;
     }
 }

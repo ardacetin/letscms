@@ -159,6 +159,77 @@ return [
         ...array_fill_keys(['weight-title', 'weight-heading'], 'weight'),
     ],
 
+    /*
+     * Panelin Görünüm bölümünde adıyla seçilen ölçüler. Her seçenek yalnızca yukarıdaki
+     * izinli değişkenleri kurar. Boş değer temanın kendi ölçüsünü bırakır.
+     */
+    'scales' => [
+        'text_size' => ['label' => 'Gövde metni boyutu', 'options' => [
+            'kucuk' => ['Küçük (16 px)', ['text-body' => '1rem']],
+            'olagan' => ['Olağan (17 px)', ['text-body' => '1.0625rem']],
+            'buyuk' => ['Büyük (18 px)', ['text-body' => '1.125rem']],
+            'cok-buyuk' => ['Çok büyük (19 px)', ['text-body' => '1.1875rem']],
+        ]],
+        'leading' => ['label' => 'Satır aralığı', 'options' => [
+            'siki' => ['Sıkı', ['leading-body' => '1.5']],
+            'olagan' => ['Olağan', ['leading-body' => '1.625']],
+            'genis' => ['Geniş', ['leading-body' => '1.75']],
+        ]],
+        'title_size' => ['label' => 'Başlık boyutları', 'options' => [
+            'sakin' => ['Sakin', ['text-heading' => 'clamp(1.5rem, 1.25rem + 1vw, 2.125rem)', 'text-title' => 'clamp(2rem, 1.5rem + 2vw, 3.25rem)', 'text-title--line-height' => '1.1', 'text-display' => 'clamp(2.25rem, 1.4rem + 3.6vw, 4.75rem)', 'text-display--line-height' => '1.04']],
+            'dengeli' => ['Dengeli', ['text-heading' => 'clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem)', 'text-title' => 'clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem)', 'text-title--line-height' => '1.04', 'text-display' => 'clamp(2.75rem, 1rem + 7.4vw, 8.5rem)', 'text-display--line-height' => '0.98']],
+            'manset' => ['Sıkı manşet', ['text-heading' => 'clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem)', 'text-title' => 'clamp(2rem, 1.35rem + 2.4vw, 3.5rem)', 'text-title--line-height' => '1.04', 'text-display' => 'clamp(2.5rem, 1.2rem + 5.4vw, 6.5rem)', 'text-display--line-height' => '0.96']],
+            'gosterisli' => ['Gösterişli', ['text-heading' => 'clamp(1.875rem, 1.2rem + 2.6vw, 3.5rem)', 'text-title' => 'clamp(2.5rem, 1.3rem + 4.8vw, 6rem)', 'text-title--line-height' => '1', 'text-display' => 'clamp(3rem, 0.6rem + 9.6vw, 11rem)', 'text-display--line-height' => '0.92']],
+        ]],
+        'title_weight' => ['label' => 'Başlık kalınlığı', 'options' => [
+            'orta' => ['Orta', ['weight-title' => '600', 'weight-heading' => '600']],
+            'kalin' => ['Kalın', ['weight-title' => '700', 'weight-heading' => '700']],
+            'cok-kalin' => ['Çok kalın', ['weight-title' => '800', 'weight-heading' => '700']],
+        ]],
+        'title_tracking' => ['label' => 'Başlık harf aralığı', 'options' => [
+            'olagan' => ['Olağan', ['tracking-display' => '0em']],
+            'siki' => ['Sıkı', ['tracking-display' => '-0.02em']],
+            'cok-siki' => ['Çok sıkı', ['tracking-display' => '-0.035em']],
+        ]],
+        'spacing' => ['label' => 'Bölüm boşlukları', 'options' => [
+            'siki' => ['Sıkı', ['spacing-gutter' => 'clamp(1rem, 2.4vw, 2rem)', 'spacing-section' => 'clamp(2.5rem, 4.5vw, 4rem)', 'spacing-grid' => '1.75rem']],
+            'dengeli' => ['Dengeli', ['spacing-gutter' => 'clamp(1.25rem, 4vw, 3rem)', 'spacing-section' => 'clamp(3.5rem, 8vw, 7rem)', 'spacing-grid' => '2.5rem']],
+            'genis' => ['Geniş', ['spacing-gutter' => 'clamp(1.25rem, 4.5vw, 4.5rem)', 'spacing-section' => 'clamp(4.5rem, 11vw, 11rem)', 'spacing-grid' => '3.5rem']],
+        ]],
+        'width' => ['label' => 'İçerik genişliği', 'options' => [
+            'dar' => ['Dar (1120 px)', ['container-content' => '70rem']],
+            'olagan' => ['Olağan (1280 px)', ['container-content' => '80rem']],
+            'genis' => ['Geniş (1440 px)', ['container-content' => '90rem']],
+            'cok-genis' => ['Çok geniş (1664 px)', ['container-content' => '104rem']],
+        ]],
+        'media_radius' => ['label' => 'Görsel köşeleri', 'options' => [
+            'keskin' => ['Keskin', ['radius-media' => '0']],
+            'hafif' => ['Hafif yuvarlak', ['radius-media' => '0.25rem']],
+            'yuvarlak' => ['Yuvarlak', ['radius-media' => '0.875rem']],
+            'cok-yuvarlak' => ['Çok yuvarlak', ['radius-media' => '1.75rem']],
+        ]],
+        'control_radius' => ['label' => 'Düğme ve alan köşeleri', 'options' => [
+            'keskin' => ['Keskin', ['radius-control' => '0']],
+            'hafif' => ['Hafif yuvarlak', ['radius-control' => '0.25rem']],
+            'yuvarlak' => ['Yuvarlak', ['radius-control' => '0.875rem']],
+            'hap' => ['Tam yuvarlak', ['radius-control' => '4rem']],
+        ]],
+        'focus' => ['label' => 'Odak çizgisi kalınlığı', 'options' => [
+            'olagan' => ['3 piksel', ['focus-width' => '3px']],
+            'kalin' => ['4 piksel', ['focus-width' => '4px']],
+            'cok-kalin' => ['5 piksel', ['focus-width' => '5px']],
+        ]],
+    ],
+
+    // Satıra sığdırılan dev site adında bir harfin ortalama genişliği (em).
+    'fit' => ['bricolage-grotesque' => 0.52, 'funnel-display' => 0.52, 'schibsted-grotesk' => 0.57],
+
+    'font_names' => [
+        'system' => 'Cihazın kendi yazı tipi', 'bitter' => 'Bitter (tırnaklı)', 'bricolage-grotesque' => 'Bricolage Grotesque',
+        'funnel-display' => 'Funnel Display', 'hanken-grotesk' => 'Hanken Grotesk', 'instrument-sans' => 'Instrument Sans',
+        'newsreader' => 'Newsreader (tırnaklı)', 'schibsted-grotesk' => 'Schibsted Grotesk',
+    ],
+
     // Yazı tipi kimliği => CSS değeri. "system" dışındakilerin dosyası resources/css/fonts/ altındadır.
     'fonts' => [
         'system' => "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",

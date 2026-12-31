@@ -8,30 +8,30 @@ use App\Design\DesignRegistry;
 use App\Design\Family;
 use App\Design\SiteDesign;
 use App\Models\Article;
-use App\Models\Menu;
 use App\Models\Page;
-use App\Repositories\MenuRepository;
 use App\Site\Site;
 use Illuminate\Http\UploadedFile;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\ChoosesDesigns;
 use Tests\Support\MakesContent;
+use Tests\Support\ManagesSettings;
 use Tests\TestCase;
 
 class DesignLibraryTest extends TestCase
 {
     use ChoosesDesigns;
     use MakesContent;
+    use ManagesSettings;
 
     private const CATEGORIES = [
-        ['key' => 'kent', 'label' => ['tr' => 'Kent', 'en' => 'City']],
-        ['key' => 'deniz', 'label' => ['tr' => 'Deniz']],
+        ['slug' => 'kent', 'name' => ['tr' => 'Kent', 'en' => 'City']],
+        ['slug' => 'deniz', 'name' => ['tr' => 'Deniz']],
     ];
 
     private const SERVICES = [
-        'search' => ['action' => 'https://arama.example.com', 'field' => 'q'],
-        'newsletter' => ['action' => 'https://bulten.example.com', 'field' => 'email'],
-        'donation' => ['url' => 'https://bagis.example.com'],
+        'search_action' => 'https://arama.example.com',
+        'newsletter_action' => 'https://bulten.example.com',
+        'donation_url' => 'https://bagis.example.com',
     ];
 
     private function payload(array $blocks): array
@@ -128,7 +128,7 @@ class DesignLibraryTest extends TestCase
 
     public function test_server_rejects_unknown_and_closed_designs(): void
     {
-        $this->useDesign(['hero' => ['default' => 'hero-text', 'allowed' => ['hero-text', 'hero-split']]]);
+        $this->useDesign(['hero_default' => 'hero-text', 'hero_allowed' => ['hero-text', 'hero-split']]);
         $home = $this->home();
         $this->actingAs($this->editor(), 'twill_users');
 
@@ -197,7 +197,7 @@ class DesignLibraryTest extends TestCase
         $this->assertGreaterThan(5, substr_count($form, 'keep-alive'));
     }
 
-    public function test_theme_file_decides_header_and_footer(): void
+    public function test_theme_settings_decide_header_and_footer(): void
     {
         $this->home();
         $registry = app(DesignRegistry::class);
@@ -206,7 +206,7 @@ class DesignLibraryTest extends TestCase
             $seen = [];
 
             foreach (array_keys($registry->family($family)) as $id) {
-                $this->useSite('deneme', ['design' => [$family->value => $id], 'services' => self::SERVICES, 'categories' => self::CATEGORIES]);
+                $this->useDesign([$family->value => $id], self::SERVICES, self::CATEGORIES);
                 $html = $this->get('/')->assertOk()->getContent();
                 preg_match("#<$family->value.*</$family->value>#s", $html, $part);
                 $this->assertNotEmpty($part, $id);
@@ -236,8 +236,8 @@ class DesignLibraryTest extends TestCase
     {
         $this->useDesign([
             'header' => 'header-eski',
-            'hero' => ['default' => 'hero-text', 'allowed' => ['hero-text']],
-            'card' => ['default' => 'card-kaldirildi', 'allowed' => ['card-kaldirildi']],
+            'hero_default' => 'hero-text', 'hero_allowed' => ['hero-text'],
+            'card_default' => 'card-kaldirildi', 'card_allowed' => ['card-kaldirildi'],
         ]);
         $design = app(SiteDesign::class);
 
@@ -283,13 +283,13 @@ class DesignLibraryTest extends TestCase
             $this->assertStringContainsString($header === 'header-search' ? 'https://bulten.example.com' : 'https://bagis.example.com', $connected);
 
             $this->useDesign($chrome);
-            $this->get('/')->assertOk()->assertDontSee('<form', false)->assertDontSee('type="search"', false)->assertDontSee('Bağış yap')->assertDontSee('Bültene kaydol');
+            $this->get('/')->assertOk()->assertDontSee('<form method', false)->assertDontSee('action="https', false)->assertDontSee('type="search"', false)->assertDontSee('Bağış yap')->assertDontSee('Bültene kaydol');
         }
     }
 
     public function test_only_safe_service_addresses_and_theme_values_are_accepted(): void
     {
-        $design = $this->useDesign(['tokens' => [
+        $design = new SiteDesign(app(DesignRegistry::class), ['tokens' => [
             'color-brand' => '#0e4a4f',
             'color-ink' => 'red;} body{display:none',
             'font-body' => '../../secret',
@@ -316,7 +316,7 @@ class DesignLibraryTest extends TestCase
 
     public function test_editor_picks_category_and_news_list_design_on_the_server(): void
     {
-        $this->useDesign(['card' => ['default' => 'card-text', 'allowed' => ['card-text', 'card-digest']]], categories: self::CATEGORIES);
+        $this->useDesign(['card_default' => 'card-text', 'card_allowed' => ['card-text', 'card-digest']], categories: self::CATEGORIES);
         $page = $this->page('Haberler', 'haberler', ['template' => 'news']);
         $article = $this->article('Meydan açıldı', 'meydan');
         $this->actingAs($this->editor(), 'twill_users');
@@ -336,14 +336,12 @@ class DesignLibraryTest extends TestCase
     {
         $this->useDesign(['header' => 'header-mega']);
         $this->home();
-        $reference = fn (Page $page) => ['page' => [['id' => $page->id, 'endpointType' => 'pages']]];
-        $menu = Menu::query()->where('key', 'header')->firstOrFail();
-
-        app(MenuRepository::class)->update($menu->id, ['repeaters' => ['items' => [
-            ['id' => 1, 'label' => [], 'browsers' => $reference($this->page('Kent', 'kent'))],
-            ['id' => 2, 'label' => [], 'child' => true, 'description' => ['tr' => 'Dokuz kilometre'], 'browsers' => $reference($this->page('Kıyı yolu', 'kiyi-yolu'))],
-            ['id' => 3, 'label' => [], 'browsers' => $reference($this->page('Projeler', 'projeler'))],
-        ]]]);
+        $link = fn (Page $page, array $fields = []) => ['page' => (string) $page->id] + $fields;
+        $this->publishSettings('menuler', ['header' => [
+            $link($this->page('Kent', 'kent')),
+            $link($this->page('Kıyı yolu', 'kiyi-yolu'), ['child' => true, 'description' => ['tr' => 'Dokuz kilometre']]),
+            $link($this->page('Projeler', 'projeler')),
+        ]]);
 
         $this->get('/')->assertOk()->assertSeeInOrder(['data-dropdown', 'Kent', 'Kıyı yolu', 'Dokuz kilometre', 'Projeler'], false);
     }

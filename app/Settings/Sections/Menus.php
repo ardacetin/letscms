@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Settings\Sections;
+
+use App\Enums\PanelArea;
+use App\Models\Page;
+use App\Settings\Field;
+use App\Settings\Section;
+use App\Support\ExternalUrl;
+use Closure;
+
+class Menus extends Section
+{
+    public const PLACES = ['header' => 'Üst menü', 'utility' => 'Yardımcı menü', 'footer' => 'Alt menü'];
+
+    public function key(): string
+    {
+        return 'menuler';
+    }
+
+    public function title(): string
+    {
+        return 'Menüler';
+    }
+
+    public function area(): PanelArea
+    {
+        return PanelArea::Menus;
+    }
+
+    public function menuArea(): PanelArea
+    {
+        return PanelArea::Content;
+    }
+
+    public function description(): string
+    {
+        return 'Sıra, sürükleyerek değiştirilir. Seçilen sayfanın adresi değişse de bağlantı çalışır; o dilde yayında olmayan sayfa menüde görünmez.';
+    }
+
+    protected function groups(): array
+    {
+        return collect(self::PLACES)->mapWithKeys(fn (string $label, string $place) => [
+            $label => [Field::repeater($place, 'Bağlantı', $this->linkFields($place === 'header'), 'label')->trigger('Bağlantı ekle')->siteOnly()],
+        ])->all();
+    }
+
+    /** @return list<Field> */
+    private function linkFields(bool $withChildren): array
+    {
+        return [
+            Field::select('page', 'İç sayfa', fn () => ['' => 'Seçilmedi (dış adres)'] + $this->pages()),
+            Field::text('label', 'Menü metni', 60)->translatable()->note('İç sayfada boş bırakılırsa sayfa başlığı kullanılır. Dış adreste zorunludur.'),
+            Field::text('url', 'Dış adres', 500)->placeholder('https://')->note('Yalnızca iç sayfa seçilmediğinde kullanılır.')
+                ->rules(function (string $attribute, mixed $value, Closure $fail) {
+                    if (ExternalUrl::clean($value) === null) {
+                        $fail('Dış adres https:// ile başlamalı.');
+                    }
+                }),
+            ...($withChildren ? [
+                Field::toggle('child', 'Üstündeki başlığın alt bağlantısı')->note('Bağlantı, listede kendisinden önce gelen ilk başlığın altında açılır.'),
+                Field::text('description', 'Kısa açıklama', 90)->translatable()->note('Yalnızca geniş açılır menüde görünür.'),
+            ] : []),
+        ];
+    }
+
+    /** @return array<string, string> */
+    private function pages(): array
+    {
+        return Page::query()->with('translations')->orderBy('id')->get()
+            ->mapWithKeys(fn (Page $page) => [(string) $page->id => $page->title.($page->published ? '' : ' (taslak)')])->all();
+    }
+
+    protected function extraRules(array $payload): array
+    {
+        $rules = [];
+
+        foreach (array_keys(self::PLACES) as $place) {
+            foreach ($payload[$place] ?? [] as $index => $link) {
+                if (blank($link['page'] ?? null)) {
+                    $rules["repeaters.$place.$index.url"] = ['required'];
+
+                    if (collect($link['label'] ?? [])->filter()->isEmpty()) {
+                        $rules["repeaters.$place.$index.label.".config('site.default_locale')] = ['required'];
+                    }
+                }
+            }
+        }
+
+        return $rules;
+    }
+}

@@ -7,11 +7,13 @@ use App\Models\Page;
 use App\Repositories\PageRepository;
 use Illuminate\Http\Request;
 use Tests\Support\MakesContent;
+use Tests\Support\ManagesSettings;
 use Tests\TestCase;
 
 class PublicContentTest extends TestCase
 {
     use MakesContent;
+    use ManagesSettings;
 
     private function bilingual(array $languages): Page
     {
@@ -32,7 +34,8 @@ class PublicContentTest extends TestCase
             ->assertSee('<html lang="en"', false)
             ->assertSee('hreflang="tr" href="http://localhost/hakkimizda"', false);
 
-        $this->get('/about')->assertNotFound();
+        // Varsayılan dil panelden değişince eski adresler yaşasın diye önek tek adımda düzeltilir.
+        $this->get('/about')->assertStatus(301)->assertRedirect('/en/about');
         $this->get('/en/hakkimizda')->assertNotFound();
         $this->get('/sitemap.xml')->assertSee('http://localhost/en/about');
     }
@@ -90,14 +93,14 @@ class PublicContentTest extends TestCase
 
     public function test_news_list_is_paginated_newest_first(): void
     {
-        config(['site.news_per_page' => 2]);
+        $this->publishSettings('icerik', ['news_per_page' => 3]);
         $this->page('Haberler', 'haberler', ['template' => 'news']);
 
-        foreach (['birinci' => 3, 'ikinci' => 2, 'ucuncu' => 1] as $slug => $daysAgo) {
+        foreach (['birinci' => 4, 'ikinci' => 3, 'ucuncu' => 2, 'dorduncu' => 1] as $slug => $daysAgo) {
             $this->article("Haber $slug", $slug, ['publish_start_date' => now()->subDays($daysAgo)]);
         }
 
-        $this->get('/haberler')->assertOk()->assertSeeInOrder(['Haber ucuncu', 'Haber ikinci'])->assertDontSee('Haber birinci');
+        $this->get('/haberler')->assertOk()->assertSeeInOrder(['Haber dorduncu', 'Haber ucuncu', 'Haber ikinci'])->assertDontSee('Haber birinci');
         $this->get('/haberler?page=2')->assertOk()->assertSee('Haber birinci')
             ->assertSee('<link rel="canonical" href="http://localhost/haberler?page=2">', false);
         $this->get('/haberler?page=9')->assertNotFound();

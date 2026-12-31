@@ -82,7 +82,7 @@ class ArticleController extends ModuleController
                 ->customRender(fn (TwillModelContract $article) => $article->publish_start_date?->format('d.m.Y H:i') ?? ''));
     }
 
-    /** Kategoriler site.json içinde tanımlıdır; tanımlı değilse alan görünmez. */
+    /** Kategoriler İçerik seçenekleri bölümünde tanımlıdır; tanımlı değilse alan görünmez. */
     private function categoryField(): array
     {
         $design = app(SiteDesign::class);

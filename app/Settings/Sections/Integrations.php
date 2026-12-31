@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Settings\Sections;
+
+use App\Enums\PanelArea;
+use App\Settings\ConsentServices;
+use App\Settings\Field;
+use App\Settings\Problem;
+use App\Settings\Section;
+use App\Site\Site;
+use Closure;
+
+class Integrations extends Section
+{
+    public function __construct(private readonly Site $site) {}
+
+    public function key(): string
+    {
+        return 'entegrasyonlar';
+    }
+
+    public function title(): string
+    {
+        return 'Bağlı servisler';
+    }
+
+    public function area(): PanelArea
+    {
+        return PanelArea::Integrations;
+    }
+
+    public function description(): string
+    {
+        return 'Yalnızca listedeki sağlayıcılar bağlanabilir; kod yapıştırılmaz. İzin isteyen servis, ziyaretçi kategorisine izin verene kadar yüklenmez.';
+    }
+
+    protected function siteDefaults(): array
+    {
+        $services = $this->site->section('services');
+
+        return array_filter([
+            'search_action' => $services['search']['action'] ?? null,
+            'search_field' => $services['search']['field'] ?? null,
+            'newsletter_action' => $services['newsletter']['action'] ?? null,
+            'newsletter_field' => $services['newsletter']['field'] ?? null,
+            'donation_url' => $services['donation']['url'] ?? null,
+        ]);
+    }
+
+    protected function groups(): array
+    {
+        $category = fn (string $service, string $default) => Field::select($service.'_category', 'Çerez kategorisi', fn () => Privacy::optionalCategories())->default($default);
+        $address = function (string $attribute, mixed $value, Closure $fail) {
+            if (! preg_match('#^(https://[^\s"<>]+|/(?!/)[^\s"<>]*)$#', (string) $value)) {
+                $fail('Adres https:// veya site içi yol için / ile başlamalı.');
+            }
+        };
+
+        return [
+            'Google Analytics 4' => [
+                Field::toggle('ga4_enabled', 'Ölçümü aç')->siteOnly(),
+                Field::text('ga4_id', 'Ölçüm kimliği', 20)->siteOnly()->rules('regex:/^G-[A-Z0-9]{6,14}$/')->placeholder('G-XXXXXXXXXX'),
+                $category('ga4', 'analitik'),
+            ],
+            'Google Tag Manager' => [
+                Field::toggle('gtm_enabled', 'Kapsayıcıyı aç')->siteOnly(),
+                Field::text('gtm_id', 'Kapsayıcı kimliği', 20)->siteOnly()->rules('regex:/^GTM-[A-Z0-9]{4,12}$/')->placeholder('GTM-XXXXXXX'),
+                Field::choices('gtm_categories', 'Kapsayıcıdaki etiketlerin kategorileri', fn () => Privacy::optionalCategories())->default(['analitik', 'pazarlama'])
+                    ->note('Kapsayıcı, işaretlenen kategorilerin tamamına izin verilmeden yüklenmez. İçindeki etiketleri panel göremez; doğru işaretlemek yöneticinin sorumluluğundadır.'),
+            ],
+            'Meta Pixel' => [
+                Field::toggle('meta_enabled', 'Pikseli aç')->siteOnly(),
+                Field::text('meta_id', 'Piksel kimliği', 20)->siteOnly()->rules('regex:/^[0-9]{10,20}$/'),
+                $category('meta', 'pazarlama'),
+            ],
+            'YouTube' => [
+                Field::toggle('youtube_enabled', 'Sayfalarda video oynatmaya izin ver')->siteOnly()
+                    ->note('Video, "Metin ve görsel" bloğuna adresiyle eklenir. İzin verilene kadar kendi görseliniz ve bir açıklama görünür.'),
+                $category('youtube', 'islevsel'),
+            ],
+            'Google Maps' => [
+                Field::toggle('maps_enabled', 'İletişim sayfasında harita göster')->siteOnly(),
+                Field::text('maps_id', 'Harita yerleştirme adresi', 1500)->siteOnly()->rules('regex:#^https://www\.google\.com/maps/embed\?pb=[A-Za-z0-9!%._:+\-]+$#')
+                    ->placeholder('https://www.google.com/maps/embed?pb=')->note('Google Haritalar’da Paylaş, Harita yerleştir altındaki kodun içindeki adres.'),
+                $category('maps', 'islevsel'),
+            ],
+            'Arama, bülten ve bağış' => [
+                Field::text('search_action', 'Arama sayfası adresi', 500)->siteOnly()->rules($address)->note('Boşsa arama alanı hiçbir görünümde çıkmaz.'),
+                Field::text('search_field', 'Arama alanının adı', 40)->siteOnly()->default('q')->rules('regex:/^[A-Za-z0-9_\-\[\]]+$/'),
+                Field::text('newsletter_action', 'Bülten kayıt adresi', 500)->siteOnly()->rules($address)->note('Ziyaretçinin e-postası, yalnızca forma basınca bu adrese gider.'),
+                Field::text('newsletter_field', 'E-posta alanının adı', 40)->siteOnly()->default('email')->rules('regex:/^[A-Za-z0-9_\-\[\]]+$/'),
+                Field::text('donation_url', 'Bağış sayfası adresi', 500)->siteOnly()->rules($address),
+            ],
+        ];
+    }
+
+    /** SiteDesign'ın okuduğu biçim. */
+    public static function siteServices(array $content): array
+    {
+        return array_filter([
+            'search' => filled($content['search_action']) ? ['action' => $content['search_action'], 'field' => $content['search_field']] : null,
+            'newsletter' => filled($content['newsletter_action']) ? ['action' => $content['newsletter_action'], 'field' => $content['newsletter_field']] : null,
+            'donation' => filled($content['donation_url']) ? ['url' => $content['donation_url']] : null,
+        ]);
+    }
+
+    public function problems(array $content, callable $all): array
+    {
+        $problems = [];
+        $privacy = $all('gizlilik');
+        $active = app(ConsentServices::class)->active($content);
+
+        foreach ($active as $service) {
+            if ($service['id'] === '' && $service['key'] !== 'youtube') {
+                $problems[] = new Problem($service['label'].' açık ama kimliği veya adresi boş.');
+            }
+
+            if ($service['categories'] === []) {
+                $problems[] = new Problem($service['label'].' için en az bir çerez kategorisi seçin.');
+            }
+        }
+
+        return [...$problems, ...Privacy::serviceProblems($privacy, $content)];
+    }
+
+    public function notices(array $content, callable $all): array
+    {
+        return array_values(array_filter([
+            $content['ga4_enabled'] && $content['gtm_enabled'] ? 'GTM kapsayıcısında da aynı GA4 kimliği varsa ziyaretler iki kez sayılır. Kapsayıcının içini panel denetleyemez.' : null,
+            $content['gtm_enabled'] ? 'GTM içindeki etiketlerin hangi veriyi topladığı buradan doğrulanamaz; her etiketi çerez envanterine yazın.' : null,
+        ]));
+    }
+}

@@ -20,7 +20,8 @@ class PageRequest extends ContentRequest
     {
         return [
             'template' => ['sometimes', 'required', Rule::enum(PageTemplate::class), $this->uniqueTemplateRule()],
-            'card_design' => ['nullable', Rule::in(app(SiteDesign::class)->allowed(Family::Card))],
+            'form_id' => ['nullable', Rule::exists('forms', 'id')->whereNull('deleted_at')],
+            'card_design' => ['nullable', Rule::in([SiteDesign::SITE_DEFAULT, ...app(SiteDesign::class)->allowed(Family::Card)])],
         ];
     }
 

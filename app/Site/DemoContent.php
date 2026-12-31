@@ -8,16 +8,14 @@ use A17\Twill\Models\Media;
 use A17\Twill\Repositories\MediaRepository;
 use A17\Twill\Repositories\ModuleRepository;
 use App\Models\Article;
-use App\Models\Menu;
 use App\Models\Page;
 use App\Models\Redirect;
-use App\Models\SiteSetting;
 use App\Repositories\ArticleRepository;
-use App\Repositories\MenuRepository;
 use App\Repositories\PageRepository;
 use App\Repositories\RedirectRepository;
-use App\Repositories\SiteSettingRepository;
-use Database\Seeders\SiteSettingSeeder;
+use App\Settings\Installer;
+use App\Settings\Publisher;
+use App\Settings\Settings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -40,9 +38,9 @@ class DemoContent
     public function __construct(
         private readonly PageRepository $pages,
         private readonly ArticleRepository $articles,
-        private readonly MenuRepository $menus,
         private readonly RedirectRepository $redirects,
-        private readonly SiteSettingRepository $settings,
+        private readonly Settings $settings,
+        private readonly Publisher $publisher,
         private readonly MediaRepository $medias,
     ) {}
 
@@ -63,20 +61,28 @@ class DemoContent
         ]);
     }
 
+    /** Panelden yayımlanmış ayarın üzerine yazılmaz. */
     private function loadSettings(array $fields): int
     {
-        (new SiteSettingSeeder)->run();
-        $settings = SiteSetting::query()->firstOrFail();
+        app(Installer::class)->run();
 
-        // Panelden doldurulmuş ayarların üzerine yazılmaz.
-        if ($settings->email || $settings->phone || $settings->address || $settings->medias()->exists()) {
+        if ($this->settings->version('genel') > 1) {
             return 0;
         }
 
-        $fields['medias'] = $this->mediaFields($fields['medias'] ?? []);
-        $this->settings->update($settings->id, $fields);
+        $medias = $this->mediaFields($fields['medias'] ?? []);
+        unset($fields['medias']);
+
+        $this->publish('genel', $fields + array_diff_key($medias, ['share' => 1]));
+        $this->publish('seo', array_intersect_key($medias, ['share' => 1]));
 
         return 1;
+    }
+
+    private function publish(string $section, array $values): void
+    {
+        $this->publisher->saveDraft($section, $values + $this->settings->live($section));
+        $this->publisher->publish([$section], 'Örnek içerik');
     }
 
     private function loadRecords(ModuleRepository $repository, string $model, array $records): int
@@ -148,27 +154,17 @@ class DemoContent
 
     private function loadMenus(array $menus): int
     {
-        $count = 0;
+        $filled = array_filter($this->settings->live('menuler'));
 
-        foreach ($menus as $key => $items) {
-            $menu = Menu::query()->where('key', $key)->first();
-
-            if (! $menu || filled($menu->items)) {
-                continue;
-            }
-
-            $this->menus->update($menu->id, ['repeaters' => ['items' => array_map(fn (array $item, int $index) => [
-                'id' => $index + 1,
-                'label' => $item['label'] ?? [],
-                'url' => $item['url'] ?? null,
-                'child' => $item['child'] ?? false,
-                'description' => $item['description'] ?? [],
-                'browsers' => isset($item['page']) ? ['page' => [$this->pageReference($item['page'])]] : [],
-            ], $items, array_keys($items))]]);
-            $count++;
+        if ($menus === [] || $filled !== []) {
+            return 0;
         }
 
-        return $count;
+        $this->publish('menuler', array_map(fn (array $links) => array_map(fn (array $link) => [
+            'page' => isset($link['page']) ? (string) $this->pageReference($link['page'])['id'] : null,
+        ] + $link, $links), $menus));
+
+        return count($menus);
     }
 
     private function loadRedirects(array $redirects): int

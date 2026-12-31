@@ -4,6 +4,7 @@ namespace App\Design\Data;
 
 use App\Design\SiteDesign;
 use App\Models\Article;
+use App\Support\SiteTime;
 use App\Support\SiteUrls;
 use Carbon\CarbonInterface;
 
@@ -44,7 +45,7 @@ final readonly class NewsItem
             url: (string) app(SiteUrls::class)->article($article, $locale),
             summary: (string) $article->summary,
             type: $article->typeEnum()->publicLabel(),
-            date: $article->publish_start_date,
+            date: SiteTime::local($article->publish_start_date),
             category: app(SiteDesign::class)->category($article->category, $locale),
             author: blank($article->author_name) ? null : [
                 'name' => $article->author_name,

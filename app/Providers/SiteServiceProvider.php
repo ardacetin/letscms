@@ -4,9 +4,20 @@ namespace App\Providers;
 
 use App\Design\DesignRegistry;
 use App\Design\SiteDesign;
+use App\Design\ThemeDefaults;
+use App\Settings\ConsentPolicy;
+use App\Settings\ConsentServices;
+use App\Settings\Installer;
+use App\Settings\Runtime;
+use App\Settings\SectionRegistry;
+use App\Settings\Settings;
 use App\Site\Site;
+use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Database\Events\NoPendingMigrations;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
+/** Kurulumun tek sitesi ve panelden yönetilen ayarları. */
 class SiteServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -17,16 +28,16 @@ class SiteServiceProvider extends ServiceProvider
             config('site.default_locale'),
         ));
 
-        $this->app->singleton(SiteDesign::class, function () {
-            $site = $this->app->make(Site::class);
+        foreach ([SectionRegistry::class, Settings::class, Runtime::class, ThemeDefaults::class, ConsentServices::class, ConsentPolicy::class] as $shared) {
+            $this->app->singleton($shared);
+        }
 
-            return new SiteDesign(
-                $this->app->make(DesignRegistry::class),
-                $site->section('design'),
-                $site->section('services'),
-                $site->section('categories'),
-            );
-        });
+        // Runtime, ayarlar değiştiğinde bu nesneyi yeniden kurdurur.
+        $this->app->singleton(SiteDesign::class, fn () => SiteDesign::fromSettings(
+            $this->app->make(Settings::class),
+            $this->app->make(DesignRegistry::class),
+            $this->app->make(SectionRegistry::class)->find('gorunum'),
+        ));
 
         $site = $this->app->make(Site::class);
 
@@ -44,5 +55,20 @@ class SiteServiceProvider extends ServiceProvider
                 resource_path('views'),
             ],
         ]);
+    }
+
+    public function boot(): void
+    {
+        // Yeni kurulumda ve yeni ayar bölümü getiren sürümde eksik bölümler dolar.
+        Event::listen(function (MigrationsEnded|NoPendingMigrations $event) {
+            if ($event->method === 'up') {
+                $this->app->make(Installer::class)->run();
+            }
+        });
+
+        // Web istekleri ayarları ApplySiteSettings ile alır.
+        if ($this->app->runningInConsole() && ! $this->app->runningUnitTests() && $this->app->make(Site::class)->isValid()) {
+            $this->app->booted(fn () => $this->app->make(Runtime::class)->apply());
+        }
     }
 }

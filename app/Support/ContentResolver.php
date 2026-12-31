@@ -30,7 +30,8 @@ class ContentResolver
         $segments = array_values(array_filter(explode('/', $path), fn ($s) => $s !== ''));
         $locale = $this->site->defaultLocale();
 
-        if (in_array($segments[0] ?? null, $this->site->secondaryLocales(), true)) {
+        // Varsayılan dilin ön ekli adresi de tanınır; denetleyici ön eksiz adrese yönlendirir.
+        if (in_array($segments[0] ?? null, $this->site->locales(), true)) {
             $locale = array_shift($segments);
         }
 
@@ -39,8 +40,30 @@ class ContentResolver
 
     public function resolve(string $path): ?Resolution
     {
+        return $this->find(...$this->splitLocale($path));
+    }
+
+    /** Varsayılan dil panelden değiştirilmeden önce ön eksiz olan adresin yeni karşılığı. */
+    public function resolveMoved(string $path): ?Resolution
+    {
         [$locale, $segments] = $this->splitLocale($path);
 
+        if ($segments === [] || $locale !== $this->site->defaultLocale()) {
+            return null;
+        }
+
+        foreach ($this->site->secondaryLocales() as $other) {
+            if ($resolution = $this->find($other, $segments)) {
+                return $resolution;
+            }
+        }
+
+        return null;
+    }
+
+    /** @param list<string> $segments */
+    private function find(string $locale, array $segments): ?Resolution
+    {
         // Twill'in adres sorguları uygulama diline göre çalışır.
         $previous = app()->getLocale();
         app()->setLocale($locale);

@@ -42,16 +42,16 @@ abstract class BlockComponent extends TwillBlockComponent
         $design = app(SiteDesign::class);
 
         return Select::make()->name('design')->label('Görünüm')->note($note)
-            ->options(Options::make(collect($design->options($family))
+            ->options(Options::make(collect($design->choices($family))
                 ->map(fn (string $name, string $id) => Option::make($id, $name))->values()->all()))
-            ->default($design->default($family));
+            ->default(SiteDesign::SITE_DEFAULT);
     }
 
     /** Boş değer sitenin varsayılanıdır; diğer her değer izin listesinde olmalıdır. */
     protected static function designRule(Family $family): array
     {
         return ['design' => ['nullable', function (string $attribute, mixed $value, Closure $fail) use ($family) {
-            if (! in_array($value, app(SiteDesign::class)->allowed($family), true)) {
+            if ($value !== SiteDesign::SITE_DEFAULT && ! in_array($value, app(SiteDesign::class)->allowed($family), true)) {
                 $fail('Seçilen görünüm bu sitede kullanılamıyor. Listeden başka bir görünüm seçin.');
             }
         }]];

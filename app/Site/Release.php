@@ -15,6 +15,12 @@ class Release
         return self::read(public_path('build/site.json'));
     }
 
+    /** Kurulu sürüm etiketi; paketten kurulmamışsa "geliştirme". */
+    public static function current(): string
+    {
+        return self::manifest()['version'] ?? 'geliştirme';
+    }
+
     private static function read(string $file): ?array
     {
         $data = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;

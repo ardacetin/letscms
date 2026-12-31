@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Twill;
 
 use A17\Twill\Http\Requests\Admin\Request;
+use App\Panel\EditorBlocks;
 use App\Support\SitePath;
 use Closure;
 use Illuminate\Support\Str;
@@ -20,7 +21,7 @@ abstract class ContentRequest extends Request
 
     public function rulesForUpdate(): array
     {
-        return $this->rulesForTranslatedFields($this->ownRules(), [
+        return $this->rulesForTranslatedFields($this->ownRules() + ['blocks' => ['nullable', 'array', app(EditorBlocks::class)->rule($this)]], [
             'title' => ['required', 'string', 'max:200'],
             'slug' => $this->slugRules(),
             'summary' => ['nullable', 'string', 'max:300'],

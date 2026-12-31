@@ -1,0 +1,39 @@
+@import './dialog.css';
+
+/* Pencere */
+.a11y[data-theme='koyu'] { background: #17191c; color: #fff; border-color: #6d747c; --color-line: #6d747c; --color-ink: #fff; --color-paper: #17191c; }
+.a11y[data-theme='acik'] { background: #fff; color: #17191c; --color-ink: #17191c; --color-paper: #fff; }
+.a11y-size { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: 1rem 0; margin-top: 1rem; border-top: 1px solid var(--color-line); }
+.a11y-size > span:first-child { flex: 1 1 8rem; font-weight: 600; }
+.a11y-steps { display: flex; align-items: center; border: 1px solid currentColor; border-radius: var(--radius-control); }
+.a11y-steps button { min-width: 3rem; min-height: 2.75rem; font-weight: 700; }
+.a11y-steps output { min-width: 3.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.a11y-plain { min-height: 2.75rem; text-decoration: underline; text-underline-offset: .2em; }
+.a11y-list { border-top: 1px solid var(--color-line); margin-bottom: .75rem; }
+.a11y-list li { border-bottom: 1px solid var(--color-line); }
+.a11y-list button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.25rem; padding: .5rem 0; text-align: start; font-weight: 600; }
+.a11y-knob { flex: none; width: 3rem; height: 1.75rem; padding: .25rem; border: 2px solid currentColor; border-radius: 1rem; }
+.a11y-knob::before { content: ''; display: block; width: 1rem; height: 1rem; border-radius: 50%; background: currentColor; }
+[aria-checked='true'] > .a11y-knob { background: var(--color-ink); }
+[aria-checked='true'] > .a11y-knob::before { margin-left: auto; background: var(--color-paper); }
+.a11y-note { padding-bottom: .75rem; font-size: .9375rem; }
+
+/* Ziyaretçinin seçtikleri. Belge düzeyindedir; sitenin bütün görünümlerinde aynı çalışır. */
+html[data-metin] :is(h1, h2, h3, h4, p, li, a, dt, dd, td, th, label, button, span) { overflow-wrap: anywhere; }
+html[data-metin] :is(.whitespace-nowrap) { white-space: normal; }
+html[data-metin] :is(main, footer) :is(.grid, .flex) > * { min-width: 0; }
+html[data-satir] body :is(p, li, dd, dt, td, th, blockquote, figcaption, label, a, span) { line-height: 1.9; }
+html[data-satir] body :is(h1, h2, h3, h4) { line-height: 1.4; }
+html[data-harf] body * { letter-spacing: .12em; word-spacing: .16em; }
+html[data-yazi] { --font-display: Verdana, 'DejaVu Sans', 'Segoe UI', sans-serif; --font-body: Verdana, 'DejaVu Sans', 'Segoe UI', sans-serif; }
+html[data-yazi] body * { font-family: var(--font-body); font-style: normal; }
+html[data-kontrast] {
+  --color-paper: #fff; --color-tint: #fff; --color-ink: #000; --color-muted: #000; --color-line: #000; --color-danger: #8a0000;
+  --color-brand: #000; --color-on-brand: #fff; --color-accent: #000; --color-on-accent: #fff; --color-on-cat: #fff;
+  --color-cat-1: #000; --color-cat-2: #000; --color-cat-3: #000; --color-cat-4: #000; --color-cat-5: #000; --color-cat-6: #000;
+}
+html[data-kontrast] body :is(input, select, textarea, .button) { border: 2px solid currentColor; }
+html[data-baglanti] body a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+html[data-odak] body :focus-visible { outline: 4px solid #000; outline-offset: 0; box-shadow: 0 0 0 4px #fff, 0 0 0 8px #000, 0 0 0 12px #ffd400; }
+html[data-hareket] *, html[data-hareket] *::before, html[data-hareket] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html[data-kayan] *, html[data-kayan] *::before, html[data-kayan] *::after { animation-play-state: paused !important; }

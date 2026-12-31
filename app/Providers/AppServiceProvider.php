@@ -5,32 +5,27 @@ namespace App\Providers;
 use App\Design\Data\Chrome;
 use App\Design\SiteDesign;
 use App\Models\Article;
-use App\Models\Menu;
+use App\Models\Form;
 use App\Models\Page;
 use App\Models\Redirect;
-use App\Models\SiteSetting;
+use App\Models\SettingSection;
+use App\Settings\Settings;
 use App\Support\SiteUrls;
+use App\Tools\SiteTools;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use Katalog\CatalogServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->app->scoped(SiteUrls::class);
-
-        // Yerel tasarım kataloğu; müşteri paketinde ne dizini ne sınıfı vardır.
-        if ($this->app->environment('local') && class_exists(CatalogServiceProvider::class)) {
-            $this->app->register(CatalogServiceProvider::class);
-        }
     }
 
     public function boot(): void
@@ -39,31 +34,37 @@ class AppServiceProvider extends ServiceProvider
         Relation::morphMap([
             'pages' => Page::class,
             'articles' => Article::class,
-            'menus' => Menu::class,
-            'siteSettings' => SiteSetting::class,
             'redirects' => Redirect::class,
+            'forms' => Form::class,
+            'settingSections' => SettingSection::class,
         ]);
 
         // Ortak yerleşimin ve sayfa görünümlerinin her zaman ihtiyaç duyduğu nesneler.
-        View::composer(['site.*', 'errors.page'], fn (ViewContract $view) => $view->with([
-            'settings' => SiteSetting::current(),
-            'design' => app(SiteDesign::class),
-            'site' => Chrome::current($view->getData()['alternates'] ?? []),
-            'urls' => app(SiteUrls::class),
-            'locale' => app()->getLocale(),
-            'preview' => $view->getData()['preview'] ?? false,
-            'alternates' => $view->getData()['alternates'] ?? [],
-        ]));
+        View::composer(['site.*', 'errors.page'], function (ViewContract $view) {
+            $data = $view->getData();
+            $settings = app(Settings::class);
+            $preview = ($data['preview'] ?? false) || $settings->isPreview();
 
-        RateLimiter::for('contact', fn (Request $request) => Limit::perMinutes(
+            $view->with([
+                'settings' => $settings,
+                'design' => app(SiteDesign::class),
+                'site' => Chrome::current($data['alternates'] ?? []),
+                'tools' => app(SiteTools::class)->for($data['item'] ?? null, $preview),
+                'urls' => app(SiteUrls::class),
+                'locale' => app()->getLocale(),
+                'preview' => $preview,
+                'alternates' => $data['alternates'] ?? [],
+            ]);
+        });
+
+        RateLimiter::for('form', fn (Request $request) => Limit::perMinutes(
             10,
             config('site.contact.rate_limit'),
-        )->by('contact|'.$request->ip()));
+        )->by('form|'.$request->ip()));
+
+        // IP yalnızca bir dakikalık sayaçta, özet olarak durur; tercih kaydına yazılmaz.
+        RateLimiter::for('tercih', fn (Request $request) => Limit::perMinute(20)->by('tercih|'.sha1($request->ip().config('app.key'))));
 
         Password::defaults(fn () => Password::min(12)->letters()->numbers());
-
-        if (str_starts_with((string) config('app.url'), 'https://')) {
-            URL::forceScheme('https');
-        }
     }
 }

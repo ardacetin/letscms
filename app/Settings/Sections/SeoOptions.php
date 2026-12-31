@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Settings\Sections;
+
+use App\Enums\PanelArea;
+use App\Settings\Field;
+use App\Settings\Section;
+use Closure;
+
+class SeoOptions extends Section
+{
+    public function key(): string
+    {
+        return 'seo';
+    }
+
+    public function title(): string
+    {
+        return 'Arama motoru ayarları';
+    }
+
+    public function area(): PanelArea
+    {
+        return PanelArea::Seo;
+    }
+
+    public function description(): string
+    {
+        return 'Kendi değeri olmayan sayfaların üst verileri, arama motoru görünürlüğü ve site haritası. Tek bir sayfanın değerleri o sayfanın formundadır.';
+    }
+
+    protected function groups(): array
+    {
+        return [
+            'Varsayılan üst veriler' => [
+                Field::text('title_pattern', 'Başlık biçimi', 80)->translatable()->default(['tr' => '{baslik} | {site}', 'en' => '{baslik} | {site}'])
+                    ->note('{baslik} sayfanın başlığı, {site} site adıdır.')
+                    ->rules(fn (string $attribute, mixed $value, Closure $fail) => str_contains((string) $value, '{baslik}') || blank($value)
+                        ? null : $fail('Başlık biçiminde {baslik} yer almalı.')),
+                Field::text('description', 'Varsayılan açıklama', 300)->translatable()->siteOnly()->note('Özeti ve SEO açıklaması olmayan sayfalarda kullanılır.'),
+                Field::media('share', 'Varsayılan paylaşım görseli', 1200 / 630)->note('1200 × 630 piksel. Kendi görseli olmayan sayfalarda kullanılır.'),
+            ],
+            'Arama motoru görünürlüğü' => [
+                Field::toggle('indexable', 'Arama motorları siteyi listeleyebilir')->default(true)
+                    ->note('Kapalıyken robots.txt bütün siteyi kapatır ve sayfalara noindex eklenir. Canlı olmayan kurulumlar her zaman kapalıdır.'),
+            ],
+            'Site haritası' => [
+                Field::toggle('sitemap', 'Site haritası yayımlansın')->default(true)->note('/sitemap.xml adresinde, yalnızca yayındaki içerik.'),
+                Field::choices('sitemap_types', 'Haritaya girenler', ['pages' => 'Sayfalar', 'news' => 'Haberler', 'announcement' => 'Duyurular'])
+                    ->default(['pages', 'news', 'announcement']),
+            ],
+        ];
+    }
+
+    public function notices(array $content, callable $all): array
+    {
+        return $content['indexable'] ? [] : ['Bu ayarla site arama sonuçlarından çıkar.'];
+    }
+}

@@ -8,9 +8,18 @@ use A17\Twill\Services\Forms\Fields\Input;
 use A17\Twill\Services\Forms\Form;
 use A17\Twill\Services\Listings\Columns\Text;
 use A17\Twill\Services\Listings\TableColumns;
+use App\Enums\PanelArea;
+use App\Http\Controllers\Twill\Concerns\WorksInPanel;
 
 class RedirectController extends ModuleController
 {
+    use WorksInPanel;
+
+    protected function panelArea(): PanelArea
+    {
+        return PanelArea::Seo;
+    }
+
     protected $moduleName = 'redirects';
 
     protected $modelTitle = 'Yönlendirme';
@@ -22,7 +31,6 @@ class RedirectController extends ModuleController
         $this->setTitleFormLabel('Eski adres (ör. /eski-sayfa)');
         $this->setSearchColumns(['from_path', 'to_path']);
         $this->disablePermalink();
-        $this->enableEditInModal();
     }
 
     public function getForm(TwillModelContract $model): Form

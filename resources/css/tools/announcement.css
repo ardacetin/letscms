@@ -1,0 +1,20 @@
+/* Duyuru bandı akıştadır; sayfayı örtmez, içeriği aşağı iter. */
+.band { font-size: 1rem; }
+.band[hidden] { display: none; }
+.band-in { display: flex; align-items: center; gap: .875rem; max-width: var(--container-content); margin-inline: auto; padding: var(--band-y) var(--spacing-gutter); }
+.band p { flex: 1; line-height: 1.45; }
+.band a { font-weight: 600; text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
+.band .tool-icon { width: 1.375rem; height: 1.375rem; flex: none; }
+.band button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-block: -.5rem; cursor: pointer; flex: none; }
+.band button[hidden] { display: none; }
+.band[data-size='ince'] { font-size: .9375rem; }
+.band[data-size='buyuk'] { font-size: 1.1875rem; }
+.band[data-tone='marka'] { background: var(--color-brand); color: var(--color-on-brand); }
+.band[data-tone='vurgu'] { background: var(--color-accent); color: var(--color-on-accent); }
+.band[data-tone='koyu'] { background: #17191c; color: #fff; }
+.band[data-tone='acik'] { background: #fff; color: #17191c; border-bottom: 1px solid #5f666d; }
+@media (width < 48rem) {
+  .band[data-mobile='gizle'] { display: none; }
+  .band[data-mobile='simge'] .band-in > .tool-icon { display: none; }
+  .band a { white-space: normal; }
+}

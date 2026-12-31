@@ -4,10 +4,12 @@ namespace App\Design\Data;
 
 use App\Design\SiteDesign;
 use App\Models\Article;
-use App\Models\SiteSetting;
+use App\Settings\Sections\General;
+use App\Settings\Settings;
 use App\Support\ExternalUrl;
 use App\Support\MenuBuilder;
 use App\Support\SiteUrls;
+use App\Tools\Consent;
 use Closure;
 
 /** Üst menü ve alt bilgi görünümlerine giden veri ("$site"). */
@@ -16,7 +18,7 @@ final readonly class Chrome
     /**
      * @param  list<array{label: string, url: string, active: bool, description: string, children: list<array>}>  $menu
      * @param  list<array{label: string, url: string, active: bool}>  $utility
-     * @param  list<array{label: string, url: string, active: bool}>  $footerMenu
+     * @param  list<array{label: string, url: string, active: bool, dialog?: string}>  $footerMenu
      * @param  list<array{code: string, label: string, url: string, current: bool}>  $languages
      * @param  array<string, string>  $social
      * @param  list<array{label: string, value: string}>  $hours
@@ -52,33 +54,35 @@ final readonly class Chrome
     public static function current(array $alternates = []): self
     {
         $locale = app()->getLocale();
-        $settings = SiteSetting::current();
+        $settings = app(Settings::class);
+        $general = $settings->section('genel');
         $urls = app(SiteUrls::class);
         $menus = app(MenuBuilder::class);
         $design = app(SiteDesign::class);
         $newsUrl = $urls->newsIndex($locale);
 
         return new self(
-            name: (string) $settings->name,
+            name: (string) $general['name'],
             homeUrl: $urls->homeLink($locale),
             newsUrl: $newsUrl,
-            logo: $settings->imageAsArray('logo', 'default', ['h' => 96]) ?: null,
+            logo: $settings->medias('genel')->imageAsArray('logo', 'default', ['h' => 96]) ?: null,
             menu: $menus->items('header'),
             utility: $design->chromeUses('utility') ? $menus->items('utility') : [],
-            footerMenu: $menus->items('footer'),
+            // Tercih bağlantısı her alt bilgide menüyle birlikte çıkar; panelden kaldırılamaz.
+            footerMenu: [...$menus->items('footer'), ...app(Consent::class)->link()],
             languages: self::languages($alternates, $locale),
-            email: (string) $settings->email,
-            phone: (string) $settings->phone,
-            address: (string) $settings->address,
-            mapUrl: ExternalUrl::clean($settings->map_url),
-            social: $settings->socialLinks(),
-            hours: self::pairs($settings->textFor('hours', $locale)),
-            imprint: self::pairs($settings->textFor('imprint', $locale)),
+            email: (string) $general['email'],
+            phone: (string) $general['phone'],
+            address: (string) $general['address'],
+            mapUrl: ExternalUrl::clean($general['map_url']),
+            social: General::socialLinks($general),
+            hours: self::pairs($settings->text('genel.hours')),
+            imprint: self::pairs($settings->text('genel.imprint')),
             categories: array_map(fn (string $key) => $design->category($key, $locale) + [
                 'url' => $newsUrl.'?kategori='.$key,
                 'active' => request()->query('kategori') === $key,
             ], array_keys($design->categories())),
-            texts: collect(SiteSetting::TEXTS)->mapWithKeys(fn (string $text) => [$text => $settings->textFor($text, $locale)])->all(),
+            texts: collect(General::TEXTS)->mapWithKeys(fn (string $text) => [$text => $settings->text('genel.'.$text)])->all(),
             search: $design->service('search'),
             newsletter: $design->service('newsletter'),
             donation: $design->service('donation'),

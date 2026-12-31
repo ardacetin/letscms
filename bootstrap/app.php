@@ -1,12 +1,15 @@
 <?php
 
 use A17\Twill\Facades\TwillRoutes;
+use App\Http\Middleware\ApplySiteSettings;
+use App\Http\Middleware\AuthorizePanel;
 use App\Http\Middleware\EnsureValidSite;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
+use Illuminate\Validation\ValidationException;
 use League\Glide\Signatures\SignatureException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -19,13 +22,21 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend(EnsureValidSite::class);
+        $middleware->prepend([EnsureValidSite::class, ApplySiteSettings::class]);
+        $middleware->appendToGroup('web', AuthorizePanel::class);
+        // Ziyaretçinin tarayıcısındaki betik yazar ve okur.
+        $middleware->encryptCookies(except: ['tercih_*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->expectsJson());
 
         // İmzası geçersiz görsel adresi sunucu hatası değildir.
         $exceptions->map(fn (SignatureException $e) => new NotFoundHttpException('Görsel bulunamadı.', $e));
+
+        // Twill formu doğrulama hatalarını alan adına göre düz bir listede bekler.
+        $exceptions->render(fn (ValidationException $e, Request $request) => TwillRoutes::isTwillRequest() && $request->expectsJson()
+            ? response()->json($e->errors(), $e->status)
+            : null);
 
         // Twill, panelde görünümü olmayan durum kodlarında (ör. 405) 500 üretir.
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) {

@@ -3,7 +3,7 @@
 @section('content')
     @php
         $cover = $item->picture('cover', [640, 1024, 1600]);
-        $date = $item->publish_start_date;
+        $date = App\Support\SiteTime::local($item->publish_start_date);
         $news = App\Design\Data\NewsItem::fromArticle($item);
     @endphp
     <article>

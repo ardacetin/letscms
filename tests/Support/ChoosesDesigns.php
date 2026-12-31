@@ -2,27 +2,44 @@
 
 namespace Tests\Support;
 
-use App\Design\DesignRegistry;
 use App\Design\SiteDesign;
+use App\Design\ThemeDefaults;
 use App\Providers\SiteServiceProvider;
+use App\Settings\ConsentPolicy;
+use App\Settings\ConsentServices;
+use App\Settings\Installer;
+use App\Settings\Publisher;
+use App\Settings\Runtime;
+use App\Settings\SectionRegistry;
+use App\Settings\Settings;
 use App\Site\Site;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\View;
 
-/** Testlerin site.json seçimlerini ve siteye özel görünümleri denemesini sağlar. */
+/** Testlerin tasarım seçimlerini ve siteye özel görünümleri denemesini sağlar. */
 trait ChoosesDesigns
 {
     private ?string $sites = null;
 
-    protected function useDesign(array $design = [], array $services = [], array $categories = []): SiteDesign
+    /**
+     * Seçimleri doğrulamadan yayındaki içeriğe yazar; eski sürümden kalmış veya
+     * bozuk bir kaydı da deneyebilmek için.
+     */
+    protected function useDesign(array $look = [], array $services = [], array $categories = []): SiteDesign
     {
-        return $this->app->instance(SiteDesign::class, new SiteDesign(
-            app(DesignRegistry::class), $design, $services, $categories,
-        ));
+        foreach (['gorunum' => $look, 'entegrasyonlar' => $services, 'icerik' => $categories === [] ? [] : ['categories' => $categories]] as $section => $values) {
+            $live = $values + app(SectionRegistry::class)->find($section)->defaults();
+            DB::table('setting_sections')->where('key', $section)->update(['live' => json_encode($live)]);
+        }
+
+        app(Runtime::class)->refresh();
+
+        return app(SiteDesign::class);
     }
 
     /**
-     * Geçici bir site kurar ve kurulumu ona bağlar.
+     * Geçici bir site kurar ve kurulumu ona bağlar; ayarlar ilk kurulumdaki gibi site.json'dan gelir.
      *
      * @param  array<string, string>  $views  views/ altındaki dosya => içerik
      */
@@ -38,11 +55,18 @@ trait ChoosesDesigns
         }
 
         config(['site.key' => $key, 'site.path' => $this->sites]);
-        $this->app->forgetInstance(Site::class);
-        $this->app->forgetInstance(SiteDesign::class);
+
+        foreach ([Site::class, SiteDesign::class, SectionRegistry::class, Settings::class, Runtime::class, ThemeDefaults::class, ConsentServices::class, ConsentPolicy::class, Publisher::class] as $shared) {
+            $this->app->forgetInstance($shared);
+        }
+
         (new SiteServiceProvider($this->app))->register();
         View::getFinder()->setPaths(config('view.paths'));
         View::flushFinderCache();
+
+        DB::table('setting_sections')->delete();
+        DB::table('setting_versions')->delete();
+        app(Installer::class)->run();
 
         return app(Site::class);
     }

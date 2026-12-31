@@ -14,13 +14,13 @@ use App\Design\Family;
 use App\Design\SiteDesign;
 use App\Models\Article;
 use App\Support\Picture;
+use App\Support\SiteTime;
 use App\View\Components\Twill\BlockComponent;
 use Carbon\CarbonInterface;
 use Closure;
+use DateTimeInterface;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Throwable;
 
 /** On beş görünümlü tek açılış bloğu. Görünümler: config/designs.php. */
 class Hero extends BlockComponent
@@ -208,10 +208,6 @@ class Hero extends BlockComponent
     /** Twill tarihi UTC olarak saklar; sitede kurulumun saat dilimi gösterilir. */
     private static function moment(mixed $value): ?CarbonInterface
     {
-        try {
-            return blank($value) ? null : Carbon::parse($value)->setTimezone(config('app.timezone'));
-        } catch (Throwable) {
-            return null;
-        }
+        return is_string($value) || $value instanceof DateTimeInterface ? SiteTime::local($value) : null;
     }
 }

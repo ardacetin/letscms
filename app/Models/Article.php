@@ -10,6 +10,7 @@ use A17\Twill\Models\Behaviors\HasTranslation;
 use A17\Twill\Models\Model;
 use App\Enums\ArticleType;
 use App\Models\Concerns\HasSeo;
+use App\Panel\TracksEdits;
 use Illuminate\Database\Eloquent\Builder;
 
 class Article extends Model
@@ -20,12 +21,13 @@ class Article extends Model
     use HasSeo;
     use HasSlug;
     use HasTranslation;
+    use TracksEdits;
 
-    protected $fillable = ['published', 'type', 'publish_start_date', 'category', 'author_name'];
+    protected $fillable = ['published', 'type', 'publish_start_date', 'category', 'author_name', 'noindex'];
 
     protected $attributes = ['type' => 'news'];
 
-    protected $casts = ['publish_start_date' => 'datetime'];
+    protected $casts = ['publish_start_date' => 'datetime', 'noindex' => 'boolean'];
 
     public $translatedAttributes = ['title', 'summary', 'author_title', 'seo_title', 'seo_description'];
 

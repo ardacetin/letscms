@@ -16,10 +16,13 @@ class Site
 
     private ?string $error = null;
 
+    /** @var list<string>|null */
+    private ?array $locales = null;
+
     public function __construct(
         private readonly ?string $key,
         private readonly string $basePath,
-        private readonly string $defaultLocale = 'tr',
+        private string $defaultLocale = 'tr',
     ) {
         $this->load();
     }
@@ -94,8 +97,21 @@ class Site
         return rtrim($this->basePath.'/'.$this->key.'/'.$relative, '/');
     }
 
+    /** Panelden seçilen diller; ilk sıradaki varsayılandır. */
+    public function useLocales(array $locales, string $default): void
+    {
+        $this->defaultLocale = $default;
+        $this->locales = array_values(array_unique([$default, ...$locales]));
+    }
+
     /** @return list<string> */
     public function locales(): array
+    {
+        return $this->locales ?? $this->installLocales();
+    }
+
+    /** İlk kurulumda açılan diller (site.json). @return list<string> */
+    public function installLocales(): array
     {
         return array_values($this->definition['locales'] ?? [$this->defaultLocale]);
     }

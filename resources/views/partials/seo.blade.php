@@ -1,4 +1,4 @@
-@php $seo ??= new App\Support\Seo(title: $settings->name, indexable: false); @endphp
+@php $seo ??= new App\Support\Seo(title: $site->name, indexable: false); @endphp
 <title>{{ $seo->title }}</title>
 @if ($seo->description)
     <meta name="description" content="{{ $seo->description }}">
@@ -17,7 +17,7 @@
     @endif
 @endforeach
 <meta property="og:type" content="{{ $seo->type }}">
-<meta property="og:site_name" content="{{ $settings->name }}">
+<meta property="og:site_name" content="{{ $site->name }}">
 <meta property="og:title" content="{{ $seo->title }}">
 <meta property="og:locale" content="{{ ['tr' => 'tr_TR', 'en' => 'en_US'][$locale] ?? $locale }}">
 @if ($seo->description)

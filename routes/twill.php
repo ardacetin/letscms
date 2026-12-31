@@ -1,18 +1,69 @@
 <?php
 
 use A17\Twill\Facades\TwillRoutes;
-use App\Providers\PanelServiceProvider;
+use App\Http\Controllers\Twill\ConnectionTestController;
+use App\Http\Controllers\Twill\ConsentRecordController;
+use App\Http\Controllers\Twill\HistoryController;
+use App\Http\Controllers\Twill\LibraryController;
+use App\Http\Controllers\Twill\OverviewController;
+use App\Http\Controllers\Twill\PackageController;
+use App\Http\Controllers\Twill\PreviewController;
+use App\Http\Controllers\Twill\SettingsController;
 use Illuminate\Support\Facades\Route;
 
-// Editör ve yönetici
-TwillRoutes::module('pages', ['except' => ['reorder', 'feature', 'bulkFeature', 'duplicate']]);
-TwillRoutes::module('articles', ['except' => ['reorder', 'feature', 'bulkFeature', 'duplicate']]);
+/*
+ * Bölüm yetkileri App\Http\Middleware\AuthorizePanel içinde, rota adına göre
+ * denetlenir. Buraya eklenen yeni uç, orada adı geçmiyorsa yalnızca yöneticiye açılır.
+ */
 
-// Menü yerleri sabittir: ekleme, silme ve yayından kaldırma uçları açılmaz.
-TwillRoutes::module('menus', ['only' => ['browser']], ['only' => ['index', 'edit', 'update']]);
+Route::get('/', OverviewController::class)->name('dashboard');
 
-// Yalnızca yönetici. Kapı her uca uygulanır; menüde gizlemek yeterli değildir.
-Route::middleware('can:'.PanelServiceProvider::MANAGE_SITE)->group(function () {
-    TwillRoutes::module('redirects', ['except' => ['reorder', 'feature', 'bulkFeature', 'duplicate', 'preview', 'restoreRevision']]);
-    TwillRoutes::singleton('siteSetting', ['only' => ['tags']], ['only' => ['update']]);
+$except = ['reorder', 'feature', 'bulkFeature', 'duplicate'];
+TwillRoutes::module('pages', ['except' => $except]);
+TwillRoutes::module('articles', ['except' => $except]);
+TwillRoutes::module('forms', ['except' => $except]);
+TwillRoutes::module('redirects', ['except' => $except]);
+
+Route::controller(SettingsController::class)->prefix('ayarlar/{section}')->name('ayar.')->group(function () {
+    Route::get('/', 'edit')->name('edit');
+    Route::put('/', 'update')->name('update');
+    Route::get('yayin', 'review')->name('yayin');
+    Route::post('yayin', 'publish')->name('yayimla');
+    Route::post('taslak-sil', 'discard')->name('taslak-sil');
+    Route::post('varsayilan', 'defaults')->name('varsayilan');
+    Route::post('duzelt/{index}', 'fix')->whereNumber('index')->name('duzelt');
+    Route::get('surum/{number}', 'version')->whereNumber('number')->name('surum');
+    Route::post('surum/{number}', 'restore')->whereNumber('number')->name('geri-al');
+    Route::post('gizli/{field}/sil', 'forgetSecret')->name('gizli-sil');
+});
+
+Route::get('onizle', [PreviewController::class, 'frame'])->name('onizleme.cerceve');
+Route::get('onizleme/{path?}', [PreviewController::class, 'page'])->where('path', '.*')->name('onizleme.sayfa');
+
+Route::controller(LibraryController::class)->prefix('tasarim-kutuphanesi')->name('kutuphane.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('sayfa', 'builder')->name('builder');
+    Route::get('onizleme', 'preview')->name('preview');
+    Route::get('gorsel/{file}.webp', 'image')->where('file', '[a-z0-9-]+')->name('image');
+    Route::post('ayar-grubu', 'storePreset')->name('preset.store');
+    Route::delete('ayar-grubu/{preset}', 'destroyPreset')->whereNumber('preset')->name('preset.destroy');
+    Route::post('uygula', 'apply')->name('apply');
+    Route::get('{id}', 'show')->where('id', '[a-z0-9-]+')->name('show');
+});
+
+Route::controller(ConsentRecordController::class)->prefix('tercih-kayitlari')->name('tercih-kayitlari.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::delete('suresi-dolan', 'purge')->name('purge');
+});
+
+Route::post('baglanti-sina/{service}', ConnectionTestController::class)->name('baglanti-sina.test');
+Route::post('eposta-dene', [ConnectionTestController::class, 'mail'])->name('eposta-dene.test');
+
+Route::get('gecmis', HistoryController::class)->name('gecmis.index');
+
+Route::controller(PackageController::class)->prefix('ayar-paketi')->name('paket.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('indir', 'export')->name('export');
+    Route::post('incele', 'inspect')->name('inspect');
+    Route::post('uygula', 'import')->name('import');
 });

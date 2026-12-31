@@ -3,13 +3,19 @@
     hide: menünün gizlendiği genişlik. Ek içerik $slot ile bağlantıların altına gelir.
 --}}
 @props(['site', 'hide' => 'lg:hidden', 'items' => null, 'button' => 'border border-current'])
-@php $items ??= $site->menu; @endphp
+@php
+    $items ??= $site->menu;
+    $design = app(App\Design\SiteDesign::class);
+    $full = $design->option('mobile_menu') === 'tam-ekran';
+    $face = $design->option('mobile_button') ?? 'ikisi';
+@endphp
 @if ($items || $site->languages)
-    <details class="site-menu {{ $hide }}" data-menu>
+    <details class="site-menu {{ $full ? 'site-menu-full' : '' }} {{ $hide }}" data-menu @if ($full) data-fullscreen @endif>
         <summary class="flex min-h-11 items-center gap-2 rounded-control px-4 font-semibold {{ $button }}">
-            <x-ui.icon name="menu" class="when-closed" /><x-ui.icon name="close" class="when-open" />{{ __('site.menu') }}
+            @if ($face !== 'metin')<x-ui.icon name="menu" class="when-closed" /><x-ui.icon name="close" class="when-open" />@endif
+            <span @class(['sr-only' => $face === 'simge'])>{{ __('site.menu') }}</span>
         </summary>
-        <div class="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-line bg-paper px-gutter pt-2 pb-6 text-ink">
+        <div class="{{ $full ? 'fixed inset-0 z-50 overflow-y-auto pt-24 pb-10' : 'absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-line pt-2 pb-6' }} bg-paper px-gutter text-ink">
             <nav aria-label="{{ __('site.main_navigation') }}">
                 <ul class="divide-y divide-line">
                     @foreach ($items as $item)
