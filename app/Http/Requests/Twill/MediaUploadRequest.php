@@ -28,6 +28,7 @@ class MediaUploadRequest extends MediaRequest
             'qqfile' => [
                 'required', 'file', 'mimes:'.implode(',', $extensions),
                 'max:'.config('twill.media_library.filesize_limit') * 1024,
+                'dimensions:min_width=1,min_height=1',
             ],
             'unique_folder_name' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]+$/'],
         ];

@@ -75,7 +75,7 @@ class SeoTest extends TestCase
     {
         $this->page('Hakkımızda', 'hakkimizda');
         $this->publishSettings('erisilebilirlik', ['enabled' => true]);
-        $this->withVite();
+        $this->showAssets();
 
         $response = $this->get('/hakkimizda');
         $this->assertSame(1, preg_match("/script-src 'nonce-(\w{40})' 'strict-dynamic'/", $response->headers->get('Content-Security-Policy'), $nonce));

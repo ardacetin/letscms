@@ -25,8 +25,8 @@ class ToolsTest extends TestCase
     /** @return list<string> sayfanın araçlar için istediği dosyalar */
     private function files(string $path = '/'): array
     {
-        $this->withVite();
-        preg_match_all('#build/assets/(announcement|dock|accessibility|consent|dialog)-#', $this->get($path)->assertOk()->getContent(), $files);
+        $this->showAssets();
+        preg_match_all('#/tools/(announcement|dock|accessibility|consent)\.(?:css|js)#', $this->get($path)->assertOk()->getContent(), $files);
 
         return array_values(array_unique($files[1]));
     }
@@ -36,7 +36,7 @@ class ToolsTest extends TestCase
         $this->assertSame([], $this->files());
 
         $this->publishSettings('yukari-don', ['enabled' => true, 'threshold' => 640]);
-        $this->assertSame(['dock', 'dialog'], $this->files());
+        $this->assertSame(['dock'], $this->files());
         $this->get('/')->assertSee('640');
 
         $this->publishSettings('yukari-don', ['enabled' => false]);

@@ -60,6 +60,13 @@
 
 Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekranlarında kalanlar: adsız mobil menü düğmesi, adsız kaydırma bölgeleri, düşük kontrastlı alt bilgi ve yakınlaştırmayı kapatan görünüm etiketi. `vendor/` değiştirilmediği için duruyorlar.
 
+## API
+
+- Laravel Sanctum yerine tek tablolu küçük bir anahtar kullanılır: oturum, OAuth ve kullanıcı başına belirteç gerekmiyor, paket bakımı eklenmiyor.
+- Anahtarın kapsamı ile sahibinin panel yetkisi birlikte aranır. Yeni işlem `App\Api\Operations` listesine eklenir; REST ve MCP aynı listeyi kullanır.
+- Twill bir kaydı bütün olarak yazar; gönderilmeyen bloğu siler. Bu yüzden değişiklik, içeriğin son yayımlanmış sürümünün üstüne işlenir.
+- Ayarlar API ile yalnızca taslağa yazılır. Yayımlamak, sonucu önizleyen bir kişinin işidir.
+
 ## Dağıtım
 
 - Paket tar.gz dosyasıdır ve elle yüklenir. CI'ın canlı sunucu erişimi yoktur.

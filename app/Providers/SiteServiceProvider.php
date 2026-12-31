@@ -33,7 +33,7 @@ class SiteServiceProvider extends ServiceProvider
             $this->app->singleton($shared);
         }
 
-        $this->app->singleton(Installation::class, fn () => new Installation(storage_path('app/kurulum.json')));
+        $this->app->singletonIf(Installation::class, fn () => new Installation(storage_path('app/kurulum.json')));
 
         // SSH'sız kurulumda web kökü uygulamanın dışındadır; bağlantı kurulmaz, medya doğrudan orada durur.
         if (! is_dir(base_path('public'))) {
