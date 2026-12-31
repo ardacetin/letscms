@@ -21,11 +21,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', OverviewController::class)->name('dashboard');
 
-$except = ['reorder', 'feature', 'bulkFeature', 'duplicate'];
+$except = ['reorder', 'feature', 'bulkFeature'];
 TwillRoutes::module('pages', ['except' => $except]);
 TwillRoutes::module('articles', ['except' => $except]);
-TwillRoutes::module('forms', ['except' => array_diff($except, ['duplicate'])]);
-TwillRoutes::module('redirects', ['except' => $except]);
+TwillRoutes::module('forms', ['except' => $except]);
+TwillRoutes::module('redirects', ['except' => [...$except, 'duplicate']]);
 
 Route::controller(SettingsController::class)->prefix('ayarlar/{section}')->name('ayar.')->group(function () {
     Route::get('/', 'edit')->name('edit');

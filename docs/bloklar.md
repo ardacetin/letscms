@@ -50,3 +50,12 @@ Sayfa formundaki **Üst sayfa** alanı sayfayı başka bir sayfanın altına koy
 - Ana sayfa ve haber listesi ağaca girmez. Alt sayfası olan sayfa silinemez.
 - Menü kendiliğinden değişmez; alt bağlantılar **Menüler** bölümünden eklenir.
 - Bir dilde her sayfanın adres bölümü tektir. Farklı üst sayfaların altında aynı ad kullanılırsa ikincisine `-2` eklenir.
+
+## Kopyalama
+
+Sayfalar ve Haberler listesinde satır menüsündeki **Çoğalt**, içeriği bütün dilleri, blokları, görselleri ve belgeleriyle kopyalar ve kopyayı düzenlemeye açar.
+
+- Kopya her zaman taslaktır; adının sonuna "(kopya)" eklenir ve yeni adres alır. Özgün kayıt değişmez.
+- Bekleyen taslak sürüm değil, son kaydedilen içerik kopyalanır. Sürüm geçmişi kopyaya geçmez.
+- Ana sayfa, haber listesi ve iletişim sayfasının kopyası standart sayfa olur; bu düzenler sitede birer kez kullanılabilir.
+- Haberin kopyasında yayın tarihi kopyalandığı andır.
