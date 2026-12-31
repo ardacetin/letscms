@@ -1,13 +1,13 @@
 {
     "name": "app/twill-starter",
     "type": "project",
-    "description": "Ortak Twill uygulaması",
+    "description": "Kurum siteleri için Laravel ve Twill tabanlı, her ayarı panelden yönetilen açık kaynak uygulama",
     "keywords": [
         "laravel",
         "twill",
         "cms"
     ],
-    "license": "proprietary",
+    "license": "MIT",
     "require": {
         "php": "^8.4",
         "area17/twill": "^3.6",
