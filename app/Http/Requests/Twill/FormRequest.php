@@ -3,15 +3,18 @@
 namespace App\Http\Requests\Twill;
 
 use A17\Twill\Http\Requests\Admin\Request;
+use App\Enums\FormFieldType;
+use App\Forms\Templates;
 use App\Http\Controllers\Twill\FormController;
 use App\Models\Form;
 use Closure;
+use Illuminate\Validation\Rule;
 
 class FormRequest extends Request
 {
     public function rulesForCreate(): array
     {
-        return ['title' => ['required', 'string', 'max:120']];
+        return ['title' => ['required', 'string', 'max:120'], 'template' => ['nullable', Rule::in(array_keys(Templates::NAMES))]];
     }
 
     public function rulesForUpdate(): array
@@ -31,15 +34,47 @@ class FormRequest extends Request
             }
         };
 
+        $rules['closes_at'][] = fn (string $attribute, mixed $value, Closure $fail) => filled($value) && filled($this->input('opens_at'))
+            && strtotime((string) $value) <= strtotime((string) $this->input('opens_at')) ? $fail(__('Kapanış zamanı açılıştan sonra olmalı.')) : null;
+        $rules['repeaters.fields'] = ['nullable', 'array', 'max:'.Form::MAX_FIELDS];
+        $before = [];
+
         foreach ((array) $this->input('repeaters.fields') as $index => $question) {
+            $path = "repeaters.fields.$index";
+
             foreach (FormController::questionFields() as $field) {
-                $rules += $field->validation("repeaters.fields.$index.");
+                $rules += $field->validation("$path.");
             }
 
-            $rules["repeaters.fields.$index.label.$default"][] = 'required';
+            $type = FormFieldType::tryFrom((string) ($question['type'] ?? ''));
+            $rules["$path.label.$default"][] = 'required';
 
-            if (($question['type'] ?? null) === 'liste') {
-                $rules["repeaters.fields.$index.choices.$default"][] = 'required';
+            if ($type?->hasOptions() || $type === FormFieldType::Quiz) {
+                $rules["$path.choices.$default"][] = 'required';
+            }
+
+            if ($type === FormFieldType::Hidden) {
+                $rules["$path.param"][] = 'required';
+            }
+
+            if ($type === FormFieldType::Rating || $type === FormFieldType::Scale) {
+                $low = $type === FormFieldType::Rating ? 1 : (int) ($question['low'] ?? 0);
+                $rules["$path.high"] = ['nullable', 'integer', 'between:'.($low + 1).','.($low + 10)];
+            }
+
+            // Kayıtlı sorular listede; sıra değiştirilip bağlı soru öne geçirilirse koşul hiç sağlanamaz.
+            $rules["$path.when_field"] = ['nullable', function (string $attribute, mixed $value, Closure $fail) use ($before) {
+                if (! in_array((string) $value, $before, true)) {
+                    $fail(__('Bağlı olunan soru bu alandan önce gelmeli. Soruyu yukarı taşıyın veya "Her zaman göster" seçin.'));
+                }
+            }];
+
+            if (filled($question['when_field'] ?? null) && ! in_array($question['when_rule'] ?? '', ['dolu', 'bos'], true)) {
+                $rules["$path.when_value"][] = 'required';
+            }
+
+            if ($type?->isLayout() === false) {
+                $before[] = (string) ($question['id'] ?? '');
             }
         }
 

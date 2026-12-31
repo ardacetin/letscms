@@ -87,7 +87,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Diller, varsayılan dil, saat dilimi: 7 hazır dil, sağdan sola yazım ([docs/diller.md](docs/diller.md)) | Genel ayarlar | Genel ayarlar | Kurulumun dilleri, Türkçe, Europe/Istanbul | O, T geçti |
 | Panelin dili: Türkçe veya İngilizce; kurulum ekranı ve API iletileri de ([docs/diller.md](docs/diller.md)) | Genel ayarlar; kişisel seçim kullanıcı profilinde | Genel ayarlar; profilde kullanıcının kendisi | Kurulum ekranında seçilen dil | O, T geçti |
 | Bakım modu ve erişim mesajı | Genel ayarlar | Genel ayarlar | Kapalı | O geçti |
-| Haber kategorileri, sayfa başına kayıt, editöre açık bloklar | İçerik ve menüler > İçerik seçenekleri | Genel ayarlar | Kategori yok, 9, yedi blok açık | O geçti |
+| Haber kategorileri, sayfa başına kayıt, editöre açık bloklar | İçerik ve menüler > İçerik seçenekleri | Genel ayarlar | Kategori yok, 9, sekiz blok açık | O geçti |
 | Tasarım kütüphanesi, ön ayarlar, ayar grupları | Görünüm > Tasarım kütüphanesi | Görünüm | 43 görünüm, 3 hazır ön ayar | O, T geçti |
 | Üst menü, alt bilgi, mobil menü | Görünüm > Tema ayarları | Görünüm | Sitenin `site.json` seçimi | O, T geçti |
 | Renk, yazı tipi, boyut, boşluk, köşe, genişlik | Görünüm > Tema ayarları | Görünüm | Sitenin `theme.css` değerleri | O, T geçti |
@@ -110,7 +110,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | API anahtarları: açma, izin, süre, iptal | Entegrasyonlar > API anahtarları | Yalnızca yönetici | Boş; süre 90 gün önerilir | O, T geçti |
 | Bildirimler (webhook): üç adres, olay seçimi, imza ([docs/webhook.md](docs/webhook.md)) | Entegrasyonlar > Bildirimler (webhook) | Yalnızca yönetici | Kapalı | O geçti; yerel TLS sunucusuyla denendi |
 | Bildirim kayıtları: deneme, yeniden gönderme | Entegrasyonlar > Bildirim kayıtları | Yalnızca yönetici | Kayıtlar 30 gün | O, T geçti |
-| Formlar: alan, zorunluluk, alıcı, iletiler | Formlar ve e-posta > Formlar | Formlar ve e-posta | Ad, e-posta, mesaj alanlı bir form | O, T geçti |
+| Form oluşturucu: 22 satır türü, hazır şablonlar, koşullu sorular, adımlar, dosya, otomatik yanıt, süre ve sınır, sayfa bloğu ([docs/formlar.md](docs/formlar.md)) | Formlar ve e-posta > Formlar | Formlar ve e-posta | Ad, e-posta, mesaj alanlı bir form; yanıtlar saklanmaz | O, T geçti; gerçek posta kutusuyla denenmedi |
 | E-posta servisi: SMTP, Resend, Amazon SES veya Unosend; gönderici, bildirim şablonu, deneme iletisi ([docs/eposta.md](docs/eposta.md)) | Formlar ve e-posta > E-posta gönderimi | Formlar ve e-posta | Sunucudaki `.env` hesabı | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | Üst veriler, paylaşım görseli, arama motoru, site haritası | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Canlıda açık, diğer ortamlarda kapalı | O, T geçti |
 | Yapısal veri (kurum, haber, sayfa yolu) ve kurum türü | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Açık; tür "Kurum veya şirket" | O, T geçti |

@@ -23,7 +23,7 @@ Route::get('/', OverviewController::class)->name('dashboard');
 $except = ['reorder', 'feature', 'bulkFeature', 'duplicate'];
 TwillRoutes::module('pages', ['except' => $except]);
 TwillRoutes::module('articles', ['except' => $except]);
-TwillRoutes::module('forms', ['except' => $except]);
+TwillRoutes::module('forms', ['except' => array_diff($except, ['duplicate'])]);
 TwillRoutes::module('redirects', ['except' => $except]);
 
 Route::controller(SettingsController::class)->prefix('ayarlar/{section}')->name('ayar.')->group(function () {
