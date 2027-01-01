@@ -162,13 +162,29 @@ class FormEntriesTest extends TestCase
         $this->assertSame(0, $this->files());
 
         $this->actingAs($this->admin(), 'twill_users');
-        $this->save('form-yanitlari', ['days' => 30])->assertOk();
+        // Geri alınamayan silme tek düğmeyle yayımlanmaz; yönetici önce uyarıyı görür.
+        $this->save('form-yanitlari', ['days' => 30], type: 'yayinla')->assertOk()->assertJsonPath('redirect', url('/admin/ayarlar/form-yanitlari/yayin'));
         $this->get('/admin/ayarlar/form-yanitlari/yayin')->assertOk()->assertSee('1 yanıt kalıcı olarak silinir');
         $this->assertSame(1, FormEntry::query()->count());
         $this->publish('form-yanitlari');
         $this->assertSame(0, FormEntry::query()->count());
         $this->assertFalse(Cache::has('yanit-siradaki-silme'));
         $this->save('form-yanitlari', ['days' => 0])->assertUnprocessable();
+    }
+
+    public function test_answers_can_be_kept_without_a_time_limit(): void
+    {
+        $this->submit();
+        $this->actingAs($this->admin(), 'twill_users');
+        $this->save('form-yanitlari', ['forever' => true], type: 'yayinla')->assertOk()->assertJsonMissingPath('redirect');
+        $this->travel(4000)->days();
+        $this->submit();
+        $this->get('/');
+        $this->assertSame(2, FormEntry::query()->count());
+        $this->get('/admin/form-yanitlari')->assertOk()->assertSee('Yanıtlar siz silene kadar saklanıyor.');
+        // Süre yeniden seçilirken silinecekler önce söylenir.
+        $this->save('form-yanitlari', ['forever' => false, 'days' => 30], type: 'yayinla')->assertJsonPath('redirect', url('/admin/ayarlar/form-yanitlari/yayin'));
+        $this->assertSame(2, FormEntry::query()->count());
     }
 
     public function test_csv_keeps_every_answer_and_cannot_carry_a_formula(): void

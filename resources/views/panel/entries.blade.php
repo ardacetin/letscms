@@ -1,8 +1,8 @@
-@extends('panel.layout', ['title' => __('Form yanıtları'), 'lead' => __('Ziyaretçilerin formlara yazdıkları. Yanıtlar şifreli saklanır ve süresi dolunca silinir.')])
+@extends('panel.layout', ['title' => __('Form yanıtları'), 'lead' => __('Ziyaretçilerin formlara yazdıkları. Yanıtlar şifreli saklanır.')])
 
 @section('panel')
     @php $filter = array_filter(['form' => $form, 'yeni' => $unread ? 1 : null]); @endphp
-    <p>{{ $options['store'] ? __('Yanıtlar :days gün saklanıyor.', ['days' => $options['days']]) : __('Yeni yanıtlar panelde saklanmıyor, yalnızca e-postayla gidiyor.') }} <a href="{{ route('twill.ayar.edit', 'form-yanitlari') }}">{{ __('Saklama ayarını aç') }}</a></p>
+    <p>{{ $options['store'] ? ($options['forever'] ? __('Yanıtlar siz silene kadar saklanıyor.') : __('Yanıtlar :days gün saklanıyor.', ['days' => $options['days']])) : __('Yeni yanıtlar panelde saklanmıyor, yalnızca e-postayla gidiyor.') }} <a href="{{ route('twill.ayar.edit', 'form-yanitlari') }}">{{ __('Saklama ayarını aç') }}</a></p>
     <form method="get" class="pnl-form pnl-section">
         <label for="form">{{ __('Form') }}</label>
         <select id="form" name="form">

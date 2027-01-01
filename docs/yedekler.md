@@ -15,7 +15,7 @@ Dosya bu yüzden parola veya ziyaretçi verisi taşımaz, ama yayımlanmamış t
 ## Yedek alma
 
 - **Yedek al:** hemen alınır ve siz silmeden silinmez.
-- **Otomatik yedek:** aynı menüdeki ekrandan günlük veya haftalık açılır, varsayılan olarak kapalıdır. Süresi gelince paneli açan ilk kullanıcının sayfası gönderildikten sonra alınır. Seçilen sayıdan eskileri silinir. Alınamazsa nedeni Yedekler ekranında görünür ve bir saat sonra yeniden denenir.
+- **Otomatik yedek:** aynı menüdeki ekrandan günlük veya haftalık açılır, varsayılan olarak kapalıdır. Süresi gelince paneli açan ilk kullanıcının sayfası gönderildikten sonra alınır. Seçilen sayıdan eskileri silinir. Ayar ekranının sağ sütunu yedeğin yerini, son ve sıradaki yedeği gösterir. Alınamazsa nedeni Yedekler ekranında görünür ve bir saat sonra yeniden denenir.
 
 Yedekler sitenin sunucusunda durur; sunucu kaybına karşı **İndir** ile başka yere de alın. Dosyalar APP_KEY ile imzalıdır: sunucu tümden kaybedilirse yedeği açmak için `.env` içindeki `SITE_KEY` ve `APP_KEY` de gerekir. İkisini parola kasasında saklayın.
 

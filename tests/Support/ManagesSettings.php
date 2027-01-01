@@ -33,11 +33,11 @@ trait ManagesSettings
     }
 
     /** Panel formunun gönderdiği biçimde kaydeder. */
-    protected function save(string $section, array $values, array $query = [])
+    protected function save(string $section, array $values, array $query = [], string $type = 'taslak')
     {
         $settings = app(Settings::class);
         $content = $values + ($settings->draft($section) ?? $settings->live($section));
-        $payload = ['repeaters' => [], 'medias' => []];
+        $payload = ['repeaters' => [], 'medias' => [], 'cmsSaveType' => $type];
 
         foreach (app(SectionRegistry::class)->find($section)->fields() as $name => $field) {
             match ($field->type) {

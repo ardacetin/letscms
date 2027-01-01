@@ -103,6 +103,12 @@ class Publisher
         return collect($keys)->flatMap(fn (string $key) => $this->registry->find($key)->notices($all($key), $all))->unique()->values()->all();
     }
 
+    /** Yayındaki hâlde bulunmayan, bu taslakla ortaya çıkacak uyarılar. @return list<string> */
+    public function newNotices(string $key): array
+    {
+        return array_values(array_diff($this->notices([$key]), $this->registry->find($key)->notices($this->settings->live($key), $this->settings->live(...))));
+    }
+
     /** @param list<string> $keys */
     public function publish(array $keys, ?string $note = null): void
     {

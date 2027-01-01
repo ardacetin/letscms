@@ -91,7 +91,8 @@ class Plan
     {
         $languages = $this->languages($import);
         $menus = $this->menus($import);
-        $current = $this->settings->draft('menuler') ?? $this->settings->live('menuler');
+        // Menüsü bir kez aktarılan sitede yönetici onu düzenlemiş olabilir; yeniden aktarım bunu kendiliğinden önermez.
+        $hasMenus = WordPressImport::query()->whereKeyNot($import->id)->where('site', $import->site)->where(fn ($query) => $query->where('info->menu_yayinda', true)->orWhere('info->menu_taslakta', true))->exists();
         $pages = $this->pages($import);
         $default = self::defaultLanguage($import);
         $main = $pages->filter(fn (WordPressRecord $page) => ($page->locale ?? $default) === $default);
@@ -113,8 +114,7 @@ class Plan
             'diller' => array_combine($languages, array_map(fn (string $code) => in_array($code, getLocales(), true) ? $code : (count($languages) === 1 ? config('site.default_locale') : ''), $languages)),
             'anasayfa' => $this->existing(PageTemplate::Home) ? null : $home?->id,
             'haberler' => $this->existing(PageTemplate::News) ? null : $news?->id,
-            // Dolu bir menünün üzerine yazılmaz.
-            'menuler' => array_map(fn (string $place) => ($current[$place] ?? []) === [] ? $place : '', $guess),
+            'menuler' => array_map(fn (string $place) => $hasMenus ? '' : $place, $guess),
             'yayin' => 'koru',
             'kimlik' => $this->settings->version('genel') <= 1,
             'alanlar' => false,

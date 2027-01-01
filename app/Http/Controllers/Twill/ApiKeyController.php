@@ -51,7 +51,10 @@ class ApiKeyController
     {
         return view('panel.api-keys', [
             'keys' => ApiKey::query()->with('owner')->orderByRaw('revoked_at is not null')->latest('id')->limit(200)->get(),
-            'open' => $settings->live('api')['api_enabled'] || $settings->live('api')['mcp_enabled'],
+            'api' => $settings->live('api')['api_enabled'],
+            'mcp' => $settings->live('api')['mcp_enabled'],
+            // İlk anahtarda okuma ve taslak yazma işaretli gelir; yayımlama iznini yönetici kendisi verir.
+            'suggested' => [Scope::ReadContent->value, Scope::WriteContent->value],
             'scopes' => Scope::cases(),
             'days' => array_map(__(...), self::DAYS),
             'plain' => $plain,

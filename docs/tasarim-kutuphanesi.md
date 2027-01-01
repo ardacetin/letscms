@@ -15,7 +15,8 @@
 - **Liste:** Türkçe arama ve aile süzgeci. Süzgeç adrese yazılır, bağlantı olarak paylaşılabilir. Örnek, görünüm açıldığında yüklenir.
 - **Görünüm sayfası:** 390, 768 ve 1440 pikselde canlı örnek; uzun başlık, görselsiz, uzun menü, sıfır haber, tek haber durumları; kimliği kopyalama.
 - **Sayfa oluştur:** dört aileden seçim tek ana sayfada birleşir. Seçim adlandırılıp ayar grubu olarak saklanabilir.
-- **Temaya uygula:** seçimi Tema ayarları taslağına yazar. Site ancak o taslak yayımlanınca değişir. Önceki tasarıma Sürümler listesinden dönülür.
+- **Uygula ve yayınla:** siteyi hemen seçilen tasarıma geçirir. Yayını engelleyen bir sorun varsa seçim taslakta kalır ve sorun gösterilir.
+- **Taslağa uygula:** seçimi yalnızca Tema ayarları taslağına yazar; site, taslak yayımlanınca değişir. Önceki tasarıma Sürümler listesinden dönülür.
 
 Örnek içerik koddan gelir, veritabanına yazılmaz. Örneklerdeki formlar hiçbir yere gönderilmez.
 

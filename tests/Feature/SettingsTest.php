@@ -99,6 +99,52 @@ class SettingsTest extends TestCase
         $this->assertSame(['tr', 'en'], array_keys($basis['value']));
     }
 
+    /** İlk düğme siteyi tek adımda değiştirir; engel veya ağır sonuç varsa yayın ekranı açılır. */
+    public function test_save_and_publish_is_the_first_button_and_works_in_one_step(): void
+    {
+        $this->actingAs($this->admin(), 'twill_users');
+        $first = '{"name":"yayinla","text":"Kaydet ve yay\u0131nla"}';
+        $this->get('/admin/ayarlar/genel')->assertSee('submitOptions: {"draft":['.$first, false);
+
+        $this->save('genel', ['name' => 'Kıyı Ofisi'], type: 'yayinla')->assertOk()->assertJsonPath('variant', 'success')->assertJsonMissingPath('redirect');
+        $this->assertNull(app(Settings::class)->draft('genel'));
+        $this->get('/')->assertSee('Kıyı Ofisi');
+
+        $this->save('gorunum', ['color-ink' => '#aaaaaa', 'color-paper' => '#ffffff'], type: 'yayinla')->assertOk()->assertJsonPath('redirect', url('/admin/ayarlar/gorunum/yayin'));
+        $this->assertSame(1, app(Settings::class)->version('gorunum'));
+        $this->get('/admin/ayarlar/gorunum/yayin')->assertSee('Taslak kaydedildi ama yayımlanmadı.')->assertSee('arasındaki kontrast 2,32:1');
+
+        // Uyarı yayını durdurmaz; yayımlandıktan sonra bildirimde okunur ve her kaydedişte yinelenmez.
+        $this->save('genel', ['maintenance' => true], type: 'yayinla')->assertJsonMissingPath('redirect')->assertJsonPath('variant', 'warning')->assertSee('ziyaret');
+        $this->assertTrue(app(Settings::class)->live('genel')['maintenance']);
+        $this->save('genel', ['name' => 'Kıyı'], type: 'yayinla')->assertJsonPath('variant', 'success');
+        $this->assertSame('Kıyı', app(Settings::class)->live('genel')['name']);
+    }
+
+    public function test_save_and_publish_puts_draft_content_live_without_touching_the_switch(): void
+    {
+        $this->publishSettings('yetkiler', ['publisher_gorunum' => ['gor', 'duzenle'], 'publisher_icerik' => ['gor', 'duzenle']]);
+        $page = $this->page('Taslak', 'taslak', ['published' => false]);
+        $live = $this->page('Yayında', 'yayinda');
+        $payload = ['title' => ['tr' => 'Yeni ad'], 'slug' => ['tr' => 'taslak'], 'template' => 'standard', 'published' => false, 'languages' => [['value' => 'tr', 'published' => true]], 'cmsSaveType' => 'yayinla'];
+
+        $this->actingAs($this->editor(), 'twill_users');
+        $this->putJson("/admin/pages/$page->id", $payload)->assertForbidden();
+        $this->save('gorunum', ['header' => 'header-mega'], type: 'yayinla')->assertForbidden();
+        $this->assertNull(app(Settings::class)->draft('gorunum'));
+        $this->get('/admin/ayarlar/gorunum')->assertOk()->assertDontSee('"name":"yayinla"', false);
+        $this->get("/admin/pages/$page->id/edit")->assertOk()->assertDontSee('"name":"yayinla"', false);
+
+        $this->actingAs($this->admin(), 'twill_users');
+        $text = '"text":"Kaydet ve yay\u0131nla"}';
+        $this->get("/admin/pages/$live->id/edit")->assertSee('"draft":[{"name":"yayinla",'.$text, false)->assertSee('"update":[{"name":"update",'.$text, false);
+        $this->get('/taslak')->assertNotFound();
+        $this->putJson("/admin/pages/$page->id", ['title' => ['tr' => '']] + $payload)->assertUnprocessable();
+        $this->assertFalse((bool) $page->refresh()->published);
+        $this->putJson("/admin/pages/$page->id", $payload)->assertOk()->assertJsonPath('redirect', url("/admin/pages/$page->id/edit"));
+        $this->get('/taslak')->assertOk()->assertSee('Yeni ad');
+    }
+
     public function test_defaults_and_discard_only_touch_the_draft(): void
     {
         $this->publishSettings('genel', ['name' => 'Kıyı Ofisi']);

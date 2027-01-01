@@ -106,7 +106,8 @@ class AuthorizePanel
     {
         $action = match ($route) {
             'edit', 'yayin', 'surum' => PanelAction::View,
-            'update', 'taslak-sil', 'varsayilan', 'duzelt' => PanelAction::Edit,
+            'update' => $request->input('cmsSaveType') === 'yayinla' ? PanelAction::Publish : PanelAction::Edit,
+            'taslak-sil', 'varsayilan', 'duzelt' => PanelAction::Edit,
             // Silinen parola yayında da kullanılamaz; siteyi değiştirir.
             'yayimla', 'gizli-sil' => PanelAction::Publish,
             'geri-al' => PanelAction::Restore,
@@ -123,7 +124,7 @@ class AuthorizePanel
         abort_unless($record === null || ctype_digit((string) $record), 404);
         $ids = array_filter([$record, $request->input('id'), ...explode(',', (string) $request->input('ids'))], 'is_numeric');
         // "01" gibi değerleri veritabanı da "yayında" sayar.
-        $goesLive = ! in_array($request->input('published'), [null, false, 0, '0', '', 'false'], true);
+        $goesLive = $saveType === 'yayinla' || ! in_array($request->input('published'), [null, false, 0, '0', '', 'false'], true);
         $live = fn () => $ids !== [] && $model::withTrashed()->whereKey($ids)->where('published', true)->exists();
 
         $needed = match ($route) {

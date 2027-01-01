@@ -36,6 +36,15 @@ class AutoBackup
         }
     }
 
+    /** @return array{on: bool, last: ?int, next: ?int} yayındaki ayara göre son ve sıradaki yedek */
+    public function status(): array
+    {
+        $period = self::PERIODS[$this->settings->live('yedekleme')['auto']] ?? null;
+        $last = $this->backups->newest('otomatik');
+
+        return ['on' => $period !== null, 'last' => $last, 'next' => $period === null ? null : max(($last ?? 0) + $period, $this->problem() === null ? 0 : $this->state()['deneme'] + self::RETRY)];
+    }
+
     /** Son deneme başarısızsa nedeni. */
     public function problem(): ?string
     {

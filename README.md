@@ -136,14 +136,17 @@ Canlı ortam dışında panelde e-posta servisi seçilmiş olsa bile kullanılma
 
 ## Paneli kullanmak
 
-Siteye ait her ayar panelden değiştirilir; dosya, terminal veya yeniden derleme gerekmez. Bütün bölümler aynı sırayla çalışır:
+Siteye ait her ayar panelden değiştirilir; dosya, terminal veya yeniden derleme gerekmez. Değiştirmek için alanları düzenleyip **Kaydet ve yayınla** düğmesine basın; site hemen değişir. Sayfa, haber, form ve yönlendirmelerde de ilk düğme budur.
 
-1. Alanları değiştirip **Taslak olarak kaydet**. Site değişmez.
-2. **Önizle** ile gerçek sayfayı üç genişlikte görün. Önizleme ölçüm, video, harita ve e-posta çağrısı başlatmaz.
-3. **Yayına hazırla** ekranı neyin değiştiğini ve yayını engelleyen sorunları gösterir. **Yayımla** siteyi değiştirir.
-4. Aynı ekrandaki **Sürümler** listesinden eski bir sürümü taslağa alıp yeniden yayımlayarak geri dönün.
+Yayımlamadan önce bakmak isterseniz:
 
-İki kişi aynı bölümü açtıysa ikinci kayıt reddedilir ve değişen alanlar gösterilir. **Geçmiş** kimin neyi ne zaman değiştirdiğini gösterir; parola gibi değerler hiçbir kayıtta görünmez.
+1. Düğmenin yanındaki oktan **Taslak olarak kaydet** seçin. Site değişmez.
+2. **Kayıtlı taslağı önizle** ile gerçek sayfayı üç genişlikte görün. Önizleme ölçüm, video, harita ve e-posta çağrısı başlatmaz.
+3. **Yayın ve sürümler** ekranı neyin değiştiğini gösterir; **Yayımla** siteyi değiştirir.
+
+Yayını engelleyen bir sorun (ör. okunmayan renk) varsa veya yayın form yanıtlarını kalıcı olarak silecekse değişiklik taslakta kalır ve bu ekran kendiliğinden açılır. Eski hâle dönmek için aynı ekrandaki **Sürümler** listesinden eski sürümü taslağa alıp yayımlayın.
+
+İki kişi aynı bölümü açtıysa ikinci kayıt reddedilir ve değişen alanlar gösterilir. **Geçmiş** kimin neyi ne zaman değiştirdiğini gösterir; kullanıcıya, işleme, bölüme ve tarihe göre süzülür; parola gibi değerler hiçbir kayıtta görünmez.
 
 ### Tasarımı değiştirmek
 
@@ -151,8 +154,8 @@ Siteye ait her ayar panelden değiştirilir; dosya, terminal veya yeniden derlem
 
 1. 43 görünümü aile süzgeci ve Türkçe aramayla inceleyin.
 2. **Sayfa oluştur** ekranında dört aileden seçip birleşimi 390, 768 ve 1440 pikselde deneyin. İsterseniz seçimi adlandırıp ayar grubu olarak saklayın.
-3. **Temaya uygula** seçimi Tema ayarları taslağına yazar. Renk, yazı tipi, ölçü ve editöre açık görünümler Görünüm > Tema ayarları ekranındadır.
-4. Önizleyin ve yayımlayın. Önceki tasarıma Sürümler listesinden dönülür; içerik kaybolmaz.
+3. **Uygula ve yayınla** siteyi hemen değiştirir; **Taslağa uygula** önce önizlemek içindir. Renk, yazı tipi, ölçü ve editöre açık görünümler Görünüm > Tema ayarları ekranındadır.
+4. Önceki tasarıma Sürümler listesinden dönülür; içerik kaybolmaz.
 
 Üretimde de yalnızca Görünüm yetkisi olan kullanıcıya açıktır. Kurgusal "Dalgakıran" ve "Körfez Günlüğü" kimlikleri yalnızca geliştirme ortamında görünür. Yeni bileşen eklemek: [docs/tasarim-kutuphanesi.md](docs/tasarim-kutuphanesi.md#yeni-görünüm-eklemek).
 
@@ -182,8 +185,8 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Duyuru bandı | Site araçları > Duyuru bandı | Site araçları | Kapalı | O, T geçti |
 | Hızlı iletişim | Site araçları > Hızlı iletişim | Site araçları | Kapalı | O, T geçti |
 | Yukarı dön | Site araçları > Yukarı dön düğmesi | Site araçları | Kapalı, eşik 900 piksel | O, T geçti |
-| Çerez bildirimi, metinler, kategoriler, envanter, süreler | Gizlilik ve çerezler > Çerez tercihleri | Gizlilik ve çerezler | Bant; servis yokken yalnızca bilgi | O, T geçti |
-| Ziyaretçi tercih kayıtları | Gizlilik ve çerezler > Tercih kayıtları | Gizlilik ve çerezler | 730 gün saklanır; kaydın kendisi değiştirilemez | O geçti |
+| Çerez bildirimi, metinler, kategoriler, envanter, süreler | Site araçları > Çerez tercihleri | Gizlilik ve çerezler | Bant; servis yokken yalnızca bilgi | O, T geçti |
+| Ziyaretçi tercih kayıtları | Site araçları > Tercih kayıtları | Gizlilik ve çerezler | 730 gün saklanır; kaydın kendisi değiştirilemez | O geçti |
 | Analytics 4, Tag Manager, Meta Pixel | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | YouTube, Google Maps | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; gerçek servisle denenmedi |
 | Bülten: Mailchimp, MailerLite veya dış kayıt adresi; alt bilgide ve sayfa bloğunda ([docs/bulten.md](docs/bulten.md)) | Entegrasyonlar > Bağlı servisler > Bülten | Entegrasyonlar | Kapalı; alan sitede görünmez | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
@@ -201,7 +204,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Bildirimler (webhook): üç adres, olay seçimi, imza ([docs/webhook.md](docs/webhook.md)) | Entegrasyonlar > Bildirimler (webhook) | Yalnızca yönetici | Kapalı | O geçti; yerel TLS sunucusuyla denendi |
 | Bildirim kayıtları: deneme, yeniden gönderme | Entegrasyonlar > Bildirim kayıtları | Yalnızca yönetici | Kayıtlar 30 gün | O, T geçti |
 | Form oluşturucu: 22 satır türü, hazır şablonlar, koşullu sorular, adımlar, dosya, otomatik yanıt, süre ve sınır, sayfa bloğu ([docs/formlar.md](docs/formlar.md)) | Formlar > Formlar | Formlar | Ad, e-posta, mesaj alanlı bir form | O, T geçti; gerçek posta kutusuyla denenmedi |
-| Form yanıtları: şifreli saklama, okundu durumu, dosya indirme, CSV, silme, saklama süresi ([docs/formlar.md](docs/formlar.md#form-yanıtları)) | Formlar > Form yanıtları ve Yanıtların saklanması | Form yanıtları | Açık, 180 gün; form bazında kapatılabilir | O, T geçti |
+| Form yanıtları: şifreli saklama, okundu durumu, dosya indirme, CSV, silme, saklama süresi ([docs/formlar.md](docs/formlar.md#form-yanıtları)) | Formlar > Form yanıtları ve Yanıtların saklanması | Form yanıtları | Açık, 180 gün; süresiz seçilebilir, form bazında kapatılabilir | O, T geçti |
 | E-posta servisi: SMTP, Resend, Amazon SES veya Unosend; gönderici, bildirim şablonu, deneme iletisi ([docs/eposta.md](docs/eposta.md)) | Kullanıcılar ve geçmiş > E-posta gönderimi | Yalnızca yönetici | Sunucudaki `.env` hesabı | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | Üst veriler, paylaşım görseli, arama motoru, site haritası | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Canlıda açık, diğer ortamlarda kapalı | O, T geçti |
 | Yapısal veri (kurum, haber, sayfa yolu) ve kurum türü | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Açık; tür "Kurum veya şirket" | O, T geçti |
@@ -211,7 +214,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | İki aşamalı giriş ([docs/giris.md](docs/giris.md)) | Özet > Hesabınız > İki aşamalı giriş; zorunluluk: Kullanıcılar ve geçmiş > Giriş güvenliği | Herkes kendi hesabı; zorunluluk ve sıfırlama yalnızca yönetici | İsteğe bağlı | O, T geçti |
 | Yedek alma ve geri yükleme ([docs/yedekler.md](docs/yedekler.md)) | Kullanıcılar ve geçmiş > Yedekler; Otomatik yedek | Yalnızca yönetici | Otomatik yedek kapalı; açılınca son 5 | O, T geçti |
 | WordPress'ten aktarma: sayfa, yazı, medya, menü, form, SEO, çeviri ve eski adresler ([docs/wordpress-aktarimi.md](docs/wordpress-aktarimi.md)) | Kullanıcılar ve geçmiş > WordPress'ten aktar | Yalnızca yönetici | Kendiliğinden çalışmaz; önce yedek alır | O, T geçti; gerçek bir WordPress dosyasıyla denenmedi |
-| Geçmiş ve sürümler | Kullanıcılar ve geçmiş > Geçmiş; her bölümde Sürümler | Bölümün geri alma yetkisi | Açık | O, T geçti |
+| Geçmiş (kullanıcı, işlem, bölüm ve tarih süzgeci) ve sürümler | Kullanıcılar ve geçmiş > Geçmiş; her bölümde Sürümler | Bölümün geri alma yetkisi | Açık | O, T geçti |
 | Ayar paketi dışa ve içe aktarma | Kullanıcılar ve geçmiş > Ayar paketi | Yalnızca yönetici | - | O, T geçti |
 
 Sunucuda kalanlar: `SITE_KEY`, `APP_KEY`, veritabanı bilgileri, dağıtım erişimi ve formun IP başına istek sınırı (`CONTACT_RATE_LIMIT`).

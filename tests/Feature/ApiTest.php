@@ -256,6 +256,8 @@ class ApiTest extends TestCase
         $this->assertStringContainsString('no-store', $page->headers->get('Cache-Control'));
         $this->assertSame(1, preg_match('/value="(site_\w{48})"/', $page->getContent(), $match));
 
+        // MCP kapalıyken bağlantı bilgisi yok; açılınca anahtar yerleşmiş satırlar yalnızca bu yanıtta görünür.
+        $page->assertDontSee('claude mcp add');
         $key = ApiKey::query()->sole();
         $this->assertSame(hash('sha256', $match[1]), $key->hash);
         $this->get('/admin/api-anahtarlari')->assertOk()->assertSee('Stok yazılımı')->assertDontSee($match[1])->assertDontSee($key->hash);
@@ -266,5 +268,22 @@ class ApiTest extends TestCase
         $this->delete("/admin/api-anahtarlari/$key->id")->assertRedirect();
         $this->assertNotNull($key->fresh()->revoked_at);
         $this->delete("/admin/api-anahtarlari/$key->id")->assertNotFound();
+    }
+
+    public function test_turning_mcp_on_leads_to_a_ready_connection(): void
+    {
+        $this->actingAs($this->admin(), 'twill_users');
+        $this->save('api', ['mcp_enabled' => true], type: 'yayinla')->assertJson(['redirect' => route('twill.api-anahtarlari.index')]);
+        $this->get('/admin/api-anahtarlari')->assertOk()->assertSee('value="content:write" checked', false)->assertDontSee('value="content:publish" checked', false);
+
+        $page = $this->post('/admin/api-anahtarlari', ['ad' => 'Claude Code', 'izinler' => ['content:read'], 'sure' => '90'])->assertOk()
+            ->assertSee(url('api/mcp'))->assertDontSee(url('api/v1'));
+        $this->assertSame(1, preg_match('/value="(site_\w{48})"/', $page->getContent(), $match));
+        $page->assertSee('claude mcp add --transport http site '.url('api/mcp').' --header "Authorization: Bearer '.$match[1].'"')->assertSee('mcpServers');
+
+        $this->get('/admin/api-anahtarlari')->assertOk()->assertSee('Bearer ANAHTARINIZ')->assertDontSee($match[1]);
+        $this->get('/admin/ayarlar/api')->assertOk()->assertSee('Bağlantı bilgileri')->assertSee('MCP adresi:')->assertDontSee('API adresi:');
+        // Geçerli anahtar varken ayarı yayımlamak başka ekrana götürmez.
+        $this->save('api', ['rate' => 90], type: 'yayinla')->assertOk()->assertJsonMissingPath('redirect');
     }
 }

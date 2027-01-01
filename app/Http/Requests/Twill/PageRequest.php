@@ -13,6 +13,14 @@ use Illuminate\Validation\Rule;
 
 class PageRequest extends ContentRequest
 {
+    /** Twill formu "parent_id" yerine kendi eski değerini gönderir; seçim "ust_sayfa" alanındadır. */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('ust_sayfa')) {
+            $this->merge(['ust_sayfa' => $this->input('ust_sayfa') ?: null, 'parent_id' => $this->input('ust_sayfa') ?: null]);
+        }
+    }
+
     protected function slugRules(): array
     {
         return [...parent::slugRules(), $this->reservedSlugRule()];
@@ -32,7 +40,7 @@ class PageRequest extends ContentRequest
     {
         return [
             'template' => ['sometimes', 'required', Rule::enum(PageTemplate::class), $this->uniqueTemplateRule()],
-            'parent_id' => ['nullable', 'integer', $this->parentRule()],
+            $this->has('ust_sayfa') ? 'ust_sayfa' : 'parent_id' => ['nullable', 'integer', $this->parentRule()],
             'form_id' => ['nullable', Rule::exists('forms', 'id')->whereNull('deleted_at')],
             'card_design' => ['nullable', Rule::in([SiteDesign::SITE_DEFAULT, ...app(SiteDesign::class)->allowed(Family::Card)])],
         ];

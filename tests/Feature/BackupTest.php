@@ -245,7 +245,8 @@ class BackupTest extends TestCase
     public function test_automatic_backup_is_off_until_published_and_keeps_only_the_chosen_number(): void
     {
         $this->actingAs($this->admin(), 'twill_users');
-        $this->get('/admin/ayarlar/yedekleme')->assertOk()->assertSee('Ne sıklıkla');
+        $this->get('/admin/ayarlar/yedekleme')->assertOk()->assertSee('Ne sıklıkla')
+            ->assertSeeInOrder(['Nereye alınır?', 'storage/app/private/yedekler', 'Son otomatik yedek', 'Henüz alınmadı.', 'Otomatik yedek kapalı.', 'Yedekleri aç']);
         $this->get('/admin')->assertOk();
         $this->assertSame([], app(Backups::class)->all());
 

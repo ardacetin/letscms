@@ -21,7 +21,7 @@ class Navigation
         }
     }
 
-    /** @return list<NavigationLink> panel belgesindeki dokuz bölüm */
+    /** @return list<NavigationLink> panel belgesindeki bölümler; ayrı yetkisi olan alt bağlantılar başka başlığın altında durabilir */
     private function navigation(): array
     {
         $links = [];
@@ -82,7 +82,7 @@ class Navigation
     {
         return match ($area) {
             PanelArea::Appearance => [PanelLink::to(__('Tasarım kütüphanesi'), 'kutuphane.index', prefix: 'kutuphane.')],
-            PanelArea::Privacy => [PanelLink::to(__('Tercih kayıtları'), 'tercih-kayitlari.index')],
+            PanelArea::Tools => [PanelLink::to(__('Tercih kayıtları'), 'tercih-kayitlari.index')->onlyWhen(fn () => $this->sees(PanelArea::Privacy))],
             PanelArea::Integrations => array_map(fn (PanelLink $link) => $link->onlyWhen(fn () => $this->sees(PanelArea::Administration)), [
                 PanelLink::to(__('API anahtarları'), 'api-anahtarlari.index'),
                 PanelLink::to(__('Bildirim kayıtları'), 'bildirimler.index'),

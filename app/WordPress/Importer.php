@@ -202,6 +202,8 @@ class Importer
             }
         }
 
+        // Yalnızca başka dildeki yazılarda geçen kategori sitenin dilinde adsız kalmasın.
+        $names = array_map(fn (array $name) => $name + [config('site.default_locale') => reset($name)], $names);
         $draft = $this->settings->draft('icerik');
         $content = $draft ?? $this->settings->live('icerik');
         $known = array_column($content['categories'], 'slug');

@@ -6,7 +6,7 @@ Claude Code, Cursor, VS Code gibi araçlar siteye bağlanıp sayfa ve haber okuy
 
 1. **Entegrasyonlar > API ve MCP erişimi** bölümünde "MCP açık" seçeneğini işaretleyip yayımlayın. API'nin açık olması gerekmez.
 2. **Entegrasyonlar > API anahtarları** ekranında bu araç için ayrı bir anahtar açın. Yalnızca gereken izinleri verin; `content:publish` olmadan araç siteyi değiştiremez, taslak hazırlar.
-3. Aracı bağlayın. Adres `https://<alan-adı>/api/mcp`, kimlik `Authorization: Bearer <anahtar>` başlığıdır. Anahtarı adrese yazmayın.
+3. Aracı bağlayın. Anahtar açılınca ekranda, içine anahtar yerleştirilmiş kopyalanabilir satırlar görünür (Claude Code komutu ve MCP ayar dosyası). Adres `https://<alan-adı>/api/mcp`, kimlik `Authorization: Bearer <anahtar>` başlığıdır. Anahtarı adrese yazmayın.
 
 ```bash
 claude mcp add --transport http site https://www.ornek.org/api/mcp --header "Authorization: Bearer $ANAHTAR"

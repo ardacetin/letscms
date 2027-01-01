@@ -72,7 +72,7 @@ class LibraryTest extends TestCase
             $this->get(self::PATH.'/'.$id)->assertOk()->assertSee(config("designs.items.$id.name"));
         }
 
-        $this->get(self::PATH.'/sayfa')->assertOk()->assertSeeInOrder(['Temaya uygula', 'Taslak olarak kaydet']);
+        $this->get(self::PATH.'/sayfa')->assertOk()->assertSeeInOrder(['Uygula ve yayınla', 'Taslağa uygula', 'Taslak olarak kaydet']);
         $this->get(self::PATH.'/hero-yok')->assertNotFound();
         $this->get(self::PATH.'/onizleme?id=hero-yok')->assertNotFound();
         $this->get(self::PATH.'/onizleme?hero=../../layouts/site')->assertNotFound();
@@ -157,6 +157,23 @@ class LibraryTest extends TestCase
         $this->get('/')->assertSee('#9c1c2e');
         $this->post('/admin/ayarlar/gorunum/yayin')->assertSessionHasNoErrors();
         $this->assertSame($before, $this->outline($this->get('/')->getContent()));
+    }
+
+    public function test_apply_and_publish_changes_the_site_in_one_step(): void
+    {
+        $this->publishSettings('yetkiler', ['publisher_gorunum' => ['gor', 'duzenle']]);
+        $this->page('Ana sayfa', 'ana-sayfa', ['template' => 'home']);
+        $choice = ['kimlik' => 'sik-yayin', 'renk' => 'gorunum', 'header' => 'header-mega', 'yayinla' => '1'];
+
+        $this->actingAs($this->editor(), 'twill_users');
+        $this->get(self::PATH.'/sayfa')->assertOk()->assertSee('Taslağa uygula')->assertDontSee('Uygula ve yayınla');
+        $this->post(self::PATH.'/uygula', $choice)->assertForbidden();
+        $this->assertNull(app(Settings::class)->draft('gorunum'));
+
+        $this->asAdmin();
+        $this->post(self::PATH.'/uygula', $choice)->assertRedirect(self::PATH.'/sayfa');
+        $this->assertSame([], app(Settings::class)->drafts());
+        $this->get('/')->assertOk()->assertSee('#9c1c2e');
     }
 
     public function test_named_group_is_saved_reused_and_deleted(): void

@@ -67,6 +67,18 @@ abstract class Section
         return [];
     }
 
+    /** Yayımlanınca geri alınamayacak biçimde veri siliniyor mu? Yönetici önce uyarıyı görür. */
+    public function destroysData(array $content): bool
+    {
+        return false;
+    }
+
+    /** Yayımlandıktan sonra işi tamamlamak için gidilecek ekran; gerekmiyorsa null. */
+    public function nextScreen(): ?string
+    {
+        return null;
+    }
+
     /** Taslağa yazılmadan önce son düzeltme: birlikte değişmesi gereken alanlar. */
     public function protect(array $previous, array $content): array
     {

@@ -21,6 +21,8 @@ use Illuminate\Validation\ValidationException;
 /** WordPress'ten aktarım: dosya, önizleme, adımlar ve rapor. Yalnızca kullanıcıları yönetebilen kişi açar. */
 class WordPressController
 {
+    private const MENU_TYPES = ['nav_menu_item', 'wp_navigation'];
+
     public function __construct(private readonly Files $files, private readonly Plan $plan, private readonly Importer $importer) {}
 
     public function index(): View
@@ -45,9 +47,18 @@ class WordPressController
         return view('panel.wordpress.index', [
             'exports' => $this->files->exports(), 'archives' => $this->files->archives(), 'uploadLimit' => (int) UploadedFile::getMaxFilesize(),
             'last' => $last,
+            'menusLeft' => $last !== null && $this->menusLeft($last),
             'summary' => $last?->records()->selectRaw('type, status, count(*) as total')->groupBy('type', 'status')->get()->groupBy('type'),
             'notes' => $last?->records()->whereNotNull('note')->where('type', '!=', 'nav_menu_item')->orderByRaw("status = 'hata' desc")->orderBy('id')->paginate(50)->withQueryString(),
         ]);
+    }
+
+    /** Menüsü seçilip hiçbir bağlantısı gelmemiş aktarım. */
+    private function menusLeft(WordPressImport $import): bool
+    {
+        return array_filter((array) $import->option('menuler')) !== []
+            && $import->records()->whereIn('type', self::MENU_TYPES)->exists()
+            && $import->records()->whereIn('type', self::MENU_TYPES)->where('status', WordPressRecord::DONE)->doesntExist();
     }
 
     public function upload(Request $request): RedirectResponse

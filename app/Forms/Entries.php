@@ -17,7 +17,7 @@ use Throwable;
 
 /**
  * Panelde saklanan form yanıtları. Yanıtlar ve yüklenen dosyalar şifreli durur, saklama süresi
- * dolunca silinir ve hiçbir koşulda günlüğe yazılmaz.
+ * (yönetici süresiz seçmediyse) dolunca silinir ve hiçbir koşulda günlüğe yazılmaz.
  */
 class Entries
 {
@@ -99,7 +99,8 @@ class Entries
 
     public function prune(): void
     {
-        $this->delete(self::expired($this->settings->live('form-yanitlari')['days']));
+        $options = $this->settings->live('form-yanitlari');
+        $options['forever'] || $this->delete(self::expired($options['days']));
         $this->schedule();
     }
 
@@ -116,9 +117,10 @@ class Entries
     /** Sıradaki silmenin zamanı; her istekte tabloya bakılmasın diye önbellekte durur. */
     private function schedule(): void
     {
-        $oldest = FormEntry::query()->oldest('created_at')->first(['created_at'])?->created_at;
+        $options = $this->settings->live('form-yanitlari');
+        $oldest = $options['forever'] ? null : FormEntry::query()->oldest('created_at')->first(['created_at'])?->created_at;
         $oldest === null ? Cache::forget(self::NEXT)
-            : Cache::forever(self::NEXT, $oldest->addDays($this->settings->live('form-yanitlari')['days'])->getTimestamp() + 1);
+            : Cache::forever(self::NEXT, $oldest->addDays($options['days'])->getTimestamp() + 1);
     }
 
     private function write(string $content): string

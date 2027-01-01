@@ -12,6 +12,7 @@
             <span>{{ $version > 0 ? __(':version. sürüm yayında.', ['version' => $version]) : __('Henüz yayımlanmadı') }}</span>
         </p>
         <p>{{ $section->description() }}</p>
+        @includeIf('panel.aside.'.$section->key())
         <ul>
             <li><a href="{{ route('twill.ayar.yayin', $section->key()) }}">{{ __('Yayın ve sürümler') }}</a></li>
             @if (view()->exists('panel.test.'.$section->key()))<li><a href="{{ route('twill.ayar.yayin', $section->key()) }}#sina">{{ __('Bağlantıyı sına') }}</a></li>@endif

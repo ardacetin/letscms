@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Twill;
 use App\Design\DesignRegistry;
 use App\Design\Family;
 use App\Design\SiteDesign;
+use App\Enums\PanelAction;
+use App\Enums\PanelArea;
 use App\Library\Look;
 use App\Library\Sample;
 use App\Models\DesignPreset;
@@ -22,7 +24,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Görünüm > Tasarım kütüphanesi. Örnekler sitedeki bileşenlerin kendisidir.
- * Kütüphane siteyi değiştirmez: "Temaya uygula" yalnızca Tema ayarları taslağını yazar.
+ * Kütüphaneye bakmak siteyi değiştirmez; seçim Tema ayarları üzerinden yayımlanır.
  */
 class LibraryController
 {
@@ -159,11 +161,20 @@ class LibraryController
         return redirect()->route('twill.kutuphane.builder')->with('durum', __('":name" silindi. Bu gruptan uygulanmış ayarlar yerinde kaldı.', ['name' => $preset->name]));
     }
 
-    /** "Temaya uygula": seçimi Tema ayarları taslağına yazar; siteyi ancak yayımlama değiştirir. */
+    /** "Uygula ve yayınla" siteyi hemen değiştirir; "Taslağa uygula" yalnızca Tema ayarları taslağına yazar. */
     public function apply(Request $request, Publisher $publisher): RedirectResponse
     {
+        $publish = $request->boolean('yayinla');
+        abort_if($publish && ! $request->user('twill_users')->can('panel', [PanelArea::Appearance, PanelAction::Publish]), 403);
+
         $publisher->saveDraft('gorunum', $this->selection($request), 'uygula');
         EditGuard::touch('ayar:gorunum');
+
+        if ($publish && $publisher->problems(['gorunum']) === []) {
+            $publisher->publish(['gorunum']);
+
+            return redirect()->route('twill.kutuphane.builder')->with('durum', __('Yayımlandı. Site yeni ayarlarla açılıyor.'));
+        }
 
         return redirect()->route('twill.ayar.yayin', 'gorunum')->with('durum', __('Seçim tema taslağına uygulandı. Site, siz yayımlayana kadar değişmez.'));
     }
