@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use A17\Twill\Facades\TwillConfig;
 use A17\Twill\Facades\TwillPermissions;
+use A17\Twill\Http\Controllers\Admin\MediaLibraryController as TwillMediaLibraryController;
 use A17\Twill\Http\Requests\Admin\FileRequest;
 use A17\Twill\Http\Requests\Admin\MediaRequest;
 use A17\Twill\Models\User;
@@ -12,6 +13,7 @@ use App\Assistant\Assistant;
 use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Enums\PanelRole;
+use App\Http\Controllers\Twill\MediaLibraryController;
 use App\Http\Requests\Twill\DocumentUploadRequest;
 use App\Http\Requests\Twill\MediaUploadRequest;
 use App\Panel\NoticeChannel;
@@ -28,6 +30,7 @@ class PanelServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(TwillMediaLibraryController::class, MediaLibraryController::class);
         $this->app->bind(MediaRequest::class, MediaUploadRequest::class);
         $this->app->bind(FileRequest::class, DocumentUploadRequest::class);
         $this->app->bind(MailChannel::class, NoticeChannel::class);

@@ -170,6 +170,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | İlk kurulum: sunucu denetimi, tablolar, site adı, yönetici | Kurulum bitene kadar bütün adresler | `.env` içindeki veritabanı parolasını bilen | Kurulunca kalkar | O, T geçti; paketten, HTTPS ve Apache ile |
 | Durum özeti | Panel açılış sayfası | Giriş yapan herkes (kendi bölümleri) | Açık | O, T geçti |
 | Site adı, adres, logo, simge, iletişim, sosyal hesaplar | Genel ayarlar | Genel ayarlar | Ad ve adres kurulumdan, gerisi boş | O, T geçti |
+| Sosyal hesapların görünümü: isim, logo veya ikisi; tek renk veya orijinal renk | Genel ayarlar > Sosyal hesaplar | Genel ayarlar | Yalnızca isim | O, T geçti |
 | Diller, varsayılan dil, saat dilimi: 7 hazır dil, sağdan sola yazım ([docs/diller.md](docs/diller.md)) | Genel ayarlar | Genel ayarlar | Kurulumun dilleri, Türkçe, Europe/Istanbul | O, T geçti |
 | Panelin dili: Türkçe veya İngilizce; kurulum ekranı ve API iletileri de ([docs/diller.md](docs/diller.md)) | Genel ayarlar; kişisel seçim kullanıcı profilinde | Genel ayarlar; profilde kullanıcının kendisi | Kurulum ekranında seçilen dil | O, T geçti |
 | Bakım modu ve erişim mesajı | Genel ayarlar | Genel ayarlar | Kapalı | O geçti |
@@ -179,7 +180,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Renk, yazı tipi, boyut, boşluk, köşe, genişlik | Görünüm > Tema ayarları | Görünüm | Sitenin `theme.css` değerleri | O, T geçti |
 | Yetersiz kontrastı yayından önce engelleme | Görünüm > Tema ayarları > Yayına hazırla | Görünüm | Her zaman açık | O geçti |
 | Sayfa, haber, duyuru, blok, ana sayfa atama, yayın tarihi | İçerik ve menüler > Sayfalar / Haberler ve duyurular | İçerik | Boş | O, T geçti |
-| Medya, kırpma, alternatif metin | Medya | İçerik | Boş; SVG kapalı | O geçti, T kısmen |
+| Medya, kırpma, alternatif metin | Medya | İçerik | Boş; JPG, PNG, WebP, GIF ve temizlenerek saklanan SVG | O geçti, T kısmen |
 | Üst, yardımcı ve alt menü | İçerik ve menüler > Menüler | Menüler | Boş | O, T geçti |
 | Erişilebilirlik paneli | Site araçları > Erişilebilirlik | Site araçları | Kapalı | O, T geçti |
 | Duyuru bandı | Site araçları > Duyuru bandı | Site araçları | Kapalı | O, T geçti |
@@ -208,6 +209,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | E-posta servisi: SMTP, Resend, Amazon SES veya Unosend; gönderici, bildirim şablonu, deneme iletisi ([docs/eposta.md](docs/eposta.md)) | Kullanıcılar ve geçmiş > E-posta gönderimi | Yalnızca yönetici | Sunucudaki `.env` hesabı | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | Üst veriler, paylaşım görseli, arama motoru, site haritası | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Canlıda açık, diğer ortamlarda kapalı | O, T geçti |
 | Yapısal veri (kurum, haber, sayfa yolu) ve kurum türü | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Açık; tür "Kurum veya şirket" | O, T geçti |
+| Bulunamayan sayfalar (404): adres, sayı, nereden; tek tıkla yönlendirme | SEO ve yönlendirmeler > Bulunamayan sayfalar; kapatma Arama motoru ayarları'nda | SEO ve yönlendirmeler | Açık; en çok 1000 adres, 90 gün; kişisel bilgi yok | O, T geçti |
 | 301 yönlendirmeleri | SEO ve yönlendirmeler > Yönlendirmeler | SEO ve yönlendirmeler | Boş | O, T geçti |
 | Kullanıcılar | Kullanıcılar ve geçmiş > Kullanıcılar | Yalnızca yönetici | Kurulumda açılan ilk yönetici | O, T geçti |
 | Rol yetkileri | Kullanıcılar ve geçmiş > Roller ve yetkiler | Yalnızca yönetici | Editör: İçerik | O, T geçti |

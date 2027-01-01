@@ -30,7 +30,7 @@
         <div class="bg-ink text-paper">
             <div class="wrap flex flex-wrap justify-between gap-x-12 gap-y-3 py-5 text-note">
                 <x-ui.link-list :items="$site->footerMenu" :label="__('site.footer_navigation')" list="flex flex-wrap gap-x-6" />
-                <x-ui.link-list :items="$site->social" :label="__('site.footer.social')" list="flex flex-wrap gap-x-6" />
+                <x-ui.social-links :$site list="flex flex-wrap gap-x-6" />
             </div>
         </div>
     @endif

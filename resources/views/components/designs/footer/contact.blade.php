@@ -15,7 +15,7 @@
         <div class="mt-12 grid gap-x-10 gap-y-8 border-t border-current/40 pt-8 md:grid-cols-[2fr_1fr_1fr] lg:mt-16">
             <p class="max-w-sm whitespace-pre-line">{{ $site->address }}</p>
             <x-ui.link-list :items="$site->footerMenu" :label="__('site.footer_navigation')" />
-            <x-ui.link-list :items="$site->social" :label="__('site.footer.social')" />
+            <x-ui.social-links :$site />
         </div>
     </div>
 </footer>

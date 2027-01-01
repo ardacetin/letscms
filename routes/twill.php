@@ -9,6 +9,7 @@ use App\Http\Controllers\Twill\ConsentRecordController;
 use App\Http\Controllers\Twill\FormEntryController;
 use App\Http\Controllers\Twill\HistoryController;
 use App\Http\Controllers\Twill\LibraryController;
+use App\Http\Controllers\Twill\MissingPageController;
 use App\Http\Controllers\Twill\OverviewController;
 use App\Http\Controllers\Twill\PackageController;
 use App\Http\Controllers\Twill\PreviewController;
@@ -97,6 +98,13 @@ Route::controller(TwoFactorController::class)->group(function () {
     Route::post('iki-asamali-giris/yedek-kodlar', 'renew')->name('iki-asama.renew');
     Route::post('iki-asamali-giris/kapat', 'disable')->name('iki-asama.disable');
     Route::delete('iki-asamali-giris/{user}', 'reset')->whereNumber('user')->name('iki-asama.reset');
+});
+
+Route::controller(MissingPageController::class)->prefix('bulunamayan-sayfalar')->name('bulunamayanlar.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('{missing}/yonlendir', 'redirect')->whereNumber('missing')->name('redirect');
+    Route::delete('{missing}', 'destroy')->whereNumber('missing')->name('destroy');
+    Route::delete('/', 'clear')->name('clear');
 });
 
 Route::get('gecmis', HistoryController::class)->name('gecmis.index');

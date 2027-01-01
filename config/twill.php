@@ -33,8 +33,8 @@ return [
     ],
 
     'media_library' => [
-        // SVG betik taşıyabildiği için kapalıdır; logo için PNG veya WebP kullanın.
-        'allowed_extensions' => ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+        // SVG betik taşıyabilir; yüklenen dosya App\Support\Svg ile yalnızca çizime indirilip saklanır.
+        'allowed_extensions' => ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'],
         // Dosya adından üretilen alternatif metin erişilebilirliğe zarar verir.
         'init_alt_text_from_filename' => false,
         'filesize_limit' => (int) env('MEDIA_LIBRARY_FILESIZE_LIMIT', 16),
@@ -54,7 +54,8 @@ return [
         'use_signed_urls' => true,
         'sign_key' => env('GLIDE_SIGN_KEY', env('APP_KEY')),
         'default_params' => ['fm' => 'webp', 'q' => '80', 'fit' => 'max'],
-        'original_media_for_extensions' => [],
+        // Çizim her boyutta nettir; görsel işleyiciden geçmeden sunulur.
+        'original_media_for_extensions' => ['.svg', '.SVG'],
         'social_default_params' => ['fm' => 'jpg', 'w' => 1200, 'h' => 630, 'fit' => 'crop'],
     ],
 

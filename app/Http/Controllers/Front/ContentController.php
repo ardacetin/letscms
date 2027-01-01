@@ -11,6 +11,7 @@ use App\Search\SearchTerms;
 use App\Search\SiteSearch;
 use App\Settings\Settings;
 use App\Support\ContentResolver;
+use App\Support\MissingPages;
 use App\Support\RedirectResolver;
 use App\Support\Seo;
 use App\Support\SitePath;
@@ -62,6 +63,7 @@ class ContentController
             return $this->permanentRedirect($request, $moved->path);
         }
 
+        app(MissingPages::class)->remember($request, $path);
         abort(404);
     }
 

@@ -31,7 +31,7 @@
         @if ($site->footerMenu || $site->social)
             <div class="mt-14 flex flex-wrap justify-between gap-x-12 gap-y-4 border-t border-line pt-6 text-note">
                 <x-ui.link-list :items="$site->footerMenu" :label="__('site.footer_navigation')" list="flex flex-wrap gap-x-6" />
-                <x-ui.link-list :items="$site->social" :label="__('site.footer.social')" list="flex flex-wrap gap-x-6" />
+                <x-ui.social-links :$site list="flex flex-wrap gap-x-6" />
             </div>
         @endif
     </div>

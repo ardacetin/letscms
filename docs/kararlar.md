@@ -8,10 +8,12 @@
 - Yayın tarihi Twill'in yayın başlangıç alanıdır. Bütün kayıtlar evrensel saatle (UTC) durur, çünkü Twill'in tarih seçicisi böyle gönderir ve okur; yönetici seçerken kendi bilgisayarının saatini görür. Paneldeki saat dilimi sitede gösterilen saati belirler.
 - `/en` yalnızca ana sayfanın yayında İngilizce çevirisi varsa açılır.
 - Yönlendirme, o adreste yayında içerik yoksa uygulanır. Eski URL adları ve sondaki eğik çizgi de tek 301 ile çözülür.
+- Bulunamayan adresler (404) yalnızca yol, sayı, son istek ve bağlantının yeriyle (sitede yol, dışarıda alan adı) tutulur; yedeğe girmez. Açık arayan tarama adresleri kaydedilmez. Panelden kapatılınca yazma durur.
+- Sosyal ağ simgeleri Simple Icons'tan (CC0) alınıp sayfaya gömülür; ziyaretçi dışarıya istek göndermez.
 - Alpine.js eklenmedi. Menüler `<details>`, slaytlar yatay kaydırma ile JavaScript olmadan da çalışır. Araçların betiği yalnızca araç açıkken yüklenir.
 - Form yanıtları panelde şifreli saklanır ve süresi dolunca silinir; günlüğe yazılmaz. Önceden hiç saklanmıyordu, e-posta gitmeyince mesaj kayboluyordu. E-posta gitmese de yanıt panelde durduğu için ziyaretçiye "gönderildi" denir, Özet ekranı yöneticiyi uyarır. Yanıt saklanmıyorsa gönderim hatası ziyaretçiye gösterilir.
 - Yanıtları okuma yetkisi, form düzenleme yetkisinden ayrıdır. Yanıtlar panel yedeğine girmez: indirilen bir dosyayla kişisel veri çoğalmaz ve süresi dolan yanıt eski yedekten geri dönmez.
-- SVG yükleme kapalıdır (içinde betik taşıyabilir). Logo için PNG veya WebP kullanın. Twill'in dosya kitaplığı da kapalıdır.
+- SVG yüklenebilir ama olduğu gibi saklanmaz: `App\Support\Svg` yalnızca çizim öğelerini bırakır; betik, olay, dış adres ve gömülü HTML çıkarılır. Bütün yükleme yolları (panel, API, WordPress aktarımı) `MediaLibraryController` üzerinden geçer. Twill'in dosya kitaplığı da kapalıdır.
 - `kuzey-atolye` kurmaca bir ikinci sitedir; yalıtımı denemek için vardır.
 
 ## Kurulum

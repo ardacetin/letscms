@@ -45,7 +45,7 @@ class Seo
             title: $title,
             description: Str::limit(trim((string) ($item->seo_description ?: $item->summary ?: $settings->text('seo.description'))), 300) ?: null,
             canonical: $path === null ? null : $urls->absolute($path).($query === '' ? '' : '?'.$query),
-            image: $item->shareImageUrl() ?? $settings->medias('seo')->socialImage('share', 'default', [], true),
+            image: $item->shareImageUrl() ?? Picture::forSharing($settings->medias('seo'), 'share'),
             // Sayfa numaraları ve kategoriler diller arasında eşleşmez; yalnızca listenin kendisinde verilir.
             alternates: $query !== '' || count($alternates) < 2
                 ? []

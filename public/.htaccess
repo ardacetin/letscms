@@ -28,6 +28,11 @@
     Header set X-Content-Type-Options "nosniff"
     Header always unset X-Powered-By
 
+    # Yüklenen çizim kendi adresinden açılsa da betik çalıştıramaz, dışarıya istek gönderemez.
+    <FilesMatch "\.svg$">
+        Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
+    </FilesMatch>
+
     # Derlenen dosyanın adı içeriğiyle değişir; tarayıcı yeniden sormaz.
     <FilesMatch "-[A-Za-z0-9_-]{8}\.(css|js|woff2)$">
         Header set Cache-Control "public, max-age=31536000, immutable"

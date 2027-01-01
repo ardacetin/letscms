@@ -3,11 +3,12 @@
 namespace App\Http\Requests\Twill;
 
 use A17\Twill\Http\Requests\Admin\MediaRequest;
+use App\Rules\PictureFile;
 use Closure;
 
 /**
- * Twill izin verilen uzantıları yalnızca tarayıcıda denetler. Doğrudan istekle
- * SVG veya PHP yüklenmesini bu sınıf engeller (PanelServiceProvider'da bağlanır).
+ * Twill izin verilen uzantıları yalnızca tarayıcıda denetler. Doğrudan istekle PHP veya bozuk
+ * dosya yüklenmesini bu sınıf engeller; SVG'yi MediaLibraryController temizleyip saklar.
  */
 class MediaUploadRequest extends MediaRequest
 {
@@ -26,9 +27,7 @@ class MediaUploadRequest extends MediaRequest
             }],
             // Uzantıya değil dosyanın içeriğine bakar.
             'qqfile' => [
-                'required', 'file', 'mimes:'.implode(',', $extensions),
-                'max:'.config('twill.media_library.filesize_limit') * 1024,
-                'dimensions:min_width=1,min_height=1',
+                'bail', 'required', 'file', 'max:'.config('twill.media_library.filesize_limit') * 1024, new PictureFile($extensions),
             ],
             'unique_folder_name' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]+$/'],
         ];

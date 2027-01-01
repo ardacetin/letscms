@@ -23,7 +23,6 @@ trait HasSeo
 
     public function shareImageUrl(): ?string
     {
-        return $this->socialImage('share', 'default', [], true)
-            ?? $this->socialImage('cover', 'default', [], true);
+        return Picture::forSharing($this, 'share') ?? Picture::forSharing($this, 'cover');
     }
 }

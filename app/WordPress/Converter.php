@@ -264,7 +264,7 @@ class Converter
         }
 
         // Büyük hâline giden bağlantının yerini galerinin büyük görünümü tutar.
-        if ((string) $link !== '' && ! preg_match('/\.(jpe?g|png|gif|webp|avif|bmp)([?#]|$)|attachment_id=|^#|^javascript:/i', (string) $link)
+        if ((string) $link !== '' && ! preg_match('/\.(jpe?g|png|gif|webp|avif|bmp|svg)([?#]|$)|attachment_id=|^#|^javascript:/i', (string) $link)
             && $this->library->link((string) $link) !== null) {
             $this->add('<p><a href="'.e($this->library->link((string) $link)).'">'.e($caption ?: $alt ?: preg_replace('#^(https?:)?//(www\.)?|/$#', '', (string) $link)).'</a></p>');
         }
