@@ -37,7 +37,7 @@ jobs:
       DB_USERNAME: ci
       DB_PASSWORD: ci
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
@@ -63,7 +63,7 @@ jobs:
     outputs:
       keys: ${{ steps.list.outputs.keys }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - id: list
         run: echo "keys=$(ls resources/sites | jq -Rsc 'split("\n")[:-1]')" >> "$GITHUB_OUTPUT"
 
@@ -76,7 +76,7 @@ jobs:
       matrix:
         site: ${{ fromJSON(needs.sites.outputs.keys) }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: 22
