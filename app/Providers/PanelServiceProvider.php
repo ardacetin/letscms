@@ -14,8 +14,10 @@ use App\Enums\PanelArea;
 use App\Enums\PanelRole;
 use App\Http\Requests\Twill\DocumentUploadRequest;
 use App\Http\Requests\Twill\MediaUploadRequest;
+use App\Panel\NoticeChannel;
 use App\Panel\PanelAccess;
 use App\Panel\ProtectAccounts;
+use Illuminate\Notifications\Channels\MailChannel;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
@@ -28,6 +30,7 @@ class PanelServiceProvider extends ServiceProvider
     {
         $this->app->bind(MediaRequest::class, MediaUploadRequest::class);
         $this->app->bind(FileRequest::class, DocumentUploadRequest::class);
+        $this->app->bind(MailChannel::class, NoticeChannel::class);
     }
 
     public function boot(): void
@@ -53,8 +56,9 @@ class PanelServiceProvider extends ServiceProvider
         });
 
         // Rol adları sınıf sabitidir ve yetki denetiminde kullanılır; yalnızca listede çevrilir.
-        View::composer(['twill::users.create', 'twill::users.form'], fn (\Illuminate\View\View $view) => $view->with('roleList', collect($view->getData()['roleList'] ?? [])
-            ->map(fn (array|string $role) => is_string($role) ? __($role) : ['label' => __($role['label'])] + $role)->all()));
+        // Kullanıcı listesindeki rol süzgeci aynı adlı değişkeni kendi biçimiyle ezdiği için liste burada kurulur.
+        View::composer(['twill::users.create', 'twill::users.form'], fn (\Illuminate\View\View $view) => $view->with('roleList', collect(PanelRole::toArray())
+            ->map(fn (string $label, string $role) => ['value' => $role, 'label' => __($label)])->values()->all()));
         View::composer('twill::layouts.listing', fn (\Illuminate\View\View $view) => collect($view->getData()['hiddenFilters'] ?? [])
             ->filter(fn (BasicFilter $filter) => $filter->getQueryString() === 'role')
             ->each(fn (BasicFilter $filter) => $filter->options(collect(array_map(__(...), PanelRole::toArray())))));
