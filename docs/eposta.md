@@ -20,6 +20,7 @@ Panel yolu: **Kullanıcılar ve geçmiş > E-posta gönderimi**. Yalnızca yöne
 - Anahtar ve parolalar `APP_KEY` ile şifrelenir; panelde, geçmişte, günlükte ve ayar paketinde görünmez.
 - Servis değiştirilince eski servisin bilgileri silinmez; "Kayıtlı değeri sil" düğmesi ayrıca vardır.
 - Servis iletiyi reddederse ziyaretçi, formun "gönderilemedi" iletisini görür. Günlüğe yalnızca formun numarası ve hatanın türü yazılır; servisin yanıtı alıcı adresi taşıyabildiği için yazılmaz.
+- Yönetici kullanıcı eklerken veya parola verirken ileti gitmezse kayıt yine yapılır, panelde uyarı çıkar. E-posta servisi bağlanmadan kullanıcı açmak için kullanıcı sayfasındaki "Register account now" bağlantısıyla parola verin. "Parolamı unuttum" ise e-posta servisi olmadan çalışmaz.
 - Resend, Amazon SES ve Unosend HTTPS ile (443) çalışır; SMTP kapısı kapalı sunucularda da gönderir.
 - Unosend açılma ve tıklama izlemesini kendiliğinden ekler; uygulama her iletide ikisini de kapatır.
 - Amazon SES imzası uygulamanın içinde hesaplanır (`app/Mail/Services/SesTransport.php`); AWS'nin paketi kurulmaz. İmza, AWS'nin kendi kütüphanesinin çıktısıyla karşılaştırılarak sınanır.
