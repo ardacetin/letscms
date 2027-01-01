@@ -25,8 +25,34 @@ class ConsentServices
 
     public function __construct(private readonly Settings $settings) {}
 
-    /** @return list<array{key: string, label: string, id: string, categories: list<string>, cookies: list<string>}> */
-    public function active(?array $integrations = null): array
+    /**
+     * Sitede yüklenen servisler. Açılmış ama bilgisi veya izin koşulu eksik olan servis kapalı sayılır.
+     *
+     * @return list<array{key: string, label: string, id: string, categories: list<string>, cookies: list<string>}>
+     */
+    public function active(?array $integrations = null, ?array $privacy = null): array
+    {
+        $privacy ??= $this->settings->section('gizlilik');
+
+        return array_values(array_filter($this->opened($integrations), fn (array $service) => self::missing($service, $privacy) === []));
+    }
+
+    /** Servisin yüklenmesi için panelde tamamlanacaklar. @return list<string> */
+    public static function missing(array $service, array $privacy): array
+    {
+        $known = array_diff(array_column($privacy['categories'], 'slug'), [self::REQUIRED]);
+
+        return array_keys(array_filter([
+            __('kimlik veya adres') => $service['id'] === '' && $service['key'] !== 'youtube',
+            __('çerez kategorisi') => $service['categories'] === [] || array_diff($service['categories'], $known) !== [],
+            __('Çerez tercihleri bölümünde açık çerez bildirimi') => ! $privacy['enabled'],
+            __('Çerez tercihleri bölümünde çerez politikası sayfası') => blank($privacy['policy_page']),
+            __('Çerez tercihleri bölümünde gözden geçirme işareti') => ! $privacy['reviewed'],
+        ]));
+    }
+
+    /** Panelde açılan bütün servisler, eksiği olanlar dahil. */
+    public function opened(?array $integrations = null): array
     {
         $values = $integrations ?? $this->settings->section('entegrasyonlar');
         $services = [];

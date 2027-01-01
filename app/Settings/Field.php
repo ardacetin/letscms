@@ -12,9 +12,11 @@ use A17\Twill\Services\Forms\Fields\Select;
 use A17\Twill\Services\Forms\InlineRepeater;
 use A17\Twill\Services\Forms\Option;
 use A17\Twill\Services\Forms\Options;
+use App\Site\Languages;
 use App\Site\Site;
 use App\Support\SiteTime;
 use Closure;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -30,6 +32,8 @@ final class Field
     public bool $translatable = false;
 
     private ?string $matchBy = null;
+
+    private ?string $slugOf = null;
 
     /** Ayar paketiyle başka bir kuruluma taşınabilir mi? */
     public bool $portable = true;
@@ -181,6 +185,14 @@ final class Field
         return $this;
     }
 
+    /** Tekrarlı satırda boş bırakılınca aynı satırın verilen alanından üretilen kısa ad. */
+    public function slugOf(string $field): self
+    {
+        $this->slugOf = $field;
+
+        return $this;
+    }
+
     public function translatable(): self
     {
         $this->translatable = true;
@@ -281,6 +293,10 @@ final class Field
 
         $field->name($named($this->name))->label(self::safe($this->label));
 
+        if (in_array('required', $this->rules, true)) {
+            $field->required();
+        }
+
         if ($this->note !== null) {
             $this->type === 'media' ? $field->fieldNote(self::safe(__($this->note, $this->noteValues))) : $field->note(self::safe(__($this->note, $this->noteValues)));
         }
@@ -343,6 +359,10 @@ final class Field
 
         // "required" gibi kurallar "nullable" ile birlikte de çalışır.
         $rules = [($this->translatable ? "$path.*" : $path) => [...$own, ...$this->rules]];
+
+        if ($this->slugOf !== null) {
+            $rules[$path][] = 'required_without_all:'.implode(',', array_map(fn (string $locale) => "$prefix$this->slugOf.$locale", array_keys(Languages::available())));
+        }
 
         if ($this->type === 'choices') {
             $rules["$path.*"] = [Rule::in(array_map(strval(...), array_keys($this->options())))];
@@ -412,7 +432,8 @@ final class Field
         }
 
         return match ($this->type) {
-            'text', 'textarea' => is_scalar($value) && trim((string) $value) !== '' ? trim(str_replace("\r\n", "\n", (string) $value)) : null,
+            // Varsayılanı olan alan boş bırakılırsa varsayılanına döner; yönetici doldurmak zorunda kalmaz.
+            'text', 'textarea' => is_scalar($value) && trim((string) $value) !== '' ? trim(str_replace("\r\n", "\n", (string) $value)) : $this->default,
             'number' => is_numeric($value) ? (int) $value : $this->default,
             'decimal' => is_numeric($value) ? $value + 0 : $this->default,
             'select' => is_scalar($value) && (string) $value !== '' ? (string) $value : $this->default,
@@ -430,10 +451,36 @@ final class Field
                 ), array_intersect_key($media['crops'] ?? [], ['default' => 1])),
                 'metadatas' => ['custom' => ($media['metadatas']['custom'] ?? []) + ['altText' => null, 'caption' => null, 'video' => null]],
             ], array_values(is_array($value) ? $value : [])),
-            'repeater' => array_map(fn (array $row) => ['id' => $row['id'] ?? null] + collect($this->fields)->mapWithKeys(
+            'repeater' => $this->withSlugs(array_map(fn (array $row) => ['id' => $row['id'] ?? null] + collect($this->fields)->mapWithKeys(
                 fn (self $child) => [$child->name => $child->normalize($row[$child->name] ?? null)],
-            )->all(), array_values(array_filter(is_array($value) ? $value : [], 'is_array'))),
+            )->all(), array_values(array_filter(is_array($value) ? $value : [], 'is_array')))),
         };
+    }
+
+    /** @param list<array<string, mixed>> $rows */
+    private function withSlugs(array $rows): array
+    {
+        foreach (array_filter($this->fields, fn (self $child) => $child->slugOf !== null) as $child) {
+            $taken = array_filter(array_column($rows, $child->name));
+
+            foreach ($rows as $index => $row) {
+                $source = collect((array) $row[$child->slugOf])->first(fn (mixed $text) => filled($text));
+
+                if (filled($row[$child->name]) || $source === null) {
+                    continue;
+                }
+
+                $base = trim(substr(Str::slug($source), 0, $child->max - 3), '-') ?: 'grup';
+
+                for ($slug = $base, $number = 2; in_array($slug, $taken, true); $number++) {
+                    $slug = "$base-$number";
+                }
+
+                $taken[] = $rows[$index][$child->name] = $slug;
+            }
+        }
+
+        return $rows;
     }
 
     /** Yayın özetinde ve sürüm karşılaştırmasında görünen metin. */

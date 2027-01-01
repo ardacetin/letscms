@@ -6,7 +6,6 @@ use App\Assistant\Assistant as Helper;
 use App\Assistant\Services\Service;
 use App\Enums\PanelArea;
 use App\Settings\Field;
-use App\Settings\Problem;
 use App\Settings\Secrets;
 use App\Settings\Section;
 
@@ -77,9 +76,14 @@ class Assistant extends Section
             ->rules('regex:/^[a-z0-9][a-z0-9.:_\-]*$/i')->note('Boşsa önerilen model kullanılır (:model). '.$cheaper, ['model' => $class::recommended()]);
     }
 
-    public function problems(array $content, callable $all): array
+    /** Anahtarı olmayan yardımcı kapalı sayılır. */
+    public static function ready(array $content): bool
     {
-        return $content['enabled'] && ! Secrets::exists($content[$content['provider'].'_key'])
-            ? [new Problem(__('Seçilen yapay zekâ servisinin API anahtarı dolu olmalı.'))] : [];
+        return $content['enabled'] && Secrets::exists($content[$content['provider'].'_key']);
+    }
+
+    public function notices(array $content, callable $all): array
+    {
+        return $content['enabled'] && ! self::ready($content) ? [__('Yapay zekâ yardımcısı henüz çalışmıyor. Eksik: seçilen servisin API anahtarı.')] : [];
     }
 }

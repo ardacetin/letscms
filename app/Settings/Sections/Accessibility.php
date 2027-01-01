@@ -3,7 +3,6 @@
 namespace App\Settings\Sections;
 
 use App\Settings\Field;
-use App\Settings\Problem;
 use App\Site\Languages;
 
 class Accessibility extends Tool
@@ -47,14 +46,8 @@ class Accessibility extends Tool
         ];
     }
 
-    public function problems(array $content, callable $all): array
+    public function notices(array $content, callable $all): array
     {
-        $problems = parent::problems($content, $all);
-
-        if ($content['enabled'] && $content['controls'] === []) {
-            $problems[] = new Problem(__('Araç açıkken en az bir kontrol sunulmalı.'));
-        }
-
-        return $problems;
+        return [...parent::notices($content, $all), ...($content['enabled'] && $content['controls'] === [] ? [__('Erişilebilirlik aracı sitede henüz görünmüyor. Eksik: sunulacak en az bir kontrol.')] : [])];
     }
 }

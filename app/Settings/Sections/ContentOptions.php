@@ -59,10 +59,10 @@ class ContentOptions extends Section
             'Haberler' => [
                 Field::repeater('categories', 'Kategori', [
                     Field::text('name', 'Kategori adı', 60)->translatable(),
-                    Field::text('slug', 'Adres adı', 40)->rules('required', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', 'distinct')
-                        ->note('Küçük harf, rakam ve tire. Yayındaki haberler bu adla bağlıdır; değiştirirseniz haberlerin kategorisi boşa düşer.'),
+                    Field::text('slug', 'Adres adı', 40)->slugOf('name')->rules('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', 'distinct')
+                        ->note('Boşsa addan üretilir. Küçük harf, rakam ve tire. Yayındaki haberler bu adla bağlıdır; değiştirirseniz haberlerin kategorisi boşa düşer.'),
                 ], 'name', 24)->trigger('Kategori ekle'),
-                Field::number('news_per_page', 'Haber listesinde sayfa başına kayıt', 3, 48)->default(9)->rules('required'),
+                Field::number('news_per_page', 'Haber listesinde sayfa başına kayıt', 3, 48)->default(9),
             ],
             'Editör' => [
                 Field::choices('editor_blocks', 'Editörün ekleyebileceği bloklar', self::BLOCKS)->default(array_keys(self::BLOCKS))

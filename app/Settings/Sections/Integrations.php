@@ -6,10 +6,8 @@ use App\Enums\PanelArea;
 use App\Models\Page;
 use App\Newsletter\Newsletter;
 use App\Newsletter\Services\Mailchimp;
-use App\Settings\ConsentServices;
 use App\Settings\Field;
 use App\Settings\Problem;
-use App\Settings\Secrets;
 use App\Settings\Section;
 use App\Site\Languages;
 use App\Site\Site;
@@ -153,38 +151,12 @@ class Integrations extends Section
     public function problems(array $content, callable $all): array
     {
         $problems = [];
-        $privacy = $all('gizlilik');
-        $active = app(ConsentServices::class)->active($content);
-
-        foreach ($active as $service) {
-            if ($service['id'] === '' && $service['key'] !== 'youtube') {
-                $problems[] = new Problem(__(':service açık ama kimliği veya adresi boş.', ['service' => $service['label']]));
-            }
-
-            if ($service['categories'] === []) {
-                $problems[] = new Problem(__(':service için en az bir çerez kategorisi seçin.', ['service' => $service['label']]));
-            }
-        }
-
-        $provider = $content['newsletter_provider'];
-
-        if (Newsletter::connected($content) && ! Secrets::exists($content[$provider.'_key'])) {
-            $problems[] = new Problem(__(':service için API anahtarını yazın.', ['service' => Newsletter::NAMES[$provider]]));
-        }
-
-        if ($provider === 'mailchimp' && blank($content['mailchimp_list'])) {
-            $problems[] = new Problem(__('Mailchimp için hedef kitle kimliğini yazın.'));
-        }
 
         if ($content['search_own'] && $pages = $this->pagesOnSearchAddress()) {
             $problems[] = new Problem(__('Arama sonuçlarının adresini kullanan bir sayfa var: :pages. Önce o sayfanın adresini değiştirin.', ['pages' => implode(', ', $pages)]));
         }
 
-        if ($provider === 'adres' && blank($content['newsletter_action'])) {
-            $problems[] = new Problem(__('Bülten için dış kayıt adresini yazın veya servisi kapatın.'));
-        }
-
-        return [...$problems, ...Privacy::serviceProblems($privacy, $content)];
+        return [...$problems, ...Privacy::serviceProblems($all('gizlilik'), $content)];
     }
 
     /** @return list<string> */
@@ -197,7 +169,11 @@ class Integrations extends Section
 
     public function notices(array $content, callable $all): array
     {
+        $missing = Newsletter::missing($content);
+
         return array_values(array_filter([
+            ...Privacy::serviceNotices($all('gizlilik'), $content),
+            $missing === null ? null : __('Bülten alanı sitede henüz görünmüyor. Eksik: :missing.', ['missing' => __($missing)]),
             $content['ga4_enabled'] && $content['gtm_enabled'] ? __('GTM kapsayıcısında da aynı GA4 kimliği varsa ziyaretler iki kez sayılır. Kapsayıcının içini panel denetleyemez.') : null,
             $content['gtm_enabled'] ? __('GTM içindeki etiketlerin hangi veriyi topladığı buradan doğrulanamaz; her etiketi çerez envanterine yazın.') : null,
         ]));

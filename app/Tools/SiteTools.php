@@ -7,6 +7,7 @@ use App\Models\Entry;
 use App\Models\Page;
 use App\Models\Type;
 use App\Settings\Sections\QuickContact;
+use App\Settings\Sections\Tool;
 use App\Settings\Settings;
 use App\Site\Site;
 use App\Support\ExternalUrl;
@@ -30,7 +31,7 @@ class SiteTools
         return new ToolSet(
             announcement: $shows('duyuru') ? $this->announcement($locale) : null,
             buttons: array_values(array_filter([
-                $shows('erisilebilirlik') ? $this->button('erisilebilirlik', 'site.tools.accessibility') : null,
+                $shows('erisilebilirlik') && $this->settings->get('erisilebilirlik.controls') !== [] ? $this->button('erisilebilirlik', 'site.tools.accessibility') : null,
                 $shows('hizli-iletisim') ? $this->contact($locale) : null,
                 $shows('yukari-don') ? $this->button('yukari-don', 'site.tools.top') + ['threshold' => $this->settings->get('yukari-don.threshold')] : null,
             ])),
@@ -73,12 +74,14 @@ class SiteTools
     private function button(string $key, string $fallback): array
     {
         $tool = $this->settings->section($key);
-        $label = $this->settings->text("$key.label");
+        // Simgesi kaldırılan ve metni yazılmayan düğme boş kalmaz.
+        $label = $this->settings->text("$key.label") ?: ($tool['icon'] === 'yok' ? __($fallback) : '');
+        $name = $this->settings->text("$key.accessible_name");
 
         $button = array_intersect_key($tool, array_flip(['icon', 'size', 'tone', 'position', 'offset_x', 'offset_y', 'mobile', 'priority'])) + [
             'key' => $key,
             'label' => $label,
-            'name' => $this->settings->text("$key.accessible_name") ?: ($label ?: __($fallback)),
+            'name' => $name !== '' && Tool::speaks($name, $label) ? $name : ($label ?: __($fallback)),
         ];
 
         return $key !== 'erisilebilirlik' ? $button : $button + [

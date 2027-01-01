@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Settings\Publisher;
 use App\Settings\Settings;
+use App\Tools\SiteTools;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\MakesContent;
 use Tests\Support\ManagesSettings;
@@ -85,23 +86,40 @@ class ToolsTest extends TestCase
         $this->get('/')->assertDontSee($text);
     }
 
-    public function test_unusable_settings_cannot_be_published(): void
+    /** Eksik bırakılan araç yayını durdurmaz; tamamlanana kadar sitede görünmez ve panel eksiği söyler. */
+    public function test_an_incomplete_tool_is_published_but_stays_hidden(): void
     {
+        $this->actingAs($this->admin(), 'twill_users');
+
         foreach ([
             'duyuru' => ['enabled' => true, 'text' => []],
             'hizli-iletisim' => ['enabled' => true, 'phone_enabled' => false, 'email_enabled' => false, 'whatsapp_enabled' => false],
             'erisilebilirlik' => ['enabled' => true, 'controls' => []],
-            'yukari-don' => ['enabled' => true, 'icon' => 'yok', 'label' => []],
+            'yukari-don' => ['enabled' => true, 'scope' => 'dahil'],
         ] as $section => $values) {
-            $this->draftSettings($section, $values);
-
-            try {
-                app(Publisher::class)->publish([$section]);
-                $this->fail("$section yayımlandı.");
-            } catch (ValidationException) {
-                $this->assertSame(1, app(Settings::class)->version($section));
-            }
+            $this->save($section, $values, type: 'yayinla')->assertOk()->assertJsonPath('variant', 'warning');
+            $this->assertSame(2, app(Settings::class)->version($section), $section);
+            $this->get("/admin/ayarlar/$section")->assertOk()->assertSee('pnl-aside__notice', false);
         }
+
+        $this->assertSame([], $this->files('/'));
+    }
+
+    public function test_a_button_always_has_a_face_and_a_name_that_contains_its_text(): void
+    {
+        $this->publishSettings('yukari-don', ['enabled' => true, 'icon' => 'yok', 'label' => []]);
+        $button = app(SiteTools::class)->for(null)->button('yukari-don');
+        $this->assertSame([__('site.tools.top'), __('site.tools.top')], [$button['label'], $button['name']]);
+
+        $this->publishSettings('yukari-don', ['label' => ['tr' => 'Başa dön'], 'accessible_name' => ['tr' => 'Yukarı']]);
+        $this->assertSame('Başa dön', app(SiteTools::class)->for(null)->button('yukari-don')['name']);
+    }
+
+    public function test_an_end_before_the_start_is_refused(): void
+    {
+        $this->draftSettings('duyuru', ['starts_at' => now()->addDays(2)->toIso8601String(), 'ends_at' => now()->addDay()->toIso8601String()]);
+        $this->expectException(ValidationException::class);
+        app(Publisher::class)->publish(['duyuru']);
     }
 
     public function test_consent_notice_ignores_tool_rules(): void

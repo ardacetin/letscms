@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Settings\ConsentPolicy;
 use App\Settings\Publisher;
 use App\Settings\Settings;
+use App\Tools\Consent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\MakesContent;
@@ -146,30 +147,52 @@ class ConsentTest extends TestCase
             }
         };
 
-        $refused(['entegrasyonlar' => self::GA4], 'gözden geçirip');
         $refused(['gizlilik' => ['inventory' => [['service' => '', 'name' => 'Ölçüm', 'provider' => 'X', 'category' => 'zorunlu', 'cookie' => '_x', 'tracking' => true]]]], 'zorunlu kategoride olamaz');
 
         $this->connectServices(self::GA4);
-        $refused(['gizlilik' => ['enabled' => false]], 'Google Analytics 4');
-        $refused(['gizlilik' => ['reviewed' => false]], 'gözden geçirip');
-        $refused(['gizlilik' => ['policy_page' => '']], 'politikası sayfası');
-        $refused(['gizlilik' => ['reject' => ['tr' => '']]], 'boş bırakılamaz');
+        $refused(['gizlilik' => ['categories' => array_values(array_filter(app(Settings::class)->live('gizlilik')['categories'], fn (array $row) => $row['slug'] !== 'analitik'))]], 'artık var olmayan bir kategoriye');
     }
 
-    /** Bildirimi kapatmak isteyen yöneticiye servisleri birlikte kapatma önerilir. */
-    public function test_closing_the_notice_offers_closing_the_services_together(): void
+    /** Eksiği olan servis yayını durdurmaz ama ziyaretçiye hiçbir istek, çerez veya kimlik göndermez. */
+    public function test_a_service_is_not_loaded_until_everything_it_needs_is_ready(): void
+    {
+        $this->actingAs($this->admin(), 'twill_users');
+        $page = $this->page('Çerez politikası', 'cerez-politikasi');
+        $loads = fn () => str_contains($this->get('/')->assertOk()->getContent(), 'G-ABCDEF1234');
+
+        $this->save('entegrasyonlar', ['ga4_enabled' => true], type: 'yayinla')->assertOk()->assertJsonPath('variant', 'warning');
+        $this->assertStringContainsString('kimlik veya adres', $this->save('entegrasyonlar', ['donation_url' => 'https://bagis.example.org'])->assertOk()->getContent().$this->get('/admin/ayarlar/entegrasyonlar')->getContent());
+        $this->save('entegrasyonlar', self::GA4, type: 'yayinla')->assertOk();
+        $this->assertFalse($loads());
+
+        foreach ([['policy_page' => (string) $page->id], ['enabled' => true]] as $step) {
+            $this->save('gizlilik', $step, type: 'yayinla')->assertOk();
+            $this->assertFalse($loads());
+            $this->get('/admin')->assertSee('Google Analytics 4 (eksik bilgi var)');
+        }
+
+        $this->save('gizlilik', ['reviewed' => true], type: 'yayinla')->assertOk();
+        $this->assertTrue($loads());
+        $this->get('/cerez-politikasi')->assertSee('_ga_*');
+
+        foreach ([['enabled' => false], ['enabled' => true, 'reviewed' => false], ['reviewed' => true, 'policy_page' => '']] as $step) {
+            $this->save('gizlilik', $step, type: 'yayinla')->assertOk()->assertJsonPath('variant', 'warning');
+            $this->assertFalse($loads(), json_encode($step));
+        }
+    }
+
+    public function test_blank_consent_texts_fall_back_and_a_row_follows_its_service(): void
     {
         $this->connectServices(self::GA4);
-        $this->draftSettings('gizlilik', ['enabled' => false]);
-        $this->actingAs($this->admin(), 'twill_users');
+        $this->publishSettings('gizlilik', [
+            'reject' => ['tr' => ''], 'policy_version' => null, 'consent_days' => null,
+            'inventory' => [['service' => 'ga4', 'name' => '', 'provider' => '', 'category' => 'pazarlama', 'cookie' => '_ga', 'tracking' => true]],
+        ]);
 
-        $this->get('/admin/ayarlar/gizlilik/yayin')->assertSee('Google Analytics 4')->assertSee('Bu servisleri de kapat');
-        $this->post('/admin/ayarlar/gizlilik/yayin')->assertSessionHasErrors('yayin');
-        $this->post('/admin/ayarlar/gizlilik/duzelt/0')->assertRedirect();
-        $this->get('/')->assertSee('data-consent ', false);
-
-        $this->post('/admin/ayarlar/gizlilik/yayin', ['birlikte' => ['entegrasyonlar']])->assertSessionHasNoErrors();
-        $this->get('/')->assertDontSee('data-consent ', false)->assertDontSee('G-ABCDEF1234');
+        $this->get('/')->assertSee(trans('site.consent.reject', [], 'tr'));
+        $this->assertSame(['1', 180], [app(Settings::class)->live('gizlilik')['policy_version'], app(Settings::class)->live('gizlilik')['consent_days']]);
+        $category = collect(app(Consent::class)->view(false)['categories'])->firstWhere('slug', 'analitik');
+        $this->assertSame(['_ga'], array_column($category['inventory'], 'cookie'));
     }
 
     public function test_preview_never_carries_service_ids(): void

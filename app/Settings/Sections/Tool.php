@@ -78,31 +78,31 @@ abstract class Tool extends Section
 
     public function problems(array $content, callable $all): array
     {
-        $problems = [];
-
         [$start, $end] = [SiteTime::local($content['starts_at'] ?? null), SiteTime::local($content['ends_at'] ?? null)];
 
-        if ($start && $end && $end->lte($start)) {
-            $problems[] = new Problem(__('Bitiş, başlangıçtan sonra olmalı.'));
+        return $start && $end && $end->lte($start) ? [new Problem(__('Bitiş, başlangıçtan sonra olmalı.'))] : [];
+    }
+
+    public function notices(array $content, callable $all): array
+    {
+        $notices = [];
+
+        if ($content['enabled'] && $content['scope'] === 'dahil' && $content['scope_types'] === [] && $content['scope_pages'] === []) {
+            $notices[] = __('"Yalnızca seçilenlerde" işaretli ama içerik türü veya sayfa seçilmedi; araç hiçbir sayfada görünmüyor.');
         }
 
-        if ($content['scope'] === 'dahil' && $content['scope_types'] === [] && $content['scope_pages'] === []) {
-            $problems[] = new Problem(__('"Yalnızca seçilenlerde" için en az bir içerik türü veya sayfa seçin.'));
-        }
-
-        // WCAG 2.5.3: sesle kumanda eden ziyaretçi düğmeyi gördüğü metinle çağırır.
         foreach ($content['label'] ?? [] as $locale => $label) {
-            $name = $content['accessible_name'][$locale] ?? '';
-
-            if ($name !== '' && ! str_contains(mb_strtolower($name), mb_strtolower($label))) {
-                $problems[] = new Problem(__('Ekran okuyucu adı, düğmede görünen ":label" metnini aynen içermeli.', ['label' => $label]));
+            if (! self::speaks($content['accessible_name'][$locale] ?? '', $label)) {
+                $notices[] = __('Ekran okuyucu adı, düğmede görünen ":label" metnini içermiyor; onun yerine görünen metin okunuyor.', ['label' => $label]);
             }
         }
 
-        if (($content['icon'] ?? null) === 'yok' && array_filter($content['label'] ?? []) === []) {
-            $problems[] = new Problem(__('Düğmede simge veya metinden en az biri olmalı.'));
-        }
+        return $notices;
+    }
 
-        return $problems;
+    /** WCAG 2.5.3: sesle kumanda eden ziyaretçi düğmeyi gördüğü metinle çağırır; okunan ad onu içermeli. */
+    public static function speaks(string $name, string $label): bool
+    {
+        return $name === '' || str_contains(mb_strtolower($name), mb_strtolower($label));
     }
 }

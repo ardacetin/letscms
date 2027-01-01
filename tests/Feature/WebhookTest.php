@@ -191,6 +191,17 @@ class WebhookTest extends TestCase
         }
     }
 
+    public function test_an_incomplete_address_is_published_but_gets_nothing(): void
+    {
+        Http::fake();
+        $this->open([Event::Published]);
+        $this->publishSettings('webhook', ['url_1' => null, 'enabled_2' => true]);
+        $this->inPanel();
+        $this->page('Yeni sayfa', 'yeni-sayfa');
+        $this->post('/admin/bildirimler/deneme/1')->assertSessionHasErrors();
+        Http::assertNothingSent();
+    }
+
     public function test_only_the_live_installation_sends(): void
     {
         Http::fake();

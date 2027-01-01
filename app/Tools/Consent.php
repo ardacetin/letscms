@@ -9,6 +9,7 @@ use App\Settings\Sections\Privacy;
 use App\Settings\Settings;
 use App\Site\Site;
 use App\Support\SiteUrls;
+use Illuminate\Support\Collection;
 
 /**
  * Çerez bildirimi ve tercih penceresinin verisi. Ziyaretçinin kararı HTML'e hiç
@@ -113,6 +114,8 @@ class Consent
     {
         $local = fn (array $text) => ($text[app()->getLocale()] ?? '') ?: ($text[config('site.default_locale')] ?? '');
 
+        $inventory = $this->inventory($privacy);
+
         return collect($privacy['categories'])
             ->filter(fn (array $category) => $category['slug'] === ConsentServices::REQUIRED || in_array($category['slug'], $used, true))
             ->map(fn (array $category) => [
@@ -121,11 +124,25 @@ class Consent
                 'name' => $local($category['name']) ?: $category['slug'],
                 'text' => $local($category['text']),
                 'basis' => $local($category['basis']),
-                'inventory' => collect($privacy['inventory'])->where('category', $category['slug'])->map(fn (array $row) => [
-                    'cookie' => $row['cookie'], 'provider' => trim($row['name'].($row['provider'] && $row['provider'] !== $row['name'] ? ', '.$row['provider'] : '')),
+                'inventory' => $inventory->where('category', $category['slug'])->map(fn (array $row) => [
+                    'cookie' => $row['cookie'], 'provider' => implode(', ', array_unique(array_filter([$row['name'], $row['provider']]))),
                     'purpose' => $local($row['purpose']), 'duration' => $local($row['duration']), 'domain' => (string) $row['domain'], 'transfer' => $local($row['transfer']),
                 ])->values()->all(),
             ])->values()->all();
+    }
+
+    /** Yüklenen her servisin satırı görünür: yönetici yazmadıysa hazır satır, kategorisi değiştiyse servisin kategorisinde. */
+    private function inventory(array $privacy): Collection
+    {
+        $services = collect($this->services->active())->keyBy('key');
+        $rows = collect($privacy['inventory'])->map(function (array $row) use ($services) {
+            $categories = $services->get($row['service'])['categories'] ?? [$row['category']];
+
+            return ['category' => in_array($row['category'], $categories, true) ? $row['category'] : $categories[0]] + $row;
+        });
+
+        return $rows->concat($services->except($rows->pluck('service')->filter()->all())
+            ->flatMap(fn (array $service) => ConsentServices::suggestedInventory($service['key'], $service['categories'][0])));
     }
 
     private function page(mixed $id): ?array

@@ -168,7 +168,7 @@ class Outbox
 
         $content = $this->settings->live('webhook');
 
-        return collect(range(1, Webhooks::SLOTS))->contains(fn (int $slot) => $content["enabled_$slot"]);
+        return collect(range(1, Webhooks::SLOTS))->contains(fn (int $slot) => Webhooks::ready($content, $slot));
     }
 
     /** @return list<int> */
@@ -176,7 +176,7 @@ class Outbox
     {
         $content = $this->settings->live('webhook');
 
-        return array_values(array_filter(range(1, Webhooks::SLOTS), fn (int $slot) => $content["enabled_$slot"] && in_array($event->value, $content["events_$slot"], true)));
+        return array_values(array_filter(range(1, Webhooks::SLOTS), fn (int $slot) => Webhooks::ready($content, $slot) && in_array($event->value, $content["events_$slot"], true)));
     }
 
     private function store(Event $event, array $data, int $slot): WebhookDelivery
@@ -200,8 +200,8 @@ class Outbox
             return $delivery;
         }
 
-        if (! $content["enabled_$slot"]) {
-            $delivery->update(['status' => 'olmadi', 'error' => 'Adres kapatıldı.', 'next_attempt_at' => null]);
+        if (! Webhooks::ready($content, $slot)) {
+            $delivery->update(['status' => 'olmadi', 'error' => 'Adres kapalı veya bilgileri eksik.', 'next_attempt_at' => null]);
 
             return $delivery;
         }

@@ -180,6 +180,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Tasarım kütüphanesi, ön ayarlar, ayar grupları | Görünüm > Tasarım kütüphanesi | Görünüm | 43 görünüm, 3 hazır ön ayar | O, T geçti |
 | Üst menü, alt bilgi, mobil menü | Görünüm > Tema ayarları | Görünüm | Sitenin `site.json` seçimi | O, T geçti |
 | Renk, yazı tipi, boyut, boşluk, köşe, genişlik | Görünüm > Tema ayarları | Görünüm | Sitenin `theme.css` değerleri | O, T geçti |
+| Eksik bırakılan servis veya araç yayını durdurmaz; tamamlanana kadar sitede çalışmaz, panel eksiği yazar | Bütün ayar bölümleri | Bölümün yetkisi | Her zaman açık | O, T geçti |
 | Yetersiz kontrastı yayından önce engelleme | Görünüm > Tema ayarları > Yayına hazırla | Görünüm | Her zaman açık | O geçti |
 | Sayfa, haber, duyuru, blok, ana sayfa atama, yayın tarihi | İçerik ve menüler > Sayfalar / Haberler ve duyurular | İçerik | Boş | O, T geçti |
 | Medya, kırpma, alternatif metin | Medya | İçerik | Boş; JPG, PNG, WebP, GIF ve temizlenerek saklanan SVG | O geçti, T kısmen |

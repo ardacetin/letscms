@@ -11,6 +11,7 @@
             <strong>{{ $hasDraft ? __('Yayımlanmamış taslak var') : __('Yayındaki ayarlar') }}</strong>
             <span>{{ $version > 0 ? __(':version. sürüm yayında.', ['version' => $version]) : __('Henüz yayımlanmadı') }}</span>
         </p>
+        @foreach ($notices as $notice)<p class="pnl-aside__notice">{{ $notice }}</p>@endforeach
         <p>{{ $section->description() }}</p>
         @includeIf('panel.aside.'.$section->key())
         <ul>

@@ -54,6 +54,7 @@ class SettingsController
             'submitOptions' => $this->submitOptions($section),
             'hasDraft' => $this->settings->draft($section) !== null,
             'version' => $this->settings->version($section),
+            'notices' => $this->publisher->notices([$section]),
             'secrets' => $this->secrets($current, $content),
             'canPublish' => $this->allowed($section, PanelAction::Publish),
         ];

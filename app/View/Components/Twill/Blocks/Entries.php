@@ -43,7 +43,7 @@ class Entries extends BlockComponent
         $categories = $types->all()->flatMap(fn (Type $type) => array_map(fn (int $id, string $name) => Option::make($type->id.'-'.$id, $type->title.': '.$name), array_keys($types->termChoices($type->id)), $types->termChoices($type->id)));
 
         return Form::make([
-            Select::make()->name('content_type')->label(__('İçerik türü'))->note(__('Türler İçerik ve menüler > İçerik türleri ekranında tanımlanır.'))
+            Select::make()->name('content_type')->label(__('İçerik türü'))->note(__('Seçilmezse bölüm sitede görünmez. Türler İçerik ve menüler > İçerik türleri ekranında tanımlanır.'))
                 ->options(Options::make($types->all()->map(fn (Type $type) => Option::make((string) $type->id, (string) $type->title))->values()->all())),
             Input::make()->name('title')->label(__('Bölüm başlığı'))->maxLength(120)->translatable(),
             Select::make()->name('category')->label(__('Kategori'))->note(__('Seçtiğiniz türe ait olmayan kategori dikkate alınmaz.'))
@@ -58,7 +58,7 @@ class Entries extends BlockComponent
     public function getValidationRules(): array
     {
         return [
-            'content_type' => ['required', Rule::in(app(Types::class)->all()->keys()->map(strval(...))->all())],
+            'content_type' => ['nullable', Rule::in(app(Types::class)->all()->keys()->map(strval(...))->all())],
             'layout' => ['nullable', Rule::in(array_keys(Type::LAYOUTS))],
             'count' => ['nullable', 'integer', 'between:1,'.self::MAX],
         ];
