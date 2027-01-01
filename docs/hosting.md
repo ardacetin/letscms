@@ -46,6 +46,7 @@ Diğer kısıtlar:
 
 - Yeni site PHP 8.3 ile açılır; kurulumdan önce 8.4'ü seçin.
 - Ücretsiz `hostingersite.com` adresinde `/robots.txt` dosyasını uygulama değil Hostinger üretir ve Googlebot'u engeller. Gerçek alan adına geçince uygulamanınki görünür mü, bakın.
+- CDN, `.jpg`, `.jpeg` ve `.png` ile biten adreslerin sorgu kısmını siler. Görsel adresleri bu yüzden `/img/foto.jpg/gorsel?…` biçimindedir; adresi yeniden uzantıyla bitirmeyin.
 - SSH Single planda yoktur, Premium ve üzeri gerekir. ([kaynak](https://www.hostinger.com/support/1583245-how-to-connect-to-a-hosting-plan-via-ssh-in-hostinger/))
 - Komut satırındaki `php` panelde seçilen sürümden farklı olabilir. `PHP=/opt/alt/php84/usr/bin/php ./site ...` kullanın. ([kaynak](https://www.hostinger.com/support/5792082-how-to-solve-common-composer-issues-at-hostinger/))
 - Veritabanı MySQL değil **MariaDB**'dir. ([kaynak](https://www.hostinger.com/support/1583226-which-database-management-system-is-used-at-hostinger/)) Denenen sunucuda 12.3.4'tü. Sürümü `site:check` çıktısında görünür; 11.8'den eskiyse önce testleri o sürümde çalıştırın.

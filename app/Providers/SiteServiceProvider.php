@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use A17\Twill\Services\MediaLibrary\Glide;
 use App\Backup\AutoBackup;
 use App\Backup\Backups;
 use App\Design\DesignRegistry;
@@ -9,6 +10,7 @@ use App\Design\SiteDesign;
 use App\Design\ThemeDefaults;
 use App\Forms\Entries;
 use App\Install\Installation;
+use App\Media\Images;
 use App\Settings\ConsentPolicy;
 use App\Settings\ConsentServices;
 use App\Settings\Installer;
@@ -47,6 +49,8 @@ class SiteServiceProvider extends ServiceProvider
         $this->app->when(WordPressFiles::class)->needs('$directory')->give(storage_path('app/private/wordpress-aktarim'));
 
         $this->app->when(Entries::class)->needs('$directory')->give(storage_path('app/private/form-dosyalari'));
+
+        $this->app->bind(Glide::class, Images::class);
 
         // SSH'sız kurulumda web kökü uygulamanın dışındadır; bağlantı kurulmaz, medya doğrudan orada durur.
         if (! is_dir(base_path('public'))) {

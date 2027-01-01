@@ -85,7 +85,7 @@ class WordPressImportTest extends TestCase
             ->add(22, 'page', 'Ekibimiz', self::SITE.'/kurumsal/ekibimiz/', '<p>Ekip metni</p>', ['parent' => 23])
             ->add(23, 'page', 'Kurumsal', self::SITE.'/kurumsal/', $this->gutenberg(), ['meta' => ['_yoast_wpseo_title' => '%%title%% %%sep%% %%sitename%%', '_yoast_wpseo_metadesc' => 'Kurumsal: %%sitename%%', '_wp_old_slug' => 'hakkimizda', 'bolge' => 'Marmara', '_edit_lock' => '1:1']])
             ->add(24, 'page', 'Gizli plan', self::SITE.'/gizli-plan/', '<p>Plan</p>', ['password' => 'eski-parola'])
-            ->add(30, 'post', 'Salonumuz yenilendi', self::SITE.'/2024/03/salonumuz-yenilendi/', "İlk paragraf.\n\n[caption id=\"attachment_10\" width=\"300\"]<img class=\"wp-image-10\" src=\"".self::SITE."/wp-content/uploads/2024/03/salon-300x200.jpg\" alt=\"Salonun içi\" /> Yeni salon[/caption]\n\nAyrıntı <a href=\"".self::SITE.'/kurumsal/ekibimiz/">ekip sayfasında</a>.',
+            ->add(30, 'post', 'Salonumuz yenilendi', self::SITE.'/2024/03/salonumuz-yenilendi/', "İlk paragraf.\n\n[caption id=\"attachment_10\" width=\"300\"]<img class=\"wp-image-10\" src=\"".self::SITE."/wp-content/uploads/2024/03/salon-300x200.jpg\" alt=\"Salonun içi\" /> Yeni salon[/caption]\n\nAyrıntı <a href=\"".self::SITE.'/kurumsal/ekibimiz/">ekip sayfasında</a>, <a href="'.self::SITE.'/wp-content/uploads/2024/03/salon.jpg">fotoğrafta</a>.',
                 ['slug' => 'salonumuz-yenilendi', 'terms' => [['category', 'etkinlikler', 'Etkinlikler'], ['post_tag', 'salon', 'Salon']], 'meta' => ['_thumbnail_id' => 11], 'comments' => 2])
             ->add(31, 'post', 'Yarım yazı', self::SITE.'/?p=31', 'Taslak metin', ['status' => 'draft', 'slug' => ''])
             ->add(32, 'post', 'Çöp yazı', self::SITE.'/?p=32', 'x', ['status' => 'trash'])
@@ -128,7 +128,10 @@ class WordPressImportTest extends TestCase
         $this->assertContains('etkinlikler', array_column(app(Settings::class)->live('icerik')['categories'], 'slug'));
         $this->assertNotNull($article->imageObject('cover'));
         $this->assertStringStartsWith('İlk paragraf.', $article->summary);
-        $this->get('/blog/salonumuz-yenilendi')->assertOk()->assertSee('href="/kurumsal/ekibimiz"', false)->assertSee('alt="Salonun içi"', false)->assertSee('Yeni salon');
+        $this->get('/blog/salonumuz-yenilendi')->assertOk()->assertSee('href="/kurumsal/ekibimiz"', false)
+            // Görsele verilen bağlantı, imza istemeyen asıl dosyaya gider.
+            ->assertSee('href="'.parse_url(Storage::disk(config('twill.media_library.disk'))->url(Media::query()->where('filename', 'salon.jpg')->value('uuid')), PHP_URL_PATH).'"', false)
+            ->assertSee('alt="Salonun içi"', false)->assertSee('Yeni salon');
         $this->get('/2024/03/salonumuz-yenilendi')->assertRedirect('/blog/salonumuz-yenilendi')->assertStatus(301);
         $this->get('/hakkimizda')->assertRedirect('/kurumsal');
         $this->get('/category/etkinlikler')->assertRedirect('/blog');
