@@ -13,6 +13,7 @@ enum PanelArea: string
     case Privacy = 'gizlilik';
     case Integrations = 'entegrasyonlar';
     case Forms = 'formlar';
+    case Entries = 'yanitlar';
     case Seo = 'seo';
     case Administration = 'yonetim';
 
@@ -27,6 +28,7 @@ enum PanelArea: string
             self::Privacy => __('Gizlilik ve çerezler'),
             self::Integrations => __('Entegrasyonlar'),
             self::Forms => __('Formlar'),
+            self::Entries => __('Form yanıtları'),
             self::Seo => __('SEO ve yönlendirmeler'),
             self::Administration => __('Kullanıcılar ve geçmiş'),
         };

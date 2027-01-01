@@ -11,6 +11,7 @@ use App\Settings\Sections\Assistant;
 use App\Settings\Sections\BackToTop;
 use App\Settings\Sections\BackupOptions;
 use App\Settings\Sections\ContentOptions;
+use App\Settings\Sections\EntryOptions;
 use App\Settings\Sections\General;
 use App\Settings\Sections\Integrations;
 use App\Settings\Sections\Mail;
@@ -28,7 +29,7 @@ class SectionRegistry
     private const SECTIONS = [
         General::class, Appearance::class, Menus::class, ContentOptions::class,
         Accessibility::class, Announcement::class, QuickContact::class, BackToTop::class,
-        Privacy::class, Integrations::class, Assistant::class, ApiAccess::class, Webhooks::class, Mail::class, SeoOptions::class, Permissions::class, SignIn::class, BackupOptions::class,
+        Privacy::class, Integrations::class, Assistant::class, ApiAccess::class, Webhooks::class, EntryOptions::class, Mail::class, SeoOptions::class, Permissions::class, SignIn::class, BackupOptions::class,
     ];
 
     /** @var array<string, Section>|null */

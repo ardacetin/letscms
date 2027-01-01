@@ -95,6 +95,7 @@ class ContactFormTest extends TestCase
         Mail::shouldReceive('purge', 'extend');
         Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP: '.self::VALID['alan_3']));
         Log::spy();
+        $this->form->update(['options' => ['no_store' => true]]);
 
         $this->post($this->url, self::VALID)->assertSessionHas('form_status', [$this->form->id => 'failed']);
 

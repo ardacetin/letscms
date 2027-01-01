@@ -33,11 +33,25 @@ Sorular tam veya yarım satır olabilir. Bir form en çok 60 satırdır.
 
 ## Gönderimden sonra
 
-- Yanıtlar alıcılara e-postayla gider ([e-posta servisleri](eposta.md)). **Sitede saklanmaz, günlüğe yazılmaz.** Site yalnızca gönderim sayısını tutar. Eksik doldurulan formun yazıları, ziyaretçiye geri gösterilene kadar şifreli oturum dosyasında durur.
-- Dosyalar bildirime eklenir; sunucuda yalnızca istek sürerken geçici olarak durur. Bir gönderimin toplamı en fazla 10 MB'tır. Sunucunun `upload_max_filesize` ve `post_max_size` değerleri daha küçükse panel ve form o değeri uygular.
+- Yanıtlar alıcılara e-postayla gider ([e-posta servisleri](eposta.md)). Panelde de saklanır ([Form yanıtları](#form-yanıtları)); günlüğe yazılmaz. Eksik doldurulan formun yazıları, ziyaretçiye geri gösterilene kadar şifreli oturum dosyasında durur.
+- Dosyalar bildirime eklenir. Bir gönderimin toplamı en fazla 10 MB'tır. Sunucunun `upload_max_filesize` ve `post_max_size` değerleri daha küçükse panel ve form o değeri uygular.
 - **Otomatik yanıt** açılırsa ilk e-posta alanındaki adrese sabit bir ileti gider. Kişinin yazdıkları bu iletiye konmaz; başkasının adresini yazan biri formu kendi metnini yollamak için kullanamaz.
 - Başarı metni gösterilir veya seçilen sayfa açılır.
 - "Form gönderildi" [bildirimi](webhook.md) yanıtları taşımaz.
+
+## Form yanıtları
+
+Panel yolu: **Formlar > Form yanıtları**. Forma ve okunma durumuna göre süzülür, CSV olarak indirilir (Excel doğrudan açar), tek tek veya toplu silinir. Yanıt eklenemez ve değiştirilemez.
+
+- Yanıtlar, dosyalar ve dosya adları `APP_KEY` ile şifrelidir. IP adresi ve tarayıcı bilgisi tutulmaz. Dosyalar `storage/app/private/form-dosyalari` altındadır, adresle açılamaz.
+- **Yanıtların saklanması** ayarı: saklama açık veya kapalı, dosyalar dahil veya değil, süre (varsayılan 180 gün). Süresi dolanı siteye veya panele gelen ilk istek siler; cron gerekmez.
+- Bir form, "Bu formun yanıtlarını panelde saklama" seçeneğiyle dışarıda bırakılır. Sağlık bilgisi gibi özel nitelikli veri soran formlarda açın.
+- Saklanan dosyalar toplam 1 GB'a ulaşınca yenileri saklanmaz, yalnızca e-postaya eklenir.
+- Bildirim e-postası gönderilemezse yanıt panelde kalır, ziyaretçi "gönderildi" görür ve Özet ekranında uyarı çıkar. Alıcısı olmayan form yine gönderilemez.
+- **Form yanıtları** yetkisi ayrıdır ve varsayılan olarak yalnızca yöneticidedir; formu düzenleyebilen kişi yanıtları okuyamaz. İndirme ve silme Geçmiş ekranına yazılır, yanıtların kendisi yazılmaz.
+- Yanıtlar [yedeğe](yedekler.md), ayar paketine, API'ye ve bildirimlere girmez. Kalıcı arşiv gerekiyorsa CSV indirin; sunucu yedeği de veritabanını içerir.
+
+Yanıtlar kişisel veridir. Sakladığınızı, amacını ve süresini aydınlatma metninize yazın; metni hukuk danışmanınıza gösterin.
 
 ## Süre, sınır ve istenmeyen gönderim
 

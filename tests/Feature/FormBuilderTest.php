@@ -129,9 +129,9 @@ class FormBuilderTest extends TestCase
         }
     }
 
-    public function test_files_travel_with_the_email_and_are_not_kept(): void
+    public function test_files_travel_with_the_email_and_are_not_kept_when_the_form_opts_out(): void
     {
-        $form = $this->form([['type' => 'dosya', 'file_kind' => 'belge', 'file_size' => 1, 'file_count' => 2, 'required' => true]]);
+        $form = $this->form([['type' => 'dosya', 'file_kind' => 'belge', 'file_size' => 1, 'file_count' => 2, 'required' => true]], ['no_store' => true]);
         // Laravel'in sahte dosyası türü adından söyler; gerçek dosyada içerik okunur.
         $file = function (string $name, string $content): UploadedFile {
             file_put_contents($path = tempnam(sys_get_temp_dir(), 'form'), $content);

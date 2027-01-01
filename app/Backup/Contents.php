@@ -29,7 +29,7 @@ class Contents
      */
     public const EXCLUDED = [
         'twill_users', 'twill_password_resets', 'two_factor_logins', 'api_keys', 'setting_secrets',
-        'setting_logs', 'activity_log', 'consent_records', 'assistant_usage', 'webhook_deliveries',
+        'setting_logs', 'activity_log', 'consent_records', 'form_entries', 'assistant_usage', 'webhook_deliveries',
         'edit_locks', 'migrations',
     ];
 

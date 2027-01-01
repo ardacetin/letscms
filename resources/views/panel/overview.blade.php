@@ -16,6 +16,9 @@
             </ul>
         </section>
     @endif
+    @if ($unsent > 0)
+        <p class="pnl-note pnl-note--stop">{{ __(':count form yanıtının bildirim e-postası gönderilemedi. Yanıtlar panelde duruyor; e-posta ayarını kontrol edin.', ['count' => $unsent]) }} <a href="{{ route('twill.yanitlar.index', ['yeni' => 1]) }}">{{ __('Yanıtları aç') }}</a></p>
+    @endif
     @if ($reviewNeeded)
         <p class="pnl-note pnl-note--warn">{{ __('Çerez kategorileri, hukuki dayanaklar, süreler ve aydınlatma metinleri bu site için henüz gözden geçirilmedi.') }} <a href="{{ route('twill.ayar.edit', 'gizlilik') }}">{{ __('Çerez tercihlerini aç') }}</a></p>
     @endif

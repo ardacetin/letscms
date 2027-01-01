@@ -5,7 +5,7 @@ namespace App\Forms;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
-/** Dosya alanının sınırları. Dosya sitede saklanmaz; bildirim e-postasına eklenir ve istek bitince silinir. */
+/** Dosya alanının sınırları. Dosya bildirim e-postasına eklenir; panelde saklanacaksa şifreli kopyası App\Forms\Entries içinde durur. */
 class Upload
 {
     /** E-posta servislerinin ortak sınırının altında kalan toplam (MB). */

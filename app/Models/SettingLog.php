@@ -29,6 +29,8 @@ class SettingLog extends Model
         'yedek-indir' => 'Yedek indirildi',
         'yedek-geri' => 'Yedek geri yüklendi',
         'yedek-sil' => 'Yedek silindi',
+        'yanit-indir' => 'Form yanıtları CSV olarak indirildi',
+        'yanit-sil' => 'Form yanıtları silindi',
         'kurulum' => 'İlk kurulum',
     ];
 

@@ -8,7 +8,7 @@
 | --- | --- |
 | Sayfalar, haberler, formlar, yönlendirmeler ve sürüm geçmişleri | Kullanıcılar, parolalar, iki aşamalı giriş |
 | Yayındaki ve taslaktaki bütün site ayarları, ayar sürümleri, ön ayarlar | Servis parolaları, API anahtarları, `.env` |
-| Görsel ve belgeler (istenirse) | Geçmiş, çerez tercihleri, bildirim ve yapay zekâ kayıtları |
+| Görsel ve belgeler (istenirse) | Form yanıtları, geçmiş, çerez tercihleri, bildirim ve yapay zekâ kayıtları |
 
 Dosya bu yüzden parola veya ziyaretçi verisi taşımaz, ama yayımlanmamış taslakları taşır. Güvenli yerde saklayın.
 

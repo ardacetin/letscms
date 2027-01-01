@@ -6,6 +6,7 @@ use App\Http\Controllers\Twill\AssistantController;
 use App\Http\Controllers\Twill\BackupController;
 use App\Http\Controllers\Twill\ConnectionTestController;
 use App\Http\Controllers\Twill\ConsentRecordController;
+use App\Http\Controllers\Twill\FormEntryController;
 use App\Http\Controllers\Twill\HistoryController;
 use App\Http\Controllers\Twill\LibraryController;
 use App\Http\Controllers\Twill\OverviewController;
@@ -59,6 +60,14 @@ Route::controller(LibraryController::class)->prefix('tasarim-kutuphanesi')->name
 Route::controller(ConsentRecordController::class)->prefix('tercih-kayitlari')->name('tercih-kayitlari.')->group(function () {
     Route::get('/', 'index')->name('index');
     Route::delete('suresi-dolan', 'purge')->name('purge');
+});
+
+Route::controller(FormEntryController::class)->prefix('form-yanitlari')->name('yanitlar.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('csv', 'export')->name('export');
+    Route::get('{entry}', 'show')->whereNumber('entry')->name('show');
+    Route::get('{entry}/dosya/{index}', 'file')->whereNumber(['entry', 'index'])->name('file');
+    Route::delete('/', 'destroy')->name('destroy');
 });
 
 Route::controller(ApiKeyController::class)->prefix('api-anahtarlari')->name('api-anahtarlari.')->group(function () {

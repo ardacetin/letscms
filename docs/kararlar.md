@@ -9,7 +9,8 @@
 - `/en` yalnızca ana sayfanın yayında İngilizce çevirisi varsa açılır.
 - Yönlendirme, o adreste yayında içerik yoksa uygulanır. Eski URL adları ve sondaki eğik çizgi de tek 301 ile çözülür.
 - Alpine.js eklenmedi. Menüler `<details>`, slaytlar yatay kaydırma ile JavaScript olmadan da çalışır. Araçların betiği yalnızca araç açıkken yüklenir.
-- Form mesajı veritabanına veya günlüğe yazılmaz. Gönderim hatasında ziyaretçiye hata gösterilir; mesaj saklanmadığı için yeniden gönderilmesi gerekir.
+- Form yanıtları panelde şifreli saklanır ve süresi dolunca silinir; günlüğe yazılmaz. Önceden hiç saklanmıyordu, e-posta gitmeyince mesaj kayboluyordu. E-posta gitmese de yanıt panelde durduğu için ziyaretçiye "gönderildi" denir, Özet ekranı yöneticiyi uyarır. Yanıt saklanmıyorsa gönderim hatası ziyaretçiye gösterilir.
+- Yanıtları okuma yetkisi, form düzenleme yetkisinden ayrıdır. Yanıtlar panel yedeğine girmez: indirilen bir dosyayla kişisel veri çoğalmaz ve süresi dolan yanıt eski yedekten geri dönmez.
 - SVG yükleme kapalıdır (içinde betik taşıyabilir). Logo için PNG veya WebP kullanın. Twill'in dosya kitaplığı da kapalıdır.
 - `kuzey-atolye` kurmaca bir ikinci sitedir; yalıtımı denemek için vardır.
 
@@ -77,7 +78,7 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 ## Bildirimler (webhook)
 
 - Kuyruk işçisi ve cron olmadığı için bildirim, yanıt ziyaretçiye gittikten sonra aynı süreçte gönderilir. `fastcgi_finish_request` veya LiteSpeed karşılığı olmayan sunucuda (ör. mod_php) istek, alıcının yanıtı kadar (en çok 5 saniye) açık kalır.
-- Form bildirimi ziyaretçinin yazdıklarını taşımaz; mesaj gövdesi saklanmaz kuralı burada da geçerlidir.
+- Form bildirimi ziyaretçinin yazdıklarını taşımaz; yanıtlar sitenin dışına yalnızca bildirim e-postasıyla çıkar.
 - Alan adı önce çözülür, bütün adresleri denetlenir ve bağlantı denetlenen IP'ye sabitlenir. Böylece ikinci DNS yanıtıyla iç ağa geçilemez.
 
 ## Yapay zekâ yardımı

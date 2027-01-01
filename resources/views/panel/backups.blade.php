@@ -1,4 +1,4 @@
-@extends('panel.layout', ['title' => __('Yedekler'), 'lead' => __('Sayfalar, haberler, formlar, yönlendirmeler, bütün site ayarları ve medya. Kullanıcı hesapları, parolalar, servis anahtarları, API anahtarları ve ziyaretçi kayıtları yedeğe girmez ve geri yüklemede değişmez.')])
+@extends('panel.layout', ['title' => __('Yedekler'), 'lead' => __('Sayfalar, haberler, formlar, yönlendirmeler, bütün site ayarları ve medya. Kullanıcı hesapları, parolalar, servis anahtarları, API anahtarları, form yanıtları ve ziyaretçi kayıtları yedeğe girmez ve geri yüklemede değişmez.')])
 
 @section('panel')
     @php $size = fn (int $bytes) => Illuminate\Support\Number::fileSize($bytes, maxPrecision: 1); @endphp

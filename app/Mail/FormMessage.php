@@ -18,7 +18,7 @@ class FormMessage extends Mailable
 {
     /**
      * @param  list<array{type: FormFieldType, label: string, value: string}>  $answers
-     * @param  list<UploadedFile>  $files  isteğin geçici dosyaları; e-postaya eklenir, sitede saklanmaz
+     * @param  list<UploadedFile>  $files  isteğin geçici dosyaları
      */
     public function __construct(public readonly Form $form, public readonly array $answers, private readonly array $files = []) {}
 
