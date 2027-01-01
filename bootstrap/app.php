@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         api: __DIR__.'/../routes/api.php',
         web: __DIR__.'/../routes/web.php',
@@ -60,3 +60,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 : response($message, $code, ['Content-Type' => 'text/plain'] + $e->getHeaders());
         });
     })->create();
+
+// SSH'sız kurulumda web kökü uygulamanın yanındadır; index.php'den geçmeyen artisan da onu kullanır.
+if (! is_dir($app->basePath('public')) && is_dir($web = dirname($app->basePath()).'/public_html')) {
+    $app->usePublicPath($web);
+}
+
+return $app;

@@ -1,6 +1,6 @@
 # Hosting ayarları
 
-Hosting belgeleri 31 Aralık 2026'da okundu; ayarlar gerçek bir Hostinger veya Plesk hesabında **denenmedi**. İlk kurulumu pilot hesapta yapın.
+Hosting belgeleri 31 Aralık 2026'da okundu; tarayıcıdan kurulum 1 Ocak 2027'de gerçek bir Hostinger Cloud planında denendi. Plesk **denenmedi**; orada ilk kurulumu pilot hesapta yapın.
 
 Apache + PHP-FPM ve nginx + PHP-FPM ile yerelde iki ayrı kurulum denendi.
 
@@ -32,7 +32,7 @@ Depolama bağlantısını (`public/storage`) betik kurar; `php artisan storage:l
 
 **Web ve Cloud planlarında alan adının kökü değiştirilemez** ([kaynak](https://www.hostinger.com/support/1583494-what-is-the-path-to-your-website-s-root-home-directory-and-how-to-change-it-in-hostinger/)). Seçenekler:
 
-1. **Önerilen:** `-web.zip` paketini alan adının dizinine açın ve [tarayıcıdan kurun](dagitim.md#sshsız-kurulum). Paketteki `public_html` alan adının köküne denk gelir, uygulamanın kalanı ve `.env` yanındaki `uygulama` dizininde, web'den erişilemeyen yerde durur. Yerelde Apache ile denendi, gerçek Hostinger hesabında denenmedi.
+1. **Önerilen:** `-web.zip` paketini alan adının dizinine açın ve [tarayıcıdan kurun](dagitim.md#sshsız-kurulum). Paketteki `public_html` alan adının köküne denk gelir, uygulamanın kalanı ve `.env` yanındaki `uygulama` dizininde, web'den erişilemeyen yerde durur. Yerelde Apache ile ve gerçek bir Hostinger Cloud planında denendi.
 2. Sürüm geçmişi ve komutla geri dönüş istiyorsanız kurulumu `public_html` dışında tutup boş `public_html` dizinini bağlantıyla değiştirin. Hostinger'ın bunu desteklediğine dair bir belge bulamadım; önce boş bir deneme alan adında bakın.
    ```bash
    cd ~/domains/ALAN_ADI
@@ -44,9 +44,11 @@ Hostinger'ın kendi Laravel anlatımı bütün projeyi `public_html` içine koyu
 
 Diğer kısıtlar:
 
+- Yeni site PHP 8.3 ile açılır; kurulumdan önce 8.4'ü seçin.
+- Ücretsiz `hostingersite.com` adresinde `/robots.txt` dosyasını uygulama değil Hostinger üretir ve Googlebot'u engeller. Gerçek alan adına geçince uygulamanınki görünür mü, bakın.
 - SSH Single planda yoktur, Premium ve üzeri gerekir. ([kaynak](https://www.hostinger.com/support/1583245-how-to-connect-to-a-hosting-plan-via-ssh-in-hostinger/))
 - Komut satırındaki `php` panelde seçilen sürümden farklı olabilir. `PHP=/opt/alt/php84/usr/bin/php ./site ...` kullanın. ([kaynak](https://www.hostinger.com/support/5792082-how-to-solve-common-composer-issues-at-hostinger/))
-- Veritabanı MySQL değil **MariaDB**'dir. ([kaynak](https://www.hostinger.com/support/1583226-which-database-management-system-is-used-at-hostinger/)) Sürümü `site:check` çıktısında görünür; 11.8'den eskiyse önce testleri o sürümde çalıştırın.
+- Veritabanı MySQL değil **MariaDB**'dir. ([kaynak](https://www.hostinger.com/support/1583226-which-database-management-system-is-used-at-hostinger/)) Denenen sunucuda 12.3.4'tü. Sürümü `site:check` çıktısında görünür; 11.8'den eskiyse önce testleri o sürümde çalıştırın.
 - `exec`, `proc_open`, `symlink` gibi PHP işlevleri kapalı olabilir. Betik bunlar kapalıyken de çalışır (yerelde denendi).
 
 ## Bilinmesi gerekenler

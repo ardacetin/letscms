@@ -10,5 +10,11 @@
         "ortam": "yerel",
         "pilot": false,
         "surum": null
+    },
+    "letsdigital-hostinger-deneme": {
+        "site": "letsdigital",
+        "ortam": "test",
+        "pilot": true,
+        "surum": "v1.0.0"
     }
 }
