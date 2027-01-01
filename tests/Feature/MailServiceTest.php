@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\Services\MailServiceException;
 use App\Mail\Services\SesTransport;
 use App\Models\Form;
+use App\Models\FormEntry;
 use App\Repositories\FormRepository;
 use App\Settings\MailTransport;
 use App\Settings\Runtime;
@@ -140,7 +141,8 @@ class MailServiceTest extends TestCase
         $this->goLive();
         Log::spy();
 
-        $this->submit($form)->assertSessionHas('form_status', [$form->id => 'failed']);
+        $this->submit($form)->assertSessionHas('form_status', [$form->id => 'sent']);
+        $this->assertFalse(FormEntry::query()->sole()->mailed, 'Yanıt panelde kalır ve gönderilemedi diye işaretlenir.');
         Log::shouldHaveReceived('error')->once()->withArgs(fn (string $text, array $context) => $context === ['form' => $form->id, 'exception' => MailServiceException::class]);
 
         $this->post('/admin/eposta-dene')->assertSessionHasErrors(['sina' => 'Resend anahtarı veya gönderici adresini kabul etmedi (yanıt kodu 403). Anahtarın gönderim yetkisini ve alan adının serviste doğrulandığını denetleyin.']);

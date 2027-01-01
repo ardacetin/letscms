@@ -7,6 +7,7 @@ use App\Backup\Backups;
 use App\Design\DesignRegistry;
 use App\Design\SiteDesign;
 use App\Design\ThemeDefaults;
+use App\Forms\Entries;
 use App\Install\Installation;
 use App\Settings\ConsentPolicy;
 use App\Settings\ConsentServices;
@@ -41,6 +42,8 @@ class SiteServiceProvider extends ServiceProvider
         $backups = storage_path('app/private/yedekler');
         $this->app->when(Backups::class)->needs('$directory')->give($backups);
         $this->app->when(AutoBackup::class)->needs('$status')->give($backups.'/otomatik.json');
+
+        $this->app->when(Entries::class)->needs('$directory')->give(storage_path('app/private/form-dosyalari'));
 
         // SSH'sız kurulumda web kökü uygulamanın dışındadır; bağlantı kurulmaz, medya doğrudan orada durur.
         if (! is_dir(base_path('public'))) {

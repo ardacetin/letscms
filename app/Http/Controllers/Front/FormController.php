@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Front;
 
 use App\Enums\FormFieldType;
+use App\Forms\Entries;
 use App\Http\Requests\Front\SubmitFormRequest;
 use App\Mail\FormMessage;
 use App\Mail\FormReply;
@@ -17,7 +18,7 @@ use Throwable;
 
 class FormController
 {
-    public function __invoke(SubmitFormRequest $request, Form $form, Newsletter $newsletter, Outbox $outbox): RedirectResponse
+    public function __invoke(SubmitFormRequest $request, Form $form, Newsletter $newsletter, Outbox $outbox, Entries $entries): RedirectResponse
     {
         // Kapalı form, yazılanların yerine kapanış metnini gösterir.
         if (! $form->isOpen()) {
@@ -37,14 +38,19 @@ class FormController
         }
 
         $answers = $request->answers();
+        $entry = $entries->store($form, $answers, $request->files());
 
         try {
             Mail::to($recipients)->send(new FormMessage($form, $answers, $request->files()));
+            $entry?->update(['mailed' => true]);
         } catch (Throwable $exception) {
             // Yazılanlar ve gönderen bilgisi bilinçli olarak loglanmaz.
             Log::error('Form e-postası gönderilemedi.', ['form' => $form->id, 'exception' => $exception::class]);
 
-            return $this->failed($request, $form);
+            // Panelde duran yanıt kaybolmadı; ziyaretçi aynı şeyi yeniden göndermesin. Özet ekranı yöneticiyi uyarır.
+            if ($entry === null) {
+                return $this->failed($request, $form);
+            }
         }
 
         // Yanıt kuruma ulaştı; bundan sonraki aksaklık ziyaretçiye "gönderilemedi" dedirtmez.

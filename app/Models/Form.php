@@ -13,7 +13,7 @@ use App\Support\SiteTime;
 use App\Support\SiteUrls;
 use Illuminate\Support\Facades\DB;
 
-/** Panelden kurulan form. Gönderilen yanıtlar saklanmaz; yalnızca alıcılara e-postayla gider. */
+/** Panelden kurulan form. Yanıtlar alıcılara e-postayla gider ve panelde saklanır (App\Forms\Entries). */
 class Form extends Model
 {
     use HasRevisions;
@@ -23,7 +23,7 @@ class Form extends Model
 
     public const TEXTS = ['heading', 'intro', 'button', 'success', 'error', 'closed', 'subject', 'reply_subject', 'reply_text'];
 
-    public const OPTIONS = ['success_page', 'opens_at', 'closes_at', 'max_submissions', 'reply_enabled'];
+    public const OPTIONS = ['success_page', 'opens_at', 'closes_at', 'max_submissions', 'reply_enabled', 'no_store'];
 
     protected $fillable = ['published', 'title', 'fields', 'texts', 'recipients', 'options'];
 

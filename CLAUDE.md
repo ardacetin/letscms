@@ -46,7 +46,7 @@ Yeni veya değişen özellik için testler:
 - Tasarım kütüphanesinin tek kayıt listesi `config/designs.php` dosyasıdır. Kullanımdaki kimliği silme veya düzenini değiştirme; kapsamlı yeniliği yeni kimlikle ekle.
 - Kütüphane `resources/library/` altındadır ve canlı panelde de çalışır. `tasarim-kutuphanesi/` yalnızca geliştirme ortamının kurgusal kimlikleridir; pakete girmez, ortak kod onsuz çalışır.
 - Renk, yazı tipi ve boşluk tema değişkenlerinden gelir. Yönetici bunları panelde doğrulanmış alanlarla değiştirir; serbest stil alanı açma.
-- Form mesajının gövdesini saklama veya loglama. `MAIL_MAILER=log` kullanma.
+- Form yanıtları yalnızca `App\Forms\Entries` ile, şifreli ve süreli saklanır. Yanıtı başka tabloya, günlüğe, geçmişe, yedeğe, bildirime veya API'ye yazma. `MAIL_MAILER=log` kullanma.
 
 ## Güvenlik ve dağıtım
 

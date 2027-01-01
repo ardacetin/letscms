@@ -70,7 +70,7 @@ class FormController extends ModuleController
             $only(Field::text('high_label', 'En büyük değerin anlamı', 60)->translatable(), FormFieldType::Scale),
             $only(Field::select('dates', 'Seçilebilecek tarihler', ['' => 'Bütün tarihler', 'gelecek' => 'Bugün ve sonrası', 'gecmis' => 'Bugün ve öncesi']), FormFieldType::Date),
             $only(Field::select('file_kind', 'Kabul edilen dosyalar', ['' => 'Belge ve görsel', 'belge' => 'Yalnızca belge (PDF, Word, Excel)', 'gorsel' => 'Yalnızca görsel (JPG, PNG, WebP, HEIC)']), FormFieldType::File),
-            $only(Field::number('file_size', 'Dosya başına en fazla (MB)', 1, 10)->note('Dosyalar bildirim e-postasına eklenir, sitede saklanmaz. Bir gönderimdeki dosyaların toplamı en fazla :size MB olabilir.', ['size' => (string) Upload::total()]), FormFieldType::File),
+            $only(Field::number('file_size', 'Dosya başına en fazla (MB)', 1, 10)->note('Dosyalar bildirim e-postasına eklenir. Bir gönderimdeki dosyaların toplamı en fazla :size MB olabilir.', ['size' => (string) Upload::total()]), FormFieldType::File),
             $only(Field::number('file_count', 'En fazla dosya sayısı', 1, 5), FormFieldType::File),
             $only(Field::text('param', 'Adresteki değişken adı', 40)->rules('regex:/^[A-Za-z0-9_-]+$/')
                 ->note('Örneğin "kampanya" yazarsanız /iletisim?kampanya=bahar adresinden gelen gönderimde "bahar" yazar. Ziyaretçi bu alanı görmez.'), FormFieldType::Hidden),
@@ -105,10 +105,14 @@ class FormController extends ModuleController
                 Field::text('reply_subject', 'Yanıtın konusu', 120)->translatable()->showWhen('reply_enabled', true),
                 Field::textarea('reply_text', 'Yanıt metni', 3000, 6)->translatable()->showWhen('reply_enabled', true),
             ],
+            'Yanıtların saklanması' => [
+                Field::toggle('no_store', 'Bu formun yanıtlarını panelde saklama')
+                    ->note('Yanıtlar yalnızca e-postayla gider. Sağlık bilgisi gibi özel nitelikli veri soran formlarda açın.'),
+            ],
             'Süre ve sınır' => [
                 Field::date('opens_at', 'Açılış zamanı')->note('Boş bırakılan sınır uygulanmaz.'),
                 Field::date('closes_at', 'Kapanış zamanı'),
-                Field::number('max_submissions', 'En fazla gönderim', 1, 100000)->note('Bu sayıya ulaşılınca form kendiliğinden kapanır. Site yalnızca gönderim sayısını tutar, yanıtları tutmaz.'),
+                Field::number('max_submissions', 'En fazla gönderim', 1, 100000)->note('Bu sayıya ulaşılınca form kendiliğinden kapanır. Yanıtları silmek sayıyı değiştirmez.'),
                 Field::textarea('closed', 'Form kapalıyken görünen metin', 300)->translatable(),
             ],
             'Ziyaretçinin gördüğü metinler' => [

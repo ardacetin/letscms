@@ -65,7 +65,8 @@ class Navigation
     /** @return list<array{PanelArea, NavigationLink}> bölümün gerektirdiği yetki ve bağlantısı */
     private function sections(PanelArea $area): array
     {
-        $links = [];
+        $links = $area === PanelArea::Forms
+            ? [[PanelArea::Entries, PanelLink::to(__('Form yanıtları'), 'yanitlar.index', prefix: 'yanitlar.')->onlyWhen(fn () => $this->sees(PanelArea::Entries))]] : [];
 
         foreach (app(SectionRegistry::class)->all() as $key => $section) {
             if ($section->menuArea() === $area) {

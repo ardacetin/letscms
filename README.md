@@ -22,7 +22,7 @@ Neyin nasıl denendiği [özellik tablosunda](#bütün-özellikler), denenmeyenl
 | --- | --- |
 | **Tasarım** | 43 hazır görünüm (üst menü, açılış alanı, haber kartı, alt bilgi), 3 hazır ön ayar, renk ve yazı tipi seçimi, yetersiz kontrastı yayından önce yakalayan denetim |
 | **İçerik** | Sayfa, haber, duyuru, tablo, galeri, alıntı ve akordeonla birlikte 14 içerik bloğu, menüler, medya kitaplığı, ileri tarihli yayın, sürüm geçmişi |
-| **Formlar** | 22 satır türü, hazır şablonlar, koşullu sorular, adımlar, dosya yükleme, puanlama, otomatik yanıt, süre ve kayıt sınırı |
+| **Formlar** | 22 satır türü, hazır şablonlar, koşullu sorular, adımlar, dosya yükleme, puanlama, otomatik yanıt, süre ve kayıt sınırı, panelde şifreli saklanan yanıtlar ve CSV |
 | **E-posta ve bülten** | SMTP, Resend, Amazon SES, Unosend; Mailchimp ve MailerLite |
 | **Site içi arama** | Sayfa, haber ve duyurularda; Türkçe karakter ve büyük harf fark etmez, dış servis gerekmez |
 | **Belgeler** | PDF, Word, Excel, PowerPoint ve OpenDocument; liste bloğunda, düğmede ve menüde, her dile ayrı dosya |
@@ -199,7 +199,8 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | API anahtarları: açma, izin, süre, iptal | Entegrasyonlar > API anahtarları | Yalnızca yönetici | Boş; süre 90 gün önerilir | O, T geçti |
 | Bildirimler (webhook): üç adres, olay seçimi, imza ([docs/webhook.md](docs/webhook.md)) | Entegrasyonlar > Bildirimler (webhook) | Yalnızca yönetici | Kapalı | O geçti; yerel TLS sunucusuyla denendi |
 | Bildirim kayıtları: deneme, yeniden gönderme | Entegrasyonlar > Bildirim kayıtları | Yalnızca yönetici | Kayıtlar 30 gün | O, T geçti |
-| Form oluşturucu: 22 satır türü, hazır şablonlar, koşullu sorular, adımlar, dosya, otomatik yanıt, süre ve sınır, sayfa bloğu ([docs/formlar.md](docs/formlar.md)) | Formlar > Formlar | Formlar | Ad, e-posta, mesaj alanlı bir form; yanıtlar saklanmaz | O, T geçti; gerçek posta kutusuyla denenmedi |
+| Form oluşturucu: 22 satır türü, hazır şablonlar, koşullu sorular, adımlar, dosya, otomatik yanıt, süre ve sınır, sayfa bloğu ([docs/formlar.md](docs/formlar.md)) | Formlar > Formlar | Formlar | Ad, e-posta, mesaj alanlı bir form | O, T geçti; gerçek posta kutusuyla denenmedi |
+| Form yanıtları: şifreli saklama, okundu durumu, dosya indirme, CSV, silme, saklama süresi ([docs/formlar.md](docs/formlar.md#form-yanıtları)) | Formlar > Form yanıtları ve Yanıtların saklanması | Form yanıtları | Açık, 180 gün; form bazında kapatılabilir | O, T geçti |
 | E-posta servisi: SMTP, Resend, Amazon SES veya Unosend; gönderici, bildirim şablonu, deneme iletisi ([docs/eposta.md](docs/eposta.md)) | Kullanıcılar ve geçmiş > E-posta gönderimi | Yalnızca yönetici | Sunucudaki `.env` hesabı | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | Üst veriler, paylaşım görseli, arama motoru, site haritası | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Canlıda açık, diğer ortamlarda kapalı | O, T geçti |
 | Yapısal veri (kurum, haber, sayfa yolu) ve kurum türü | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Açık; tür "Kurum veya şirket" | O, T geçti |
