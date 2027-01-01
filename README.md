@@ -45,7 +45,7 @@ Uygulama kurum sitesi ve orta ölçekli yayın için düşünüldü. Mağaza, ü
 
 | Tasarım kütüphanesi | Form oluşturucu |
 | --- | --- |
-| ![43 görünümün listesi](docs/gorseller/panel-tasarim-kutuphanesi.webp) | ![Etkinlik kaydı formunun soruları](docs/gorseller/panel-form-olusturucu.webp) |
+| ![43 görünümün listesi](docs/gorseller/panel-tasarim-kutuphanesi.webp) | ![İletişim formunun soruları](docs/gorseller/panel-form-olusturucu.webp) |
 | **Sayfa düzenleme** | **Çerez tercihleri** |
 | ![Ana sayfanın alanları ve blokları](docs/gorseller/panel-sayfa.webp) | ![Çerez bildiriminin yerleşim ve renk ayarları](docs/gorseller/panel-cerez.webp) |
 
@@ -53,7 +53,7 @@ Uygulama kurum sitesi ve orta ölçekli yayın için düşünüldü. Mağaza, ü
 
 ![Özet alanı için hazırlanan öneri ve sağda sayfa çevirisi düğmeleri](docs/gorseller/panel-yapay-zeka.webp)
 
-**Özet.** Açılış ekranı neyin açık olduğunu ve neyin eksik kaldığını gösterir.
+**Özet.** Açılış ekranından sayfa ekler, son düzenlediğiniz içeriğe döner, neyin eksik kaldığını görürsünüz. Panel, sitenin marka rengini alır.
 
 ![Panelin özet ekranı](docs/gorseller/panel-ozet.webp)
 
@@ -168,7 +168,8 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Özellik | Panel yolu | Yetki | Varsayılan | Sonuç |
 | --- | --- | --- | --- | --- |
 | İlk kurulum: sunucu denetimi, tablolar, site adı, yönetici | Kurulum bitene kadar bütün adresler | `.env` içindeki veritabanı parolasını bilen | Kurulunca kalkar | O, T geçti; paketten, HTTPS ve Apache ile |
-| Durum özeti | Panel açılış sayfası | Giriş yapan herkes (kendi bölümleri) | Açık | O, T geçti |
+| Durum özeti, sayfa ve haber ekleme, son düzenlenen içerik | Panel açılış sayfası | Giriş yapan herkes (kendi bölümleri) | Açık | O, T geçti |
+| Panelin görünümü: solda menü, sitenin marka rengi | Görünüm > Tema ayarları > Marka zemini | Görünüm | Site paletinin rengi; beyazda okunmayan renk panelde kullanılmaz | O, T geçti |
 | Site adı, adres, logo, simge, iletişim, sosyal hesaplar | Genel ayarlar | Genel ayarlar | Ad ve adres kurulumdan, gerisi boş | O, T geçti |
 | Sosyal hesapların görünümü: isim, logo veya ikisi; tek renk veya orijinal renk | Genel ayarlar > Sosyal hesaplar | Genel ayarlar | Yalnızca isim | O, T geçti |
 | Diller, varsayılan dil, saat dilimi: 7 hazır dil, sağdan sola yazım ([docs/diller.md](docs/diller.md)) | Genel ayarlar | Genel ayarlar | Kurulumun dilleri, Türkçe, Europe/Istanbul | O, T geçti |

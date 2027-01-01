@@ -10,6 +10,7 @@
 - Yönlendirme, o adreste yayında içerik yoksa uygulanır. Eski URL adları ve sondaki eğik çizgi de tek 301 ile çözülür.
 - Bulunamayan adresler (404) yalnızca yol, sayı, son istek ve bağlantının yeriyle (sitede yol, dışarıda alan adı) tutulur; yedeğe girmez. Açık arayan tarama adresleri kaydedilmez. Panelden kapatılınca yazma durur.
 - Sosyal ağ simgeleri Simple Icons'tan (CC0) alınıp sayfaya gömülür; ziyaretçi dışarıya istek göndermez.
+- Panelin görünümü `resources/panel/twill.css` dosyasındadır; Twill'in kendi dosyaları değişmez. Yalnızca menü ve başlık parçaları Twill'in önerdiği yoldan (`resources/views/vendor/twill/`) yeniden yazılmıştır. Twill yükseltilince panel menüsü, sayfa düzenleme, medya penceresi ve blok düzenleyici gözle denenir; eşleşmeyen kural etkisiz kalır, panel çalışmayı sürdürür.
 - Alpine.js eklenmedi. Menüler `<details>`, slaytlar yatay kaydırma ile JavaScript olmadan da çalışır. Araçların betiği yalnızca araç açıkken yüklenir.
 - Form yanıtları panelde şifreli saklanır ve süresi dolunca silinir; günlüğe yazılmaz. Önceden hiç saklanmıyordu, e-posta gitmeyince mesaj kayboluyordu. E-posta gitmese de yanıt panelde durduğu için ziyaretçiye "gönderildi" denir, Özet ekranı yöneticiyi uyarır. Yanıt saklanmıyorsa gönderim hatası ziyaretçiye gösterilir.
 - Yanıtları okuma yetkisi, form düzenleme yetkisinden ayrıdır. Yanıtlar panel yedeğine girmez: indirilen bir dosyayla kişisel veri çoğalmaz ve süresi dolan yanıt eski yedekten geri dönmez.
