@@ -97,6 +97,7 @@ class Navigation
                 PanelLink::to(__('Yedekler'), 'yedekler.index', prefix: 'yedekler.'),
                 PanelLink::to(__('WordPress\'ten aktar'), 'wordpress.index', prefix: 'wordpress.'),
                 PanelLink::to(__('Ayar paketi'), 'paket.index', prefix: 'paket.'),
+                PanelLink::to(__('Siteyi sıfırla'), 'sifirla.show'),
             ],
             default => [],
         };

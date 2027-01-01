@@ -96,7 +96,7 @@ class AuthorizePanel
             'tercih-kayitlari' => $this->access->allows($user, PanelArea::Privacy, $request->isMethod('GET') ? PanelAction::View : PanelAction::Publish),
             'bulunamayanlar' => $this->access->allows($user, PanelArea::Seo, $request->isMethod('GET') ? PanelAction::View : PanelAction::Publish),
             'yanitlar' => $this->access->allows($user, PanelArea::Entries, $request->isMethod('GET') ? PanelAction::View : PanelAction::Edit),
-            'api-anahtarlari', 'bildirimler', 'eposta-dene', 'yapay-zeka-dene', 'yedekler', 'wordpress' => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),
+            'api-anahtarlari', 'bildirimler', 'eposta-dene', 'yapay-zeka-dene', 'yedekler', 'sifirla', 'wordpress' => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),
             'yapay-zeka' => $this->assistant->allows($user),
             'baglanti-sina' => $this->access->allows($user, PanelArea::Integrations, PanelAction::Edit),
             default => $this->access->allows($user, PanelArea::Administration, PanelAction::Edit),

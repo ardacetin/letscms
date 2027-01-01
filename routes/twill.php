@@ -13,6 +13,7 @@ use App\Http\Controllers\Twill\MissingPageController;
 use App\Http\Controllers\Twill\OverviewController;
 use App\Http\Controllers\Twill\PackageController;
 use App\Http\Controllers\Twill\PreviewController;
+use App\Http\Controllers\Twill\ResetController;
 use App\Http\Controllers\Twill\SettingsController;
 use App\Http\Controllers\Twill\TwoFactorController;
 use App\Http\Controllers\Twill\WebhookController;
@@ -108,6 +109,13 @@ Route::controller(MissingPageController::class)->prefix('bulunamayan-sayfalar')-
 });
 
 Route::get('gecmis', HistoryController::class)->name('gecmis.index');
+
+Route::controller(ResetController::class)->prefix('siteyi-sifirla')->name('sifirla.')->group(function () {
+    Route::get('/', 'show')->name('show');
+    Route::post('onay', 'agree')->name('agree');
+    Route::post('vazgec', 'cancel')->name('cancel');
+    Route::delete('/', 'run')->name('run');
+});
 
 Route::controller(BackupController::class)->prefix('yedekler')->name('yedekler.')->group(function () {
     Route::get('/', 'index')->name('index');

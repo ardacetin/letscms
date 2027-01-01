@@ -36,8 +36,21 @@ Açılmayan yedekler:
 - Başka kurulumda alınmış veya değiştirilmiş dosya. Siteler arasında ayar taşımak için **Ayar paketi** vardır.
 - Veritabanı yapısı farklı bir sürümde alınmış dosya. Önce ekranda yazan sürümü kurun.
 
+## Siteyi sıfırlama
+
+**Kullanıcılar ve geçmiş > Siteyi sıfırla.** Siteyi ilk kurulduğu güne döndürür. Üç ekranda üç kez "Emin misiniz?" diye sorar; sonuncusu sitenin adını ve panel parolanızı ister. Onaylar 10 dakika geçerlidir, sırası sunucuda denetlenir.
+
+| Silinir | Kalır |
+| --- | --- |
+| Sayfalar, haberler, formlar, yönlendirmeler, 404 listesi | Kullanıcı hesapları ve iki aşamalı giriş |
+| Görseller ve belgeler | Geçmiş ve çerez tercihi kayıtları |
+| Bütün site ayarları ve sürümleri | Yedekler |
+| Form yanıtları, servis parolaları, API anahtarları, bildirim kayıtları | `.env`: alan adı, veritabanı, `APP_KEY` |
+
+Önce yedek alınır; alınamazsa hiçbir şey silinmez. Vazgeçerseniz Yedekler ekranındaki **Site sıfırlanmadan önce** yedeğini geri yükleyin. Form yanıtları, servis parolaları ve API anahtarları yedeğe girmediği için geri gelmez. Medya 2 GB'ı aşıyorsa son ekranda medya işaretini kaldırmanız gerekir; o durumda görseller de geri gelmez.
+
 ## Sunucudaki betikten farkı
 
 `./site backup` ([dağıtım](dagitim.md#yedekler)) kullanıcılar dahil bütün veritabanını alır ve sürüm yüklerken kendiliğinden çalışır. Panel yedeği içeriği geri almak içindir; sunucu taşımada ve veritabanı kaybında betiğin veya hosting panelinin yedeğini kullanın.
 
-Yeni bir tablo eklendiğinde adı `App\Backup\Contents` içindeki iki listeden birine yazılır; yazılmazsa test durur.
+Yeni bir tablo eklendiğinde adı `App\Backup\Contents` içindeki iki listeden birine yazılır; yazılmazsa test durur. Sıfırlamada ne olacağı `App\Backup\SiteReset` içindedir, onu da ayrı bir test denetler.

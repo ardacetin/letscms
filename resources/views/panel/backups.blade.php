@@ -59,4 +59,10 @@
             <button class="pnl-button">{{ __('Listeye ekle') }}</button>
         </form>
     </section>
+
+    <section class="pnl-section" aria-labelledby="sifirla">
+        <h2 id="sifirla">{{ __('Siteyi sıfırla') }}</h2>
+        <p>{{ __('Bütün içeriği, medyayı ve ayarları siler. Önce yedek alınır, üç kez onay istenir.') }}</p>
+        <p class="pnl-actions"><a class="pnl-button pnl-button--quiet" href="{{ route('twill.sifirla.show') }}">{{ __('Siteyi sıfırla') }}</a></p>
+    </section>
 @endsection

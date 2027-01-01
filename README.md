@@ -213,6 +213,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Bulunamayan sayfalar (404): adres, sayı, nereden; tek tıkla yönlendirme | SEO ve yönlendirmeler > Bulunamayan sayfalar; kapatma Arama motoru ayarları'nda | SEO ve yönlendirmeler | Açık; en çok 1000 adres, 90 gün; kişisel bilgi yok | O, T geçti |
 | 301 yönlendirmeleri | SEO ve yönlendirmeler > Yönlendirmeler | SEO ve yönlendirmeler | Boş | O, T geçti |
 | Kullanıcılar | Kullanıcılar ve geçmiş > Kullanıcılar | Yalnızca yönetici | Kurulumda açılan ilk yönetici | O, T geçti |
+| Siteyi sıfırlama: üç ayrı onay, site adı ve parola; önce yedek ([docs/yedekler.md](docs/yedekler.md#siteyi-sıfırlama)) | Kullanıcılar ve geçmiş > Siteyi sıfırla | Yalnızca yönetici | Yok; her seferinde onaylanır | O, T geçti |
 | Rol yetkileri | Kullanıcılar ve geçmiş > Roller ve yetkiler | Yalnızca yönetici | Editör: İçerik | O, T geçti |
 | İki aşamalı giriş ([docs/giris.md](docs/giris.md)) | Özet > Hesabınız > İki aşamalı giriş; zorunluluk: Kullanıcılar ve geçmiş > Giriş güvenliği | Herkes kendi hesabı; zorunluluk ve sıfırlama yalnızca yönetici | İsteğe bağlı | O, T geçti |
 | Yedek alma ve geri yükleme ([docs/yedekler.md](docs/yedekler.md)) | Kullanıcılar ve geçmiş > Yedekler; Otomatik yedek | Yalnızca yönetici | Otomatik yedek kapalı; açılınca son 5 | O, T geçti |

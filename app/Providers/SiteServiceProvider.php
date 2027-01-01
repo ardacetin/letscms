@@ -5,6 +5,7 @@ namespace App\Providers;
 use A17\Twill\Services\MediaLibrary\Glide;
 use App\Backup\AutoBackup;
 use App\Backup\Backups;
+use App\Backup\SiteReset;
 use App\Design\DesignRegistry;
 use App\Design\SiteDesign;
 use App\Design\ThemeDefaults;
@@ -48,6 +49,10 @@ class SiteServiceProvider extends ServiceProvider
 
         $this->app->when(WordPressFiles::class)->needs('$directory')->give(storage_path('app/private/wordpress-aktarim'));
 
+        $this->app->when(SiteReset::class)->needs('$directories')->give(fn () => [
+            config('filesystems.disks.twill_media_library.root'), config('filesystems.disks.twill_file_library.root'),
+            config('twill.glide.cache').'/'.config('twill.glide.cache_path_prefix'), storage_path('app/private/form-dosyalari'), storage_path('app/private/wordpress-aktarim'),
+        ]);
         $this->app->when(Entries::class)->needs('$directory')->give(storage_path('app/private/form-dosyalari'));
 
         $this->app->bind(Glide::class, Images::class);
