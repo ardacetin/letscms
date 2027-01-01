@@ -25,6 +25,10 @@
 
     <h3>{{ __('Şimdi yapın') }}</h3>
     <ul class="pnl-list">
+        @if ($menusLeft)
+            <li>{{ __('Menüler aktarılmadı. Aynı XML dosyasını yeniden yükleyip aktarımı başlatın: var olan içerik değişmez, yalnızca eksikler gelir.') }}</li>
+        @endif
+        @if ($info['menu_yayinda'] ?? false)<li><a href="{{ route('twill.ayar.edit', 'menuler') }}">{{ __('Menüler yayında; bağlantıları ve sırayı denetleyin') }}</a></li>@endif
         @if ($info['menu_taslakta'] ?? false)<li><a href="{{ route('twill.ayar.edit', 'menuler') }}">{{ __('Menüler taslakta; önizleyip yayımlayın') }}</a></li>@endif
         @if ($info['kimlik_taslakta'] ?? false)<li><a href="{{ route('twill.ayar.edit', 'genel') }}">{{ __('Site adı ve kısa tanıtım taslakta; denetleyip yayımlayın') }}</a></li>@endif
         @if ($info['kategori_taslakta'] ?? false)<li><a href="{{ route('twill.ayar.edit', 'icerik') }}">{{ __('Kategoriler yarım kalmış taslağınıza eklendi; yayımlayınca haberlerde görünür') }}</a></li>@endif

@@ -55,7 +55,7 @@
         @if ($menus !== [])
             <section class="pnl-section" aria-labelledby="menuler">
                 <h2 id="menuler">{{ __('Menüler') }}</h2>
-                <p class="pnl-muted">{{ __('Taslağa yazılır, siz yayımlayana kadar sitede görünmez. İçinde bağlantı olan menü yerine dokunulmaz. Aynı menünün iki dilini aynı yere verin; birleşir.') }}</p>
+                <p class="pnl-muted">{{ __('Seçtiğiniz menü, o yerdeki bağlantıların yerine geçer. Eski menüye Menüler bölümünün sürümlerinden dönersiniz. Aynı menünün iki dilini aynı yere verin; birleşir.') }}</p>
                 @foreach ($menus as $key => $menu)
                     <div class="pnl-pair"><label for="menu-{{ $loop->index }}">{{ $menu['name'] }} <span class="pnl-muted">{{ __(':count bağlantı', ['count' => $menu['count']]) }}</span></label>
                         <select id="menu-{{ $loop->index }}" name="menuler[{{ $key }}]">

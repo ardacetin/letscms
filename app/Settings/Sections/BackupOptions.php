@@ -32,7 +32,8 @@ class BackupOptions extends Section
     {
         return [
             'Otomatik yedek' => [
-                Field::select('auto', 'Ne sıklıkla', ['kapali' => 'Kapalı', 'gunluk' => 'Her gün', 'haftalik' => 'Her hafta'])->default('kapali'),
+                Field::select('auto', 'Ne sıklıkla', ['kapali' => 'Kapalı', 'gunluk' => 'Her gün', 'haftalik' => 'Her hafta'])->default('kapali')
+                    ->note('Yedek, sitenin sunucusuna alınır ve "Yedekler" ekranında listelenir. Oradan indirir, geri yükler veya silersiniz.'),
                 Field::toggle('media', 'Medya dosyalarını da ekle')->default(true)
                     ->note('Her yedek medya kadar yer kaplar. Medya büyükse kapatın ve medyayı hosting panelinden yedekleyin.'),
                 Field::number('keep', 'Saklanacak yedek sayısı', 1, 30)->default(5)

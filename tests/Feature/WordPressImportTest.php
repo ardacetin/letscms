@@ -6,6 +6,8 @@ use A17\Twill\Models\File as LibraryFile;
 use A17\Twill\Models\Media;
 use A17\Twill\Models\User;
 use App\Backup\Backups;
+use App\Design\DesignRegistry;
+use App\Design\SiteDesign;
 use App\Http\Requests\Twill\ArticleRequest;
 use App\Http\Requests\Twill\PageRequest;
 use App\Models\Article;
@@ -149,8 +151,8 @@ class WordPressImportTest extends TestCase
         $this->assertSame('bilgi@ornek.test', $form->recipients);
         $this->assertSame(['ad', 'eposta', 'liste', 'onay'], array_map(fn ($type) => $type->value, array_column($form->rows('tr'), 'type')));
 
-        // Menü ve site adı yalnızca taslaktadır.
-        $menu = app(Settings::class)->draft('menuler');
+        // Menü içerikle birlikte yayımlanır; site adı yalnızca taslaktadır.
+        $menu = app(Settings::class)->live('menuler');
         $this->assertSame([
             ['Kurumsal', (string) $about->id, false], ['Ekip', (string) $team->id, true], ['Bağış', '', false],
             ['Yayınlar', '', false], ['Faaliyet raporu', '', true], ['Etkinlikler', (string) $this->pageOf(21)->id, false],
@@ -158,7 +160,7 @@ class WordPressImportTest extends TestCase
         $this->assertSame([(string) LibraryFile::query()->value('id')], array_unique(array_column(array_slice($menu['header'], 3, 2), 'file')));
         $this->assertSame('https://bagis.example.net/', $menu['header'][2]['url']);
         $this->assertSame((string) $about->id, (string) $menu['footer'][0]['page']);
-        $this->assertSame([], app(Settings::class)->live('menuler')['header']);
+        $this->assertNull(app(Settings::class)->draft('menuler'));
         $this->assertSame(['Eski Dernek', '0212 000 00 00'], [app(Settings::class)->draft('genel')['name'], app(Settings::class)->draft('genel')['phone']]);
         $this->assertNotSame('Eski Dernek', app(Settings::class)->live('genel')['name']);
 
@@ -225,7 +227,7 @@ class WordPressImportTest extends TestCase
         $this->assertSame([1, 'form@ornek.test'], [Media::query()->count(), Form::query()->findOrFail($this->record(5)->target_id)->recipients]);
         $this->assertSame([['Divi', 2, false], ['Diğer', 3, false], ['Elementor', 3, true]], array_map(fn (array $row) => [
             $row['label']['tr'], (int) substr(WordPressRecord::query()->where(['type' => 'page', 'target_id' => $row['page']])->value('source'), 3), (bool) $row['child'],
-        ], app(Settings::class)->draft('menuler')['header']));
+        ], app(Settings::class)->live('menuler')['header']));
     }
 
     public function test_translated_posts_become_languages_of_one_page_and_menus_merge(): void
@@ -235,6 +237,7 @@ class WordPressImportTest extends TestCase
         $menu = fn (string $slug, int $id, int $page) => fn (WordPressFile $file) => $file->menuItem($id, $slug, '', 1, ['_menu_item_type' => 'post_type', '_menu_item_object_id' => $page]);
         $file = (new WordPressFile)
             ->add(2, 'page', 'About us', self::SITE.'/en/about-us/', '<p>English text</p><blockquote><p>Only here</p></blockquote>', $group('en'))
+            ->add(4, 'post', 'Only English', self::SITE.'/en/only-english/', '<p>News</p>', ['terms' => [['language', 'en', 'en'], ['category', 'stories', 'Stories']]])
             ->add(1, 'page', 'Hakkımızda', self::SITE.'/hakkimizda/', '<p>Türkçe metin</p>', $group('tr'))
             ->add(3, 'page', 'Über uns', self::SITE.'/de/ueber-uns/', '<p>Deutscher Text</p>', $group('de'));
         $menu('ust-tr', 70, 1)($file);
@@ -247,9 +250,14 @@ class WordPressImportTest extends TestCase
         $this->get('/hakkimizda')->assertOk()->assertSee('Türkçe metin')->assertDontSee('Only here');
         $this->get('/en/about-us')->assertOk()->assertSee('English text')->assertSee('Only here');
         $this->assertSame([WordPressRecord::SKIPPED, 'Bu dil aktarılmıyor.'], [$this->record(3)->status, $this->record(3)->note]);
-        $rows = app(Settings::class)->draft('menuler')['header'];
+        $rows = app(Settings::class)->live('menuler')['header'];
         $this->assertCount(1, $rows);
         $this->assertEquals(['tr' => 'Hakkımızda', 'en' => 'About us'], array_filter($rows[0]['label']));
+
+        // Türkçe adı hiç olmayan kategori eldeki adla gelir; tema ayarları bozulmaz.
+        $this->assertEquals(['tr' => 'Stories', 'en' => 'Stories'], collect(app(Settings::class)->live('icerik')['categories'])->firstWhere('slug', 'stories')['name']);
+        $design = new SiteDesign(app(DesignRegistry::class), categories: [['key' => 'eski', 'label' => ['en' => 'Blog']]]);
+        $this->assertSame([[], 'Blog'], [$design->errors(), $design->category('eski', 'tr')['label']]);
     }
 
     public function test_importing_again_adds_only_what_is_new(): void
@@ -281,8 +289,40 @@ class WordPressImportTest extends TestCase
         $article = Article::query()->firstOrFail();
         $this->assertSame('announcement', $article->type);
         $this->assertStringContainsString('Örnek Yapı', json_encode($article->blocks->last()->content, JSON_UNESCAPED_UNICODE));
-        $this->assertNull(app(Settings::class)->draft('menuler'));
+        // Taslak aktarımda menü de taslaktır; yayındaki menü değişmez.
+        $this->assertSame((string) $home->id, app(Settings::class)->live('menuler')['header'][0]['page']);
+        $this->assertSame('Proje', app(Settings::class)->draft('menuler')['header'][0]['label']['tr']);
         $this->get('/')->assertOk()->assertSee('Benim ana sayfam');
+    }
+
+    public function test_imported_menu_replaces_the_sample_links_and_comes_with_a_second_upload(): void
+    {
+        Http::fake();
+        $home = $this->page('Ana sayfa', 'ana', ['template' => 'home']);
+        $this->publishSettings('menuler', ['header' => [['page' => (string) $home->id]], 'footer' => [['page' => (string) $home->id]]]);
+        $file = (new WordPressFile)->add(1, 'page', 'Hakkımızda', self::SITE.'/hakkimizda/', '<p>Biz</p>')
+            ->menuItem(70, 'ana', 'Biz kimiz', 1, ['_menu_item_type' => 'post_type', '_menu_item_object_id' => 1])
+            ->menuItem(71, 'footer', 'Hedefsiz', 1, ['_menu_item_type' => 'post_type', '_menu_item_object_id' => 999]);
+        $this->import($file->xml());
+        $live = fn () => app(Settings::class)->live('menuler');
+        $this->assertSame(['Biz kimiz'], array_column(array_column($live()['header'], 'label'), 'tr'));
+        // Bağlantısı bulunamayan menü var olanı boşaltmaz.
+        $this->assertSame((string) $home->id, $live()['footer'][0]['page']);
+        $this->get('/')->assertOk()->assertSee('Biz kimiz');
+        $this->get(self::SCREEN)->assertOk()->assertDontSee('Menüler aktarılmadı.');
+
+        // Aynı dosya yeniden yüklenince düzenlenmiş menü kendiliğinden ezilmez; yönetici isterse yeniden seçer.
+        $this->publishSettings('menuler', ['header' => [['page' => (string) $home->id]]]);
+        $this->import($file->xml());
+        $this->assertSame((string) $home->id, $live()['header'][0]['page']);
+
+        // Eski sürümün atladığı menü: rapor ne yapılacağını söyler, yeniden yüklemek yalnızca menüyü getirir.
+        WordPressImport::query()->update(['info' => ['sayac' => []], 'options' => ['menuler' => ['ana' => 'header']]]);
+        WordPressRecord::query()->where('type', 'nav_menu_item')->update(['status' => WordPressRecord::SKIPPED]);
+        $this->get(self::SCREEN)->assertOk()->assertSee('Menüler aktarılmadı. Aynı XML dosyasını yeniden yükleyip');
+        $this->import($file->xml());
+        $this->assertSame(['Biz kimiz'], array_column(array_column($live()['header'], 'label'), 'tr'));
+        $this->assertSame(2, Page::query()->count());
     }
 
     /** Aktarılan her kaydı yönetici panelde açıp olduğu gibi kaydedebilmelidir. */

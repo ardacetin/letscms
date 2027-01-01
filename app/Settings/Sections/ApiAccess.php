@@ -6,6 +6,7 @@ use App\Enums\PanelArea;
 use App\Models\ApiKey;
 use App\Settings\Field;
 use App\Settings\Section;
+use App\Settings\Settings;
 
 class ApiAccess extends Section
 {
@@ -52,5 +53,12 @@ class ApiAccess extends Section
     {
         return ($content['api_enabled'] || $content['mcp_enabled']) && ApiKey::query()->usable()->doesntExist()
             ? [__('Henüz geçerli anahtar yok. Bağlanmak için "API anahtarları" ekranından bir anahtar açın.')] : [];
+    }
+
+    public function nextScreen(): ?string
+    {
+        $live = app(Settings::class)->live($this->key());
+
+        return ($live['api_enabled'] || $live['mcp_enabled']) && ApiKey::query()->usable()->doesntExist() ? route('twill.api-anahtarlari.index') : null;
     }
 }

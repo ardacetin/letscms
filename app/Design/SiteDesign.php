@@ -131,14 +131,16 @@ class SiteDesign
     {
         foreach ($categories as $category) {
             $key = $category['key'] ?? '';
+            // Yalnızca başka dilde adı olan kategori (ör. WordPress'in İngilizce yazılarından gelen) o adla kullanılır.
+            $labels = array_filter((array) ($category['label'] ?? []), filled(...));
 
-            if (! is_string($key) || ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $key) || blank($category['label'][config('site.default_locale')] ?? null)) {
-                $this->errors[] = __('categories içindeki her kaydın küçük harfli bir "key" ve Türkçe "label" değeri olmalı.');
+            if (! is_string($key) || ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $key) || $labels === []) {
+                $this->errors[] = __('categories içindeki her kaydın küçük harfli bir "key" ve en az bir dilde "label" değeri olmalı.');
 
                 continue;
             }
 
-            $this->categories[$key] = $category['label'];
+            $this->categories[$key] = $labels + [config('site.default_locale') => reset($labels)];
         }
     }
 

@@ -9,6 +9,8 @@ use App\Settings\Section;
 
 class EntryOptions extends Section
 {
+    private const LONGEST = 3650;
+
     public function key(): string
     {
         return 'form-yanitlari';
@@ -42,7 +44,9 @@ class EntryOptions extends Section
                     ->note('Kapatınca yeni yanıtlar yalnızca e-postayla gider; saklanmış olanlar süreleri dolana kadar durur. Tek bir formu dışarıda bırakmak için o formdaki "Bu formun yanıtlarını panelde saklama" seçeneğini açın.'),
                 Field::toggle('files', 'Yüklenen dosyaları da sakla')->default(true)
                     ->note('Dosyalar toplam 1 GB olunca yenileri saklanmaz, yalnızca bildirim e-postasına eklenir.'),
-                Field::number('days', 'Saklama süresi (gün)', 1, 3650)->default(180)->rules('required')
+                Field::toggle('forever', 'Süresiz sakla')
+                    ->note('Yanıtlar siz silene kadar durur. Kişisel veriyi gereğinden uzun saklamamak sizin sorumluluğunuzdadır.'),
+                Field::number('days', 'Saklama süresi (gün)', 1, self::LONGEST)->default(180)->rules('required')->showWhen('forever', false)
                     ->note('Süresi dolan yanıt ve dosyaları kendiliğinden ve kalıcı olarak silinir.'),
             ],
         ];
@@ -50,8 +54,19 @@ class EntryOptions extends Section
 
     public function notices(array $content, callable $all): array
     {
-        $count = Entries::expired((int) $content['days'])->count();
+        $count = ($content['forever'] ?? false) ? 0 : Entries::expired((int) $content['days'])->count();
 
         return $count === 0 ? [] : [__('Yayımlanınca saklama süresi dolmuş sayılan :count yanıt kalıcı olarak silinir.', ['count' => $count])];
+    }
+
+    /** Süresiz seçilince gün sayısı da en uzun değere çekilir: eski sürüme dönülürse veya seçim kaldırılırsa yanıtlar hemen silinmez. */
+    public function protect(array $previous, array $content): array
+    {
+        return ($content['forever'] ?? false) ? ['days' => self::LONGEST] + $content : $content;
+    }
+
+    public function destroysData(array $content): bool
+    {
+        return $this->notices($content, fn () => []) !== [];
     }
 }

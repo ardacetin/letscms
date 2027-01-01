@@ -97,8 +97,8 @@ class SettingsController
         $this->publisher->saveDraft($section, $content);
         EditGuard::touch("ayar:$section");
 
-        if ($request->input('cmsSaveType') === 'yayina-hazirla') {
-            return response()->json(['redirect' => route('twill.ayar.yayin', $section)]);
+        if ($request->input('cmsSaveType') === 'yayinla') {
+            return $this->publishForm($section);
         }
 
         if ($this->settings->draft($section) === null) {
@@ -112,6 +112,40 @@ class SettingsController
                 ? __('Taslak kaydedildi, site değişmedi. Yayımlamadan önce düzeltilecek :count nokta var; Yayın ekranında listeleniyor.', ['count' => $count])
                 : __('Taslak kaydedildi, site değişmedi.'),
             'variant' => $count > 0 ? 'warning' : 'success',
+        ]);
+    }
+
+    /** "Kaydet ve yayınla" fark ekranı açmadan yayımlar. Yalnızca engel veya geri alınamayan bir silme varsa durur. */
+    private function publishForm(string $section): JsonResponse
+    {
+        if ($this->settings->draft($section) === null) {
+            return response()->json(['message' => __('Kaydedildi. Yayındaki ayarlarla aynı, yayımlanacak bir değişiklik yok.'), 'variant' => 'success']);
+        }
+
+        $stop = match (true) {
+            $this->publisher->problems([$section]) !== [] => __('Taslak kaydedildi ama yayımlanmadı. Aşağıdaki noktaları düzeltin.'),
+            $this->sections->find($section)->destroysData($this->settings->draft($section)) => __('Taslak kaydedildi, henüz yayımlanmadı. Aşağıdaki uyarıyı okuyup yayımlayın.'),
+            default => null,
+        };
+
+        if ($stop !== null) {
+            session()->flash('durum', $stop);
+
+            return response()->json(['redirect' => route('twill.ayar.yayin', $section)]);
+        }
+
+        $notices = $this->publisher->newNotices($section);
+        $this->publisher->publish([$section]);
+
+        if ($next = $this->sections->find($section)->nextScreen()) {
+            session()->flash('durum', implode(' ', [__('Yayımlandı.'), ...$notices]));
+
+            return response()->json(['redirect' => $next]);
+        }
+
+        return response()->json([
+            'message' => implode(' ', [__('Yayımlandı. Site yeni ayarlarla açılıyor.'), ...$notices]),
+            'variant' => $notices === [] ? 'success' : 'warning',
         ]);
     }
 
@@ -296,8 +330,8 @@ class SettingsController
     private function submitOptions(string $section): array
     {
         $options = [
+            ...($this->allowed($section, PanelAction::Publish) ? [['name' => 'yayinla', 'text' => __('Kaydet ve yayınla')]] : []),
             ['name' => 'taslak', 'text' => __('Taslak olarak kaydet')],
-            ...($this->allowed($section, PanelAction::Publish) ? [['name' => 'yayina-hazirla', 'text' => __('Kaydet ve yayına hazırla')]] : []),
         ];
 
         return ['draft' => $options, 'live' => $options, 'update' => $options];

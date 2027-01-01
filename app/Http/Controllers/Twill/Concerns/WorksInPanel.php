@@ -47,6 +47,8 @@ trait WorksInPanel
             $form['submitOptions'] = array_fill_keys(['draft', 'live', 'update'], $live ? $draft : [
                 ['name' => 'save', 'text' => __('Taslağı kaydet')], ['name' => 'save-close', 'text' => __('Kaydet ve kapat')],
             ]);
+        } elseif ($form['submitOptions'] !== null && ! ($form['item']?->cmsRestoring ?? false)) {
+            $form['submitOptions'] = $this->publishFirst($form['submitOptions']);
         }
 
         View::share('form', $form);
@@ -54,12 +56,31 @@ trait WorksInPanel
         return $form;
     }
 
+    /**
+     * En sık yapılan iş ilk düğmede durur: taslakta da yayındaki kayıtta da "Kaydet ve yayınla".
+     *
+     * @param  array<string, list<array{name: string, text: string}>>  $options
+     */
+    private function publishFirst(array $options): array
+    {
+        return collect($options)->map(fn (array $list, string $state) => [
+            ['name' => $state === 'draft' ? 'yayinla' : ($state === 'live' ? 'publish' : 'update'), 'text' => __('Kaydet ve yayınla')],
+            ...array_filter($list, fn (array $option) => ! in_array($option['name'], ['publish', 'update'], true)),
+        ])->all();
+    }
+
     public function update(int|TwillModelContract $id, ?int $submoduleId = null): JsonResponse
     {
         $itemId = $id instanceof TwillModelContract ? $id->getKey() : request()->route(Str::singular($this->moduleName), $id);
         $record = $this->moduleName.':'.(int) $itemId;
+        // Taslakta "Kaydet ve yayınla": durum anahtarını ayrıca açmak gerekmez.
+        $publish = request()->input('cmsSaveType') === 'yayinla';
 
-        return EditGuard::exclusive($record, function () use ($id, $submoduleId, $record) {
+        if ($publish) {
+            request()->merge(['published' => true]);
+        }
+
+        return EditGuard::exclusive($record, function () use ($id, $submoduleId, $record, $publish) {
             if ($conflict = EditGuard::conflict($record)) {
                 return $this->respondWithError($conflict);
             }
@@ -67,6 +88,13 @@ trait WorksInPanel
             $response = parent::update($id, $submoduleId);
             // Kayıt model olayında işaretlenir; taslak sürüm modeli kaydetmediği için burada.
             EditGuard::touch($record);
+
+            if ($publish) {
+                session()->flash('status', __('Kaydedildi ve yayımlandı.'));
+
+                // Form yeniden açılır; durum anahtarı ve düğmeler yayındaki kayda göre gelir.
+                return response()->json(['redirect' => request()->url().'/edit']);
+            }
 
             return $response;
         });

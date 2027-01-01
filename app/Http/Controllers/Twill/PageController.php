@@ -46,8 +46,9 @@ class PageController extends ModuleController
                     PageTemplate::cases(),
                 )))
                 ->default(PageTemplate::Standard->value),
+            // Twill formu "parent_id" adını kendi ağaç özelliği için ayırır ve seçimin üstüne yazar.
             Select::make()
-                ->name('parent_id')
+                ->name('ust_sayfa')
                 ->label(__('Üst sayfa'))
                 ->note(__('Sayfanın adresi üst sayfanın adresiyle başlar, ör. /kurumsal/ekibimiz. Değişince eski adres yenisine yönlenir.'))
                 ->placeholder(__('Yok, ana düzeyde'))

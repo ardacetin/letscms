@@ -13,7 +13,10 @@ use App\Support\ExternalUrl;
 use App\Support\SiteUrls;
 use Illuminate\Support\Str;
 
-/** Menüleri taslağa yazar; yönetici önizleyip kendisi yayımlar. Dolu menünün üzerine yazılmaz. */
+/**
+ * Seçilen menüler o yerdeki bağlantıların yerine geçer; eski hâli Menüler bölümünün sürümlerinde durur.
+ * İçerik taslak olarak aktarılıyorsa veya yöneticinin yarım kalmış menü taslağı varsa yayımlanmaz.
+ */
 class MenuImporter
 {
     public function __construct(private readonly Settings $settings, private readonly Publisher $publisher, private readonly SiteUrls $urls) {}
@@ -33,29 +36,29 @@ class MenuImporter
             }
         }
 
-        $content = $this->settings->draft('menuler') ?? $this->settings->live('menuler');
+        $draft = $this->settings->draft('menuler');
+        $content = $draft ?? $this->settings->live('menuler');
         $changed = false;
 
         foreach ($places as $place => $menus) {
-            if (($content[$place] ?? []) !== []) {
-                array_map(fn (WordPressRecord $record) => $record->finish(WordPressRecord::SKIPPED, __('Bu menü yerinde zaten bağlantılar var.')), array_merge(...array_values($menus)));
-
-                continue;
-            }
-
             $rows = [];
 
             foreach ($menus as $records) {
                 $this->collect($import, $records, $place === 'header', $rows);
             }
 
-            $content[$place] = array_values($rows);
-            $changed = $changed || $rows !== [];
+            // Hiçbir bağlantısı aktarılamayan menü, var olanı boşaltmaz.
+            if ($rows !== []) {
+                $content[$place] = array_values($rows);
+                $changed = true;
+            }
         }
 
         if ($changed) {
             $this->publisher->saveDraft('menuler', $content);
-            $import->info = ['menu_taslakta' => true] + $import->info;
+            $publish = $draft === null && $import->option('yayin') === 'koru' && $this->publisher->problems(['menuler']) === [];
+            $publish && $this->publisher->publish(['menuler'], __('WordPress menüsü aktarıldı'));
+            $import->info = [$publish ? 'menu_yayinda' : 'menu_taslakta' => true] + array_diff_key($import->info, ['menu_yayinda' => 1, 'menu_taslakta' => 1]);
         }
     }
 

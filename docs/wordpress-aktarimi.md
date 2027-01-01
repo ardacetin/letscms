@@ -10,7 +10,7 @@
 4. **Dosyayı oku** deyin. Siteye henüz bir şey yazılmaz.
 5. Hangi türün sayfa, haber veya duyuru olacağını, dilleri, ana sayfayı, menüleri ve yayın durumunu seçin. Önerilenler işaretlidir.
 6. **Yedek al ve aktarımı başlat** deyin. Yedek alınamazsa aktarım başlamaz.
-7. Raporu okuyun, menü ve site adı taslaklarını önizleyip yayımlayın.
+7. Raporu okuyun, menüyü denetleyin, site adı taslağını önizleyip yayımlayın.
 
 Sunucunun yükleme sınırını aşan dosyayı hosting dosya yöneticisiyle `storage/app/private/wordpress-aktarim` dizinine koyun; listede görünür (paketle kurulumda `uygulama/storage/...`, betikle kurulumda `shared/storage/...`).
 
@@ -28,7 +28,7 @@ Aktarım pencere açıkken birkaç saniyelik adımlarla sürer. Pencere kapanır
 | PDF, Word, Excel, PowerPoint | Dosyalar ve "Belgeler" bloğu |
 | Gutenberg, klasik düzenleyici, WPBakery, Divi, Elementor metinleri | Metin, galeri, tablo, alıntı, akordeon, sütun, metin ve görsel, video, belge, form blokları |
 | Contact Form 7 ve WPForms | Formlar; sorular, seçenekler, alıcı, sayfadaki yeri |
-| Menüler, alt bağlantılar | Menüler taslağı |
+| Menüler, alt bağlantılar | Menüler; seçilen yerdeki bağlantıların yerine geçer ve yayımlanır. "Hepsi taslak olsun" seçildiyse taslağa yazılır |
 | Yoast, Rank Math, AIOSEO, SEOPress başlık ve açıklaması, "dizine ekleme" işareti | SEO alanları |
 | Polylang ve WPML çevirileri | Aynı sayfanın dilleri |
 | Eski adresler, eski kısa adlar, kategori sayfaları | 301 yönlendirmeleri |
@@ -51,7 +51,7 @@ Bir kayıt aktarılamazsa aktarım durmaz; kayıt, nedeni ve panel bağlantısı
 
 ## Güvenli kullanım
 
-- Var olan içerik değişmez. Sitede zaten ana sayfa varsa eskisi standart sayfa olarak gelir; bağlantı bulunan menüye dokunulmaz.
+- Var olan içerik değişmez. Sitede zaten ana sayfa varsa eskisi standart sayfa olarak gelir. Değişen menünün eski hâli Menüler > Yayın ve sürümler ekranındadır. Menüsü gelmemiş bir aktarımda aynı XML'i yeniden yükleyin; yalnızca eksikler gelir.
 - Aynı dosya yeniden aktarılırsa daha önce gelenler atlanır, panelde yaptığınız düzeltme ezilmez. Aktarılamamış görseller yeniden denenir.
 - Geri almak için Yedekler ekranındaki **WordPress aktarımından önce** yedeğini geri yükleyin. Yedek aktarımdan sonra yapılan değişiklikleri de geri alır.
 - İş bitince yüklenen dosyalar ve ham içerik silinir. Yorumcuların ve kullanıcıların e-posta adresleri veritabanına hiç yazılmaz.

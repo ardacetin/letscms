@@ -74,7 +74,13 @@ return [
         'profile' => 'Profil',
     ],
     'publisher' => [
+        'save' => 'Taslak olarak kaydet',
+        'save-close' => 'Taslak olarak kaydet ve kapat',
+        'save-new' => 'Taslak olarak kaydet ve yeni oluştur',
+        'publish-close' => 'Yayınla ve kapat',
         'publish-new' => 'Yayınla ve yeni oluştur',
+        'update-close' => 'Yayınla ve kapat',
+        'update-new' => 'Yayınla ve yeni oluştur',
         'published-on' => 'Yayın tarihi',
         'immediate' => 'Hemen',
         'restore-message' => 'Bu içeriğin eski bir sürümünü düzenliyorsunuz (:user, :date). Gerekiyorsa değiştirip yeni sürüm olarak kaydetmek için geri yükleyin.',

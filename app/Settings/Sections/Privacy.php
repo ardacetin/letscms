@@ -34,6 +34,11 @@ class Privacy extends Section
         return PanelArea::Privacy;
     }
 
+    public function menuArea(): PanelArea
+    {
+        return PanelArea::Tools;
+    }
+
     public function description(): string
     {
         return __('Çerez bildirimi, tercih penceresi, kategoriler ve çerez envanteri. Buradaki metinler başlangıç önerisidir; her site için hukuk danışmanınızla gözden geçirin. Sistem mevzuata uygunluk garantisi vermez.');

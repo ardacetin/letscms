@@ -19,11 +19,12 @@ class PageTreeTest extends TestCase
         return $this->page($title, $slug, ['parent_id' => $parent?->id] + $fields, $languages);
     }
 
+    /** Twill formunun gönderdiği: "parent_id" her zaman sayfanın eski değeridir, seçim "ust_sayfa" alanındadır. */
     private function send(Page $page, array $data): TestResponse
     {
         return $this->putJson("/admin/pages/$page->id", $data + [
             'title' => ['tr' => $page->title], 'slug' => ['tr' => $page->getSlug('tr')], 'template' => $page->template, 'published' => true,
-            'parent_id' => $page->parent_id, 'languages' => [['value' => 'tr', 'published' => true]], 'blocks' => [],
+            'parent_id' => $page->parent_id ?? 0, 'ust_sayfa' => $page->parent_id ?? '', 'languages' => [['value' => 'tr', 'published' => true]], 'blocks' => [],
         ]);
     }
 
@@ -36,7 +37,7 @@ class PageTreeTest extends TestCase
         $this->get('/ekibimiz/kurul')->assertOk();
 
         $this->actingAs($this->admin(), 'twill_users');
-        $this->send($team, ['parent_id' => $about->id])->assertOk()->assertJsonMissingValidationErrors();
+        $this->send($team, ['ust_sayfa' => $about->id])->assertOk()->assertJsonMissingValidationErrors();
 
         $this->get('/kurumsal/ekibimiz/kurul?a=1')->assertOk()->assertSee('Kurul');
         $this->get('/ekibimiz')->assertStatus(301)->assertRedirect('/kurumsal/ekibimiz');
@@ -86,11 +87,11 @@ class PageTreeTest extends TestCase
         $team = $this->page('Ekibimiz', 'ekibimiz');
         $this->actingAs($this->admin(), 'twill_users');
 
-        $this->send($team, ['parent_id' => $about->id, 'cmsSaveType' => 'draft-revision'])->assertOk();
+        $this->send($team, ['ust_sayfa' => $about->id, 'cmsSaveType' => 'draft-revision'])->assertOk();
         $this->get('/ekibimiz')->assertOk();
-        $this->send($team, ['parent_id' => $about->id])->assertOk();
+        $this->send($team, ['ust_sayfa' => $about->id])->assertOk();
         $this->get('/kurumsal/ekibimiz')->assertOk();
-        $this->send($team->fresh(), ['parent_id' => null])->assertOk();
+        $this->send($team->fresh(), ['ust_sayfa' => null])->assertOk();
         $this->get('/ekibimiz')->assertOk();
         $this->get('/kurumsal/ekibimiz')->assertRedirect('/ekibimiz');
     }
@@ -106,10 +107,10 @@ class PageTreeTest extends TestCase
         $this->actingAs($this->admin(), 'twill_users');
 
         foreach ([[$a, $a->id], [$a, $c->id], [$free, $c->id], [$a, $free->id], [$free, $home->id], [$free, $news->id], [$free, 99999]] as [$page, $parent]) {
-            $this->assertSame([], array_diff(['parent_id'], array_keys($this->send($page, ['parent_id' => $parent])->assertUnprocessable()->json())), "$page->title > $parent");
+            $this->assertSame([], array_diff(['ust_sayfa'], array_keys($this->send($page, ['ust_sayfa' => $parent])->assertUnprocessable()->json())), "$page->title > $parent");
         }
 
-        $this->send($c, ['parent_id' => $free->id])->assertOk();
+        $this->send($c, ['ust_sayfa' => $free->id])->assertOk();
         // Alt sayfası olan sayfa haber listesine dönüşemez; alt sayfası olmayan dönüşünce ana düzeye çıkar.
         $news->forceDelete();
         $this->send($a, ['template' => 'news'])->assertUnprocessable()->assertJsonStructure(['template']);

@@ -1,7 +1,7 @@
 @extends('library.layout')
 @section('title', __('Sayfa oluştur'))
 @section('class', 'olustur')
-@php $mayEdit = auth('twill_users')->user()->can('panel', [App\Enums\PanelArea::Appearance, App\Enums\PanelAction::Edit]); @endphp
+@php $mayEdit = auth('twill_users')->user()->can('panel', [App\Enums\PanelArea::Appearance, App\Enums\PanelAction::Edit]); $mayPublish = auth('twill_users')->user()->can('panel', [App\Enums\PanelArea::Appearance, App\Enums\PanelAction::Publish]); @endphp
 
 @section('content')
     <main id="icerik" data-olustur data-hazir='@json($presets)'>
@@ -35,8 +35,9 @@
             </details>
 
             @if ($mayEdit)
-                <button class="asil">{{ __('Temaya uygula') }}</button>
-                <p class="ipucu">{{ __('Seçim, tema ayarlarının taslağına yazılır. Sonraki ekranda değişiklikleri görür, kendi sayfalarınızda önizler ve yayımlarsınız. İçerikler değişmez.') }}</p>
+                @if ($mayPublish)<button class="asil" name="yayinla" value="1">{{ __('Uygula ve yayınla') }}</button>@endif
+                <button class="{{ $mayPublish ? 'ikincil' : 'asil' }}">{{ __('Taslağa uygula') }}</button>
+                <p class="ipucu">{{ __('İçerikler değişmez. Önce kendi sayfalarınızda görmek isterseniz taslağa uygulayıp önizleyin.') }}</p>
                 <div class="grup">
                     <label class="alan">{{ __('Ayar grubunun adı') }} <input type="text" name="ad" maxlength="80" placeholder="{{ __('Bahar düzeni') }}" autocomplete="off"></label>
                     <button class="ikincil" formaction="{{ route('twill.kutuphane.preset.store', absolute: false) }}">{{ __('Taslak olarak kaydet') }}</button>
