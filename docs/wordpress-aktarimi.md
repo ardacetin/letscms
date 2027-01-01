@@ -22,7 +22,7 @@ Aktarım pencere açıkken birkaç saniyelik adımlarla sürer. Pencere kapanır
 | --- | --- |
 | Sayfalar ve üst sayfaları | Sayfalar; adres en fazla üç düzey |
 | Yazılar, tarihleri, yazar adları | Haberler ve duyurular |
-| Eklentilerin kendi içerik türleri (etkinlik, proje, ürün tanıtımı) | Seçiminize göre sayfa, haber veya duyuru |
+| Eklentilerin kendi içerik türleri (etkinlik, proje, ürün tanıtımı) | Kendi [içerik türü](icerik-turleri.md); isterseniz sayfa, haber veya duyuru |
 | Kategoriler | Haber kategorileri; en çok kullanılanlar, toplam en fazla 24 |
 | Görseller, alternatif metin, açıklama, öne çıkan görsel | Medya kütüphanesi ve kapak |
 | PDF, Word, Excel, PowerPoint | Dosyalar ve "Belgeler" bloğu |
@@ -33,8 +33,14 @@ Aktarım pencere açıkken birkaç saniyelik adımlarla sürer. Pencere kapanır
 | Polylang ve WPML çevirileri | Aynı sayfanın dilleri |
 | Eski adresler, eski kısa adlar, kategori sayfaları | 301 yönlendirmeleri |
 | Metin içindeki iç bağlantılar | Yeni adresler |
-| Eklentilerin özel alanları | İsteğe bağlı: sayfanın sonunda tablo |
+| Eklentilerin özel alanları | İsteğe bağlı: içerik türünde ayrı alan, sayfa ve haberde tablo |
 | Site adı ve kısa tanıtım | Genel ayarlar taslağı |
+
+## Özel yazı türleri
+
+"Yeni içerik türü" seçilen her yazı türü için panelde bir tür açılır. Adresi eski sitedekiyle aynıdır (`/portfolio/...`), sınıflamaları kategori olur. Özel alanlar işaretlenirse ACF alanları değerlerine göre metin, sayı, tarih, görsel, galeri, seçim veya bağlantı alanına dönüşür. ACF'nin iç içe yapıları (repeater, flexible content) aktarılmaz.
+
+Kayıtlar daha önce sayfa olarak aktarıldıysa aynı XML'i yeniden yükleyip o tür için "Yeni içerik türü" seçin. Sayfalar metni, görselleri ve sizin düzeltmelerinizle taşınır, eski adresler yönlenir, eski hâlleri sayfaların çöp kutusunda kalır. Alt sayfası olan, menüde kullanılan veya yayımlanmamış taslağı olan sayfa yerinde kalır; rapor nedenini yazar.
 
 Taslak, özel ve parolalı içerik taslak olarak gelir. İleri tarihli yazı kendi tarihinde yayımlanır.
 
@@ -51,7 +57,7 @@ Bir kayıt aktarılamazsa aktarım durmaz; kayıt, nedeni ve panel bağlantısı
 
 ## Güvenli kullanım
 
-- Var olan içerik değişmez. Sitede zaten ana sayfa varsa eskisi standart sayfa olarak gelir. Değişen menünün eski hâli Menüler > Yayın ve sürümler ekranındadır. Menüsü gelmemiş bir aktarımda aynı XML'i yeniden yükleyin; yalnızca eksikler gelir.
+- Siz içerik türüne taşımayı seçmedikçe var olan içerik değişmez. Sitede zaten ana sayfa varsa eskisi standart sayfa olarak gelir. Değişen menünün eski hâli Menüler > Yayın ve sürümler ekranındadır. Menüsü gelmemiş bir aktarımda aynı XML'i yeniden yükleyin; yalnızca eksikler gelir.
 - Aynı dosya yeniden aktarılırsa daha önce gelenler atlanır, panelde yaptığınız düzeltme ezilmez. Aktarılamamış görseller yeniden denenir.
 - Geri almak için Yedekler ekranındaki **WordPress aktarımından önce** yedeğini geri yükleyin. Yedek aktarımdan sonra yapılan değişiklikleri de geri alır.
 - İş bitince yüklenen dosyalar ve ham içerik silinir. Yorumcuların ve kullanıcıların e-posta adresleri veritabanına hiç yazılmaz.

@@ -3,7 +3,9 @@
 namespace App\Tools;
 
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
+use App\Models\Type;
 use App\Settings\Sections\QuickContact;
 use App\Settings\Settings;
 use App\Site\Site;
@@ -20,7 +22,7 @@ class SiteTools
         private readonly Consent $consent,
     ) {}
 
-    public function for(Page|Article|null $item, bool $preview = false): ToolSet
+    public function for(Page|Article|Entry|Type|null $item, bool $preview = false): ToolSet
     {
         $locale = app()->getLocale();
         $shows = fn (string $key) => ToolScope::shows($this->settings->section($key), $item, $locale);

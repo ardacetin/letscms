@@ -161,3 +161,10 @@ body.env, .a17 { background: #fff; color: var(--murekkep); }
 .a17--login .login__button:is(:hover, :focus) { background: color-mix(in srgb, var(--marka) 86%, #000); color: var(--marka-yazi); }
 .a17--login .login__copyright { display: none; }
 @media (prefers-reduced-motion: reduce) { .a17 *, .headerMobile { transition-duration: .01ms !important; } }
+
+/* Kayıt iletisi: ekranın altını kaplayan şerit yerine küçük bir bildirim. */
+.notif[role="alert"] { left: 50%; right: auto; bottom: 1.5rem; width: max-content; max-width: min(40rem, calc(100vw - 2rem)); height: auto; min-height: 0; transform: translateX(-50%); border-radius: var(--kose); background: var(--murekkep); color: #fff; box-shadow: 0 8px 30px rgb(0 0 0 / .18); }
+.notif[role="alert"].notif--error { background: #a61b1b; }
+.notif[role="alert"] .notif__inner { min-height: 0; padding: .85rem 3rem .85rem 1.25rem; line-height: 1.45; text-align: start; color: #fff; }
+.notif[role="alert"] .notif__close { top: 50%; right: .75rem; transform: translateY(-50%); color: #fff; }
+.notif[role="alert"] .notif__close svg { fill: currentColor; }

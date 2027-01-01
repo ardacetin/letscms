@@ -2,9 +2,12 @@
 
 namespace App\Search;
 
+use App\Entries\Types;
 use App\Enums\PageTemplate;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
+use App\Models\Type;
 use App\Support\SiteTime;
 use App\Support\SiteUrls;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,14 +26,14 @@ class SiteSearch
 
     private const TABLE = 'search_texts';
 
-    private const TYPES = ['pages' => Page::class, 'articles' => Article::class];
+    private const TYPES = ['pages' => Page::class, 'articles' => Article::class, 'entries' => Entry::class];
 
     /** İlk aramada büyük bir arşiv tek ziyaretçiyi bekletmesin; kalanı sonraki aramada tamamlanır. */
     private const BUILD_SECONDS = 3;
 
     public function __construct(private readonly SiteUrls $urls) {}
 
-    public static function forget(Page|Article $item): void
+    public static function forget(Page|Article|Entry $item): void
     {
         DB::table(self::TABLE)->where(['item_type' => $item->getMorphClass(), 'item_id' => $item->getKey()])->delete();
     }
@@ -69,10 +72,17 @@ class SiteSearch
     private function visible(string $model, string $locale): Builder
     {
         return $model::query()->published()->visible()->withActiveTranslations($locale)->where('noindex', false)
+            ->when($model === Entry::class, fn (Builder $entries) => $entries->whereIn('type_id', $this->searchableTypes($locale)))
             // O dilde adresi olmayan kaydın gidilecek sayfası da yoktur.
             ->where(fn (Builder $query) => $query
                 ->whereHas('slugs', fn (Builder $slugs) => $slugs->where(['locale' => $locale, 'active' => true]))
                 ->when($model === Page::class, fn (Builder $pages) => $pages->orWhere('template', PageTemplate::Home->value)));
+    }
+
+    /** Kayıtlarının kendi sayfası olan ve aramadan gizlenmemiş türler. @return list<int> */
+    private function searchableTypes(string $locale): array
+    {
+        return app(Types::class)->live()->filter(fn (Type $type) => $type->option('detail') && ! $type->option('hidden') && ! $type->option('noindex') && $type->baseIn($locale) !== '')->keys()->all();
     }
 
     private function build(string $locale): void
@@ -93,7 +103,7 @@ class SiteSearch
                 }
 
                 DB::table(self::TABLE)->upsert(
-                    $model::query()->with(['translations', 'blocks'])->findMany($ids)->map(fn (Page|Article $item) => [
+                    $model::query()->with(['translations', 'blocks'])->findMany($ids)->map(fn (Page|Article|Entry $item) => [
                         'item_type' => $type, 'item_id' => $item->id, 'locale' => $locale,
                         'title' => SearchTerms::fold((string) $item->translate($locale)?->title),
                         'body' => SearchTerms::fold(SearchText::of($item, $locale)),
@@ -120,7 +130,11 @@ class SiteSearch
                 title: $terms->excerpt((string) $item->translate($locale)?->title, 60),
                 url: $url,
                 excerpt: $terms->excerpt(SearchText::of($item, $locale)),
-                type: $item instanceof Article ? $item->typeEnum()->publicLabel() : __('site.search.page'),
+                type: match (true) {
+                    $item instanceof Article => $item->typeEnum()->publicLabel(),
+                    $item instanceof Entry => $item->type->listTitle($locale),
+                    default => __('site.search.page'),
+                },
                 date: $item instanceof Article ? SiteTime::local($item->publish_start_date) : null,
             );
         })->filter()->values()->all();

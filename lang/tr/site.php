@@ -34,6 +34,16 @@ return [
         'newer' => 'Daha yeni',
         'older' => 'Daha eski',
     ],
+    'entry' => [
+        'facts' => 'Künye',
+        'categories' => 'Kategoriler',
+        'all' => 'Tümü',
+        'empty' => 'Henüz yayımlanmış kayıt yok.',
+        'back' => 'Bütün liste: :name',
+        'yes' => 'Evet',
+        'newer' => 'Önceki',
+        'older' => 'Sonraki',
+    ],
     'footer' => [
         'directions' => 'Yol tarifi',
         'hours' => 'Çalışma saatleri',

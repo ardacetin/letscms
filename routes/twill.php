@@ -32,6 +32,9 @@ TwillRoutes::module('pages', ['except' => $except]);
 TwillRoutes::module('articles', ['except' => $except]);
 TwillRoutes::module('forms', ['except' => $except]);
 TwillRoutes::module('redirects', ['except' => [...$except, 'duplicate']]);
+TwillRoutes::module('types', ['except' => [...$except, 'duplicate']]);
+TwillRoutes::module('entries', ['except' => ['feature', 'bulkFeature']]);
+TwillRoutes::module('terms', ['except' => ['feature', 'bulkFeature', 'duplicate', 'preview', 'restoreRevision']]);
 
 Route::controller(SettingsController::class)->prefix('ayarlar/{section}')->name('ayar.')->group(function () {
     Route::get('/', 'edit')->name('edit');

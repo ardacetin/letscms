@@ -3,13 +3,15 @@
 namespace App\Search;
 
 use A17\Twill\Models\Block;
+use App\Entries\EntryView;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
 
 /** Bir kaydın verilen dilde ziyaretçinin okuduğu metni. */
 class SearchText
 {
-    public static function of(Page|Article $item, string $locale): string
+    public static function of(Page|Article|Entry $item, string $locale): string
     {
         $translation = $item->translate($locale);
         $blocks = $item->blocks->sortBy(fn (Block $block) => [(int) $block->parent_id, $block->position]);
@@ -18,6 +20,7 @@ class SearchText
             $translation?->summary,
             ...$blocks->flatMap(fn (Block $block) => self::texts($block, $locale))->all(),
             $item instanceof Article ? $item->author_name : null,
+            ...($item instanceof Entry ? EntryView::of($item)->searchable() : []),
         ]);
     }
 

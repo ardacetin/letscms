@@ -4,6 +4,7 @@ namespace App\WordPress;
 
 use App\Backup\BackupFailed;
 use App\Backup\Backups;
+use App\Models\Entry;
 use App\Models\Redirect;
 use App\Models\WordPressImport;
 use App\Models\WordPressRecord;
@@ -28,7 +29,7 @@ use Throwable;
 class Importer
 {
     public const PHASES = [
-        'yedek' => 'Yedek alınıyor', 'ortam' => 'Görseller ve belgeler alınıyor', 'kategori' => 'Kategoriler ekleniyor', 'form' => 'Formlar kuruluyor',
+        'yedek' => 'Yedek alınıyor', 'ortam' => 'Görseller ve belgeler alınıyor', 'tur' => 'İçerik türleri hazırlanıyor', 'tasima' => 'Kayıtlar içerik türüne taşınıyor', 'kategori' => 'Kategoriler ekleniyor', 'form' => 'Formlar kuruluyor',
         'icerik' => 'Sayfalar ve haberler açılıyor', 'govde' => 'Metinler bloklara çevriliyor', 'menu' => 'Menüler hazırlanıyor',
         'kimlik' => 'Site adı taslağa yazılıyor', 'yonlendirme' => 'Eski adresler yönlendiriliyor',
     ];
@@ -47,6 +48,7 @@ class Importer
         private readonly Reader $reader,
         private readonly MediaStore $store,
         private readonly ContentImporter $contents,
+        private readonly TypeImporter $types,
         private readonly MenuImporter $menus,
         private readonly FormConverter $forms,
         private readonly Backups $backups,
@@ -93,13 +95,15 @@ class Importer
             match ($import->phase) {
                 'yedek' => $this->backup($import),
                 'ortam' => $this->each($import, $import->records()->where('type', 'attachment')->where('status', WordPressRecord::WAITING), $this->media(...)),
+                'tur' => $this->types($import),
+                'tasima' => $this->each($import, $import->records()->where('status', WordPressRecord::DONE)->where('target_type', 'pages')->whereIn('type', $this->typed($import)), $this->contents->move(...)),
                 'kategori' => $this->categories($import),
                 'form' => $this->each($import, $import->records()->whereIn('type', FormConverter::TYPES)->where('status', WordPressRecord::WAITING), $this->form(...)),
                 'icerik' => $this->each($import, $import->records()->whereNotIn('type', Plan::HANDLED)->where('status', WordPressRecord::WAITING), $this->contents->open(...)),
                 'govde' => $this->each($import, $import->records()->where('status', WordPressRecord::OPENED), fn (WordPressImport $import, WordPressRecord $record) => $this->contents->fill($import, $record, $this->deadline)),
                 'menu' => $this->menus($import),
                 'kimlik' => $this->identity($import),
-                'yonlendirme' => $this->each($import, $import->records()->where('status', WordPressRecord::DONE)->whereIn('target_type', ['pages', 'articles']), $this->redirects(...)),
+                'yonlendirme' => $this->each($import, $import->records()->where('status', WordPressRecord::DONE)->whereIn('target_type', ['pages', 'articles', 'entries']), $this->redirects(...)),
                 default => $this->finish($import),
             };
         } catch (Paused) {
@@ -185,6 +189,30 @@ class Importer
         }
 
         $import->info = $info;
+    }
+
+    /** @return list<string> içerik türüne giden eski türler */
+    private function typed(WordPressImport $import): array
+    {
+        return array_map(strval(...), array_keys(array_filter($import->option('turler'), fn (string $target) => TypeImporter::typeId($target) !== null)));
+    }
+
+    /** Her adımda bir tür; yeni tür açılınca seçim onun numarasına döner, kesinti ikinci kez açmaz. */
+    private function types(WordPressImport $import): void
+    {
+        $left = array_diff_key(array_filter($import->option('turler'), fn (string $target) => $target === TypeImporter::NEW || TypeImporter::typeId($target) !== null), $import->info['tur_kategorileri'] ?? []);
+
+        if ($left === []) {
+            $this->next($import);
+
+            return;
+        }
+
+        $source = (string) array_key_first($left);
+        DB::transaction(function () use ($import, $source, $left) {
+            $this->types->prepare($import, $source, $left[$source], fn (WordPressRecord $record) => $this->contents->locale($import, $record));
+            $import->save();
+        });
     }
 
     /** En çok kullanılan kategoriler sitenin haber kategorilerine eklenir. */
@@ -286,9 +314,15 @@ class Importer
             $prefix = ['category' => 'category', 'post_tag' => 'tag'][$taxonomy] ?? null;
             $prefix === null || $this->redirect($import, "$base/$prefix/$slug", $this->urls->newsIndex($locale));
         }
+
+        $list = $target instanceof Entry && $target->type !== null && $locale !== '' ? $this->urls->type($target->type, $locale) : null;
+
+        foreach ($list === null ? [] : $record->data['terms'] as [$taxonomy, $slug]) {
+            TypeImporter::isCategory($taxonomy) && $this->redirect($import, "$base/$taxonomy/$slug", $list);
+        }
     }
 
-    private function redirect(WordPressImport $import, string $from, string $to): void
+    public function redirect(WordPressImport $import, string $from, string $to): void
     {
         $from = SitePath::normalize($from);
 

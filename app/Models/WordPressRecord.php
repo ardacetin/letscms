@@ -24,7 +24,7 @@ class WordPressRecord extends Model
 
     public const FAILED = 'hata';
 
-    private const TARGETS = ['pages' => Page::class, 'articles' => Article::class, 'forms' => Form::class, 'medias' => Media::class, 'files' => File::class];
+    private const TARGETS = ['pages' => Page::class, 'articles' => Article::class, 'entries' => Entry::class, 'forms' => Form::class, 'medias' => Media::class, 'files' => File::class];
 
     public $timestamps = false;
 

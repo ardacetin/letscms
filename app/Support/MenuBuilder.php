@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use A17\Twill\Models\File;
+use App\Entries\Types;
 use App\Models\Page;
+use App\Settings\Sections\Menus;
 use App\Settings\Settings;
 use Illuminate\Support\Collection;
 
@@ -23,7 +25,7 @@ class MenuBuilder
             ->published()
             ->withActiveTranslations($locale)
             ->with(Page::ADDRESS)
-            ->findMany($items->map(fn ($item) => self::pageId($item))->filter()->unique())
+            ->findMany($items->map(fn ($item) => self::pageId($item))->filter(fn (mixed $id) => is_int($id))->unique())
             ->keyBy('id');
 
         $files = File::query()->findMany($items->pluck('file')->filter()->unique())->keyBy('id');
@@ -55,11 +57,16 @@ class MenuBuilder
 
         if ($pageId = self::pageId($item)) {
             // Yayında olmayan sayfa veya çeviri menüde yer almaz.
-            $page = $pages->get($pageId);
-            $url = $page ? $this->urls->page($page, $locale) : null;
+            $type = is_string($pageId) ? app(Types::class)->find((int) substr($pageId, 1)) : null;
+            $page = $type === null ? $pages->get($pageId) : null;
+            $url = match (true) {
+                $type !== null => $this->urls->type($type, $locale),
+                $page !== null => $this->urls->page($page, $locale),
+                default => null,
+            };
 
             return $url === null ? null : [
-                'label' => $label !== '' ? $label : (string) $page->title,
+                'label' => $label ?: ($type?->listTitle() ?? (string) $page->title),
                 'url' => $url,
                 'external' => false,
                 'active' => $url === $current || ($url !== '/' && str_starts_with($current, $url.'/')
@@ -78,10 +85,15 @@ class MenuBuilder
         ];
     }
 
-    private static function pageId(array $item): ?int
+    /** Sayfanın numarası veya içerik türünün "t5" biçimindeki karşılığı. */
+    private static function pageId(array $item): int|string|null
     {
         $id = $item['page'] ?? null;
 
-        return blank($id) ? null : (int) $id;
+        return match (true) {
+            blank($id) => null,
+            str_starts_with((string) $id, Menus::TYPE) => (string) $id,
+            default => (int) $id,
+        };
     }
 }

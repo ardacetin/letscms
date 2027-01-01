@@ -7,6 +7,7 @@ use App\Design\Family;
 use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Form;
 use App\Models\FormEntry;
 use App\Models\Page;
@@ -79,12 +80,14 @@ class OverviewController
     {
         $latest = fn (string $model) => $model::query()->with('translations')->latest('updated_at')->limit(6)->get()->toBase();
 
-        return $latest(Page::class)->merge($latest(Article::class))->sortByDesc('updated_at')->take(6)->map(fn (Page|Article $item) => [
+        return $latest(Page::class)->merge($latest(Article::class))->merge($latest(Entry::class)->filter(fn (Entry $entry) => $entry->type !== null))->sortByDesc('updated_at')->take(6)->map(fn (Page|Article|Entry $item) => [
             'title' => $item->title ?: $item->translations->pluck('title')->filter()->first() ?: __('Başlıksız'),
-            'kind' => $item instanceof Page ? __('Sayfa') : __('Haber'),
+            'kind' => match (true) {
+                $item instanceof Page => __('Sayfa'), $item instanceof Article => __('Haber'), default => $item->type->entryName(),
+            },
             'live' => (bool) $item->published,
             'at' => $item->updated_at,
-            'url' => route($item instanceof Page ? 'twill.pages.edit' : 'twill.articles.edit', $item->id),
+            'url' => route('twill.'.$item->getTable().'.edit', $item->id),
         ])->values()->all();
     }
 }

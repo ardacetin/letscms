@@ -4,6 +4,8 @@ namespace App\Backup;
 
 use App\Install\Installation;
 use FilesystemIterator;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
@@ -15,6 +17,7 @@ class Contents
     public const TABLES = [
         'pages', 'page_translations', 'page_slugs', 'page_revisions',
         'articles', 'article_translations', 'article_slugs', 'article_revisions',
+        'types', 'type_revisions', 'entries', 'entry_translations', 'entry_slugs', 'entry_revisions', 'terms', 'term_translations', 'term_slugs',
         'forms', 'form_revisions', 'redirects', 'redirect_revisions',
         'setting_sections', 'setting_versions', 'design_presets', 'search_texts',
         'twill_blocks', 'twill_medias', 'twill_mediables', 'twill_files', 'twill_fileables',
@@ -47,6 +50,13 @@ class Contents
         sort($migrations);
 
         return $migrations;
+    }
+
+    /** Panelde açılan bütün kayıtlar: "pages:5" gibi düzenleme anahtarları. @return Collection<int, string> */
+    public static function records(): Collection
+    {
+        return collect(['pages', 'articles', 'types', 'entries', 'terms', 'forms', 'redirects'])
+            ->flatMap(fn (string $module) => DB::table($module)->pluck('id')->map(fn (int $id) => "$module:$id"));
     }
 
     public static function mediaRoot(): string

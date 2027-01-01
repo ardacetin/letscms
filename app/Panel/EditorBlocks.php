@@ -33,8 +33,8 @@ class EditorBlocks
 
             if ($forbidden = array_diff($names, $this->allowed())) {
                 // Yönetici koyduysa editör o bloğu taşıyabilir ve düzenleyebilir.
-                $type = $request->route('page') ? 'pages' : 'articles';
-                $existing = Block::query()->where(['blockable_type' => $type, 'blockable_id' => $request->route('page') ?? $request->route('article')])->pluck('type')->all();
+                $type = array_find(['pages', 'articles', 'entries'], fn (string $type) => $request->route(Str::singular($type)) !== null);
+                $existing = Block::query()->where(['blockable_type' => $type, 'blockable_id' => $type === null ? null : $request->route(Str::singular($type))])->pluck('type')->all();
 
                 if ($new = array_diff($forbidden, $existing)) {
                     $fail(__('Bu bloğu ekleme yetkiniz yok: :new.', ['new' => implode(', ', array_map(fn (string $name) => __(ContentOptions::BLOCKS[$name] ?? $name), $new))]));

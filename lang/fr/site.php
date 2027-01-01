@@ -34,6 +34,16 @@ return [
         'newer' => 'Plus récentes',
         'older' => 'Plus anciennes',
     ],
+    'entry' => [
+        'facts' => 'Fiche',
+        'categories' => 'Catégories',
+        'all' => 'Tout',
+        'empty' => 'Rien n’a encore été publié.',
+        'back' => 'Toute la liste : :name',
+        'yes' => 'Oui',
+        'newer' => 'Précédent',
+        'older' => 'Suivant',
+    ],
     'footer' => [
         'directions' => 'Itinéraire',
         'hours' => 'Horaires d’ouverture',

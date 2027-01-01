@@ -3,8 +3,10 @@
 namespace App\Settings\Sections;
 
 use A17\Twill\Models\File;
+use App\Entries\Types;
 use App\Enums\PanelArea;
 use App\Models\Page;
+use App\Models\Type;
 use App\Settings\Field;
 use App\Settings\Section;
 use App\Support\ExternalUrl;
@@ -13,6 +15,9 @@ use Closure;
 class Menus extends Section
 {
     public const PLACES = ['header' => 'Üst menü', 'utility' => 'Yardımcı menü', 'footer' => 'Alt menü'];
+
+    /** Sayfa numaralarından ayırmak için içerik türünün önüne gelir: "t5". */
+    public const TYPE = 't';
 
     /** @var array<string, string>|null */
     private ?array $titles = null;
@@ -61,7 +66,7 @@ class Menus extends Section
     private function linkFields(bool $withChildren): array
     {
         return [
-            Field::select('page', 'İç sayfa', fn () => ['' => 'Seçilmedi'] + $this->pages()),
+            Field::select('page', 'İç sayfa', fn () => ['' => 'Seçilmedi'] + $this->pages())->note('İçerik türlerinin liste sayfaları da burada seçilir.'),
             Field::select('file', 'Belge', fn () => ['' => 'Seçilmedi'] + $this->files())->note('Yalnızca iç sayfa seçilmediğinde kullanılır. Belgeler medya kütüphanesinin "Dosyalar" sekmesine yüklenir.'),
             Field::text('label', 'Menü metni', 60)->translatable()->note('İç sayfada boş bırakılırsa sayfa başlığı kullanılır. Belgede ve dış adreste zorunludur.'),
             Field::text('url', 'Dış adres', 500)->placeholder('https://')->note('Yalnızca iç sayfa ve belge seçilmediğinde kullanılır.')
@@ -81,7 +86,8 @@ class Menus extends Section
     private function pages(): array
     {
         return Page::query()->with('translations')->orderBy('id')->get()
-            ->mapWithKeys(fn (Page $page) => [(string) $page->id => $page->title.($page->published ? '' : ' (taslak)')])->all();
+            ->mapWithKeys(fn (Page $page) => [(string) $page->id => $page->title.($page->published ? '' : ' (taslak)')])->all()
+            + app(Types::class)->all()->filter(fn (Type $type) => $type->option('archive'))->mapWithKeys(fn (Type $type) => [self::TYPE.$type->id => __(':type (liste sayfası)', ['type' => $type->title])])->all();
     }
 
     /** @return array<string, string> */

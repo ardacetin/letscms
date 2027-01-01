@@ -4,12 +4,15 @@ namespace App\WordPress;
 
 use A17\Twill\Facades\TwillBlocks;
 use A17\Twill\Models\Media;
+use App\Entries\Types;
 use App\Enums\PageTemplate;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
 use App\Models\WordPressImport;
 use App\Models\WordPressRecord;
 use App\Repositories\ArticleRepository;
+use App\Repositories\EntryRepository;
 use App\Repositories\PageRepository;
 use App\Support\PageTree;
 use App\Support\SitePath;
@@ -37,6 +40,9 @@ class ContentImporter
     public function __construct(
         private readonly PageRepository $pages,
         private readonly ArticleRepository $articles,
+        private readonly EntryRepository $entries,
+        private readonly Types $types,
+        private readonly TypeImporter $typed,
         private readonly MediaStore $store,
         private readonly SiteUrls $urls,
     ) {}
@@ -80,7 +86,7 @@ class ContentImporter
         }
 
         DB::transaction(function () use ($target, $fields, $versions) {
-            $item = ($target === 'page' ? $this->pages : $this->articles)->create($fields);
+            $item = $this->repository($target)->create($fields);
 
             foreach ($versions as $version) {
                 $version->finish(WordPressRecord::OPENED, null, ['target_type' => $item->getTable(), 'target_id' => $item->id]);
@@ -93,7 +99,7 @@ class ContentImporter
         $versions = $this->versions($import, $record, WordPressRecord::OPENED);
         $item = $record->target();
 
-        if (! $item instanceof Page && ! $item instanceof Article) {
+        if (! $item instanceof Page && ! $item instanceof Article && ! $item instanceof Entry) {
             $record->finish(WordPressRecord::SKIPPED, __('Kayıt aktarım sürerken panelden silindi.'));
 
             return;
@@ -105,7 +111,7 @@ class ContentImporter
             $library = new Library($import, $version, $locale, $this->store, $this->urls, $deadline);
             $blocks[$locale] = (new Converter($library))->convert($version->data['content']);
 
-            if ($import->option('alanlar') && $version->data['fields'] !== []) {
+            if ($import->option('alanlar') && ! $item instanceof Entry && $version->data['fields'] !== []) {
                 $blocks[$locale][] = $this->extraFields($version->data['fields'], $locale);
             }
 
@@ -114,16 +120,41 @@ class ContentImporter
 
         // Panelde bunu denetleyici yapar: blok içi tekrarlı alanları tanıtır.
         TwillBlocks::discoverDynamicRepeaters(TwillBlocks::getBlocks());
-        $fields = $this->fields($import, $versions, $item instanceof Page ? 'page' : (string) $item->type);
+        $target = match (true) {
+            $item instanceof Page => 'page',
+            $item instanceof Entry => "tur-$item->type_id",
+            default => (string) $item->type,
+        };
+        $fields = $this->fields($import, $versions, $target);
         // Adres başka kayıtla çakıştığında sonuna sayı eklenmiş olabilir.
         $fields['slug'] = collect($versions)->map(fn (WordPressRecord $version, string $locale) => $item->getSlug($locale))->all();
         $fields['published'] = $item->published;
         $fields['blocks'] = array_map(fn (array $block) => $this->block($block, 'a17-block-app-'), Translations::merge($blocks));
 
-        DB::transaction(function () use ($item, $fields, $versions) {
-            ($item instanceof Page ? $this->pages : $this->articles)->update($item->id, $fields + ($item instanceof Page ? $item->only('template', 'parent_id') : []));
+        DB::transaction(function () use ($item, $fields, $versions, $target) {
+            $this->repository($target)->update($item->id, $fields + ($item instanceof Page ? $item->only('template', 'parent_id') : []));
             array_map(fn (WordPressRecord $version) => $version->finish(WordPressRecord::DONE), $versions);
         });
+    }
+
+    private function repository(string $target): PageRepository|ArticleRepository|EntryRepository
+    {
+        return match (true) {
+            $target === 'page' => $this->pages,
+            TypeImporter::typeId($target) !== null => $this->entries,
+            default => $this->articles,
+        };
+    }
+
+    public function move(WordPressImport $import, WordPressRecord $record): void
+    {
+        $versions = array_filter($this->versions($import, $record, WordPressRecord::DONE), fn (WordPressRecord $version) => $version->target_type === 'pages' && $version->target_id === $record->target_id);
+        $this->typed->move($import, $record, $versions ?: [$record], $this->photo(...));
+    }
+
+    private function photo(int $media): array
+    {
+        return $this->picture(['id' => $media], 'alan');
     }
 
     /** @return array<string, string> adres adı => ad */
@@ -195,6 +226,12 @@ class ContentImporter
             return $fields;
         }
 
+        if (($type = $this->types->find((int) TypeImporter::typeId($target))) !== null) {
+            $own = $this->typed->content($import, $versions, $type, $this->photo(...));
+
+            return ['medias' => $fields['medias'] + ($own['medias'] ?? []), 'type_id' => $type->id, 'publish_start_date' => self::date($main)] + $fields + $own;
+        }
+
         $category = self::category($main->data);
 
         if ($category !== null && ! in_array($category, $import->info['kategoriler'] ?? [], true)) {
@@ -204,7 +241,7 @@ class ContentImporter
 
         return $fields + [
             'type' => $target,
-            'publish_start_date' => $this->date($main),
+            'publish_start_date' => self::date($main),
             'category' => $category,
             'author_name' => $this->author($import, $main->data['author']),
         ];
@@ -225,7 +262,7 @@ class ContentImporter
     }
 
     /** Veritabanının tarih türü 1970 öncesini ve 2038 sonrasını tutamaz; arşiv sitelerinde böyle tarihler olur. */
-    private function date(WordPressRecord $record): string
+    public static function date(WordPressRecord $record): string
     {
         $date = $record->data['date'] ?? now()->format('Y-m-d H:i:s');
         $fits = max('1970-01-02 00:00:00', min('2037-12-31 00:00:00', $date));

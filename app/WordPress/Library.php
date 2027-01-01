@@ -4,6 +4,7 @@ namespace App\WordPress;
 
 use A17\Twill\Models\File;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
 use App\Models\WordPressImport;
 use App\Models\WordPressRecord;
@@ -132,7 +133,7 @@ class Library
         $target = $record?->target_id ? $record->target() : null;
 
         return match (true) {
-            $target instanceof Page, $target instanceof Article => $this->urls->for($target, $this->locale) ?? $this->urls->for($target, (string) config('site.default_locale')),
+            $target instanceof Page, $target instanceof Article, $target instanceof Entry => $this->urls->for($target, $this->locale) ?? $this->urls->for($target, (string) config('site.default_locale')),
             $record?->target_type === 'files' && $target !== null => Document::url($target),
             $record?->target_type === 'medias' && $target !== null => (string) parse_url(Storage::disk(config('twill.media_library.disk'))->url($target->uuid), PHP_URL_PATH),
             default => null,

@@ -19,9 +19,10 @@
             <p class="pnl-muted">{{ __('Adını tanımadığınız türler eklentilerden gelir. Ziyaretçinin gördüğü bir içerik değilse "Aktarma" seçin.') }}</p>
             @foreach ($types as $type => $count)
                 <div class="pnl-pair"><label for="tur-{{ $loop->index }}">{{ $typeNames[$type] ?? $type }} <span class="pnl-muted">{{ __(':count kayıt', ['count' => $count]) }}</span></label>
-                    <select id="tur-{{ $loop->index }}" name="turler[{{ $type }}]">
-                        @foreach (App\WordPress\Plan::TARGETS as $value => $label)<option value="{{ $value }}" @selected(($chosen['turler'][$type] ?? '') === $value)>{{ __($label) }}</option>@endforeach
+                    <select id="tur-{{ $loop->index }}" name="turler[{{ $type }}]" @if ($asPages[$type] ?? 0) aria-describedby="tur-{{ $loop->index }}-not" @endif>
+                        @foreach ($targets($type) as $value => $label)<option value="{{ $value }}" @selected(($chosen['turler'][$type] ?? '') === $value)>{{ $label }}</option>@endforeach
                     </select></div>
+                @if ($asPages[$type] ?? 0)<p class="pnl-muted" id="tur-{{ $loop->index }}-not">{{ __(':count kaydı daha önce sayfa olarak aktardınız. "Yeni içerik türü" seçerseniz metni, görselleri ve kategorileriyle oraya taşınır; eski adresler yönlenir.', ['count' => $asPages[$type]]) }}</p>@endif
             @endforeach
         </section>
 
@@ -75,7 +76,7 @@
             </fieldset>
             <div class="pnl-form">
                 <label class="pnl-check"><input type="checkbox" name="kimlik" value="1" @checked($chosen['kimlik'])> <span>{{ __('Site adını ve kısa tanıtımı Genel ayarlar taslağına yaz') }}</span></label>
-                <label class="pnl-check"><input type="checkbox" name="alanlar" value="1" @checked($chosen['alanlar'])> <span>{{ __('Eklentilerin özel alanlarını sayfanın sonuna tablo olarak ekle') }}</span></label>
+                <label class="pnl-check"><input type="checkbox" name="alanlar" value="1" @checked($chosen['alanlar'])> <span>{{ __('Eklentilerin (ör. ACF) özel alanlarını da aktar: içerik türünde ayrı alan, sayfa ve haberde tablo olur') }}</span></label>
                 <span class="pnl-muted">{{ __('Özel alanlarda ziyaretçiye gösterilmeyen notlar da olabilir; işaretlerseniz önce taslak olarak aktarın.') }}</span>
             </div>
         </section>

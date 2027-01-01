@@ -6,17 +6,24 @@ use A17\Twill\Facades;
 use A17\Twill\Models\User;
 use A17\Twill\TwillBlocks;
 use App\Backup\Backups;
+use App\Entries\Starters;
 use App\Forms\Condition;
 use App\Forms\Templates;
 use App\Http\Controllers\Twill\FormController;
+use App\Http\Controllers\Twill\TypeController;
 use App\Models\Form;
 use App\Models\SettingLog;
+use App\Models\Type;
+use App\Repositories\EntryRepository;
+use App\Repositories\TermRepository;
+use App\Repositories\TypeRepository;
 use App\Settings\Field;
 use App\Settings\Publisher;
 use App\Settings\Section;
 use App\Settings\SectionRegistry;
 use App\Settings\Settings;
 use App\Site\Languages;
+use App\WordPress\Plan as WordPressPlan;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
 use PhpParser\Node;
@@ -83,6 +90,8 @@ class PanelLanguageTest extends TestCase
         ]);
         $form = collect(FormController::groups())->flatMap(fn (array $fields, string $title) => [$title, ...collect($fields)->flatMap($this->fieldTexts(...))])
             ->merge(collect(FormController::questionFields())->flatMap($this->fieldTexts(...)))->merge(Templates::NAMES)->merge(Condition::RULES)
+            ->merge(collect(TypeController::groups())->flatMap(fn (array $fields, string $title) => [$title, ...collect($fields)->flatMap($this->fieldTexts(...))]))
+            ->merge(collect(TypeController::fieldFields())->flatMap($this->fieldTexts(...)))->merge(Starters::NAMES)->merge(Type::SORTS)->merge(Type::LAYOUTS)->merge(WordPressPlan::TARGETS)
             ->merge(Backups::REASONS)->merge(SettingLog::ACTIONS);
 
         // Kendiliğinden İngilizce olan ve çevrilmeyen adlar.
@@ -104,9 +113,12 @@ class PanelLanguageTest extends TestCase
         $page = $this->page('Plain page', 'plain', ['template' => 'home']);
         $article = $this->article('Plain news', 'plain-news');
         $form = Form::query()->first();
+        $type = app(TypeRepository::class)->create(['title' => 'Portfolio', 'published' => true, 'starter' => 'bos']);
+        $term = app(TermRepository::class)->create(['type_id' => $type->id, 'published' => true, 'title' => ['tr' => 'Plain category']]);
+        $entry = app(EntryRepository::class)->create(['type_id' => $type->id, 'published' => true, 'title' => ['tr' => 'Plain item'], 'slug' => ['tr' => 'plain-item']]);
         $this->reloadBlocks();
 
-        $urls = ['', 'pages', "pages/$page->id/edit", "articles/$article->id/edit", 'articles', 'forms', "forms/$form->id/edit", 'redirects', 'users', 'media-library/medias',
+        $urls = ['', 'types', "types/$type->id/edit", "entries?tur=$type->id", "entries/$entry->id/edit", "terms?tur=$type->id", 'pages', "pages/$page->id/edit", "articles/$article->id/edit", 'articles', 'forms', "forms/$form->id/edit", 'redirects', 'users', 'media-library/medias',
             'gecmis', 'iki-asamali-giris', 'api-anahtarlari', 'bildirimler', 'ayar-paketi', 'yedekler', 'wordpress-aktarimi', 'form-yanitlari', 'tercih-kayitlari', 'tasarim-kutuphanesi', 'tasarim-kutuphanesi/sayfa', 'tasarim-kutuphanesi/hero-text', 'onizle'];
 
         foreach (array_keys(app(SectionRegistry::class)->all()) as $key) {

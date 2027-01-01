@@ -35,7 +35,7 @@ class WordPressController
 
         if ($import !== null) {
             return view('panel.wordpress.plan', [
-                'import' => $import, 'types' => $this->plan->types($import), 'others' => $this->plan->others($import), 'languages' => $this->plan->languages($import),
+                'import' => $import, 'types' => $this->plan->types($import), 'targets' => $this->plan->targets(...), 'asPages' => $this->plan->asPages($import), 'others' => $this->plan->others($import), 'languages' => $this->plan->languages($import),
                 'menus' => $this->plan->menus($import), 'pages' => $this->plan->pages($import), 'chosen' => $import->options ?? $this->plan->defaults($import),
                 'taken' => ['anasayfa' => $this->plan->existing(PageTemplate::Home), 'haberler' => $this->plan->existing(PageTemplate::News)],
                 'done' => $import->records()->where('status', WordPressRecord::DONE)->count(),

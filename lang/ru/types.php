@@ -1,0 +1,32 @@
+<?php
+
+// Hazır içerik türlerinin alan adları (App\Entries\Starters). Seçeneklerin sayısı ve sırası bütün dillerde aynıdır.
+return [
+    'client' => 'Клиент',
+    'date' => 'Дата',
+    'services' => 'Услуги',
+    'services_options' => "Дизайн\nРазработка\nКонсультации",
+    'website' => 'Сайт',
+    'about' => 'О проекте',
+    'gallery' => 'Фотографии',
+    'role' => 'Должность',
+    'email' => 'Эл. почта',
+    'phone' => 'Телефон',
+    'profile' => 'Профиль',
+    'bio' => 'Биография',
+    'sector' => 'Отрасль',
+    'quote' => 'Отзыв',
+    'starts' => 'Начало',
+    'ends' => 'Окончание',
+    'place' => 'Место',
+    'register' => 'Регистрация',
+    'details' => 'Подробности',
+    'program' => 'Программа',
+    'hour' => 'Время',
+    'session' => 'Сессия',
+    'price' => 'Цена',
+    'specs' => 'Характеристики',
+    'spec' => 'Параметр',
+    'value' => 'Значение',
+    'brochure' => 'Брошюра',
+];

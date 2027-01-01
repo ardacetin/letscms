@@ -23,7 +23,7 @@ class HistoryController
         'unpublished' => 'Yayından kaldırıldı', 'restored' => 'Geri getirildi', 'destroyed' => 'Kalıcı olarak silindi', 'duplicated' => 'Kopyalandı',
     ];
 
-    private const TYPES = ['pages' => 'Sayfa', 'articles' => 'Haber veya duyuru', 'forms' => 'Form', 'redirects' => 'Yönlendirme'];
+    private const TYPES = ['pages' => 'Sayfa', 'articles' => 'Haber veya duyuru', 'entries' => 'İçerik türü kaydı', 'terms' => 'Kategori', 'types' => 'İçerik türü', 'forms' => 'Form', 'redirects' => 'Yönlendirme'];
 
     /** Oturum açmadan yapılan işlemler (kurulum, zamanı gelen silme). */
     private const SYSTEM = 'sistem';
