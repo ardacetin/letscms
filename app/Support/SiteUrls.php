@@ -2,9 +2,12 @@
 
 namespace App\Support;
 
+use App\Entries\Types;
 use App\Enums\PageTemplate;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
+use App\Models\Type;
 use App\Site\Site;
 
 /** İçerik kayıtlarının herkese açık adreslerini üretir. */
@@ -56,9 +59,29 @@ class SiteUrls
         return $slug === '' ? null : $this->newsIndex($locale).'/'.$slug;
     }
 
-    public function for(Page|Article $item, string $locale): ?string
+    /** Panelden tanımlanan türün liste sayfası; o dilde açık değilse null. */
+    public function type(Type $type, string $locale): ?string
     {
-        return $item instanceof Page ? $this->page($item, $locale) : $this->article($item, $locale);
+        return app(Types::class)->opens($type, $locale) ? $this->prefix($locale).'/'.$type->baseIn($locale) : null;
+    }
+
+    /** Kaydın kendi sayfası; türü yayında değilse veya kayıtların ayrı sayfası yoksa null. */
+    public function entry(Entry $entry, string $locale): ?string
+    {
+        $type = $entry->type;
+        $slug = $entry->getSlug($locale);
+
+        return $slug === '' || ! $type?->published || ! $type->option('detail') || $type->baseIn($locale) === '' ? null : $this->prefix($locale).'/'.$type->baseIn($locale).'/'.$slug;
+    }
+
+    public function for(Page|Article|Entry|Type $item, string $locale): ?string
+    {
+        return match (true) {
+            $item instanceof Page => $this->page($item, $locale),
+            $item instanceof Article => $this->article($item, $locale),
+            $item instanceof Entry => $this->entry($item, $locale),
+            default => $this->type($item, $locale),
+        };
     }
 
     /**

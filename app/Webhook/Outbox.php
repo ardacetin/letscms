@@ -3,6 +3,7 @@
 namespace App\Webhook;
 
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Form;
 use App\Models\Page;
 use App\Models\WebhookDelivery;
@@ -31,7 +32,7 @@ class Outbox
 
     private const KEEP_DAYS = 30;
 
-    /** @var array<string, array{Page|Article, bool}> kayıt => model ve istekten önceki yayın durumu */
+    /** @var array<string, array{Page|Article|Entry, bool}> kayıt => model ve istekten önceki yayın durumu */
     private array $contents = [];
 
     /** @var list<array{Event, array}> */
@@ -41,7 +42,7 @@ class Outbox
 
     public function __construct(private readonly Settings $settings, private readonly Sender $sender) {}
 
-    public function content(Page|Article $item): void
+    public function content(Page|Article|Entry $item): void
     {
         if ($this->listens()) {
             $this->contents[$item->getTable().':'.$item->getKey()] ??= [$item, (bool) $item->getRawOriginal('published') && $item->getRawOriginal('deleted_at') === null];
@@ -224,16 +225,17 @@ class Outbox
         return $delivery;
     }
 
-    private function describe(Page|Article $item): array
+    private function describe(Page|Article|Entry $item): array
     {
         $urls = app(SiteUrls::class);
 
         return [
             'id' => $item->id,
             'type' => $item->getTable(),
+            ...($item instanceof Entry ? ['content_type' => $item->type?->title] : []),
             'title' => $item->translations->pluck('title', 'locale')->filter()->all(),
             'urls' => collect(app(Site::class)->locales())->mapWithKeys(fn (string $locale) => [$locale => $urls->for($item, $locale)])->filter()->map($urls->absolute(...))->all(),
-            'publish_at' => $item instanceof Article ? $item->publish_start_date?->toIso8601String() : null,
+            'publish_at' => ! $item instanceof Page ? $item->publish_start_date?->toIso8601String() : null,
         ];
     }
 }

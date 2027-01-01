@@ -12,7 +12,7 @@ Başka bir yazılımın (stok programı, mobil uygulama, otomasyon) siteyle konu
 
 | İzin | Ne yapar |
 | --- | --- |
-| `content:read` | Sayfa, haber ve görselleri okur (taslaklar dahil) |
+| `content:read` | Sayfa, haber, içerik türü kaydı ve görselleri okur (taslaklar dahil) |
 | `content:write` | Taslak oluşturur, değiştirir, çöpe taşır; görsel yükler |
 | `content:publish` | Yayımlar, yayından kaldırır, yayındaki içeriği değiştirir |
 | `settings:read` | Site ayarlarını okur; parolalar görünmez |
@@ -23,12 +23,13 @@ Başka bir yazılımın (stok programı, mobil uygulama, otomasyon) siteyle konu
 | İstek | İşlem |
 | --- | --- |
 | `GET /api/v1` | Site adı, dilleri ve anahtarın izinleri |
-| `GET /api/v1/{pages\|articles}` | Liste. `status`, `search`, `page`, `per_page` (en çok 50) |
-| `GET /api/v1/{pages\|articles}/{id}` | Bütün alanlar ve `version` |
-| `POST /api/v1/{pages\|articles}` | Taslak oluşturur |
-| `PATCH /api/v1/{pages\|articles}/{id}` | Yalnızca gönderilen alanları değiştirir |
+| `GET /api/v1/{pages\|articles\|entries}` | Liste. `status`, `search`, `page`, `per_page` (en çok 50) |
+| `GET /api/v1/{pages\|articles\|entries}/{id}` | Bütün alanlar ve `version` |
+| `POST /api/v1/{pages\|articles\|entries}` | Taslak oluşturur |
+| `PATCH /api/v1/{pages\|articles\|entries}/{id}` | Yalnızca gönderilen alanları değiştirir |
 | `POST …/{id}/publish`, `POST …/{id}/unpublish` | Yayımlar, yayından kaldırır |
 | `DELETE …/{id}` | Çöpe taşır; panelden geri getirilir |
+| `GET /api/v1/types` | İçerik türleri, özel alanları ve kategorileri |
 | `GET /api/v1/media`, `POST /api/v1/media` | Görselleri listeler; `file` ve `alt_text` ile yükler |
 | `GET /api/v1/settings`, `GET …/settings/{bölüm}` | Bölümler, alanlar, yayındaki değer ve taslak |
 | `PATCH /api/v1/settings/{bölüm}` | `{"version": 3, "values": {"phone": "…"}}` ile taslak yazar |
@@ -42,6 +43,12 @@ curl https://www.ornek.org/api/v1/articles \
 ```
 
 Alanlar: `title`, `slug`, `summary`, `body`, `languages`, `cover_id`, `seo_title`, `seo_description`, `noindex`; sayfalarda ayrıca `parent_id` (üst sayfanın numarası, ana düzey için `null`); haberlerde ayrıca `kind` (`news`, `announcement`), `category`, `author_name`, `author_title`, `publish_at`.
+
+[İçerik türü](icerik-turleri.md) kayıtlarında (`entries`) ayrıca `content_type` (yeni kayıtta zorunlu, listede süzgeç), `categories`, `publish_at` ve `fields`. Alan adları `GET /api/v1/types` çıktısındadır; metin alanları dil koduyla, görseller medya numarasıyla, tekrarlanan gruplar satır listesiyle yazılır. Belge alanı yalnızca okunur:
+
+```json
+{"content_type": 1, "title": {"tr": "Liman"}, "categories": [3], "fields": {"alan_1": {"tr": "Mavi Liman"}, "alan_2": 1250, "gorsel_4": [18, 19]}}
+```
 
 ## Bilinmesi gerekenler
 

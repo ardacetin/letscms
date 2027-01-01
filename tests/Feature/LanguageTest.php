@@ -7,6 +7,7 @@ use App\Models\Form;
 use App\Settings\Publisher;
 use App\Settings\Settings;
 use App\Site\Languages;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
@@ -32,7 +33,7 @@ class LanguageTest extends TestCase
 
     public function test_every_language_file_is_complete(): void
     {
-        $flat = fn (string $code) => collect(require lang_path("$code/site.php"))->dot();
+        $flat = fn (string $code) => collect(['site', 'types'])->flatMap(fn (string $file) => Arr::dot(require lang_path("$code/$file.php"), "$file."));
         $marks = fn (string $text) => collect(preg_match_all('/(?<![a-z]):[a-z]+|\{[a-z]+\}/', $text, $found) ? $found[0] : [])->sort()->values()->all();
         $source = $flat('tr');
         $this->assertEqualsCanonicalizing(self::ALL, array_keys(Languages::available()));
@@ -42,7 +43,7 @@ class LanguageTest extends TestCase
             $this->assertSame([], $source->keys()->diff($texts->keys())->all(), "$code dosyasında eksik metin var.");
             $this->assertSame([], $texts->keys()->diff($source->keys())->all(), "$code dosyasında fazla metin var.");
             $source->each(fn (string $text, string $key) => $this->assertSame($marks($text), $marks($texts[$key]), "$code: $key"));
-            $this->assertMatchesRegularExpression('/^[a-z]+$/', $texts['news_base']);
+            $this->assertMatchesRegularExpression('/^[a-z]+$/', $texts['site.news_base']);
 
             foreach (['accepted', 'email', 'in', 'max.string', 'min.string', 'not_regex', 'regex', 'required', 'string'] as $rule) {
                 $this->assertTrue(trans()->hasForLocale("validation.$rule", $code), "$code: validation.$rule");

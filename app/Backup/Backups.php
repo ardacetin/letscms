@@ -296,9 +296,7 @@ class Backups
     /** Geri yüklemeden önce açılmış bir form kaydedilirse yüklenen içeriği sessizce ezmesin. */
     private function expireOpenForms(): void
     {
-        $records = collect(['pages', 'articles', 'forms', 'redirects'])
-            ->flatMap(fn (string $module) => DB::table($module)->pluck('id')->map(fn (int $id) => "$module:$id"))
-            ->merge(array_map(fn (string $key) => "ayar:$key", array_keys($this->sections->all())));
+        $records = Contents::records()->merge(array_map(fn (string $key) => "ayar:$key", array_keys($this->sections->all())));
 
         EditGuard::expire($records->all());
     }

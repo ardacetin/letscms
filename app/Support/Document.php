@@ -5,6 +5,7 @@ namespace App\Support;
 use A17\Twill\Models\Block;
 use A17\Twill\Models\File;
 use A17\Twill\Services\FileLibrary\FileService;
+use App\Models\Entry;
 
 /** Belge kütüphanesindeki dosyanın kabul edilen türleri ve sitedeki bağlantısı. */
 class Document
@@ -26,11 +27,11 @@ class Document
     ];
 
     /**
-     * Bloktaki belgenin geçerli dildeki dosyası; o dilde dosya yoksa ana dildeki.
+     * Bloktaki veya kayıttaki belgenin geçerli dildeki dosyası; o dilde dosya yoksa ana dildeki.
      *
      * @return array{url: string, type: string, size: string, language: ?string}|null
      */
-    public static function for(Block $block, string $role): ?array
+    public static function for(Block|Entry $block, string $role): ?array
     {
         $locale = app()->getLocale();
         $default = (string) config('site.default_locale');

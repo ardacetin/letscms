@@ -49,10 +49,11 @@ class PanelServiceProvider extends ServiceProvider
 
         // Panelin görünümü Twill'in stilinden sonra yüklenir; renk, sitenin yayındaki marka rengidir.
         View::composer('twill::partials.head', fn (\Illuminate\View\View $view) => $view->getFactory()->startPush('extra_css',
-            app(Vite::class)('resources/panel/twill.css').'<style>'.app(Look::class)->css().'</style>'));
+            app(Vite::class)('resources/panel/twill.css').'<style>'.app(Look::class)->css().'</style><meta name="panel-not-saved" content="'.e(__('Kaydedilemedi.')).'">'));
 
-        // Yapay zekâ yardımcısı kapalıyken veya kullanıcıya kapalıyken hiçbir dosyası yüklenmez.
         View::composer('twill::layouts.main', function (\Illuminate\View\View $view) {
+            $view->getFactory()->startPush('extra_js', app(Vite::class)('resources/panel/twill.js'));
+            // Yapay zekâ yardımcısı kapalıyken veya kullanıcıya kapalıyken hiçbir dosyası yüklenmez.
             $user = Auth::guard('twill_users')->user();
 
             if ($user !== null && app(Assistant::class)->enabled() && app(Assistant::class)->allows($user)) {

@@ -21,9 +21,10 @@ Neyin nasıl denendiği [özellik tablosunda](#bütün-özellikler), denenmeyenl
 | | |
 | --- | --- |
 | **Tasarım** | 43 hazır görünüm (üst menü, açılış alanı, haber kartı, alt bilgi), 3 hazır ön ayar, renk ve yazı tipi seçimi, yetersiz kontrastı yayından önce yakalayan denetim |
-| **İçerik** | Sayfa, haber, duyuru, tablo, galeri, alıntı ve akordeonla birlikte 14 içerik bloğu, menüler, medya kitaplığı, ileri tarihli yayın, sürüm geçmişi |
+| **İçerik** | Sayfa, haber, duyuru, tablo, galeri, alıntı ve akordeonla birlikte 15 içerik bloğu, menüler, medya kitaplığı, ileri tarihli yayın, sürüm geçmişi |
 | **Formlar** | 22 satır türü, hazır şablonlar, koşullu sorular, adımlar, dosya yükleme, puanlama, otomatik yanıt, süre ve kayıt sınırı, panelde şifreli saklanan yanıtlar ve CSV |
 | **E-posta ve bülten** | SMTP, Resend, Amazon SES, Unosend; Mailchimp ve MailerLite |
+| **İçerik türleri ve özel alanlar** | Portfolyo, ekip, referans, etkinlik gibi türler panelden tanımlanır; 19 alan türü, kategoriler, liste ve ayrıntı sayfaları |
 | **Site içi arama** | Sayfa, haber ve duyurularda; Türkçe karakter ve büyük harf fark etmez, dış servis gerekmez |
 | **Belgeler** | PDF, Word, Excel, PowerPoint ve OpenDocument; liste bloğunda, düğmede ve menüde, her dile ayrı dosya |
 | **Diller** | Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Rusça, Arapça; sağdan sola yazım. Panel Türkçe veya İngilizce |
@@ -89,7 +90,7 @@ Aynı uygulama, aynı içerik modeli; fark yalnızca paneldeki seçimlerdir. "Da
 | [Kurulum ve sürüm yükleme](docs/dagitim.md) | [Tasarım kütüphanesi](docs/tasarim-kutuphanesi.md) | [API](docs/api.md) |
 | [Hostinger ve Plesk](docs/hosting.md) | [Formlar](docs/formlar.md) | [Webhook](docs/webhook.md) |
 | [Kararlar ve bilinen eksikler](docs/kararlar.md) | [E-posta servisleri](docs/eposta.md) | [MCP](docs/mcp.md) |
-| [Yol haritası](docs/yol-haritasi.md) | [Bülten](docs/bulten.md), [Diller](docs/diller.md), [Arama](docs/arama.md), [Belgeler](docs/belgeler.md), [İçerik blokları](docs/bloklar.md), [İki aşamalı giriş](docs/giris.md), [Yedekler](docs/yedekler.md), [WordPress'ten aktarma](docs/wordpress-aktarimi.md) | [Yapay zekâ yardımı](docs/yapay-zeka.md) |
+| [Yol haritası](docs/yol-haritasi.md) | [Bülten](docs/bulten.md), [Diller](docs/diller.md), [Arama](docs/arama.md), [Belgeler](docs/belgeler.md), [İçerik blokları](docs/bloklar.md), [İçerik türleri](docs/icerik-turleri.md), [İki aşamalı giriş](docs/giris.md), [Yedekler](docs/yedekler.md), [WordPress'ten aktarma](docs/wordpress-aktarimi.md) | [Yapay zekâ yardımı](docs/yapay-zeka.md) |
 
 ## Teknoloji
 
@@ -193,6 +194,9 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | YouTube, Google Maps | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; gerçek servisle denenmedi |
 | Bülten: Mailchimp, MailerLite veya dış kayıt adresi; alt bilgide ve sayfa bloğunda ([docs/bulten.md](docs/bulten.md)) | Entegrasyonlar > Bağlı servisler > Bülten | Entegrasyonlar | Kapalı; alan sitede görünmez | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | Belge kütüphanesi, "Belgeler" bloğu, düğme ve menüden belgeye bağlantı ([docs/belgeler.md](docs/belgeler.md)) | Medya > Dosyalar; Sayfalar ve Haberler; Menüler | İçerik; menüde Menüler | Boş; blok eklenmedikçe sitede bir şey değişmez | O, T geçti |
+| İçerik türü tanımlama: özel alanlar, adres, liste görünümü, sıralama ([docs/icerik-turleri.md](docs/icerik-turleri.md)) | İçerik ve menüler > İçerik türleri | Genel ayarlar | Tür yoktur; eklenmedikçe sitede bir şey değişmez | O, T geçti |
+| İçerik türünün kayıtları ve kategorileri | İçerik ve menüler > türün adı | İçerik | Kayıt taslak açılır | O, T geçti |
+| İçerik listesi bloğu | Sayfalar, Haberler ve kayıtlar > İçerik Ekle | İçerik | Blok eklenmedikçe sitede bir şey değişmez | O, T geçti |
 | Fotoğraf galerisi bloğu: üç dizilim, açıklama, büyük görünüm ([docs/bloklar.md](docs/bloklar.md)) | Sayfalar ve Haberler > İçerik Ekle | İçerik | Blok eklenmedikçe dosyası yüklenmez | O, T geçti |
 | Tablo, sütun, alıntı ve akordeon blokları; Excel ve Word'den tablo yapıştırma ([docs/bloklar.md](docs/bloklar.md)) | Sayfalar ve Haberler > İçerik Ekle | İçerik | Blok eklenmedikçe sitede bir şey değişmez | O, T geçti |
 | Alt sayfalar: `/kurumsal/ekibimiz` gibi üç düzeye kadar adres, sayfa yolu, eski adresten yönlendirme ([docs/bloklar.md](docs/bloklar.md#alt-sayfalar)) | Sayfalar > sayfa > Üst sayfa | İçerik | Bütün sayfalar ana düzeydedir | O, T geçti |
@@ -217,7 +221,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Rol yetkileri | Kullanıcılar ve geçmiş > Roller ve yetkiler | Yalnızca yönetici | Editör: İçerik | O, T geçti |
 | İki aşamalı giriş ([docs/giris.md](docs/giris.md)) | Özet > Hesabınız > İki aşamalı giriş; zorunluluk: Kullanıcılar ve geçmiş > Giriş güvenliği | Herkes kendi hesabı; zorunluluk ve sıfırlama yalnızca yönetici | İsteğe bağlı | O, T geçti |
 | Yedek alma ve geri yükleme ([docs/yedekler.md](docs/yedekler.md)) | Kullanıcılar ve geçmiş > Yedekler; Otomatik yedek | Yalnızca yönetici | Otomatik yedek kapalı; açılınca son 5 | O, T geçti |
-| WordPress'ten aktarma: sayfa, yazı, medya, menü, form, SEO, çeviri ve eski adresler ([docs/wordpress-aktarimi.md](docs/wordpress-aktarimi.md)) | Kullanıcılar ve geçmiş > WordPress'ten aktar | Yalnızca yönetici | Kendiliğinden çalışmaz; önce yedek alır | O, T geçti; gerçek bir WordPress dosyasıyla denenmedi |
+| WordPress'ten aktarma: sayfa, yazı, medya, menü, form, SEO, çeviri, eski adresler, özel yazı türleri ve ACF alanları ([docs/wordpress-aktarimi.md](docs/wordpress-aktarimi.md)) | Kullanıcılar ve geçmiş > WordPress'ten aktar | Yalnızca yönetici | Kendiliğinden çalışmaz; önce yedek alır | O, T geçti; gerçek bir WordPress dosyasıyla denenmedi |
 | Geçmiş (kullanıcı, işlem, bölüm ve tarih süzgeci) ve sürümler | Kullanıcılar ve geçmiş > Geçmiş; her bölümde Sürümler | Bölümün geri alma yetkisi | Açık | O, T geçti |
 | Ayar paketi dışa ve içe aktarma | Kullanıcılar ve geçmiş > Ayar paketi | Yalnızca yönetici | - | O, T geçti |
 

@@ -6,10 +6,13 @@ use A17\Twill\Repositories\BlockRepository as TwillBlockRepository;
 use App\Design\Data\Chrome;
 use App\Design\SiteDesign;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Form;
 use App\Models\Page;
 use App\Models\Redirect;
 use App\Models\SettingSection;
+use App\Models\Term;
+use App\Models\Type;
 use App\Repositories\BlockRepository;
 use App\Settings\Settings;
 use App\Support\SiteUrls;
@@ -46,6 +49,9 @@ class AppServiceProvider extends ServiceProvider
             'articles' => Article::class,
             'redirects' => Redirect::class,
             'forms' => Form::class,
+            'types' => Type::class,
+            'entries' => Entry::class,
+            'terms' => Term::class,
             'settingSections' => SettingSection::class,
         ]);
 

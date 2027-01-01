@@ -3,8 +3,11 @@
 namespace App\WordPress;
 
 use A17\Twill\Models\File;
+use App\Entries\Types;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
+use App\Models\Type;
 use App\Models\WordPressImport;
 use App\Models\WordPressRecord;
 use App\Settings\Publisher;
@@ -107,7 +110,7 @@ class MenuImporter
 
         return [
             'record' => $record, 'id' => $record->data['id'], 'parent' => (int) ($meta['_menu_item_menu_item_parent'] ?? 0), 'order' => $record->data['order'],
-            'label' => $record->title, 'kind' => $meta['_menu_item_type'] ?? 'custom', 'object' => (int) ($meta['_menu_item_object_id'] ?? 0), 'url' => $meta['_menu_item_url'] ?? '',
+            'label' => $record->title, 'kind' => $meta['_menu_item_type'] ?? 'custom', 'object' => (int) ($meta['_menu_item_object_id'] ?? 0), 'url' => $meta['_menu_item_url'] ?? '', 'name' => $meta['_menu_item_object'] ?? '',
         ];
     }
 
@@ -128,7 +131,7 @@ class MenuImporter
             $data = json_decode($json, true) ?: [];
             $links[] = [
                 'record' => $record, 'id' => 'b'.$index, 'parent' => end($open), 'order' => $index, 'label' => Str::limit(Export::plain($data['label'] ?? ''), 200, ''),
-                'kind' => $kind === 'home-link' ? 'home' : (isset($data['id']) && ($data['kind'] ?? 'post-type') === 'post-type' ? 'post_type' : 'custom'), 'object' => (int) ($data['id'] ?? 0), 'url' => $data['url'] ?? '',
+                'kind' => $kind === 'home-link' ? 'home' : (isset($data['id']) && ($data['kind'] ?? 'post-type') === 'post-type' ? 'post_type' : 'custom'), 'object' => (int) ($data['id'] ?? 0), 'url' => $data['url'] ?? '', 'name' => $data['type'] ?? '',
             ];
             $single === '' && $open[] = 'b'.$index;
         }
@@ -136,7 +139,7 @@ class MenuImporter
         return $links;
     }
 
-    private function target(WordPressImport $import, array $link): Page|Article|File|null
+    private function target(WordPressImport $import, array $link): Page|Article|Entry|Type|File|null
     {
         $records = WordPressRecord::query()->where('site', $import->site);
         $isHome = $link['kind'] === 'home' || rtrim((string) preg_replace('/[?#].*$/', '', $link['url']), '/') === $import->site || $link['url'] === '/';
@@ -153,11 +156,22 @@ class MenuImporter
         // Kategori ve etiket sayfalarının yerini haber listesi tutar.
         $target = match (true) {
             $isHome => Page::query()->where('template', 'home')->first(),
+            // Türün liste veya kategori sayfası: içerik türünün kendi listesi.
+            in_array($link['kind'], ['taxonomy', 'post_type_archive'], true) && ($type = $this->typeOf($import, $link)) !== null => $type,
             $link['kind'] === 'taxonomy' => Page::query()->where('template', 'news')->first(),
             default => $record?->target(),
         };
 
-        return $target instanceof Page || $target instanceof Article || $target instanceof File ? $target : null;
+        return $target instanceof Page || $target instanceof Article || $target instanceof Entry || $target instanceof Type || $target instanceof File ? $target : null;
+    }
+
+    private function typeOf(WordPressImport $import, array $link): ?Type
+    {
+        $targets = $import->option('turler');
+        $source = $link['kind'] === 'post_type_archive' ? $link['name'] : array_find(array_keys($import->info['tur_kategorileri'] ?? []), fn (int|string $type) => $import->records()
+            ->where('type', (string) $type)->whereNotNull('data')->limit(200)->get()->contains(fn (WordPressRecord $record) => in_array($link['name'], array_column($record->data['terms'], 0), true)));
+
+        return app(Types::class)->find((int) TypeImporter::typeId($targets[$source] ?? null));
     }
 
     private function locale(WordPressImport $import, array $links): string
@@ -187,10 +201,14 @@ class MenuImporter
     private function row(array $link, string $locale): ?array
     {
         $target = $link['target'];
-        $label = Str::limit($link['label'] ?: (string) $target?->translateOrDefault($locale)?->title, 60, '');
-        $row = ['page' => $target instanceof Page ? (string) $target->id : '', 'file' => $target instanceof File ? (string) $target->id : '', 'url' => ''];
+        $label = Str::limit($link['label'] ?: (string) ($target instanceof Type ? $target->listTitle($locale) : $target?->translateOrDefault($locale)?->title), 60, '');
+        $row = ['page' => match (true) {
+            $target instanceof Page => (string) $target->id,
+            $target instanceof Type => "t$target->id",
+            default => '',
+        }, 'file' => $target instanceof File ? (string) $target->id : '', 'url' => ''];
 
-        if (! $target instanceof Page && ! $target instanceof File) {
+        if ($row['page'] === '' && ! $target instanceof File) {
             $url = $target !== null ? $this->urls->for($target, $locale) : ($link['kind'] === 'taxonomy' ? $this->urls->newsIndex($locale) : $link['url']);
             $url = str_starts_with((string) $url, '/') && ! str_starts_with((string) $url, '//') ? $this->urls->absolute($url) : (string) $url;
             $row['url'] = (string) ExternalUrl::clean($url);

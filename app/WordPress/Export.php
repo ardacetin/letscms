@@ -113,7 +113,7 @@ class Export
     private function item(DOMElement $node): array
     {
         $item = self::children($node);
-        $meta = $fields = $terms = $oldSlugs = [];
+        $meta = $fields = $raw = $marked = $terms = $oldSlugs = [];
         $comments = 0;
 
         foreach ($node->childNodes as $child) {
@@ -125,6 +125,13 @@ class Export
                 $terms[] = [$child->getAttribute('domain'), rawurldecode($child->getAttribute('nicename')), Str::limit(self::plain($child->textContent), 200, '')];
             } elseif ($child->nodeName === 'wp:postmeta') {
                 ['wp:meta_key' => $key, 'wp:meta_value' => $value] = self::children($child) + ['wp:meta_key' => '', 'wp:meta_value' => ''];
+
+                // ACF, "alan" adlı her alanın yanına "_alan" => "field_..." yazar; sayı ve tarih de böyle tanınır.
+                if (preg_match('/^field_[0-9a-z]+$/', $value) && str_starts_with($key, '_')) {
+                    $marked[substr($key, 1)] = true;
+                } elseif (strlen($value) <= 20_000 && ! str_starts_with($key, '_')) {
+                    $raw[$key] = $value;
+                }
 
                 if ($key === '_wp_old_slug') {
                     $oldSlugs[] = rawurldecode($value);
@@ -158,7 +165,7 @@ class Export
             'author' => $item['dc:creator'] ?? '',
             'content' => $item['content:encoded'] ?? '',
             'excerpt' => $item['excerpt:encoded'] ?? '',
-            'terms' => $terms, 'meta' => $meta, 'fields' => $fields, 'old_slugs' => array_values(array_unique($oldSlugs)), 'comments' => $comments,
+            'terms' => $terms, 'meta' => $meta, 'fields' => $fields, 'acf' => array_filter(array_map(self::value(...), array_intersect_key($raw, $marked)), fn (string|array|null $value) => $value !== null), 'old_slugs' => array_values(array_unique($oldSlugs)), 'comments' => $comments,
         ];
     }
 
@@ -178,6 +185,21 @@ class Export
     }
 
     /** Özel alan, okunabilir bir metin mi? Dizi, numara ve ayar değerleri içerik değildir. */
+    /** ACF değeri: düz metin veya seçim listesi. İç içe yapı aktarılmaz. @return string|list<string>|null */
+    private static function value(string $value): string|array|null
+    {
+        $value = trim($value);
+
+        if (preg_match('/^a:\d+:\{/', $value)) {
+            $list = @unserialize($value, ['allowed_classes' => false, 'max_depth' => 2]);
+            $list = is_array($list) && array_all($list, fn (mixed $item) => is_scalar($item)) ? array_values(array_filter(array_map(fn (mixed $item) => self::plain((string) $item), $list), filled(...))) : [];
+
+            return $list ?: null;
+        }
+
+        return $value === '' || preg_match('/^([Osbid]:\d+[:;]|[{\[])/', $value) ? null : $value;
+    }
+
     private static function readable(string $value): bool
     {
         $value = trim($value);

@@ -2,8 +2,12 @@
 
 namespace App\WordPress;
 
+use App\Entries\Types;
 use App\Enums\PageTemplate;
+use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
+use App\Models\Type;
 use App\Models\WordPressImport;
 use App\Models\WordPressRecord;
 use App\Settings\Sections\Menus;
@@ -22,6 +26,35 @@ class Plan
     public const HANDLED = ['attachment', 'nav_menu_item', 'wp_navigation', 'wp_block', ...FormConverter::TYPES];
 
     public function __construct(private readonly Settings $settings) {}
+
+    /** @return array<string, string> eski türün gidebileceği yerler */
+    public function targets(string $type): array
+    {
+        $own = app(Types::class)->all()->mapWithKeys(fn (Type $own) => ["tur-$own->id" => __('":type" içerik türü', ['type' => $own->title])])->all();
+
+        // Ana sayfa, haber listesi ve alt sayfalar yalnızca sayfa olabilir.
+        return array_map(fn (string $label) => __($label), $type === 'page' ? self::TARGETS : array_slice(self::TARGETS, 0, 3, true) + [TypeImporter::NEW => 'Yeni içerik türü'] + $own + self::TARGETS);
+    }
+
+    /** Sayfa olarak aktarılmış, içerik türüne taşınabilecek kayıtlar. @return array<string, int> */
+    public function asPages(WordPressImport $import): array
+    {
+        return $import->records()->whereNotIn('type', ['page', 'post', ...self::HANDLED])->where('status', WordPressRecord::DONE)->where('target_type', 'pages')
+            ->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type')->all();
+    }
+
+    private function guess(WordPressImport $import, string $type): string
+    {
+        $known = $import->records()->where('type', $type)->where('status', WordPressRecord::DONE)->whereNotNull('target_id')->first()?->target();
+
+        return match (true) {
+            $type === 'page', $known instanceof Page => 'page',
+            $type === 'post' => 'news',
+            $known instanceof Article => $known->type,
+            $known instanceof Entry && app(Types::class)->find((int) $known->type_id) !== null => "tur-$known->type_id",
+            default => TypeImporter::NEW,
+        };
+    }
 
     /** @return array<string, int> */
     public function types(WordPressImport $import): array
@@ -110,7 +143,7 @@ class Plan
         }
 
         return [
-            'turler' => array_map(fn (string $type) => $type === 'post' ? 'news' : 'page', array_combine($types = array_keys($this->types($import)), $types)),
+            'turler' => array_map(fn (string $type) => $this->guess($import, $type), array_combine($types = array_keys($this->types($import)), $types)),
             'diller' => array_combine($languages, array_map(fn (string $code) => in_array($code, getLocales(), true) ? $code : (count($languages) === 1 ? config('site.default_locale') : ''), $languages)),
             'anasayfa' => $this->existing(PageTemplate::Home) ? null : $home?->id,
             'haberler' => $this->existing(PageTemplate::News) ? null : $news?->id,
@@ -127,7 +160,7 @@ class Plan
         $page = ['nullable', Rule::exists('wordpress_records', 'id')->where('import_id', $import->id)->where('type', 'page')];
 
         return [
-            'turler' => ['array'], 'turler.*' => ['nullable', Rule::in(array_keys(self::TARGETS))],
+            'turler' => ['array'], 'turler.*' => ['nullable', Rule::in(array_keys($this->targets('')))],
             'diller' => ['array'], 'diller.*' => ['nullable', Rule::in(getLocales())],
             'menuler' => ['array'], 'menuler.*' => ['nullable', Rule::in(array_keys(Menus::PLACES))],
             'anasayfa' => $page, 'haberler' => [...$page, 'different:anasayfa'],
@@ -140,8 +173,10 @@ class Plan
     {
         $only = fn (string $name, array $keys) => collect($keys)->mapWithKeys(fn (string $key) => [$key => (string) ($input[$name][$key] ?? '')])->all();
 
+        $types = $only('turler', array_map(strval(...), array_keys($this->types($import))));
+
         return [
-            'turler' => $only('turler', array_map(strval(...), array_keys($this->types($import)))), 'diller' => $only('diller', $this->languages($import)),
+            'turler' => array_merge($types, isset($types['page']) && ! isset(self::TARGETS[$types['page']]) ? ['page' => 'page'] : []), 'diller' => $only('diller', $this->languages($import)),
             'menuler' => $only('menuler', array_map(strval(...), array_keys($this->menus($import)))),
             'anasayfa' => ($input['anasayfa'] ?? null) ? (int) $input['anasayfa'] : null, 'haberler' => ($input['haberler'] ?? null) ? (int) $input['haberler'] : null,
             'yayin' => $input['yayin'], 'kimlik' => (bool) ($input['kimlik'] ?? false), 'alanlar' => (bool) ($input['alanlar'] ?? false),

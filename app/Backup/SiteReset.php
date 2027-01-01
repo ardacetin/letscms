@@ -30,9 +30,7 @@ class SiteReset
     public function run(bool $media): string
     {
         return $this->backups->before('sifirlama', $media, function () {
-            $records = collect(['pages', 'articles', 'forms', 'redirects'])
-                ->flatMap(fn (string $module) => DB::table($module)->pluck('id')->map(fn (int $id) => "$module:$id"))
-                ->merge(array_map(fn (string $key) => "ayar:$key", array_keys($this->sections->all())))->all();
+            $records = Contents::records()->merge(array_map(fn (string $key) => "ayar:$key", array_keys($this->sections->all())))->all();
 
             DB::statement('SET FOREIGN_KEY_CHECKS = 0');
 

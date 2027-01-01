@@ -34,6 +34,16 @@ return [
         'newer' => 'Neuere',
         'older' => 'Ältere',
     ],
+    'entry' => [
+        'facts' => 'Details',
+        'categories' => 'Kategorien',
+        'all' => 'Alle',
+        'empty' => 'Noch nichts veröffentlicht.',
+        'back' => 'Zur Übersicht: :name',
+        'yes' => 'Ja',
+        'newer' => 'Zurück',
+        'older' => 'Weiter',
+    ],
     'footer' => [
         'directions' => 'Anfahrt',
         'hours' => 'Öffnungszeiten',

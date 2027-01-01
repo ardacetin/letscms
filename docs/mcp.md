@@ -22,7 +22,7 @@ Cursor (`.cursor/mcp.json`) ve benzerleri:
 
 | Araç | İzin | İşlem |
 | --- | --- | --- |
-| `get_site`, `list_content`, `get_content`, `list_media` | `content:read` | Okur |
+| `get_site`, `list_types`, `list_content`, `get_content`, `list_media` | `content:read` | Okur |
 | `create_content`, `update_content`, `delete_content` | `content:write` | Taslak yazar, çöpe taşır |
 | `publish_content`, `unpublish_content` | `content:publish` | Siteyi değiştirir |
 | `list_settings`, `get_settings` | `settings:read` | Ayarları okur; parolalar görünmez |

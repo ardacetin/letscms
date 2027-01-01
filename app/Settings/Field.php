@@ -62,6 +62,8 @@ final class Field
 
     private float $ratio = 0;
 
+    private bool $time = true;
+
     /** Panel dilindeki ad. Alan, oturumdaki kullanıcı bilinmeden kurulabildiği için okunurken çevrilir. */
     public string $label {
         get => __($this->text);
@@ -88,6 +90,12 @@ final class Field
         [$field->min, $field->max] = [$min, $max];
 
         return $field;
+    }
+
+    /** Kesirli olabilen ölçü veya tutar. */
+    public static function decimal(string $name, string $label): self
+    {
+        return new self('decimal', $name, $label);
     }
 
     /** @param array<string, string>|Closure $options değer => Türkçe ad */
@@ -119,9 +127,12 @@ final class Field
         return new self('color', $name, $label);
     }
 
-    public static function date(string $name, string $label): self
+    public static function date(string $name, string $label, bool $time = true): self
     {
-        return new self('date', $name, $label);
+        $field = new self('date', $name, $label);
+        $field->time = $time;
+
+        return $field;
     }
 
     /** @param float $ratio genişlik / yükseklik; 0 serbest kırpma */
@@ -255,12 +266,13 @@ final class Field
             'text' => Input::make()->maxLength($this->max),
             'textarea' => Input::make()->type('textarea')->rows($this->rows)->maxLength($this->max),
             'number' => Input::make()->type('number')->min($this->min)->max($this->max),
+            'decimal' => Input::make()->type('number')->step(0.01),
             'secret' => Input::make()->type('password'),
             'select' => Select::make()->options($this->twillOptions()),
             'choices' => Checkboxes::make()->options($this->twillOptions())->columns(count($this->options()) > 3 ? 2 : 0),
             'toggle' => Checkbox::make(),
             'color' => Color::make(),
-            'date' => DatePicker::make()->time24h()->allowClear(),
+            'date' => DatePicker::make()->time24h()->allowClear()->withoutTime(! $this->time)->altFormat($this->time ? 'j F Y H:i' : 'j F Y'),
             'media' => Medias::make()->withoutVideoUrl()->withoutCaption()->max(1),
             'repeater' => InlineRepeater::make()->triggerText($this->trigger === null ? __(':name ekle', ['name' => $this->label]) : __($this->trigger))
                 ->titleField($this->titleField)->hideTitlePrefix()->max($this->max)
@@ -319,6 +331,7 @@ final class Field
             'text', 'textarea' => ['nullable', 'string', 'max:'.$this->max],
             'secret' => ['nullable', 'string', 'max:500'],
             'number' => ['nullable', 'integer', 'between:'.$this->min.','.$this->max],
+            'decimal' => ['nullable', 'numeric'],
             'select' => ['nullable', Rule::in(array_map(strval(...), array_keys($this->options())))],
             'choices' => ['nullable', 'array'],
             'toggle' => ['nullable', 'boolean'],
@@ -401,6 +414,7 @@ final class Field
         return match ($this->type) {
             'text', 'textarea' => is_scalar($value) && trim((string) $value) !== '' ? trim(str_replace("\r\n", "\n", (string) $value)) : null,
             'number' => is_numeric($value) ? (int) $value : $this->default,
+            'decimal' => is_numeric($value) ? $value + 0 : $this->default,
             'select' => is_scalar($value) && (string) $value !== '' ? (string) $value : $this->default,
             'toggle' => filter_var($value, FILTER_VALIDATE_BOOL),
             // Boş bırakılan renk temanın rengine döner; sayfa hiçbir zaman renksiz kalmaz.

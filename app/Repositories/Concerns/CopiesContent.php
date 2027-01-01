@@ -4,6 +4,7 @@ namespace App\Repositories\Concerns;
 
 use A17\Twill\Models\Contracts\TwillModelContract;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -19,7 +20,7 @@ trait CopiesContent
 
     public function afterDuplicate(TwillModelContract $old, TwillModelContract $new): void
     {
-        /** @var Page|Article $new */
+        /** @var Page|Article|Entry $new */
         parent::afterDuplicate($old, $new);
 
         foreach ($new->load('translations')->translations as $translation) {

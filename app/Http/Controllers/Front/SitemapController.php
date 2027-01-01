@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Entries\Types;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
+use App\Models\Type;
 use App\Settings\Settings;
 use App\Site\Site;
 use App\Support\SiteUrls;
@@ -18,17 +21,27 @@ class SitemapController
         $entries = [];
 
         foreach ($site->locales() as $locale) {
-            foreach ([Page::class, Article::class] as $model) {
+            $open = app(Types::class)->live()->reject(fn (Type $type) => $type->option('noindex'));
+
+            foreach ($open as $type) {
+                if ($path = $urls->type($type, $locale)) {
+                    $entries[] = ['loc' => $urls->absolute($path), 'lastmod' => $type->updated_at?->toAtomString()];
+                }
+            }
+
+            foreach ([Page::class, Article::class, Entry::class] as $model) {
                 $model::query()
                     ->published()
                     ->visible()
                     ->withActiveTranslations($locale)
                     ->where('noindex', false)
-                    ->when($model === Article::class, fn ($query) => $query->whereIn('type', $types), fn ($query) => $query->when(! in_array('pages', $types, true), fn ($none) => $none->whereRaw('1 = 0')))
+                    ->when($model === Article::class, fn ($query) => $query->whereIn('type', $types))
+                    ->when($model === Page::class && ! in_array('pages', $types, true), fn ($none) => $none->whereRaw('1 = 0'))
+                    ->when($model === Entry::class, fn ($query) => $query->whereIn('type_id', $open->keys()))
                     ->with($model::ADDRESS)
                     ->orderBy('id')
                     ->lazyById()
-                    ->each(function (Page|Article $item) use (&$entries, $urls, $locale) {
+                    ->each(function (Page|Article|Entry $item) use (&$entries, $urls, $locale) {
                         if ($path = $urls->for($item, $locale)) {
                             $entries[] = ['loc' => $urls->absolute($path), 'lastmod' => $item->updated_at?->toAtomString()];
                         }

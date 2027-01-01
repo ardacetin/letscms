@@ -4,8 +4,10 @@ namespace App\Panel;
 
 use A17\Twill\Facades\TwillNavigation;
 use A17\Twill\View\Components\Navigation\NavigationLink;
+use App\Entries\Types;
 use App\Enums\PanelAction;
 use App\Enums\PanelArea;
+use App\Models\Type;
 use App\Settings\SectionRegistry;
 use Illuminate\Support\Facades\Auth;
 
@@ -55,11 +57,18 @@ class Navigation
     private function before(PanelArea $area): array
     {
         return match ($area) {
-            PanelArea::Content => [$this->module('pages', __('Sayfalar')), $this->module('articles', __('Haberler ve duyurular'))],
+            PanelArea::Content => [$this->module('pages', __('Sayfalar')), $this->module('articles', __('Haberler ve duyurular')), ...$this->contentTypes()],
             PanelArea::Forms => [$this->module('forms', __('Formlar'))],
             PanelArea::Administration => [$this->module('users', __('Kullanıcılar'))],
             default => [],
         };
+    }
+
+    /** @return list<NavigationLink> panelden tanımlanan her içerik türü kendi bağlantısını alır */
+    private function contentTypes(): array
+    {
+        return app(Types::class)->all()->map(fn (Type $type) => PanelLink::to((string) $type->title, 'entries.index', ['tur' => $type->id])
+            ->activeWhen(fn () => request()->routeIs('twill.entries.*', 'twill.terms.*') && request()->attributes->get('icerik-turu') === $type->id))->values()->all();
     }
 
     /** @return list<array{PanelArea, NavigationLink}> bölümün gerektirdiği yetki ve bağlantısı */
@@ -81,6 +90,7 @@ class Navigation
     private function after(PanelArea $area): array
     {
         return match ($area) {
+            PanelArea::Content => [$this->module('types', __('İçerik türleri'))->onlyWhen(fn () => $this->sees(PanelArea::General))],
             PanelArea::Appearance => [PanelLink::to(__('Tasarım kütüphanesi'), 'kutuphane.index', prefix: 'kutuphane.')],
             PanelArea::Tools => [PanelLink::to(__('Tercih kayıtları'), 'tercih-kayitlari.index')->onlyWhen(fn () => $this->sees(PanelArea::Privacy))],
             PanelArea::Integrations => array_map(fn (PanelLink $link) => $link->onlyWhen(fn () => $this->sees(PanelArea::Administration)), [

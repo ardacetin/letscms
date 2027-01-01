@@ -11,7 +11,7 @@ class ContentOptions extends Section
 {
     public const BLOCKS = [
         'app-hero' => 'Açılış alanı', 'app-richtext' => 'Zengin metin', 'app-textimage' => 'Metin ve görsel',
-        'app-servicecards' => 'Hizmet kartları', 'app-latestnews' => 'Son haberler', 'app-calltoaction' => 'Çağrı alanı',
+        'app-servicecards' => 'Hizmet kartları', 'app-latestnews' => 'Son haberler', 'app-entries' => 'İçerik listesi', 'app-calltoaction' => 'Çağrı alanı',
         'app-newsletter' => 'Bülten kaydı', 'app-form' => 'Form', 'app-documents' => 'Belgeler',
         'app-gallery' => 'Fotoğraf galerisi', 'app-table' => 'Tablo', 'app-columns' => 'Sütunlar',
         'app-quote' => 'Alıntı', 'app-accordion' => 'Akordeon',

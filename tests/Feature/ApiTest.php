@@ -9,6 +9,8 @@ use App\Models\Article;
 use App\Models\Page;
 use App\Models\SettingLog;
 use App\Panel\EditGuard;
+use App\Repositories\TermRepository;
+use App\Repositories\TypeRepository;
 use App\Settings\Package;
 use App\Settings\Settings;
 use Illuminate\Http\UploadedFile;
@@ -74,6 +76,42 @@ class ApiTest extends TestCase
         $this->travelBack();
         ApiKey::query()->update(['revoked_at' => now()]);
         $this->api($key, 'get', '')->assertUnauthorized();
+    }
+
+    public function test_content_types_and_their_fields_are_read_and_written(): void
+    {
+        $key = $this->open([Scope::ReadContent, Scope::WriteContent, Scope::PublishContent]);
+        $row = fn (string $type, string $label, array $more = []) => ['id' => $more['id'], 'type' => $type, 'label' => ['tr' => $label]] + $more;
+        $type = app(TypeRepository::class)->create(['title' => 'Portfolyo', 'published' => true, 'repeaters' => ['fields' => [
+            $row('metin', 'Müşteri', ['id' => 1, 'required' => true]), $row('sayi', 'Alan', ['id' => 2]), $row('secim', 'Durum', ['id' => 3, 'choices' => ['tr' => "Sürüyor\nBitti"]]),
+            $row('galeri', 'Kareler', ['id' => 4]), $row('grup', 'Ekip', ['id' => 5]), $row('metin', 'Ad', ['id' => 6, 'child' => true]),
+        ]]]);
+        $other = app(TypeRepository::class)->create(['title' => 'Ekip', 'published' => true]);
+        $term = app(TermRepository::class)->create(['type_id' => $type->id, 'published' => true, 'title' => ['tr' => 'Mimari'], 'languages' => [['value' => 'tr', 'published' => true]]]);
+        $foreign = app(TermRepository::class)->create(['type_id' => $other->id, 'published' => true, 'title' => ['tr' => 'Yönetim'], 'languages' => [['value' => 'tr', 'published' => true]]]);
+
+        $this->api($key, 'get', 'types')->assertOk()->assertJsonPath('items.0.title', 'Portfolyo')->assertJsonPath('items.0.categories.0.id', $term->id)
+            ->assertJsonPath('items.0.fields.2.options', ['Sürüyor', 'Bitti'])->assertJsonPath('items.0.fields.4.fields.0.name', 'alan_6');
+
+        $base = ['title' => ['tr' => 'Liman'], 'body' => ['tr' => '<p>Metin</p>'], 'content_type' => $type->id, 'categories' => [$term->id]];
+        $this->api($key, 'post', 'entries', ['content_type' => null] + $base)->assertUnprocessable();
+        $this->api($key, 'post', 'entries', $base + ['fields' => ['alan_2' => 5]])->assertUnprocessable()->assertJsonValidationErrors('alan_1.tr');
+        $this->api($key, 'post', 'entries', $base + ['fields' => ['alan_1' => ['tr' => 'x'], 'alan_99' => 'x']])->assertUnprocessable();
+        $this->api($key, 'post', 'entries', $base + ['fields' => ['alan_1' => ['tr' => 'x'], 'alan_3' => 'Yok']])->assertUnprocessable();
+        $this->api($key, 'post', 'entries', $base + ['fields' => ['alan_1' => ['tr' => 'x'], 'gorsel_4' => [999]]])->assertUnprocessable();
+        $this->api($key, 'post', 'entries', ['categories' => [$foreign->id]] + $base + ['fields' => ['alan_1' => ['tr' => 'x']]])->assertUnprocessable();
+
+        $made = $this->api($key, 'post', 'entries', $base + ['fields' => ['alan_1' => ['tr' => 'Mavi Liman'], 'alan_2' => 12.5, 'alan_3' => 'Bitti', 'alan_5' => [['alan_6' => ['tr' => 'Deniz']]]]])
+            ->assertSuccessful()->assertJsonPath('status', 'draft')->assertJsonPath('content_type', $type->id)->assertJsonPath('fields.alan_2', 12.5)->assertJsonPath('fields.alan_5.0.alan_6.tr', 'Deniz')->json();
+        $this->get('/portfolyo/liman')->assertNotFound();
+        $open = $this->api($key, 'post', "entries/{$made['id']}/publish", ['version' => $made['version']])->assertOk()->json();
+        $this->get('/portfolyo/liman')->assertOk()->assertSee('Mavi Liman')->assertSee('Metin');
+
+        // Gönderilmeyen alanlar, kategoriler ve metin kalır.
+        $this->api($key, 'patch', "entries/{$made['id']}", ['version' => $open['version'], 'fields' => ['alan_2' => null, 'alan_3' => 'Sürüyor']])->assertOk()
+            ->assertJsonPath('fields.alan_1.tr', 'Mavi Liman')->assertJsonPath('fields.alan_2', null)->assertJsonPath('fields.alan_3', 'Sürüyor')->assertJsonPath('categories', [$term->id])->assertJsonPath('body.tr', '<p>Metin</p>');
+        $this->api($key, 'get', "entries?content_type=$other->id")->assertOk()->assertJsonPath('total', 0);
+        $this->api($key, 'get', "entries?content_type=$type->id")->assertOk()->assertJsonPath('items.0.urls.tr', url('/portfolyo/liman'));
     }
 
     public function test_guessing_and_request_rate_are_limited(): void

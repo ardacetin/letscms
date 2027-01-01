@@ -3,6 +3,7 @@
 namespace App\Repositories\Concerns;
 
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
 use App\Panel\EditGuard;
 use App\Webhook\Outbox;
@@ -15,7 +16,7 @@ trait TracksBulkEdits
     {
         if (is_array($id)) {
             $this->model->newQuery()->whereIn('id', $id)->get()->each(function ($record) {
-                $record instanceof Page || $record instanceof Article ? app(Outbox::class)->content($record) : null;
+                $record instanceof Page || $record instanceof Article || $record instanceof Entry ? app(Outbox::class)->content($record) : null;
                 EditGuard::touch($record->getTable().':'.$record->getKey());
             });
         }

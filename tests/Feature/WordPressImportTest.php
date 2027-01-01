@@ -11,12 +11,16 @@ use App\Design\SiteDesign;
 use App\Http\Requests\Twill\ArticleRequest;
 use App\Http\Requests\Twill\PageRequest;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Form;
 use App\Models\Page;
 use App\Models\SettingLog;
+use App\Models\Term;
+use App\Models\Type;
 use App\Models\WebhookDelivery;
 use App\Models\WordPressImport;
 use App\Models\WordPressRecord;
+use App\Repositories\PageRepository;
 use App\Settings\Secrets;
 use App\Settings\Settings;
 use App\Webhook\Event;
@@ -258,6 +262,92 @@ class WordPressImportTest extends TestCase
         $this->assertEquals(['tr' => 'Stories', 'en' => 'Stories'], collect(app(Settings::class)->live('icerik')['categories'])->firstWhere('slug', 'stories')['name']);
         $design = new SiteDesign(app(DesignRegistry::class), categories: [['key' => 'eski', 'label' => ['en' => 'Blog']]]);
         $this->assertSame([[], 'Blog'], [$design->errors(), $design->category('eski', 'tr')['label']]);
+    }
+
+    private function portfolio(): WordPressFile
+    {
+        $acf = fn (array $values) => $values + collect($values)->mapWithKeys(fn ($value, string $name) => ["_$name" => 'field_'.substr(md5($name), 0, 13)])->all();
+
+        return (new WordPressFile)
+            ->attachment(10, 'salon.jpg')->attachment(11, 'bahce.jpg')
+            ->add(70, 'portfolio', 'Liman projesi', self::SITE.'/portfolio/liman-projesi/', '<p>Rıhtım yenilendi.</p>', ['terms' => [['portfolio_category', 'mimari', 'Mimari'], ['portfolio_tag', 'deniz', 'Deniz']],
+                'meta' => ['_thumbnail_id' => 10] + $acf(['musteri' => 'Mavi Liman', 'teslim_tarihi' => '20240305', 'alan' => '1250', 'plan' => '11', 'fotograflar' => 'a:2:{i:0;s:2:"10";i:1;s:2:"11";}', 'hizmetler' => 'a:2:{i:0;s:5:"Cizim";i:1;s:7:"Denetim";}', 'satirlar_0_ad' => 'O:8:"stdClass":0:{}'])])
+            ->add(71, 'portfolio', 'Köprü', self::SITE.'/portfolio/kopru/', '<p>Çelik köprü, <a href="'.self::SITE.'/portfolio/liman-projesi/">liman</a>.</p>', ['terms' => [['portfolio_category', 'altyapi', 'Altyapı']], 'meta' => $acf(['musteri' => 'Karayolu'])])
+            ->menuItem(60, 'ana-menu', 'Projeler', 1, ['_menu_item_type' => 'post_type_archive', '_menu_item_object' => 'portfolio'])
+            ->menuItem(61, 'ana-menu', 'Köprü', 2, ['_menu_item_type' => 'post_type', '_menu_item_object' => 'portfolio', '_menu_item_object_id' => 71]);
+    }
+
+    public function test_custom_post_types_become_content_types_with_fields_and_categories(): void
+    {
+        $this->fakeMedia();
+        $this->import($this->portfolio()->xml(), ['alanlar' => '1']);
+
+        $type = Type::query()->sole();
+        $this->assertSame(['Portfolyo', 'portfolio', 'Proje'], [$type->title, $type->baseIn('tr'), $type->entryName()]);
+        $this->assertSame(['Musteri' => 'metin', 'Teslim tarihi' => 'tarih', 'Alan' => 'sayi', 'Plan' => 'gorsel', 'Fotograflar' => 'galeri', 'Hizmetler' => 'coklu'],
+            collect($type->definition()->fields)->mapWithKeys(fn ($field) => [$field->label('tr') => $field->type->value])->all());
+        $this->assertSame(['altyapi', 'mimari'], Term::query()->get()->map->key('tr')->sort()->values()->all());
+        $this->assertSame(0, Page::query()->count());
+
+        $this->get('/portfolio')->assertOk()->assertSee('Liman projesi')->assertSee('Mimari');
+        $this->get('/portfolio?kategori=altyapi')->assertOk()->assertSee('Köprü')->assertDontSee('Liman projesi');
+        $this->get('/portfolio/liman-projesi')->assertOk()->assertSee('Mavi Liman')->assertSee('5 Mart 2024')->assertDontSee('03:00')->assertSee('1.250')->assertSee('Cizim')->assertSee('Rıhtım yenilendi.')->assertDontSee('stdClass');
+        $this->get('/portfolio/kopru')->assertOk()->assertSee('href="/portfolio/liman-projesi"', false);
+        $this->get('/portfolio_category/mimari')->assertRedirect('/portfolio');
+        $entry = Entry::query()->findOrFail($this->record(70)->target_id);
+        $this->assertSame(['cover' => 1, 'gorsel_4' => 1, 'gorsel_5' => 2], $entry->medias->countBy('pivot.role')->sortKeys()->all());
+        $menu = app(Settings::class)->live('menuler')['header'];
+        $this->assertSame([['Projeler', "t$type->id"], ['Köprü', '']], array_map(fn (array $row) => [$row['label']['tr'], (string) $row['page']], $menu));
+        $this->assertStringEndsWith('/portfolio/kopru', $menu[1]['url']);
+        $this->get(self::SCREEN)->assertOk()->assertSee('kendi içerik türünde');
+
+        // Aynı dosya yeniden yüklenince ikinci tür açılmaz, kayıtlar çoğalmaz.
+        $this->import($this->portfolio()->xml());
+        $this->assertSame([1, 2, 2], [Type::query()->count(), Entry::query()->count(), Term::query()->count()]);
+    }
+
+    public function test_records_imported_as_pages_can_be_moved_into_a_content_type(): void
+    {
+        $this->fakeMedia();
+        $this->import($this->portfolio()->xml(), ['turler' => ['portfolio' => 'page'], 'menuler' => []]);
+        $this->assertSame([2, 0], [Page::query()->count(), Type::query()->count()]);
+        $this->get('/portfolio/kopru')->assertRedirect('/kopru');
+        $page = $this->pageOf(70);
+        $bridge = $this->pageOf(71);
+        $home = app(PageRepository::class)->create(['title' => ['tr' => 'Ayrı sayfa'], 'template' => 'standard', 'published' => true, 'languages' => [['value' => 'tr', 'published' => true]]]);
+
+        // Öneri, var olanı değiştirmez.
+        $this->upload($this->portfolio()->xml());
+        $this->post(self::SCREEN.'/oku');
+        $this->finishSteps();
+        $this->get(self::SCREEN)->assertOk()->assertSee('2 kaydı daha önce sayfa olarak aktardınız');
+        $this->assertSame('page', $this->choices()['turler']['portfolio']);
+        $this->delete(self::SCREEN)->assertRedirect();
+        $this->assertSame(3, Page::query()->count());
+
+        $this->import($this->portfolio()->xml(), ['turler' => ['portfolio' => 'yeni'], 'menuler' => []]);
+        $this->assertSame([$home->id], Page::query()->pluck('id')->all());
+        $this->assertTrue($page->fresh()->trashed());
+        $entry = Entry::query()->findOrFail($this->record(70)->target_id);
+        $this->assertSame(['mimari'], $entry->categories()->map->key('tr')->all());
+        $this->assertSame('2024-03-05 09:30:00', $entry->publish_start_date->format('Y-m-d H:i:s'));
+        $this->assertSame(1, $entry->medias->count());
+        $this->get('/portfolio/liman-projesi')->assertOk()->assertSee('Rıhtım yenilendi.');
+        $this->get('/liman-projesi')->assertRedirect('/portfolio/liman-projesi')->assertStatus(301);
+        $this->get('/portfolio/kopru')->assertOk();
+        $this->get(self::SCREEN)->assertSee('2 kayıt sayfalardan içerik türüne taşındı');
+        $this->assertTrue($bridge->fresh()->trashed());
+    }
+
+    public function test_a_page_used_in_a_menu_is_not_moved(): void
+    {
+        $this->fakeMedia();
+        $this->import($this->portfolio()->xml(), ['turler' => ['portfolio' => 'page']]);
+        $this->import($this->portfolio()->xml(), ['turler' => ['portfolio' => 'yeni']]);
+
+        $this->assertSame([1, 1], [Page::query()->count(), Entry::query()->count()]);
+        $this->assertStringContainsString('Menüde kullanıldığı için', $this->record(71)->note);
+        $this->get('/kopru')->assertOk();
     }
 
     public function test_importing_again_adds_only_what_is_new(): void

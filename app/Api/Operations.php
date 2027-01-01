@@ -54,7 +54,8 @@ class Operations
     /** @return list<Operation> */
     private function define(): array
     {
-        $type = ['type' => ['type' => 'string', 'enum' => array_keys(ContentStore::TYPES), 'description' => __('pages: sayfalar, articles: haber ve duyurular')]];
+        $type = ['type' => ['type' => 'string', 'enum' => array_keys(ContentStore::TYPES), 'description' => __('pages: sayfalar, articles: haber ve duyurular, entries: panelde tanımlı içerik türlerinin kayıtları')]];
+        $own = ['content_type' => ['type' => 'integer', 'description' => __('Yalnızca entries. list_types çıktısındaki tür numarası; yeni kayıtta zorunludur.')]];
         $item = $type + ['id' => ['type' => 'integer', 'description' => __('İçeriğin numarası')]];
         $version = ['version' => ['type' => 'integer', 'description' => __('Son okumada dönen version. İçerik bu arada değiştiyse işlem 409 ile durur.')]];
         $text = fn (string $description) => ['type' => 'object', 'description' => __(':description Dil koduyla, ör. {"tr": "..."}', ['description' => $description]), 'additionalProperties' => ['type' => ['string', 'null']]];
@@ -70,7 +71,9 @@ class Operations
             'kind' => ['type' => 'string', 'enum' => ['news', 'announcement'], 'description' => __('Yalnızca articles.')],
             'category' => ['type' => ['string', 'null'], 'description' => __('Yalnızca articles. Panelde tanımlı kategorinin kısa adı.')],
             'author_name' => ['type' => ['string', 'null'], 'description' => __('Yalnızca articles.')], 'author_title' => $text(__('Yalnızca articles. Yazarın görevi.')),
-            'publish_at' => ['type' => ['string', 'null'], 'description' => __('Yalnızca articles. Yayın zamanı, ISO 8601. İleri tarihli haber zamanı gelince görünür.')],
+            'publish_at' => ['type' => ['string', 'null'], 'description' => __('Yalnızca articles ve entries. Yayın zamanı, ISO 8601. İleri tarihli içerik zamanı gelince görünür.')],
+            'categories' => ['type' => 'array', 'items' => ['type' => 'integer'], 'description' => __('Yalnızca entries. list_types çıktısındaki kategori numaraları.')],
+            'fields' => ['type' => 'object', 'description' => __('Yalnızca entries. Özel alanlar: list_types çıktısındaki ad => değer. translatable alanlar dil koduyla, görseller medya numarasıyla yazılır.')],
         ];
 
         return [
@@ -78,10 +81,11 @@ class Operations
                 'name' => $this->settings->get('genel.name'), 'url' => $this->urls->absolute('/'), 'locales' => $this->site->locales(),
                 'default_locale' => $this->site->defaultLocale(), 'scopes' => $this->access->key()->scopes,
             ]),
-            new Operation('list_content', __('İçerik listesi'), __('Sayfaları veya haberleri yeniden eskiye listeler, başlıkta arar.'), Scope::ReadContent, $this->content->list(...),
-                $type + ['status' => ['type' => 'string', 'enum' => ['published', 'draft']], 'search' => ['type' => 'string']] + $page + ['per_page' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 50]], ['type']),
-            new Operation('get_content', __('İçeriği oku'), __('Bir sayfanın veya haberin bütün alanlarını verir. Değiştirmeden önce okuyup version değerini saklayın.'), Scope::ReadContent, $this->content->get(...), $item, ['type', 'id']),
-            new Operation('create_content', __('Taslak oluştur'), __('Yeni sayfa veya haber taslağı oluşturur. Sitede görünmez; publish_content ile yayımlanır.'), Scope::WriteContent, $this->content->create(...), $type + $fields, ['type', 'title']),
+            new Operation('list_types', __('İçerik türleri'), __('Panelde tanımlı içerik türlerini (ör. Portfolyo), özel alanlarını ve kategorilerini listeler.'), Scope::ReadContent, fn () => $this->content->types()),
+            new Operation('list_content', __('İçerikleri listele'), __('Sayfaları, haberleri veya bir içerik türünün kayıtlarını yeniden eskiye listeler, başlıkta arar.'), Scope::ReadContent, $this->content->list(...),
+                $type + $own + ['status' => ['type' => 'string', 'enum' => ['published', 'draft']], 'search' => ['type' => 'string']] + $page + ['per_page' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 50]], ['type']),
+            new Operation('get_content', __('İçeriği oku'), __('Bir içeriğin bütün alanlarını verir. Değiştirmeden önce okuyup version değerini saklayın.'), Scope::ReadContent, $this->content->get(...), $item, ['type', 'id']),
+            new Operation('create_content', __('Taslak oluştur'), __('Yeni sayfa, haber veya içerik türü kaydı taslağı oluşturur. Sitede görünmez; publish_content ile yayımlanır.'), Scope::WriteContent, $this->content->create(...), $type + $own + $fields, ['type', 'title']),
             new Operation('update_content', __('İçeriği değiştir'), __('Gönderilen alanları değiştirir, diğerleri kalır. Yayındaki içerikte değişiklik hemen sitede görünür ve content:publish izni ister.'), Scope::WriteContent, $this->content->update(...), $item + $version + $fields, ['type', 'id', 'version']),
             new Operation('publish_content', __('Yayımla'), __('İçeriği sitede yayımlar.'), Scope::PublishContent, fn (array $input) => $this->content->publish($input, true), $item + $version, ['type', 'id', 'version']),
             new Operation('unpublish_content', __('Yayından kaldır'), __('İçeriği siteden kaldırır; panelde taslak olarak kalır.'), Scope::PublishContent, fn (array $input) => $this->content->publish($input, false), $item + $version, ['type', 'id', 'version'], destructive: true),

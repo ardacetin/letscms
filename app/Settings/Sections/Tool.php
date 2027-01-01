@@ -2,8 +2,10 @@
 
 namespace App\Settings\Sections;
 
+use App\Entries\Types;
 use App\Enums\PanelArea;
 use App\Models\Page;
+use App\Models\Type;
 use App\Settings\Field;
 use App\Settings\Problem;
 use App\Settings\Section;
@@ -65,7 +67,7 @@ abstract class Tool extends Section
             Field::select('scope', 'Nerede görünsün', [
                 'hepsi' => 'Bütün sayfalarda', 'dahil' => 'Yalnızca seçilenlerde', 'haric' => 'Seçilenler dışında her yerde',
             ])->default('hepsi'),
-            Field::choices('scope_types', 'İçerik türleri', self::TYPES),
+            Field::choices('scope_types', 'İçerik türleri', fn () => self::TYPES + app(Types::class)->all()->mapWithKeys(fn (Type $type) => ['tur-'.$type->id => (string) $type->title])->all()),
             Field::choices('scope_pages', 'Sayfalar', fn () => Page::query()->with('translations')->orderBy('id')->get()
                 ->mapWithKeys(fn (Page $page) => [(string) $page->id => (string) $page->title])->all())->siteOnly(),
             Field::date('starts_at', 'Başlangıç')->siteOnly()->note('Boşsa hemen başlar.'),

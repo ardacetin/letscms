@@ -34,6 +34,16 @@ return [
         'newer' => 'Más recientes',
         'older' => 'Más antiguas',
     ],
+    'entry' => [
+        'facts' => 'Ficha',
+        'categories' => 'Categorías',
+        'all' => 'Todo',
+        'empty' => 'Aún no hay nada publicado.',
+        'back' => 'Lista completa: :name',
+        'yes' => 'Sí',
+        'newer' => 'Anterior',
+        'older' => 'Siguiente',
+    ],
     'footer' => [
         'directions' => 'Cómo llegar',
         'hours' => 'Horario',

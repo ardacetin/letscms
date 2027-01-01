@@ -8,15 +8,19 @@ use App\Assistant\Assistant;
 use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Form;
 use App\Models\Page;
 use App\Models\Redirect;
+use App\Models\Term;
+use App\Models\Type;
 use App\Panel\PanelAccess;
 use App\Panel\ProtectAccounts;
 use App\Settings\SectionRegistry;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -31,6 +35,9 @@ class AuthorizePanel
         'articles' => [PanelArea::Content, Article::class],
         'forms' => [PanelArea::Forms, Form::class],
         'redirects' => [PanelArea::Seo, Redirect::class],
+        'entries' => [PanelArea::Content, Entry::class],
+        'terms' => [PanelArea::Content, Term::class],
+        'types' => [PanelArea::General, Type::class],
     ];
 
     /** Yetki kararını veren alanlar. Twill bunları adresten de okur; karar ile işlem aynı değere baksın. */
@@ -121,7 +128,7 @@ class AuthorizePanel
     {
         [$area, $model] = self::MODULES[$module];
         $saveType = (string) $request->input('cmsSaveType');
-        $record = $request->route(rtrim($module, 's'));
+        $record = $request->route(Str::singular($module));
         abort_unless($record === null || ctype_digit((string) $record), 404);
         $ids = array_filter([$record, $request->input('id'), ...explode(',', (string) $request->input('ids'))], 'is_numeric');
         // "01" gibi değerleri veritabanı da "yayında" sayar.

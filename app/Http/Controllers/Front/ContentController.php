@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Front;
 
 use App\Design\SiteDesign;
+use App\Entries\Archive;
 use App\Enums\PageTemplate;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Form;
 use App\Models\Page;
+use App\Models\Type;
 use App\Search\SearchTerms;
 use App\Search\SiteSearch;
 use App\Settings\Settings;
@@ -113,7 +116,7 @@ class ContentController
         return redirect()->to($path.($query ? '?'.$query : ''), 301);
     }
 
-    private function show(Request $request, Page|Article $item, string $path): View
+    private function show(Request $request, Page|Article|Entry|Type $item, string $path): View
     {
         $alternates = $this->content->alternates($item);
 
@@ -121,6 +124,23 @@ class ContentController
             return view('site.article', [
                 'item' => $item,
                 'seo' => Seo::forItem($item, $path, $alternates),
+                'alternates' => $alternates,
+            ]);
+        }
+
+        if ($item instanceof Entry) {
+            return view('site.entry', ['item' => $item, 'seo' => Seo::forItem($item, $path, $alternates), 'alternates' => $alternates]);
+        }
+
+        if ($item instanceof Type) {
+            $category = $request->query('kategori');
+            abort_unless($category === null || is_string($category), 404);
+            $archive = Archive::of($item, $category);
+
+            return view('site.type', [
+                'item' => $item,
+                'archive' => $archive,
+                'seo' => Seo::forItem($item, $path, $alternates, $archive->entries->currentPage(), $category, (string) $archive->category?->name()),
                 'alternates' => $alternates,
             ]);
         }

@@ -3,11 +3,15 @@
 namespace App\Support;
 
 use A17\Twill\Models\Contracts\TwillModelContract;
+use App\Entries\Types;
 use App\Enums\PageTemplate;
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
 use App\Models\Slugs\PageSlug;
+use App\Models\Type;
 use App\Repositories\ArticleRepository;
+use App\Repositories\EntryRepository;
 use App\Repositories\PageRepository;
 use App\Site\Site;
 
@@ -23,6 +27,8 @@ class ContentResolver
         private readonly SiteUrls $urls,
         private readonly PageRepository $pages,
         private readonly ArticleRepository $articles,
+        private readonly EntryRepository $entries,
+        private readonly Types $types,
     ) {}
 
     /** @return array{0: string, 1: list<string>} */
@@ -72,9 +78,11 @@ class ContentResolver
         try {
             $item = match (count($segments)) {
                 0 => $this->homePage(),
-                2 => ($this->isNewsBase($segments[0], $locale)
-                    ? $this->articles->forSlug($segments[1], ['medias', 'blocks.files'])
-                    : null) ?? $this->page($segments),
+                1 => $this->types->at($segments[0], $locale, archive: true) ?? $this->page($segments) ?? $this->types->formerlyAt($segments[0], $locale),
+                2 => $this->entry($this->types->at($segments[0], $locale), $segments[1])
+                    ?? ($this->isNewsBase($segments[0], $locale) ? $this->articles->forSlug($segments[1], ['medias', 'blocks.files']) : null)
+                    ?? $this->page($segments)
+                    ?? $this->entry($this->types->formerlyAt($segments[0], $locale), $segments[1]),
                 default => $this->page($segments),
             };
 
@@ -102,6 +110,11 @@ class ContentResolver
         }
 
         return $this->pages->forSlug($slug, ['medias', 'blocks.files']);
+    }
+
+    private function entry(?Type $type, string $slug): Entry|TwillModelContract|null
+    {
+        return $type === null ? null : $this->entries->forSlug($slug, ['medias', 'files', 'blocks.files'], [], ['type_id' => $type->id]);
     }
 
     private function homePage(): Page|TwillModelContract|null
@@ -138,12 +151,12 @@ class ContentResolver
     }
 
     /** @return array<string, string> dil => yol; yalnızca yayında olan çeviriler */
-    public function alternates(Page|Article $item): array
+    public function alternates(Page|Article|Entry|Type $item): array
     {
         $alternates = [];
 
         foreach ($this->site->locales() as $locale) {
-            if ($item->hasActiveTranslation($locale) && $path = $this->urls->for($item, $locale)) {
+            if (($item instanceof Type || $item->hasActiveTranslation($locale)) && $path = $this->urls->for($item, $locale)) {
                 $alternates[$locale] = $path;
             }
         }

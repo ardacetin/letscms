@@ -1,7 +1,7 @@
 @php
     $names = ['page' => __('Sayfa'), 'post' => __('Yazı'), 'attachment' => __('Görsel ve belge'), 'nav_menu_item' => __('Menü bağlantısı'), 'wp_navigation' => __('Gezinme bloğu'), 'wpcf7_contact_form' => __('Form'), 'wpforms' => __('Form'), 'wp_block' => __('Yeniden kullanılan blok')];
     $info = $last->info;
-    $links = ['pages' => 'pages.edit', 'articles' => 'articles.edit', 'forms' => 'forms.edit'];
+    $links = ['pages' => 'pages.edit', 'articles' => 'articles.edit', 'entries' => 'entries.edit', 'forms' => 'forms.edit'];
     $states = ['aktarildi' => __('Aktarıldı'), 'atlandi' => __('Atlandı'), 'hata' => __('Aktarılamadı')];
 @endphp
 <section class="pnl-section" aria-labelledby="rapor">
@@ -32,6 +32,9 @@
         @if ($info['menu_taslakta'] ?? false)<li><a href="{{ route('twill.ayar.edit', 'menuler') }}">{{ __('Menüler taslakta; önizleyip yayımlayın') }}</a></li>@endif
         @if ($info['kimlik_taslakta'] ?? false)<li><a href="{{ route('twill.ayar.edit', 'genel') }}">{{ __('Site adı ve kısa tanıtım taslakta; denetleyip yayımlayın') }}</a></li>@endif
         @if ($info['kategori_taslakta'] ?? false)<li><a href="{{ route('twill.ayar.edit', 'icerik') }}">{{ __('Kategoriler yarım kalmış taslağınıza eklendi; yayımlayınca haberlerde görünür') }}</a></li>@endif
+        @foreach (array_filter($last->option('turler') ?? [], fn ($target) => App\WordPress\TypeImporter::typeId($target) !== null) as $type => $target)
+            <li><a href="{{ route('twill.entries.index', ['tur' => App\WordPress\TypeImporter::typeId($target)]) }}">{{ __('":type" kayıtları kendi içerik türünde; alanlarını ve görünümünü denetleyin', ['type' => $type]) }}</a></li>
+        @endforeach
         <li><a href="{{ route('twill.pages.index') }}">{{ __('Sayfaların düzenini gözden geçirin; sayfa oluşturucuyla yapılmış sayfalarda görünüm değişir') }}</a></li>
         <li><a href="{{ route('twill.yedekler.index') }}">{{ __('Sonuç istediğiniz gibi değilse "WordPress aktarımından önce" yedeğini geri yükleyin') }}</a></li>
     </ul>
@@ -39,6 +42,7 @@
     <h3>{{ __('Sayılar') }}</h3>
     <ul class="pnl-list">
         <li>{{ __(':count eski adres yeni adrese yönlendirildi.', ['count' => $info['sayac']['yonlendirme'] ?? 0]) }}</li>
+        @if ($info['sayac']['tasinan'] ?? 0)<li>{{ __(':count kayıt sayfalardan içerik türüne taşındı; eski hâlleri sayfaların çöp kutusunda.', ['count' => $info['sayac']['tasinan']]) }}</li>@endif
         <li>{{ __(':count kategori eklendi.', ['count' => $info['sayac']['kategori'] ?? 0]) }}</li>
         @if ($info['sayac']['yorum'] ?? 0)<li>{{ __(':count yorum aktarılmadı; sitede yorum özelliği yok.', ['count' => $info['sayac']['yorum']]) }}</li>@endif
         @if ($info['etiket'] ?? 0)<li>{{ __(':count etiket aktarılmadı; etiket sayfaları haber listesine yönlenir.', ['count' => $info['etiket']]) }}</li>@endif

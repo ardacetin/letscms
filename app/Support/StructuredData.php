@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use App\Models\Article;
+use App\Models\Entry;
 use App\Models\Page;
+use App\Models\Type;
 use App\Settings\Sections\General;
 use App\Settings\Settings;
 
@@ -13,13 +15,13 @@ class StructuredData
     public function __construct(private readonly Settings $settings, private readonly SiteUrls $urls) {}
 
     /** Blade "@context" sözcüğünü kendi yönergesi sanıp bozduğu için belge görünümde değil burada yazılır. */
-    public function json(Page|Article $item, Seo $seo): string
+    public function json(Page|Article|Entry|Type $item, Seo $seo): string
     {
         return json_encode(['@context' => 'https://schema.org', '@graph' => $this->for($item, $seo)], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     }
 
     /** @return list<array<string, mixed>> */
-    private function for(Page|Article $item, Seo $seo): array
+    private function for(Page|Article|Entry|Type $item, Seo $seo): array
     {
 
         $home = $item instanceof Page && $item->isHome();
@@ -60,7 +62,7 @@ class StructuredData
         ];
     }
 
-    private function breadcrumb(Page|Article $item, Seo $seo): array
+    private function breadcrumb(Page|Article|Entry|Type $item, Seo $seo): array
     {
         $locale = app()->getLocale();
         $steps = [[__('site.breadcrumb_home'), $this->urls->absolute($this->urls->home($locale))]];
@@ -75,7 +77,11 @@ class StructuredData
             }
         }
 
-        $steps[] = [(string) $item->title, $seo->canonical];
+        if ($item instanceof Entry && $list = $this->urls->type($item->type, $locale)) {
+            $steps[] = [$item->type->listTitle(), $this->urls->absolute($list)];
+        }
+
+        $steps[] = [$item instanceof Type ? $item->listTitle() : (string) $item->title, $seo->canonical];
 
         return [
             '@type' => 'BreadcrumbList',

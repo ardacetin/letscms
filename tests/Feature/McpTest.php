@@ -68,7 +68,7 @@ class McpTest extends TestCase
             ->assertJsonStructure(['result' => ['capabilities' => ['tools'], 'ttlMs', 'instructions', '_meta' => ['io.modelcontextprotocol/serverInfo' => ['name', 'version']]]]);
 
         $tools = $this->modern($key, 'tools/list')->assertOk()->json('result.tools');
-        $this->assertSame(['get_site', 'list_content', 'get_content', 'list_media'], array_column($tools, 'name'));
+        $this->assertSame(['get_site', 'list_types', 'list_content', 'get_content', 'list_media'], array_column($tools, 'name'));
         $this->assertSame([true], array_values(array_unique(array_column(array_column($tools, 'annotations'), 'readOnlyHint'))));
         $this->assertSame(['type' => 'object', 'additionalProperties' => false], $tools[0]['inputSchema']);
 
@@ -99,7 +99,7 @@ class McpTest extends TestCase
         $this->legacy($key, 'initialize', ['protocolVersion' => '2030-01-01'])->assertJsonPath('result.protocolVersion', '2025-11-25');
         $this->withToken($key)->postJson('/api/mcp', ['jsonrpc' => '2.0', 'method' => 'notifications/initialized'])->assertStatus(202)->assertNoContent(202);
         $this->assertSame('{}', json_encode(json_decode($this->legacy($key, 'ping')->getContent())->result));
-        $this->legacy($key, 'tools/list')->assertOk()->assertJsonCount(4, 'result.tools')->assertJsonMissingPath('result.resultType');
+        $this->legacy($key, 'tools/list')->assertOk()->assertJsonCount(5, 'result.tools')->assertJsonMissingPath('result.resultType');
         $this->legacy($key, 'tools/call', ['name' => 'get_site', 'arguments' => (object) []])->assertJsonPath('result.structuredContent.default_locale', 'tr');
         $this->legacy($key, 'olmayan')->assertOk()->assertJsonPath('error.code', -32601);
     }

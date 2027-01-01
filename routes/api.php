@@ -11,7 +11,7 @@ Route::prefix('v1')->middleware(AuthenticateApi::class.':api')->group(function (
 
     $route('get', '/', 'get_site');
 
-    Route::where(['type' => 'pages|articles', 'id' => '[0-9]{1,18}'])->group(function () use ($route) {
+    Route::where(['type' => 'pages|articles|entries', 'id' => '[0-9]{1,18}'])->group(function () use ($route) {
         $route('get', '{type}', 'list_content');
         $route('post', '{type}', 'create_content');
         $route('get', '{type}/{id}', 'get_content');
@@ -21,6 +21,7 @@ Route::prefix('v1')->middleware(AuthenticateApi::class.':api')->group(function (
         $route('post', '{type}/{id}/unpublish', 'unpublish_content');
     });
 
+    $route('get', 'types', 'list_types');
     $route('get', 'media', 'list_media');
     Route::post('media', [RestController::class, 'upload']);
 

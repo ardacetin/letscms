@@ -4,6 +4,7 @@ namespace App\Http\Requests\Twill;
 
 use App\Design\Family;
 use App\Design\SiteDesign;
+use App\Entries\Types;
 use App\Enums\PageTemplate;
 use App\Models\Page;
 use App\Support\PageTree;
@@ -23,7 +24,7 @@ class PageRequest extends ContentRequest
 
     protected function slugRules(): array
     {
-        return [...parent::slugRules(), $this->reservedSlugRule()];
+        return [...parent::slugRules(), $this->reservedSlugRule(), $this->typeSlugRule()];
     }
 
     /** Adres yazılmazsa başlıktan üretilir; aynı kural ona da uygulanır. */
@@ -32,8 +33,21 @@ class PageRequest extends ContentRequest
         return [...parent::titleRules(), function (string $attribute, mixed $value, Closure $fail) {
             if (blank($this->input('slug.'.Str::afterLast($attribute, '.')))) {
                 $this->reservedSlugRule()($attribute, $value, $fail);
+                $this->typeSlugRule()($attribute, $value, $fail);
             }
         }];
+    }
+
+    /** Üst sayfası olmayan sayfa, içerik türünün liste sayfasıyla aynı adreste duramaz. */
+    private function typeSlugRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) {
+            $type = blank($this->input('parent_id')) ? app(Types::class)->at(Str::slug((string) $value), Str::afterLast($attribute, '.'), archive: true) : null;
+
+            if ($type !== null) {
+                $fail(__('Bu adreste ":type" türünün liste sayfası var. Başka bir adres yazın.', ['type' => $type->title]));
+            }
+        };
     }
 
     protected function ownRules(): array

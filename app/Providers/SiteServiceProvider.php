@@ -9,6 +9,7 @@ use App\Backup\SiteReset;
 use App\Design\DesignRegistry;
 use App\Design\SiteDesign;
 use App\Design\ThemeDefaults;
+use App\Entries\Types;
 use App\Forms\Entries;
 use App\Install\Installation;
 use App\Media\Images;
@@ -37,7 +38,7 @@ class SiteServiceProvider extends ServiceProvider
             config('site.default_locale'),
         ));
 
-        foreach ([SectionRegistry::class, Settings::class, Runtime::class, ThemeDefaults::class, ConsentServices::class, ConsentPolicy::class, Outbox::class] as $shared) {
+        foreach ([SectionRegistry::class, Settings::class, Runtime::class, ThemeDefaults::class, ConsentServices::class, ConsentPolicy::class, Outbox::class, Types::class] as $shared) {
             $this->app->singleton($shared);
         }
 

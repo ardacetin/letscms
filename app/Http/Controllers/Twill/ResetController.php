@@ -33,6 +33,7 @@ class ResetController
             'counts' => [
                 __('Sayfalar') => DB::table('pages')->count(),
                 __('Haberler ve duyurular') => DB::table('articles')->count(),
+                __('Diğer içerik kayıtları') => DB::table('entries')->count(),
                 __('Formlar') => DB::table('forms')->count(),
                 __('Form yanıtları') => DB::table('form_entries')->count(),
                 __('Görseller') => DB::table('twill_medias')->count(),
