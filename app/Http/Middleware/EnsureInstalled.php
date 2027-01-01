@@ -9,6 +9,7 @@ use App\Panel\PanelLanguage;
 use Closure;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pipeline\Pipeline;
 use Illuminate\Session\Middleware\StartSession;
@@ -39,7 +40,8 @@ class EnsureInstalled
 
         if (! $request->is(self::PATH)) {
             return $request->isMethodSafe() && ! $request->expectsJson()
-                ? redirect(self::PATH)->withHeaders(['Cache-Control' => 'no-store'])
+                // redirect() şifreli oturumu açar; ilk istekte APP_KEY henüz yoktur.
+                ? new RedirectResponse(url(self::PATH), headers: ['Cache-Control' => 'no-store'])
                 : response(__('Kurulum tamamlanmadı.'), 503, ['Content-Type' => 'text/plain; charset=utf-8']);
         }
 

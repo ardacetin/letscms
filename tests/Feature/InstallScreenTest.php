@@ -8,7 +8,9 @@ use App\Install\Installation;
 use App\Install\Requirements;
 use App\Settings\Settings;
 use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
@@ -68,6 +70,33 @@ class InstallScreenTest extends TestCase
         $this->get('/kurulum')->assertOk()->assertSee('Siteyi kurun')->assertSee('DB_PASSWORD')->assertDontSee($this->form['database_password'])
             ->assertHeader('Cache-Control', 'no-store, private');
         $this->assertSame([], Schema::getTableListing(DB::getDatabaseName()));
+    }
+
+    /** İlk istek kök adrese gelir; APP_KEY henüz yokken şifreli oturum açılamaz. */
+    public function test_first_visit_works_before_the_application_key_exists(): void
+    {
+        config(['app.key' => '', 'session.driver' => 'file', 'session.encrypt' => true]);
+        array_map($this->app->forgetInstance(...), ['encrypter', 'session', 'session.store', 'redirect', StartSession::class]);
+
+        $this->get('/')->assertRedirect('/kurulum')->assertHeader('Cache-Control', 'no-store, private');
+        $this->get('/kurulum')->assertOk()->assertSee('Siteyi kurun');
+        $this->assertMatchesRegularExpression('/^APP_KEY=base64:.{44}$/m', File::get($this->directory.'/.env'));
+    }
+
+    /** SSH'sız kurulumda artisan, web kökünü uygulamanın yanında bulur. */
+    public function test_console_finds_the_web_root_of_the_flat_layout(): void
+    {
+        File::ensureDirectoryExists($this->directory.'/uygulama/bootstrap');
+        File::ensureDirectoryExists($this->directory.'/public_html');
+        File::copy(base_path('bootstrap/app.php'), $this->directory.'/uygulama/bootstrap/app.php');
+
+        try {
+            $this->assertSame($this->directory.'/public_html', (require $this->directory.'/uygulama/bootstrap/app.php')->publicPath());
+            File::ensureDirectoryExists($this->directory.'/uygulama/public');
+            $this->assertSame($this->directory.'/uygulama/public', (require $this->directory.'/uygulama/bootstrap/app.php')->publicPath());
+        } finally {
+            Application::setInstance($this->app);
+        }
     }
 
     public function test_installer_speaks_english_and_hands_its_language_to_the_panel(): void

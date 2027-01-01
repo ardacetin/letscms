@@ -43,6 +43,7 @@
             "@php artisan vendor:publish --provider=\"A17\\Twill\\TwillServiceProvider\" --tag=assets --force --ansi"
         ],
         "test": [
+            "Composer\\Config::disableProcessTimeout",
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
         ],

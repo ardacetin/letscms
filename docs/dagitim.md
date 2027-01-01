@@ -36,6 +36,13 @@ Betik şu durumlarda paket üretmeden durur: anahtar geçersiz veya etikette yok
 
 Pakette Git geçmişi, testler, belgeler, `.env` ve diğer sitelerin dosyaları bulunmaz.
 
+Paketi sunucuya yüklemeden önce deneyin. Prova, paketi hostingdeki düzeniyle boş bir veritabanına kurar: `APP_KEY` boştur, `exec` ve `symlink` gibi işlevler kapalıdır. Kurulum ekranını, paneli, komut satırını ve görselleri denetler. CI de her değişiklikte aynı provayı yapar.
+
+```bash
+# Adı _test ile biten veritabanının bütün tabloları silinir.
+DB_HOST=localhost DB_DATABASE=prova_test DB_USERNAME=… DB_PASSWORD=… php tests/prova.php dist/letsdigital-v1.0.0-web.zip
+```
+
 ## Sunucudaki düzen
 
 ```
