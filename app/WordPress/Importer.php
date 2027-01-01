@@ -308,7 +308,7 @@ class Importer
             }
         }
 
-        $base = (string) parse_url($import->site, PHP_URL_PATH).($record->locale !== null && preg_match("#^.*/$record->locale/#", $old) ? '/'.$record->locale : '');
+        $base = (string) parse_url($import->site, PHP_URL_PATH).Address::language((string) $record->link, $import->site, $record->locale ?? '-');
 
         foreach ($record->target_type === 'articles' && $locale !== '' ? $record->data['terms'] : [] as [$taxonomy, $slug]) {
             $prefix = ['category' => 'category', 'post_tag' => 'tag'][$taxonomy] ?? null;
@@ -316,6 +316,11 @@ class Importer
         }
 
         $list = $target instanceof Entry && $target->type !== null && $locale !== '' ? $this->urls->type($target->type, $locale) : null;
+
+        // Türün liste sayfası yoksa aynı adresteki sayfa listenin yerini tutar.
+        if ($list === null && $target instanceof Entry && $to !== null && app(ContentResolver::class)->resolve(dirname($to)) !== null) {
+            $list = dirname($to);
+        }
 
         foreach ($list === null ? [] : $record->data['terms'] as [$taxonomy, $slug]) {
             TypeImporter::isCategory($taxonomy) && $this->redirect($import, "$base/$taxonomy/$slug", $list);
