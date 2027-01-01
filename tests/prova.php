@@ -39,6 +39,8 @@ file_put_contents("$app/.env", $env);
 file_put_contents("$root/yonlendir.php", '<?php
 $file = __DIR__."/public_html".parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
 if (is_file($file) && ! str_ends_with($file, ".php")) { return false; }
+// Hostinger CDN\'i uzantısı görsel olan adresin sorgu kısmını siler.
+if (preg_match("/\.(jpe?g|png|gif)$/i", $file)) { $_GET = []; $_SERVER["QUERY_STRING"] = ""; $_SERVER["REQUEST_URI"] = strtok($_SERVER["REQUEST_URI"], "?"); }
 $_SERVER = ["HTTPS" => "on", "SERVER_PORT" => 443, "SCRIPT_NAME" => "/index.php", "SCRIPT_FILENAME" => __DIR__."/public_html/index.php"] + $_SERVER;
 require __DIR__."/public_html/index.php";');
 

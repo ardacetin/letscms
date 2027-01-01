@@ -3,7 +3,6 @@
 namespace App\WordPress;
 
 use A17\Twill\Models\File;
-use A17\Twill\Services\MediaLibrary\ImageService;
 use App\Models\Article;
 use App\Models\Page;
 use App\Models\WordPressImport;
@@ -11,6 +10,7 @@ use App\Models\WordPressRecord;
 use App\Support\Document;
 use App\Support\SiteUrls;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /** Bir yazı çevrilirken sorulanlar: bu görselin, belgenin, formun ve bağlantının yeni sitedeki karşılığı ne? */
@@ -134,7 +134,7 @@ class Library
         return match (true) {
             $target instanceof Page, $target instanceof Article => $this->urls->for($target, $this->locale) ?? $this->urls->for($target, (string) config('site.default_locale')),
             $record?->target_type === 'files' && $target !== null => Document::url($target),
-            $record?->target_type === 'medias' && $target !== null => (string) parse_url(ImageService::getRawUrl($target->uuid), PHP_URL_PATH),
+            $record?->target_type === 'medias' && $target !== null => (string) parse_url(Storage::disk(config('twill.media_library.disk'))->url($target->uuid), PHP_URL_PATH),
             default => null,
         };
     }
