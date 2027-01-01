@@ -26,12 +26,12 @@ class MailTransport
         return app()->isProduction();
     }
 
-    /** @return string|null servisin adı; sunucunun ayarı kullanılıyorsa null */
+    /** @return string|null servisin adı; sunucunun ayarı kullanılıyorsa veya servisin bilgisi eksikse null */
     public function service(): ?string
     {
-        $provider = $this->settings->live('eposta')['provider'];
+        $account = $this->settings->live('eposta');
 
-        return $provider === 'sunucu' || ! self::sendsRealMail() ? null : MailSection::providers()[$provider];
+        return $account['provider'] === 'sunucu' || ! self::sendsRealMail() || MailSection::missing($account) !== null ? null : MailSection::providers()[$account['provider']];
     }
 
     /** Ayarlar her uygulandığında çağrılır (Runtime). */

@@ -160,14 +160,17 @@ class MailServiceTest extends TestCase
         $this->assertSame('array', config('mail.default'));
     }
 
+    /** Bilgisi eksik servis yayını durdurmaz; iletiler tamamlanana kadar sunucunun kendi ayarıyla gider. */
     #[DataProvider('services')]
-    public function test_an_incomplete_service_cannot_be_published(array $content, string $url): void
+    public function test_an_incomplete_service_is_not_used(array $content, string $url): void
     {
         Http::fake();
         $this->actingAs($this->admin(), 'twill_users');
-        $this->save('eposta', ['provider' => $content['provider'], 'from_address' => 'site@example.test'])->assertOk();
-        $this->publish('eposta')->assertSessionHasErrors();
-        $this->assertSame('sunucu', app(Settings::class)->live('eposta')['provider']);
+        $this->save('eposta', ['provider' => $content['provider'], 'intro' => ['tr' => 'Yeni giriş']], type: 'yayinla')->assertOk()->assertJsonPath('variant', 'warning');
+        $this->assertSame('Yeni giriş', app(Settings::class)->live('eposta')['intro']['tr']);
+
+        $this->goLive();
+        $this->assertSame(config('mail.server_default'), config('mail.default'));
         Http::assertNothingSent();
     }
 

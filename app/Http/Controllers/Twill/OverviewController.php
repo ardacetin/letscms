@@ -12,6 +12,7 @@ use App\Models\Form;
 use App\Models\FormEntry;
 use App\Models\Page;
 use App\Models\SettingLog;
+use App\Newsletter\Newsletter;
 use App\Panel\TwoFactor;
 use App\Settings\ConsentServices;
 use App\Settings\MailTransport;
@@ -34,7 +35,8 @@ class OverviewController
         $edit = fn (string $key) => route('twill.ayar.edit', $key);
         $look = $settings->live('gorunum');
         $name = fn (Family $family, string $id) => $designs->find($family, $id)['name'] ?? __('Bulunamadı');
-        $active = $services->active($settings->live('entegrasyonlar'));
+        $services = array_map(fn (array $service) => $service['label'].(ConsentServices::missing($service, $settings->live('gizlilik')) === [] ? '' : ' ('.__('eksik bilgi var').')'), $services->opened($settings->live('entegrasyonlar')));
+        $newsletter = $settings->live('entegrasyonlar');
         $forms = $sees(PanelArea::Forms) ? Form::query()->where('published', true)->get() : collect();
 
         $groups = array_filter([
@@ -49,8 +51,8 @@ class OverviewController
                 ->map(fn (Section $section, string $key) => [$section->title(), $on($settings->live($key)['enabled']), $edit($key)])->values()->all() : null,
             'Gizlilik ve servisler' => $sees(PanelArea::Privacy) || $sees(PanelArea::Integrations) ? array_values(array_filter([
                 $sees(PanelArea::Privacy) ? [__('Çerez bildirimi'), $on($settings->live('gizlilik')['enabled']), $edit('gizlilik')] : null,
-                $sees(PanelArea::Integrations) ? [__('İzin isteyen servisler'), $active === [] ? __('Açık servis yok') : implode(', ', array_column($active, 'label')), $edit('entegrasyonlar')] : null,
-                $sees(PanelArea::Integrations) ? [__('Bülten servisi'), $sections->find('entegrasyonlar')->fields()['newsletter_provider']->describe($settings->live('entegrasyonlar')['newsletter_provider']), $edit('entegrasyonlar')] : null,
+                $sees(PanelArea::Integrations) ? [__('İzin isteyen servisler'), $services === [] ? __('Açık servis yok') : implode(', ', $services), $edit('entegrasyonlar')] : null,
+                $sees(PanelArea::Integrations) ? [__('Bülten servisi'), $sections->find('entegrasyonlar')->fields()['newsletter_provider']->describe($newsletter['newsletter_provider']).(Newsletter::missing($newsletter) === null ? '' : ' ('.__('eksik bilgi var').')'), $edit('entegrasyonlar')] : null,
             ])) : null,
             'Site' => array_values(array_filter([
                 $sees(PanelArea::General) ? [__('Durum'), $settings->live('genel')['maintenance'] ? __('Bakım modunda') : __('Yayında'), $edit('genel')] : null,

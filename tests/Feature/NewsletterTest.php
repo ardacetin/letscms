@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Settings\SectionRegistry;
+use App\Settings\Sections\Integrations;
 use App\Settings\Settings;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -148,15 +149,17 @@ class NewsletterTest extends TestCase
         $this->post('/admin/baglanti-sina/mailerlite')->assertSessionHasErrors(['sina' => 'MailerLite anahtarı kabul etmedi (yanıt kodu 401). Anahtarı denetleyin.']);
     }
 
-    public function test_incomplete_settings_cannot_be_published_and_a_key_cannot_point_elsewhere(): void
+    public function test_an_incomplete_service_does_not_block_other_changes_and_a_key_cannot_point_elsewhere(): void
     {
         foreach (['mailchimp', 'mailerlite', 'adres'] as $provider) {
-            $this->save('entegrasyonlar', ['newsletter_provider' => $provider])->assertOk();
-            $this->publish('entegrasyonlar')->assertSessionHasErrors();
+            $address = "https://bagis.example.org/$provider";
+            $this->save('entegrasyonlar', ['newsletter_provider' => $provider, 'donation_url' => $address], type: 'yayinla')->assertOk()->assertJsonPath('variant', 'warning');
+            $this->assertSame($address, app(Settings::class)->live('entegrasyonlar')['donation_url']);
+            $this->assertArrayNotHasKey('newsletter', Integrations::siteServices(app(Settings::class)->live('entegrasyonlar')));
+            $this->post('/bulten', ['email' => 'deniz@example.test', 'locale' => 'tr'])->assertNotFound();
         }
 
         $this->save('entegrasyonlar', ['mailchimp_key' => self::key('evil.example/')])->assertUnprocessable();
-        $this->assertSame('kapali', app(Settings::class)->live('entegrasyonlar')['newsletter_provider']);
     }
 
     public function test_an_address_saved_before_the_services_existed_keeps_working(): void

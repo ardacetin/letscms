@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use A17\Twill\Models\Media;
+use App\Assistant\Assistant;
 use App\Assistant\Usage;
 use App\Settings\Package;
 use App\Settings\Settings;
@@ -272,10 +273,11 @@ class AssistantTest extends TestCase
         Http::assertSentCount(1);
     }
 
-    public function test_it_cannot_be_published_without_a_key_and_the_connection_test_costs_nothing(): void
+    public function test_it_stays_off_without_a_key_and_the_connection_test_costs_nothing(): void
     {
         $this->save('yapay-zeka', ['enabled' => true, 'provider' => 'gemini'])->assertOk();
-        $this->publish('yapay-zeka')->assertSessionHasErrors();
+        $this->publish('yapay-zeka')->assertSessionHasNoErrors();
+        $this->assertFalse(app(Assistant::class)->enabled());
         $this->post('/admin/yapay-zeka-dene')->assertSessionHasErrors(['sina' => 'Gemini için API anahtarını yazıp taslağı kaydedin.']);
         $this->save('yapay-zeka', ['gemini_model' => '../files'])->assertUnprocessable();
 

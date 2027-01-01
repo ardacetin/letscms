@@ -4,7 +4,6 @@ namespace App\Settings\Sections;
 
 use App\Enums\PanelArea;
 use App\Settings\Field;
-use App\Settings\Problem;
 use App\Settings\Secrets;
 use App\Settings\Section;
 use App\Webhook\Event;
@@ -65,16 +64,15 @@ class Webhooks extends Section
         return $groups;
     }
 
-    public function problems(array $content, callable $all): array
+    /** Bildirim gidecek mi: adres açık ve bilgileri tam. */
+    public static function ready(array $content, int $slot): bool
     {
-        $problems = [];
+        return $content["enabled_$slot"] && filled($content["url_$slot"]) && $content["events_$slot"] !== [] && Secrets::exists($content["secret_$slot"]);
+    }
 
-        for ($slot = 1; $slot <= self::SLOTS; $slot++) {
-            if ($content["enabled_$slot"] && (blank($content["url_$slot"]) || $content["events_$slot"] === [] || ! Secrets::exists($content["secret_$slot"]))) {
-                $problems[] = new Problem(__(':slot. adres açıkken adresi, en az bir olayı ve imza anahtarı dolu olmalı.', ['slot' => $slot]));
-            }
-        }
-
-        return $problems;
+    public function notices(array $content, callable $all): array
+    {
+        return collect(range(1, self::SLOTS))->filter(fn (int $slot) => $content["enabled_$slot"] && ! self::ready($content, $slot))
+            ->map(fn (int $slot) => __(':slot. adrese henüz bildirim gitmiyor. Adres, en az bir olay ve imza anahtarı gerekli.', ['slot' => $slot]))->values()->all();
     }
 }

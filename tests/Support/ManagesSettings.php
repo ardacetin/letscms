@@ -64,13 +64,6 @@ trait ManagesSettings
         $privacy = ['enabled' => true, 'reviewed' => true, 'policy_page' => (string) $page->id];
         $this->draftSettings('gizlilik', $privacy);
         $this->draftSettings('entegrasyonlar', $integrations);
-        $publisher = app(Publisher::class);
-
-        // Panelin "Önerilen satırları envantere ekle" düğmesiyle aynı yol.
-        for ($i = 0; $i < 8 && $problems = array_filter($publisher->problems(['gizlilik', 'entegrasyonlar']), fn ($problem) => isset($problem->fix['gizlilik'])); $i++) {
-            $this->draftSettings('gizlilik', reset($problems)->fix['gizlilik']);
-        }
-
-        $publisher->publish(['gizlilik', 'entegrasyonlar']);
+        app(Publisher::class)->publish(['gizlilik', 'entegrasyonlar']);
     }
 }

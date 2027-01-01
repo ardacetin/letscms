@@ -46,7 +46,7 @@ class EntryOptions extends Section
                     ->note('Dosyalar toplam 1 GB olunca yenileri saklanmaz, yalnızca bildirim e-postasına eklenir.'),
                 Field::toggle('forever', 'Süresiz sakla')
                     ->note('Yanıtlar siz silene kadar durur. Kişisel veriyi gereğinden uzun saklamamak sizin sorumluluğunuzdadır.'),
-                Field::number('days', 'Saklama süresi (gün)', 1, self::LONGEST)->default(180)->rules('required')->showWhen('forever', false)
+                Field::number('days', 'Saklama süresi (gün)', 1, self::LONGEST)->default(180)->showWhen('forever', false)
                     ->note('Süresi dolan yanıt ve dosyaları kendiliğinden ve kalıcı olarak silinir.'),
             ],
         ];

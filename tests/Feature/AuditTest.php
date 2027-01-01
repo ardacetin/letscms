@@ -15,6 +15,7 @@ use App\Repositories\PageRepository;
 use App\Settings\MailTransport;
 use App\Settings\Runtime;
 use App\Settings\Secrets;
+use App\Settings\Sections\Mail;
 use App\Settings\Settings;
 use App\Support\RichText;
 use App\Webhook\Outbox;
@@ -165,7 +166,8 @@ class AuditTest extends TestCase
 
         $this->save('eposta', ['smtp_host' => 'baska.example.test'])->assertOk();
         $this->assertNull(app(Settings::class)->draft('eposta')['smtp_password']);
-        $this->publish('eposta')->assertSessionHasErrors();
+        $this->publish('eposta')->assertSessionHasNoErrors();
+        $this->assertSame('Parola', Mail::missing(app(Settings::class)->live('eposta')));
 
         $this->save('eposta', ['smtp_host' => 'baska.example.test', 'smtp_password' => 'yeni-parola'])->assertOk();
         $this->publish('eposta')->assertSessionHasNoErrors();
@@ -175,8 +177,8 @@ class AuditTest extends TestCase
     public function test_a_deleted_key_counts_as_missing(): void
     {
         $this->actingAs($this->admin(), 'twill_users');
-        $this->draftSettings('eposta', ['provider' => 'resend', 'resend_key' => 999, 'from_address' => 'site@example.test']);
-        $this->publish('eposta')->assertSessionHasErrors();
+        $this->publishSettings('eposta', ['provider' => 'resend', 'resend_key' => 999, 'from_address' => 'site@example.test']);
+        $this->assertSame('Resend API anahtarı', Mail::missing(app(Settings::class)->live('eposta')));
     }
 
     public function test_every_settings_button_refuses_a_stale_screen(): void

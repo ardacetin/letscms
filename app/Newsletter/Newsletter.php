@@ -29,9 +29,24 @@ class Newsletter
         return app(Settings::class)->isPreview() || request()->routeIs('twill.*');
     }
 
+    /** Bilgisi eksik servis kapalı sayılır; site bülten alanını göstermez. */
     public static function connected(array $content): bool
     {
-        return isset(self::SERVICES[$content['newsletter_provider']]);
+        return isset(self::SERVICES[$content['newsletter_provider']]) && self::missing($content) === null;
+    }
+
+    /** Seçilen servisin çalışması için doldurulacak ilk alan. */
+    public static function missing(array $content): ?string
+    {
+        return match ($provider = $content['newsletter_provider']) {
+            'mailchimp', 'mailerlite' => match (true) {
+                ! Secrets::exists($content[$provider.'_key']) => $provider === 'mailchimp' ? 'Mailchimp API anahtarı' : 'MailerLite API anahtarı',
+                $provider === 'mailchimp' && blank($content['mailchimp_list']) => 'Mailchimp hedef kitle kimliği (Audience ID)',
+                default => null,
+            },
+            'adres' => blank($content['newsletter_action']) ? 'Bülten kayıt adresi' : null,
+            default => null,
+        };
     }
 
     public function enabled(): bool

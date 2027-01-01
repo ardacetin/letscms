@@ -4,7 +4,6 @@ namespace App\Settings\Sections;
 
 use App\Enums\PanelArea;
 use App\Settings\Field;
-use App\Settings\Problem;
 use App\Settings\Secrets;
 use App\Settings\Section;
 use App\Site\Languages;
@@ -120,19 +119,26 @@ class Mail extends Section
         ];
     }
 
-    public function problems(array $content, callable $all): array
+    /** Seçilen servisin çalışması için doldurulacak ilk alan. Eksikse iletiler sunucunun kendi ayarıyla gider. */
+    public static function missing(array $content): ?string
     {
-        $missing = match ($content['provider']) {
+        return match ($content['provider']) {
             'smtp' => blank($content['smtp_host']) ? 'SMTP sunucusu' : (filled($content['smtp_username']) && ! Secrets::exists($content['smtp_password']) ? 'Parola' : null),
             'resend' => ! Secrets::exists($content['resend_key']) ? 'Resend API anahtarı' : null,
             'unosend' => ! Secrets::exists($content['unosend_key']) ? 'Unosend API anahtarı' : null,
             'ses' => blank($content['ses_key_id']) ? 'Erişim anahtarı kimliği (Access key ID)' : (! Secrets::exists($content['ses_secret']) ? 'Gizli erişim anahtarı (Secret access key)' : null),
             default => null,
         };
+    }
 
-        return array_values(array_filter([
-            $missing ? new Problem(__('Seçilen e-posta servisi için bu alan dolu olmalı: :field', ['field' => __($missing)])) : null,
-            $content['provider'] !== 'sunucu' && blank($content['from_address']) ? new Problem(__('Seçilen e-posta servisi için gönderici adresi dolu olmalı.')) : null,
-        ]));
+    public function notices(array $content, callable $all): array
+    {
+        $service = self::providers()[$content['provider']];
+
+        return match (true) {
+            ($missing = self::missing($content)) !== null => [__(':service henüz kullanılmıyor, e-postalar sunucunun kendi ayarıyla gidiyor. Eksik: :missing.', ['service' => $service, 'missing' => __($missing)])],
+            $content['provider'] !== 'sunucu' && blank($content['from_address']) => [__('Gönderici adresi boş; kurulumdaki adres kullanılıyor. :service bu adresi kabul etmezse e-posta gitmez.', ['service' => $service])],
+            default => [],
+        };
     }
 }

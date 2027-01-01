@@ -12,6 +12,7 @@ use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Panel\PanelAccess;
 use App\Settings\Secrets;
+use App\Settings\Sections\Assistant as AssistantSection;
 use App\Settings\Settings;
 use App\Site\Languages;
 use App\Support\RichText;
@@ -49,7 +50,7 @@ class Assistant
 
     public function enabled(): bool
     {
-        return $this->settings->live('yapay-zeka')['enabled'];
+        return AssistantSection::ready($this->settings->live('yapay-zeka'));
     }
 
     /** İçerik düzenleyebilen herkes; yönetici isterse yalnızca kendisi. */

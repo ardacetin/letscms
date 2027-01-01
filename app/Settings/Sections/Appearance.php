@@ -92,19 +92,19 @@ class Appearance extends Section
 
         return [
             'Üst menü ve alt bilgi' => [
-                Field::select('header', 'Üst menü görünümü', $options(Family::Header))->default($safe(Family::Header))->rules('required'),
+                Field::select('header', 'Üst menü görünümü', $options(Family::Header))->default($safe(Family::Header)),
                 Field::toggle('sticky_header', 'Üst menü kaydırırken ekranda kalsın'),
                 Field::select('mobile_menu', 'Mobil menünün açılışı', ['panel' => 'Logo satırının altına açılan liste', 'tam-ekran' => 'Bütün ekranı kaplayan liste'])
                     ->default('panel')->note('Tam ekran menü görünümünde menü her genişlikte tam ekrandır.'),
                 Field::select('mobile_button', 'Mobil menü düğmesi', ['ikisi' => 'Simge ve metin', 'metin' => 'Yalnızca metin', 'simge' => 'Yalnızca simge'])->default('ikisi'),
-                Field::select('footer', 'Alt bilgi görünümü', $options(Family::Footer))->default($safe(Family::Footer))->rules('required'),
+                Field::select('footer', 'Alt bilgi görünümü', $options(Family::Footer))->default($safe(Family::Footer)),
             ],
             'Açılış alanı ve haber görünümleri' => [
-                Field::select('hero_default', 'Varsayılan açılış alanı', $options(Family::Hero))->default($safe(Family::Hero))->rules('required')
+                Field::select('hero_default', 'Varsayılan açılış alanı', $options(Family::Hero))->default($safe(Family::Hero))
                     ->note('Blokta "Site varsayılanı" seçiliyse bu görünüm kullanılır.'),
                 Field::choices('hero_allowed', 'Editöre açık açılış alanları', $options(Family::Hero))->default(array_keys($options(Family::Hero)))
                     ->note('Kapatılan görünümü kullanan blok, içeriği korunarak varsayılana döner.'),
-                Field::select('card_default', 'Varsayılan haber görünümü', $options(Family::Card))->default($safe(Family::Card))->rules('required'),
+                Field::select('card_default', 'Varsayılan haber görünümü', $options(Family::Card))->default($safe(Family::Card)),
                 Field::choices('card_allowed', 'Editöre açık haber görünümleri', $options(Family::Card))->default(array_keys($options(Family::Card))),
             ],
             'Renk paleti' => [

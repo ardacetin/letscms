@@ -3,7 +3,6 @@
 namespace App\Settings\Sections;
 
 use App\Settings\Field;
-use App\Settings\Problem;
 
 class QuickContact extends Tool
 {
@@ -58,14 +57,8 @@ class QuickContact extends Tool
         ]));
     }
 
-    public function problems(array $content, callable $all): array
+    public function notices(array $content, callable $all): array
     {
-        $problems = parent::problems($content, $all);
-
-        if ($content['enabled'] && self::channels($content, $all('genel'), config('site.default_locale')) === []) {
-            $problems[] = new Problem(__('Araç açıkken en az bir kanal açık olmalı ve numarası veya adresi bulunmalı.'));
-        }
-
-        return $problems;
+        return [...parent::notices($content, $all), ...($content['enabled'] && self::channels($content, $all('genel'), config('site.default_locale')) === [] ? [__('Hızlı iletişim sitede henüz görünmüyor. Eksik: açık bir kanal ve onun numarası veya adresi.')] : [])];
     }
 }

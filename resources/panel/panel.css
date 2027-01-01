@@ -54,6 +54,7 @@
 .pnl-aside p + p, .pnl-aside ul, .pnl-aside button { margin-top: 10px; }
 .pnl-aside li + li { margin-top: 6px; }
 .pnl-aside--box { margin-top: 20px; background: #fff; border: 1px solid var(--cizgi, #e6e8eb); }
+.pnl-aside__notice { margin: 12px 0; padding: 10px 12px; background: #fdf4dd; border-left: 3px solid #a86400; }
 .pnl-aside__state span { display: block; color: var(--soluk, #59616b); }
 @media (max-width: 700px) {
   .pnl-table thead { position: absolute; clip-path: inset(50%); }

@@ -4,7 +4,6 @@ namespace App\Settings\Sections;
 
 use App\Models\Page;
 use App\Settings\Field;
-use App\Settings\Problem;
 use App\Support\ExternalUrl;
 use Closure;
 
@@ -59,14 +58,8 @@ class Announcement extends Tool
         ];
     }
 
-    public function problems(array $content, callable $all): array
+    public function notices(array $content, callable $all): array
     {
-        $problems = parent::problems([...$content, 'label' => [], 'icon' => null], $all);
-
-        if ($content['enabled'] && array_filter($content['text']) === []) {
-            $problems[] = new Problem(__('Bant açıkken en az bir dilde duyuru metni yazılmalı.'));
-        }
-
-        return $problems;
+        return [...parent::notices($content, $all), ...($content['enabled'] && array_filter($content['text']) === [] ? [__('Duyuru bandı sitede henüz görünmüyor. Eksik: duyuru metni.')] : [])];
     }
 }
