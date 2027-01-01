@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo')
     @if ($favicon = $settings->medias('genel')->image('favicon', 'default', ['w' => 192, 'h' => 192, 'fm' => 'png', 'fit' => 'crop'], true))
-        <link rel="icon" type="image/png" href="{{ $favicon }}">
+        <link rel="icon" type="image/{{ str_ends_with($favicon, '.svg') ? 'svg+xml' : 'png' }}" href="{{ $favicon }}">
     @endif
     @include('partials.theme')
     @if ($entries = $tools->entries()) @vite($entries) @endif

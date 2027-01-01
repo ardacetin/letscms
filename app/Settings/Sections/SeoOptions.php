@@ -45,6 +45,10 @@ class SeoOptions extends Section
                 Field::toggle('indexable', 'Arama motorları siteyi listeleyebilir')->default(true)
                     ->note('Kapalıyken robots.txt bütün siteyi kapatır ve sayfalara noindex eklenir. Canlı olmayan kurulumlar her zaman kapalıdır.'),
             ],
+            'Bulunamayan sayfalar' => [
+                Field::toggle('missing_pages', 'Bulunamayan adresleri (404) kaydet')->default(true)
+                    ->note('Ziyaretçilerin açıp bulamadığı adresler, kaç kez istendiği ve bağlantının nerede olduğu listelenir; tek tıkla doğru sayfaya yönlendirirsiniz. IP adresi veya arama sözcüğü tutulmaz. Kapatılınca yeni kayıt eklenmez, var olan liste silinmez.'),
+            ],
             'Yapısal veri' => [
                 Field::toggle('structured_data', 'Kurum, haber ve sayfa yolu bilgisini arama motorlarına ver')->default(true)
                     ->note('Genel ayarlardaki ad, logo, iletişim ve sosyal hesaplar ile haberlerin tarih ve yazar bilgisi schema.org biçiminde eklenir. Sayfanın görünümü değişmez.'),

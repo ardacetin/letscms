@@ -87,7 +87,10 @@ class Navigation
                 PanelLink::to(__('API anahtarları'), 'api-anahtarlari.index'),
                 PanelLink::to(__('Bildirim kayıtları'), 'bildirimler.index'),
             ]),
-            PanelArea::Seo => [$this->module('redirects', __('Yönlendirmeler'))],
+            PanelArea::Seo => [
+                $this->module('redirects', __('Yönlendirmeler')),
+                PanelLink::to(__('Bulunamayan sayfalar'), 'bulunamayanlar.index', prefix: 'bulunamayanlar.'),
+            ],
             PanelArea::Administration => [
                 PanelLink::to(__('İki aşamalı giriş'), 'iki-asama.index'),
                 PanelLink::to(__('Geçmiş'), 'gecmis.index'),

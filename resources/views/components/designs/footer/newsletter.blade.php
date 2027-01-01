@@ -15,7 +15,7 @@
             <p class="type-small text-xl">{{ $site->name }}</p>
             <x-ui.link-list :items="$site->footerMenu" :label="__('site.footer_navigation')" />
             <x-ui.contact-lines :$site :address="false" />
-            <x-ui.link-list :items="$site->social" :label="__('site.footer.social')" />
+            <x-ui.social-links :$site />
         </div>
     </div>
 </footer>

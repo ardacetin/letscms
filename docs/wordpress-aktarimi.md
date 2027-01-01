@@ -43,7 +43,7 @@ Taslak, özel ve parolalı içerik taslak olarak gelir. İleri tarihli yazı ken
 - Kullanıcı hesapları ve parolalar. Yazının yazar adı taşınır, hesabı taşınmaz.
 - Yorumlar ve etiketler; sitede karşılıkları yoktur. Etiket sayfaları haber listesine yönlenir.
 - Tema tasarımı, bileşenler (widget), açılır pencereler, kaydırmalı alanların düzeni. İçlerindeki metin ve görsel alınır.
-- Siteye yüklenmiş video ve ses dosyaları, SVG görseller. YouTube videoları taşınır.
+- Siteye yüklenmiş video ve ses dosyaları. YouTube videoları taşınır.
 - Sipariş, üyelik, form yanıtı ve ürün stoğu gibi eklenti verileri. Dosyada varsa okunmaz, yalnızca türü ve sayısı raporda yazar.
 - Contact Form 7 ve WPForms dışındaki formlar; rapor hangi sayfada olduklarını yazar.
 

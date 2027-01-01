@@ -13,7 +13,7 @@
                 @endif
             </div>
             <x-ui.link-list :items="$site->footerMenu" :label="__('site.footer_navigation')" />
-            <x-ui.link-list :items="$site->social" :label="__('site.footer.social')" />
+            <x-ui.social-links :$site />
         </div>
     </div>
     <p class="fit mt-section px-gutter pb-6" style="--chars: {{ max(6, mb_strlen($site->name)) }}; --fit-max: 40rem"><span class="text-accent">{{ $site->name }}</span></p>

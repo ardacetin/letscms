@@ -50,7 +50,7 @@
                             <td data-label="{{ __('Nerede') }}">{{ $areas['ayar'][$entry->section] ?? $entry->section }}@if ($entry->fields)<br><span class="pnl-muted">{{ implode(', ', array_map(__(...), $entry->fields)) }}</span>@endif</td>
                         @else
                             <td data-label="{{ __('İşlem') }}">{{ $actions['icerik'][$entry->description] ?? $entry->description }}</td>
-                            <td data-label="{{ __('Nerede') }}">{{ $areas['icerik'][$entry->subject_type] }}<br>@if ($entry->subject)<a href="{{ route('twill.'.$entry->subject_type.'.edit', $entry->subject_id) }}">{{ $entry->subject->title ?? $entry->subject->from }}</a>@else<span class="pnl-muted">{{ __('silinmiş kayıt') }}</span>@endif</td>
+                            <td data-label="{{ __('Nerede') }}">{{ $areas['icerik'][$entry->subject_type] }}<br>@if ($entry->subject)<a href="{{ route('twill.'.$entry->subject_type.'.edit', $entry->subject_id) }}">{{ $entry->subject->title ?? $entry->subject->from_path }}</a>@else<span class="pnl-muted">{{ __('silinmiş kayıt') }}</span>@endif</td>
                         @endif
                     </tr>
                 @endforeach

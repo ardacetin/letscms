@@ -65,8 +65,8 @@ class General extends Section
                 Field::text('base_url', 'Temel URL')->siteOnly()->placeholder('https://www.ornek.org')
                     ->note('Arama motorları ve paylaşımlar için tam adres. Boşsa kurulumdaki adres geçerlidir: :url. Alan adı bu siteye yönlenmiş olmalıdır.', ['url' => config('app.server_url')])
                     ->rules($this->ownHost(...)),
-                Field::media('logo', 'Logo')->note('Saydam zeminli PNG veya WebP. Boş bırakılırsa site adı yazıyla görünür.'),
-                Field::media('favicon', 'Site simgesi (favicon)', 1)->note('Kare PNG, en az 192 × 192 piksel.'),
+                Field::media('logo', 'Logo')->note('Saydam zeminli SVG, PNG veya WebP. Boş bırakılırsa site adı yazıyla görünür.'),
+                Field::media('favicon', 'Site simgesi (favicon)', 1)->note('Kare SVG ya da en az 192 × 192 piksel PNG.'),
             ],
             'Diller ve saat' => [
                 Field::choices('languages', 'Sitede kullanılan diller', Languages::available())->rules('required', 'min:1')
@@ -85,10 +85,16 @@ class General extends Section
                 Field::text('map_url', 'Harita adresi', 500)->siteOnly()->rules('url:https')->placeholder('https://')
                     ->note('Yol tarifi bağlantısı. Boşsa yol tarifi düğmesi görünmez.'),
             ],
-            'Sosyal hesaplar' => array_map(
-                fn (string $label, string $key) => Field::text($key.'_url', $label, 255)->siteOnly()->rules('url:https')->placeholder('https://'),
-                self::NETWORKS, array_keys(self::NETWORKS),
-            ),
+            'Sosyal hesaplar' => [
+                ...array_map(
+                    fn (string $label, string $key) => Field::text($key.'_url', $label, 255)->siteOnly()->rules('url:https')->placeholder('https://'),
+                    self::NETWORKS, array_keys(self::NETWORKS),
+                ),
+                Field::select('social_style', 'Bağlantıların görünümü', ['name' => 'Yalnızca isim', 'logo' => 'Yalnızca logo', 'both' => 'Logo ve isim'])->default('name')
+                    ->note('Üst menüde ve alt bilgide, hesapların göründüğü her yerde geçerlidir. Yalnızca logo seçilse de ekran okuyucu ismi okur.'),
+                Field::select('social_color', 'Logoların rengi', ['mono' => 'Tek renk (siyah beyaz)', 'original' => 'Orijinal renk'])->default('mono')
+                    ->note('Tek renk logo bulunduğu yerin yazı rengini alır: açık zeminde koyu, koyu zeminde açık. X’in kendi logosu zaten tek renktir.'),
+            ],
             'Üst menü ve alt bilgi metinleri' => [
                 Field::text('tagline', 'Kısa tanıtım', 120)->translatable()->siteOnly()->note('Logonun yakınında veya alt bilgide tek cümle.'),
                 Field::text('signature', 'Kapanış cümlesi', 120)->translatable()->siteOnly()->note('Büyük tipografili alt bilgi kullanır.'),

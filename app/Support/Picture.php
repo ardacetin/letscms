@@ -29,6 +29,14 @@ class Picture
             ->filter()->values()->all();
     }
 
+    /** Sosyal ağlar SVG önizlemesi göstermez; sıradaki görsele geçilsin diye null döner. */
+    public static function forSharing(TwillModelContract $model, string $role): ?string
+    {
+        $url = $model->socialImage($role, 'default', [], true);
+
+        return $url === null || str_ends_with(strtolower($url), '.svg') ? null : $url;
+    }
+
     private static function fromMedia(TwillModelContract $model, Media $media, string $role, string $crop, array $widths): ?array
     {
         $image = $model->imageAsArray($role, $crop, ['w' => max($widths)], $media);

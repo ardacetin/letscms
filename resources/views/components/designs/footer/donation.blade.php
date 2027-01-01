@@ -19,6 +19,6 @@
             <x-ui.contact-lines :$site class="mt-5" />
         </div>
         <x-ui.link-list :items="$site->footerMenu" :label="__('site.footer_navigation')" />
-        <x-ui.link-list :items="$site->social" :label="__('site.footer.social')" />
+        <x-ui.social-links :$site />
     </div>
 </footer>

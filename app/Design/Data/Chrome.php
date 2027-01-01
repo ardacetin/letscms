@@ -40,6 +40,8 @@ final readonly class Chrome
         public string $address = '',
         public ?string $mapUrl = null,
         public array $social = [],
+        public string $socialStyle = 'name',
+        public bool $socialOriginal = false,
         public array $hours = [],
         public array $imprint = [],
         public array $categories = [],
@@ -76,6 +78,8 @@ final readonly class Chrome
             address: (string) $general['address'],
             mapUrl: ExternalUrl::clean($general['map_url']),
             social: General::socialLinks($general),
+            socialStyle: (string) $general['social_style'],
+            socialOriginal: $general['social_color'] === 'original',
             hours: self::pairs($settings->text('genel.hours')),
             imprint: self::pairs($settings->text('genel.imprint')),
             categories: array_map(fn (string|int $key) => $design->category((string) $key, $locale) + [

@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use A17\Twill\Models\Media;
 use A17\Twill\Models\User;
+use A17\Twill\Services\MediaLibrary\ImageService;
 use App\Models\Redirect;
 use App\Repositories\PageRepository;
 use App\Settings\SectionRegistry;
@@ -91,7 +93,7 @@ class PanelTest extends TestCase
             ->assertUnprocessable();
     }
 
-    public function test_editor_can_upload_images_but_not_svg(): void
+    public function test_editor_can_upload_images_and_svg_is_cleaned(): void
     {
         $this->actingAs($this->editor(), 'twill_users');
         $upload = fn (UploadedFile $file) => $this->post('/admin/media-library/medias', [
@@ -108,7 +110,10 @@ class PanelTest extends TestCase
         $jpeg = UploadedFile::fake()->image('x.jpg', 40, 30)->getContent();
 
         foreach ([
-            'logo.svg' => '<svg xmlns="http://www.w3.org/2000/svg"/>',
+            'bos.svg' => '<svg xmlns="http://www.w3.org/2000/svg"/>',
+            'bozuk.svg' => '<svg xmlns="http://www.w3.org/2000/svg"><rect>',
+            'foto.svg' => $jpeg,
+            'cizim.jpg' => $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 50" onload="alert(1)"><script>alert(1)</script><rect width="9" height="9"/></svg>',
             'kabuk.php' => $jpeg,
             'kabuk.php.jpg' => $jpeg,
             'sahte.jpg' => '<?php echo 1;',
@@ -122,6 +127,19 @@ class PanelTest extends TestCase
 
         $this->assertDatabaseCount('twill_medias', 1);
         $this->assertCount(1, Storage::disk('twill_media_library')->allFiles());
+
+        $path = tempnam(sys_get_temp_dir(), 'upload');
+        file_put_contents($path, $svg);
+        $upload(new UploadedFile($path, 'Logo.SVG', test: true))->assertOk();
+        unlink($path);
+        $logo = Media::query()->where('filename', 'Logo.svg')->sole();
+        $this->assertSame([200, 50], [(int) $logo->width, (int) $logo->height]);
+        $stored = Storage::disk('twill_media_library')->get($logo->uuid);
+        $this->assertStringContainsString('<rect', $stored);
+        $this->assertStringNotContainsString('alert', $stored);
+        $this->assertStringEndsWith('.svg', ImageService::getUrl($logo->uuid, ['w' => 200]));
+
+        $upload(UploadedFile::fake()->image('foto.webp', 40, 30))->assertOk();
     }
 
     public function test_menu_follows_page_records(): void

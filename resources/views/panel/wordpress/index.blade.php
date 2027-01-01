@@ -45,6 +45,6 @@
 
     <section class="pnl-section" aria-labelledby="olmaz">
         <h2 id="olmaz">{{ __('Aktarılamayanlar') }}</h2>
-        <p>{{ __('Kullanıcılar ve parolalar, yorumlar, etiketler, bileşenler (widget), tema tasarımı, video ve ses dosyaları, SVG görseller, ürün ve sipariş gibi eklenti verileri taşınmaz. Kaçının atlandığı raporda yazar.') }}</p>
+        <p>{{ __('Kullanıcılar ve parolalar, yorumlar, etiketler, bileşenler (widget), tema tasarımı, video ve ses dosyaları, ürün ve sipariş gibi eklenti verileri taşınmaz. Kaçının atlandığı raporda yazar.') }}</p>
     </section>
 @endsection
