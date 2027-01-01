@@ -1,0 +1,68 @@
+# WordPress'ten içerik aktarma
+
+**Kullanıcılar ve geçmiş > WordPress'ten aktar.** Yalnızca yönetici açar. Terminal ve cron gerekmez; PHP'nin `xmlreader`, `dom`, `zip` ve `gd` eklentileri gerekir. Eski siteye yazılmaz, yalnızca dosyaları okunur.
+
+## Adımlar
+
+1. Eski sitede **Araçlar > Dışa aktar > Tüm içerik** ile XML dosyasını indirin.
+2. Dosyayı panelden yükleyin. Birden çok dosya varsa hepsini ekleyin.
+3. Eski site kapalıysa veya görselleri vermiyorsa `wp-content/uploads` dizininin ZIP dosyasını da ekleyin.
+4. **Dosyayı oku** deyin. Siteye henüz bir şey yazılmaz.
+5. Hangi türün sayfa, haber veya duyuru olacağını, dilleri, ana sayfayı, menüleri ve yayın durumunu seçin. Önerilenler işaretlidir.
+6. **Yedek al ve aktarımı başlat** deyin. Yedek alınamazsa aktarım başlamaz.
+7. Raporu okuyun, menü ve site adı taslaklarını önizleyip yayımlayın.
+
+Sunucunun yükleme sınırını aşan dosyayı hosting dosya yöneticisiyle `storage/app/private/wordpress-aktarim` dizinine koyun; listede görünür (paketle kurulumda `uygulama/storage/...`, betikle kurulumda `shared/storage/...`).
+
+Aktarım pencere açıkken birkaç saniyelik adımlarla sürer. Pencere kapanırsa iş kaybolmaz, ekran yeniden açılınca kaldığı yerden devam eder.
+
+## Neler taşınır?
+
+| WordPress | Bu sitede |
+| --- | --- |
+| Sayfalar ve üst sayfaları | Sayfalar; adres en fazla üç düzey |
+| Yazılar, tarihleri, yazar adları | Haberler ve duyurular |
+| Eklentilerin kendi içerik türleri (etkinlik, proje, ürün tanıtımı) | Seçiminize göre sayfa, haber veya duyuru |
+| Kategoriler | Haber kategorileri; en çok kullanılanlar, toplam en fazla 24 |
+| Görseller, alternatif metin, açıklama, öne çıkan görsel | Medya kütüphanesi ve kapak |
+| PDF, Word, Excel, PowerPoint | Dosyalar ve "Belgeler" bloğu |
+| Gutenberg, klasik düzenleyici, WPBakery, Divi, Elementor metinleri | Metin, galeri, tablo, alıntı, akordeon, sütun, metin ve görsel, video, belge, form blokları |
+| Contact Form 7 ve WPForms | Formlar; sorular, seçenekler, alıcı, sayfadaki yeri |
+| Menüler, alt bağlantılar | Menüler taslağı |
+| Yoast, Rank Math, AIOSEO, SEOPress başlık ve açıklaması, "dizine ekleme" işareti | SEO alanları |
+| Polylang ve WPML çevirileri | Aynı sayfanın dilleri |
+| Eski adresler, eski kısa adlar, kategori sayfaları | 301 yönlendirmeleri |
+| Metin içindeki iç bağlantılar | Yeni adresler |
+| Eklentilerin özel alanları | İsteğe bağlı: sayfanın sonunda tablo |
+| Site adı ve kısa tanıtım | Genel ayarlar taslağı |
+
+Taslak, özel ve parolalı içerik taslak olarak gelir. İleri tarihli yazı kendi tarihinde yayımlanır.
+
+## Neler taşınmaz?
+
+- Kullanıcı hesapları ve parolalar. Yazının yazar adı taşınır, hesabı taşınmaz.
+- Yorumlar ve etiketler; sitede karşılıkları yoktur. Etiket sayfaları haber listesine yönlenir.
+- Tema tasarımı, bileşenler (widget), açılır pencereler, kaydırmalı alanların düzeni. İçlerindeki metin ve görsel alınır.
+- Siteye yüklenmiş video ve ses dosyaları, SVG görseller. YouTube videoları taşınır.
+- Sipariş, üyelik, form yanıtı ve ürün stoğu gibi eklenti verileri. Dosyada varsa okunmaz, yalnızca türü ve sayısı raporda yazar.
+- Contact Form 7 ve WPForms dışındaki formlar; rapor hangi sayfada olduklarını yazar.
+
+Bir kayıt aktarılamazsa aktarım durmaz; kayıt, nedeni ve panel bağlantısı raporda görünür.
+
+## Güvenli kullanım
+
+- Var olan içerik değişmez. Sitede zaten ana sayfa varsa eskisi standart sayfa olarak gelir; bağlantı bulunan menüye dokunulmaz.
+- Aynı dosya yeniden aktarılırsa daha önce gelenler atlanır, panelde yaptığınız düzeltme ezilmez. Aktarılamamış görseller yeniden denenir.
+- Geri almak için Yedekler ekranındaki **WordPress aktarımından önce** yedeğini geri yükleyin. Yedek aktarımdan sonra yapılan değişiklikleri de geri alır.
+- İş bitince yüklenen dosyalar ve ham içerik silinir. Yorumcuların ve kullanıcıların e-posta adresleri veritabanına hiç yazılmaz.
+- Dosyalar yalnızca açık internetteki adreslerden indirilir; iç ağ adresleri reddedilir. Dosya başına sınır 64 MB'dir.
+- Aktarım sırasında webhook bildirimi gönderilmez.
+
+## Aktarımdan sonra
+
+1. Sayfa oluşturucuyla yapılmış sayfaları açıp düzenini gözden geçirin.
+2. Formların alıcısını ve teşekkür metnini denetleyin, deneme yanıtı gönderin.
+3. Site yeni alan adına geçmeden yapılan aktarımda, menüdeki tam adresli bağlantıları denetleyin; rapor bunları işaretler.
+4. Eski siteyi kapatmadan önce raporda "Aktarılamadı" yazan dosyaları elle yükleyin.
+
+Aynı anda tek aktarım çalışır. Deneme makinesinde 5.000 yazılık, görselsiz bir dosya 5 saniyede okundu, 6,5 dakikada aktarıldı; paylaşımlı hostingde ve görsel indirirken daha uzun sürer.

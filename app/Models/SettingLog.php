@@ -31,6 +31,9 @@ class SettingLog extends Model
         'yedek-sil' => 'Yedek silindi',
         'yanit-indir' => 'Form yanıtları CSV olarak indirildi',
         'yanit-sil' => 'Form yanıtları silindi',
+        'wordpress-basla' => 'WordPress aktarımı başladı',
+        'wordpress-bitti' => 'WordPress aktarımı bitti',
+        'wordpress-birak' => 'WordPress aktarımı yarıda bırakıldı',
         'kurulum' => 'İlk kurulum',
     ];
 

@@ -1,0 +1,205 @@
+<?php
+
+namespace App\WordPress;
+
+use A17\Twill\Models\File;
+use App\Models\Article;
+use App\Models\Page;
+use App\Models\WordPressImport;
+use App\Models\WordPressRecord;
+use App\Settings\Publisher;
+use App\Settings\Settings;
+use App\Support\ExternalUrl;
+use App\Support\SiteUrls;
+use Illuminate\Support\Str;
+
+/** Menüleri taslağa yazar; yönetici önizleyip kendisi yayımlar. Dolu menünün üzerine yazılmaz. */
+class MenuImporter
+{
+    public function __construct(private readonly Settings $settings, private readonly Publisher $publisher, private readonly SiteUrls $urls) {}
+
+    public function run(WordPressImport $import): void
+    {
+        $places = [];
+
+        foreach ($import->records()->whereIn('type', ['nav_menu_item', 'wp_navigation'])->orderBy('id')->get() as $record) {
+            [$key] = Plan::menuOf($record);
+            $place = $import->option('menuler')[$key] ?? '';
+
+            if ($place === '') {
+                $record->finish(WordPressRecord::SKIPPED);
+            } else {
+                $places[$place][$key][] = $record;
+            }
+        }
+
+        $content = $this->settings->draft('menuler') ?? $this->settings->live('menuler');
+        $changed = false;
+
+        foreach ($places as $place => $menus) {
+            if (($content[$place] ?? []) !== []) {
+                array_map(fn (WordPressRecord $record) => $record->finish(WordPressRecord::SKIPPED, __('Bu menü yerinde zaten bağlantılar var.')), array_merge(...array_values($menus)));
+
+                continue;
+            }
+
+            $rows = [];
+
+            foreach ($menus as $records) {
+                $this->collect($import, $records, $place === 'header', $rows);
+            }
+
+            $content[$place] = array_values($rows);
+            $changed = $changed || $rows !== [];
+        }
+
+        if ($changed) {
+            $this->publisher->saveDraft('menuler', $content);
+            $import->info = ['menu_taslakta' => true] + $import->info;
+        }
+    }
+
+    /** İki dildeki menü aynı yere gidiyorsa aynı sayfaya giden satırlar birleşir. */
+    private function collect(WordPressImport $import, array $records, bool $withChildren, array &$rows): void
+    {
+        $links = [];
+
+        foreach ($records as $record) {
+            $record->type === 'wp_navigation' ? array_push($links, ...$this->blockLinks($record)) : $links[] = $this->link($record);
+        }
+
+        $links = array_map(fn (array $link) => $link + ['target' => $this->target($import, $link)], $links);
+        $locale = $this->locale($import, $links);
+        $add = function (string|int $parent, int $depth) use (&$add, &$rows, $links, $locale, $withChildren): void {
+            $children = array_filter($links, fn (array $link) => (string) $link['parent'] === (string) $parent);
+            usort($children, fn (array $a, array $b) => $a['order'] <=> $b['order']);
+
+            foreach ($children as $link) {
+                $row = $this->row($link, $locale) ?? $this->heading($link, $links, $locale);
+
+                if ($row === null) {
+                    $link['record']->finish(WordPressRecord::SKIPPED, __('Menü bağlantısının hedefi aktarılmadı.'));
+                } else {
+                    $key = $row['page'] ?: ($row['file'] === '' ? $row['url'] : 'belge-'.$row['file']);
+                    $row += $withChildren ? ['child' => $depth > 0] : [];
+                    // Aynı sayfa menüde iki kez geçebilir; yalnızca başka dildeki karşılığı birleşir.
+                    while (isset($rows[$key]['label'][$locale])) {
+                        $key .= '+';
+                    }
+
+                    $rows[$key] = isset($rows[$key]) ? ['label' => $rows[$key]['label'] + $row['label']] + $rows[$key] : $row;
+                    $link['record']->finish(WordPressRecord::DONE, str_starts_with($row['url'], $this->urls->absolute('/'))
+                        ? __('Bağlantı bu sitenin tam adresiyle yazıldı; alan adı değişirse menüde güncelleyin.') : null);
+                }
+
+                $depth < 10 && $add($link['id'], $row === null ? $depth : $depth + 1);
+            }
+        };
+        $add(0, 0);
+    }
+
+    private function link(WordPressRecord $record): array
+    {
+        $meta = $record->data['meta'];
+
+        return [
+            'record' => $record, 'id' => $record->data['id'], 'parent' => (int) ($meta['_menu_item_menu_item_parent'] ?? 0), 'order' => $record->data['order'],
+            'label' => $record->title, 'kind' => $meta['_menu_item_type'] ?? 'custom', 'object' => (int) ($meta['_menu_item_object_id'] ?? 0), 'url' => $meta['_menu_item_url'] ?? '',
+        ];
+    }
+
+    /** Blok temalarının gezinme bloğu. @return list<array> */
+    private function blockLinks(WordPressRecord $record): array
+    {
+        $links = [];
+        $open = [0];
+        preg_match_all('/<!--\s+(\/?)wp:(navigation-link|navigation-submenu|home-link)\s*(\{.*?\})?\s*(\/?)-->/s', $record->data['content'], $matches, PREG_SET_ORDER);
+
+        foreach ($matches as $index => [, $closing, $kind, $json, $single]) {
+            if ($closing !== '') {
+                count($open) > 1 && array_pop($open);
+
+                continue;
+            }
+
+            $data = json_decode($json, true) ?: [];
+            $links[] = [
+                'record' => $record, 'id' => 'b'.$index, 'parent' => end($open), 'order' => $index, 'label' => Str::limit(Export::plain($data['label'] ?? ''), 200, ''),
+                'kind' => $kind === 'home-link' ? 'home' : (isset($data['id']) && ($data['kind'] ?? 'post-type') === 'post-type' ? 'post_type' : 'custom'), 'object' => (int) ($data['id'] ?? 0), 'url' => $data['url'] ?? '',
+            ];
+            $single === '' && $open[] = 'b'.$index;
+        }
+
+        return $links;
+    }
+
+    private function target(WordPressImport $import, array $link): Page|Article|File|null
+    {
+        $records = WordPressRecord::query()->where('site', $import->site);
+        $isHome = $link['kind'] === 'home' || rtrim((string) preg_replace('/[?#].*$/', '', $link['url']), '/') === $import->site || $link['url'] === '/';
+        $address = $link['url'] === '' ? null : Address::content($link['url']);
+
+        $record = match (true) {
+            $link['kind'] === 'post_type' => $records->where('source', 'wp:'.$link['object'])->first(),
+            $isHome => null,
+            $address !== null && $this->isOld($import, $link['url']) => $records->where('address', $address)->first(),
+            default => null,
+        };
+        $record ??= $this->isOld($import, $link['url']) && str_contains($link['url'], '/uploads/')
+            ? WordPressRecord::query()->where(['site' => $import->site, 'address' => Address::file($link['url'])])->whereNotNull('target_id')->first() : null;
+        // Kategori ve etiket sayfalarının yerini haber listesi tutar.
+        $target = match (true) {
+            $isHome => Page::query()->where('template', 'home')->first(),
+            $link['kind'] === 'taxonomy' => Page::query()->where('template', 'news')->first(),
+            default => $record?->target(),
+        };
+
+        return $target instanceof Page || $target instanceof Article || $target instanceof File ? $target : null;
+    }
+
+    private function locale(WordPressImport $import, array $links): string
+    {
+        $default = (string) config('site.default_locale');
+        $locales = collect($links)->map(fn (array $link) => $link['kind'] !== 'post_type' ? null : WordPressRecord::query()->where(['site' => $import->site, 'source' => 'wp:'.$link['object']])->first())
+            ->filter()->countBy(fn (WordPressRecord $record) => ($import->option('diller')[$record->locale ?? Plan::defaultLanguage($import)] ?? '') ?: $default)->sortDesc();
+
+        return (string) ($locales->keys()->first() ?? $default);
+    }
+
+    /** WordPress'te "#" adresli başlık yalnızca alt menüyü açar; burada ilk alt bağlantısına gider. */
+    private function heading(array $link, array $links, string $locale): ?array
+    {
+        $children = array_filter($links, fn (array $child) => (string) $child['parent'] === (string) $link['id']);
+        usort($children, fn (array $a, array $b) => $a['order'] <=> $b['order']);
+
+        foreach ($link['label'] === '' ? [] : $children as $child) {
+            if ($row = $this->row($child, $locale)) {
+                return ['label' => [$locale => Str::limit($link['label'], 60, '')]] + $row;
+            }
+        }
+
+        return null;
+    }
+
+    private function row(array $link, string $locale): ?array
+    {
+        $target = $link['target'];
+        $label = Str::limit($link['label'] ?: (string) $target?->translateOrDefault($locale)?->title, 60, '');
+        $row = ['page' => $target instanceof Page ? (string) $target->id : '', 'file' => $target instanceof File ? (string) $target->id : '', 'url' => ''];
+
+        if (! $target instanceof Page && ! $target instanceof File) {
+            $url = $target !== null ? $this->urls->for($target, $locale) : ($link['kind'] === 'taxonomy' ? $this->urls->newsIndex($locale) : $link['url']);
+            $url = str_starts_with((string) $url, '/') && ! str_starts_with((string) $url, '//') ? $this->urls->absolute($url) : (string) $url;
+            $row['url'] = (string) ExternalUrl::clean($url);
+        }
+
+        return $row['page'] === '' && $row['file'] === '' && $row['url'] === '' || $label === '' ? null : $row + ['label' => [$locale => $label]];
+    }
+
+    private function isOld(WordPressImport $import, string $url): bool
+    {
+        $host = fn (string $address) => preg_replace('/^www\./', '', strtolower((string) parse_url($address, PHP_URL_HOST)));
+
+        return in_array($host($url), ['', $host($import->site)], true);
+    }
+}

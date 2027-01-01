@@ -20,7 +20,7 @@ use ZipArchive;
  */
 class Backups
 {
-    public const REASONS = ['elle' => 'Elle alındı', 'otomatik' => 'Otomatik', 'once' => 'Geri yüklemeden önce', 'yuklenen' => 'Bilgisayardan yüklendi'];
+    public const REASONS = ['elle' => 'Elle alındı', 'otomatik' => 'Otomatik', 'once' => 'Geri yüklemeden önce', 'yuklenen' => 'Bilgisayardan yüklendi', 'aktarim' => 'WordPress aktarımından önce'];
 
     /** Daha büyük medya bir web isteğinde güvenle paketlenemez. */
     private const MEDIA_LIMIT = 2 * 1024 ** 3;
