@@ -38,7 +38,7 @@ Aktarım pencere açıkken birkaç saniyelik adımlarla sürer. Pencere kapanır
 
 ## Özel yazı türleri
 
-"Yeni içerik türü" seçilen her yazı türü için panelde bir tür açılır. Adresi eski sitedekiyle aynıdır (`/portfolio/...`), sınıflamaları kategori olur. Özel alanlar işaretlenirse ACF alanları değerlerine göre metin, sayı, tarih, görsel, galeri, seçim veya bağlantı alanına dönüşür. ACF'nin iç içe yapıları (repeater, flexible content) aktarılmaz.
+"Yeni içerik türü" seçilen her yazı türü için panelde bir tür açılır. Adresi eski sitedekiyle aynıdır (`/portfolio/...`), sınıflamaları kategori olur. Eski adresteki dil bölümü (`/en/`, `/language/en/`) bu sitenin kendi dil önekine döner. Aynı adreste bir sayfanız varsa o sayfa liste olarak kalır, kayıtlar altında açılır. Özel alanlar işaretlenirse ACF alanları değerlerine göre metin, sayı, tarih, görsel, galeri, seçim veya bağlantı alanına dönüşür. ACF'nin iç içe yapıları (repeater, flexible content) aktarılmaz.
 
 Kayıtlar daha önce sayfa olarak aktarıldıysa aynı XML'i yeniden yükleyip o tür için "Yeni içerik türü" seçin. Sayfalar metni, görselleri ve sizin düzeltmelerinizle taşınır, eski adresler yönlenir, eski hâlleri sayfaların çöp kutusunda kalır. Alt sayfası olan, menüde kullanılan veya yayımlanmamış taslağı olan sayfa yerinde kalır; rapor nedenini yazar.
 

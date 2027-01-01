@@ -106,8 +106,8 @@ class Reader
         $code = $terms['language'] ?? $item['meta']['_wpml_import_language_code'] ?? null;
 
         if ($code === null) {
-            $path = Str::after((string) parse_url($item['link'], PHP_URL_PATH), (string) parse_url($import->site, PHP_URL_PATH));
-            $code = preg_match('#^/?([a-z]{2})(/|$)#', $path, $match) && isset(Languages::available()[$match[1]]) ? $match[1] : null;
+            $code = basename(Address::language($item['link'], $import->site, null));
+            $code = isset(Languages::available()[$code]) ? $code : null;
         }
 
         return [$code === null ? null : strtolower(substr($code, 0, 2)), $group === null || $group === '' ? null : Str::limit((string) $group, 100, '')];

@@ -20,6 +20,14 @@ class Address
         return $path === '' ? null : sha1('icerik:'.$path);
     }
 
+    /** Adresin dil bölümü: "/en", Polylang'in uzun biçiminde "/language/en". Dil adreste yoksa boştur. */
+    public static function language(string $url, string $site, ?string $locale): string
+    {
+        $path = '/'.ltrim(substr((string) parse_url($url, PHP_URL_PATH), strlen(rtrim((string) parse_url($site, PHP_URL_PATH), '/'))), '/');
+
+        return preg_match('#^(/(?:language/)?('.($locale === null ? '[a-z]{2}' : preg_quote($locale, '#')).'))(/|$)#', $path, $match) === 1 ? $match[1] : '';
+    }
+
     public static function form(string $hash): string
     {
         return sha1('form:'.substr($hash, 0, 7));

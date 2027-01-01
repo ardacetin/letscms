@@ -62,8 +62,8 @@ class TypeImporter
                 continue;
             }
 
-            $path = explode('/', trim(Str::after((string) parse_url((string) $record->link, PHP_URL_PATH), (string) parse_url($import->site, PHP_URL_PATH)), '/'));
-            $path = ($path[0] ?? '') === $record->locale ? array_slice($path, 1) : $path;
+            $path = Str::after((string) parse_url((string) $record->link, PHP_URL_PATH), (string) parse_url($import->site, PHP_URL_PATH));
+            $path = explode('/', trim(Str::after($path, Address::language((string) $record->link, $import->site, $record->locale ?? '-')), '/'));
             count($path) > 1 && $base[$locale][$path[0]] = ($base[$locale][$path[0]] ?? 0) + 1;
 
             foreach (self::categories($record->data) as $slug => $name) {

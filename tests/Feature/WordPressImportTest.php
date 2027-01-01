@@ -339,6 +339,28 @@ class WordPressImportTest extends TestCase
         $this->assertTrue($bridge->fresh()->trashed());
     }
 
+    public function test_the_language_part_of_an_old_address_is_not_taken_for_the_type(): void
+    {
+        $this->fakeMedia();
+        $file = fn () => (new WordPressFile)
+            ->add(5, 'page', 'Girişimler', self::SITE.'/language/tr/girisimler/', '<p>Liste</p>', ['terms' => [['language', 'tr', 'Türkçe']]])
+            ->add(70, 'portfolio', 'Liman', self::SITE.'/language/tr/girisimler/liman/', '<p>Rıhtım</p>', ['terms' => [['language', 'tr', 'Türkçe'], ['project-type', 'gida', 'Gıda']]])
+            // Dil eklentisi kaydı yazmamışsa dil adresten bulunur.
+            ->add(71, 'portfolio', 'Köprü', self::SITE.'/language/tr/girisimler/kopru/', '<p>Çelik</p>');
+        $this->import($file()->xml(), ['turler' => ['page' => 'page', 'portfolio' => 'page']]);
+        $this->assertSame(3, Page::query()->count());
+        $this->import($file()->xml(), ['turler' => ['page' => 'page', 'portfolio' => 'yeni']]);
+
+        $type = Type::query()->sole();
+        $this->assertSame(['girisimler', ['gida'], 2], [$type->baseIn('tr'), Term::query()->get()->map->key('tr')->all(), Entry::query()->count()]);
+        $this->assertSame('tr', $this->record(71)->locale);
+        $this->get('/girisimler')->assertOk()->assertSee('Liste');
+        $this->get('/girisimler/liman')->assertOk()->assertSee('Rıhtım');
+        $this->get('/liman')->assertRedirect('/girisimler/liman');
+        $this->get('/language/tr/girisimler/liman')->assertRedirect('/girisimler/liman');
+        $this->get('/language/tr/project-type/gida')->assertRedirect('/girisimler');
+    }
+
     public function test_a_page_used_in_a_menu_is_not_moved(): void
     {
         $this->fakeMedia();
