@@ -20,7 +20,7 @@ use ZipArchive;
  */
 class Backups
 {
-    public const REASONS = ['elle' => 'Elle alındı', 'otomatik' => 'Otomatik', 'once' => 'Geri yüklemeden önce', 'yuklenen' => 'Bilgisayardan yüklendi', 'aktarim' => 'WordPress aktarımından önce'];
+    public const REASONS = ['elle' => 'Elle alındı', 'otomatik' => 'Otomatik', 'once' => 'Geri yüklemeden önce', 'yuklenen' => 'Bilgisayardan yüklendi', 'aktarim' => 'WordPress aktarımından önce', 'sifirlama' => 'Site sıfırlanmadan önce'];
 
     /** Daha büyük medya bir web isteğinde güvenle paketlenemez. */
     private const MEDIA_LIMIT = 2 * 1024 ** 3;
@@ -57,6 +57,17 @@ class Backups
     public function create(string $reason, bool $media): string
     {
         return $this->alone(fn () => $this->write($reason, $media));
+    }
+
+    /** Yedek alınıp doğrulanmadan iş başlamaz; ikisi aynı kilidin içindedir. */
+    public function before(string $reason, bool $media, callable $work): string
+    {
+        return $this->alone(function () use ($reason, $media, $work) {
+            $name = $this->write($reason, $media);
+            $work();
+
+            return $name;
+        });
     }
 
     public function import(string $file): string
@@ -300,7 +311,7 @@ class Backups
     private function prepare(): void
     {
         is_dir($this->directory) || @mkdir($this->directory, 0700, true);
-        is_writable($this->directory) || throw $this->unwritable();
+        is_dir($this->directory) && is_writable($this->directory) || throw $this->unwritable();
 
         // Sunucunun yarıda kestiği işlerden kalanlar.
         foreach (File::glob($this->directory.'/.yedek-*') as $left) {
@@ -321,7 +332,7 @@ class Backups
     private function alone(callable $work): mixed
     {
         $this->prepare();
-        $lock = fopen($this->directory.'/.kilit', 'c') ?: throw $this->unwritable();
+        $lock = @fopen($this->directory.'/.kilit', 'c') ?: throw $this->unwritable();
 
         if (! flock($lock, LOCK_EX | LOCK_NB)) {
             throw new BackupFailed(__('Başka bir yedek işlemi sürüyor. Birkaç dakika sonra yeniden deneyin.'));

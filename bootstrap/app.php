@@ -37,6 +37,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->expectsJson() || $request->is('api/*'));
 
+        // Yanlış girilen parola ve giriş kodu, form yeniden açılsın diye oturuma yazılmaz.
+        $exceptions->dontFlash(['parola', 'kod']);
+
         // İmzası geçersiz görsel adresi sunucu hatası değildir.
         $exceptions->map(fn (SignatureException $e) => new NotFoundHttpException('Görsel bulunamadı.', $e));
 
