@@ -19,6 +19,8 @@ class Contents
         'setting_sections', 'setting_versions', 'design_presets', 'search_texts',
         'twill_blocks', 'twill_medias', 'twill_mediables', 'twill_files', 'twill_fileables',
         'twill_related', 'twill_features', 'twill_tags', 'twill_tagged', 'twill_settings', 'twill_setting_translations', 'app_settings',
+        // Aktarılan kayıtların karşılıkları; aktarımdan önceki yedek geri yüklenince yeniden aktarılabilir.
+        'wordpress_imports', 'wordpress_records',
         // Eski sürümlerin ayar tabloları; kod geri alınınca okunur.
         'site_settings', 'menus',
     ];

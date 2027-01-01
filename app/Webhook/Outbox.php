@@ -10,6 +10,7 @@ use App\Settings\Sections\Webhooks;
 use App\Settings\Settings;
 use App\Site\Site;
 use App\Support\SiteUrls;
+use Closure;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -36,6 +37,8 @@ class Outbox
     /** @var list<array{Event, array}> */
     private array $events = [];
 
+    private bool $muted = false;
+
     public function __construct(private readonly Settings $settings, private readonly Sender $sender) {}
 
     public function content(Page|Article $item): void
@@ -43,6 +46,19 @@ class Outbox
         if ($this->listens()) {
             $this->contents[$item->getTable().':'.$item->getKey()] ??= [$item, (bool) $item->getRawOriginal('published') && $item->getRawOriginal('deleted_at') === null];
             $this->later();
+        }
+    }
+
+    /** Toplu aktarımda her kayıt için ayrı bildirim gönderilmez. */
+    public function quietly(Closure $work): mixed
+    {
+        $before = $this->muted;
+        $this->muted = true;
+
+        try {
+            return $work();
+        } finally {
+            $this->muted = $before;
         }
     }
 
@@ -145,6 +161,10 @@ class Outbox
 
     private function listens(): bool
     {
+        if ($this->muted) {
+            return false;
+        }
+
         $content = $this->settings->live('webhook');
 
         return collect(range(1, Webhooks::SLOTS))->contains(fn (int $slot) => $content["enabled_$slot"]);

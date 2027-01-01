@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use A17\Twill\Facades;
 use A17\Twill\Models\User;
 use A17\Twill\TwillBlocks;
+use App\Backup\Backups;
 use App\Forms\Condition;
 use App\Forms\Templates;
 use App\Http\Controllers\Twill\FormController;
 use App\Models\Form;
+use App\Models\SettingLog;
 use App\Settings\Field;
 use App\Settings\Publisher;
 use App\Settings\Section;
@@ -80,7 +82,8 @@ class PanelLanguageTest extends TestCase
             ...array_keys((new \ReflectionMethod($section, 'groups'))->invoke($section)), ...collect($section->fields())->flatMap($this->fieldTexts(...)),
         ]);
         $form = collect(FormController::groups())->flatMap(fn (array $fields, string $title) => [$title, ...collect($fields)->flatMap($this->fieldTexts(...))])
-            ->merge(collect(FormController::questionFields())->flatMap($this->fieldTexts(...)))->merge(Templates::NAMES)->merge(Condition::RULES);
+            ->merge(collect(FormController::questionFields())->flatMap($this->fieldTexts(...)))->merge(Templates::NAMES)->merge(Condition::RULES)
+            ->merge(Backups::REASONS)->merge(SettingLog::ACTIONS);
 
         // Kendiliğinden İngilizce olan ve çevrilmeyen adlar.
         $names = ['Amazon SES', 'STARTTLS (587)', 'SSL/TLS (465)', 'https://www.google.com/maps/embed?pb='];
@@ -104,7 +107,7 @@ class PanelLanguageTest extends TestCase
         $this->reloadBlocks();
 
         $urls = ['', 'pages', "pages/$page->id/edit", "articles/$article->id/edit", 'articles', 'forms', "forms/$form->id/edit", 'redirects', 'users', 'media-library/medias',
-            'gecmis', 'iki-asamali-giris', 'api-anahtarlari', 'bildirimler', 'ayar-paketi', 'yedekler', 'form-yanitlari', 'tercih-kayitlari', 'tasarim-kutuphanesi', 'tasarim-kutuphanesi/sayfa', 'tasarim-kutuphanesi/hero-text', 'onizle'];
+            'gecmis', 'iki-asamali-giris', 'api-anahtarlari', 'bildirimler', 'ayar-paketi', 'yedekler', 'wordpress-aktarimi', 'form-yanitlari', 'tercih-kayitlari', 'tasarim-kutuphanesi', 'tasarim-kutuphanesi/sayfa', 'tasarim-kutuphanesi/hero-text', 'onizle'];
 
         foreach (array_keys(app(SectionRegistry::class)->all()) as $key) {
             array_push($urls, "ayarlar/$key", "ayarlar/$key/yayin", "ayarlar/$key/surum/1");

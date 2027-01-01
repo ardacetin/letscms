@@ -17,6 +17,7 @@ use App\Settings\SectionRegistry;
 use App\Settings\Settings;
 use App\Site\Site;
 use App\Webhook\Outbox;
+use App\WordPress\Files as WordPressFiles;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\NoPendingMigrations;
 use Illuminate\Support\Facades\Event;
@@ -42,6 +43,8 @@ class SiteServiceProvider extends ServiceProvider
         $backups = storage_path('app/private/yedekler');
         $this->app->when(Backups::class)->needs('$directory')->give($backups);
         $this->app->when(AutoBackup::class)->needs('$status')->give($backups.'/otomatik.json');
+
+        $this->app->when(WordPressFiles::class)->needs('$directory')->give(storage_path('app/private/wordpress-aktarim'));
 
         $this->app->when(Entries::class)->needs('$directory')->give(storage_path('app/private/form-dosyalari'));
 

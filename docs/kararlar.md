@@ -137,6 +137,16 @@ Uygulamanın kendi panel ekranları taramadan temiz geçti. Twill'in hazır ekra
 - Tablolar `TRUNCATE` ile değil, tek işlem içinde silinip yazılır. Yarıda kesilen iş eski içeriği bırakır.
 - Farklı tablo yapısındaki yedek yüklenmez; aradaki migration'ların veri dönüşümleri atlanmış olurdu.
 
+## WordPress aktarımı
+
+- Kaynak, WordPress'in kendi dışa aktarım dosyasıdır. Eski sitenin veritabanına, REST API'sine veya parolasına gerek yoktur; kapalı site de aktarılabilir.
+- İş birkaç saniyelik adımlara bölünür ve adımı açık duran panel sayfası ister. Kuyruk ve cron gerektirmeden uzun iş böyle yürür.
+- Önce bütün sayfalar ve haberler boş açılır, metinler sonra yazılır. İç bağlantılar böylece henüz sırası gelmemiş sayfaya da bağlanır.
+- Kayıtlar eski sitedeki numaralarıyla eşlenir. İkinci aktarım yalnızca yenileri ekler; güncelleme yapmaz, çünkü panelde düzeltilen metin ezilirdi.
+- Sayfa oluşturucular eklenti eklenti tanıtılmaz; kısa kodların nitelik adlarından ve HTML yapısından okunur. Düzen değil içerik taşınır.
+- Menü ve site adı yayımlanmaz, taslağa yazılır. Kategoriler haberlerin görünmesi için gerektiğinden, yarım kalmış taslak yoksa hemen yayımlanır.
+- Geri alma için ayrı bir düzenek yoktur; aktarımdan önce zorunlu alınan yedek kullanılır.
+
 ## Dağıtım
 
 - Paket tar.gz dosyasıdır ve elle yüklenir. CI'ın canlı sunucu erişimi yoktur.

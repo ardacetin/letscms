@@ -15,6 +15,7 @@ use App\Http\Controllers\Twill\PreviewController;
 use App\Http\Controllers\Twill\SettingsController;
 use App\Http\Controllers\Twill\TwoFactorController;
 use App\Http\Controllers\Twill\WebhookController;
+use App\Http\Controllers\Twill\WordPressController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -108,6 +109,16 @@ Route::controller(BackupController::class)->prefix('yedekler')->name('yedekler.'
     Route::get('{name}/geri-yukle', 'confirm')->name('confirm');
     Route::post('{name}/geri-yukle', 'restore')->name('restore');
     Route::delete('{name}', 'destroy')->name('destroy');
+});
+
+Route::controller(WordPressController::class)->prefix('wordpress-aktarimi')->name('wordpress.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('dosya', 'upload')->name('upload');
+    Route::delete('dosya/{file}', 'forget')->name('forget');
+    Route::post('oku', 'read')->name('read');
+    Route::post('basla', 'start')->name('start');
+    Route::post('adim', 'step')->name('step');
+    Route::delete('/', 'stop')->name('stop');
 });
 
 Route::controller(PackageController::class)->prefix('ayar-paketi')->name('paket.')->group(function () {
