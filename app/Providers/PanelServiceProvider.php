@@ -16,9 +16,11 @@ use App\Enums\PanelRole;
 use App\Http\Controllers\Twill\MediaLibraryController;
 use App\Http\Requests\Twill\DocumentUploadRequest;
 use App\Http\Requests\Twill\MediaUploadRequest;
+use App\Panel\Look;
 use App\Panel\NoticeChannel;
 use App\Panel\PanelAccess;
 use App\Panel\ProtectAccounts;
+use Illuminate\Foundation\Vite;
 use Illuminate\Notifications\Channels\MailChannel;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -45,9 +47,9 @@ class PanelServiceProvider extends ServiceProvider
         // @can('panel', [PanelArea::Appearance, PanelAction::Publish])
         Gate::define('panel', fn (User $user, PanelArea $area, PanelAction $action) => app(PanelAccess::class)->allows($user, $area, $action));
 
-        // Dokuz bölüm Twill'in tek satırlık menüsüne sığmaz; yalnızca yerleşim düzeltilir.
-        View::composer('twill::partials.head', fn (\Illuminate\View\View $view) => $view->getFactory()
-            ->startPush('extra_css', '<style>'.file_get_contents(resource_path('panel/header.css')).'</style>'));
+        // Panelin görünümü Twill'in stilinden sonra yüklenir; renk, sitenin yayındaki marka rengidir.
+        View::composer('twill::partials.head', fn (\Illuminate\View\View $view) => $view->getFactory()->startPush('extra_css',
+            app(Vite::class)('resources/panel/twill.css').'<style>'.app(Look::class)->css().'</style>'));
 
         // Yapay zekâ yardımcısı kapalıyken veya kullanıcıya kapalıyken hiçbir dosyası yüklenmez.
         View::composer('twill::layouts.main', function (\Illuminate\View\View $view) {

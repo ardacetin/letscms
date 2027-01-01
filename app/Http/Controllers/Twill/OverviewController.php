@@ -63,6 +63,8 @@ class OverviewController
         return view('panel.overview', [
             'name' => $settings->live('genel')['name'],
             'groups' => $groups,
+            'adds' => $sees(PanelArea::Content, PanelAction::Edit),
+            'recent' => $sees(PanelArea::Content) ? $this->recent() : [],
             'drafts' => array_intersect_key($visible, array_flip($settings->drafts())),
             'reviewNeeded' => $sees(PanelArea::Privacy) && ! $settings->live('gizlilik')['reviewed'],
             'unsent' => $sees(PanelArea::Entries) ? FormEntry::query()->whereNull('read_at')->where('mailed', false)->count() : 0,
@@ -70,5 +72,19 @@ class OverviewController
             'titles' => array_map(fn (Section $section) => $section->title(), $sections->all()),
             'release' => Release::current(),
         ]);
+    }
+
+    /** En son düzenlenen sayfa ve haberler; yönetici kaldığı yerden devam eder. */
+    private function recent(): array
+    {
+        $latest = fn (string $model) => $model::query()->with('translations')->latest('updated_at')->limit(6)->get()->toBase();
+
+        return $latest(Page::class)->merge($latest(Article::class))->sortByDesc('updated_at')->take(6)->map(fn (Page|Article $item) => [
+            'title' => $item->title ?: $item->translations->pluck('title')->filter()->first() ?: __('Başlıksız'),
+            'kind' => $item instanceof Page ? __('Sayfa') : __('Haber'),
+            'live' => (bool) $item->published,
+            'at' => $item->updated_at,
+            'url' => route($item instanceof Page ? 'twill.pages.edit' : 'twill.articles.edit', $item->id),
+        ])->values()->all();
     }
 }

@@ -2,6 +2,10 @@
 
 @section('panel')
     <p class="pnl-actions">
+        @if ($adds)
+            <a class="pnl-button pnl-button--main" href="{{ route('twill.pages.index', ['openCreate' => 1]) }}">{{ __('Sayfa ekle') }}</a>
+            <a class="pnl-button" href="{{ route('twill.articles.index', ['openCreate' => 1]) }}">{{ __('Haber ekle') }}</a>
+        @endif
         <a class="pnl-button" href="{{ url('/') }}" target="_blank" rel="noopener">{{ __('Siteyi aç') }}</a>
         @if ($drafts !== [])<a class="pnl-button" href="{{ route('twill.onizleme.cerceve') }}" target="_blank" rel="noopener">{{ __('Taslakları önizle') }}</a>@endif
     </p>
@@ -21,6 +25,21 @@
     @endif
     @if ($reviewNeeded)
         <p class="pnl-note pnl-note--warn">{{ __('Çerez kategorileri, hukuki dayanaklar, süreler ve aydınlatma metinleri bu site için henüz gözden geçirilmedi.') }} <a href="{{ route('twill.ayar.edit', 'gizlilik') }}">{{ __('Çerez tercihlerini aç') }}</a></p>
+    @endif
+
+    @if ($recent !== [])
+        <section class="pnl-section" aria-labelledby="son-icerik">
+            <h2 id="son-icerik">{{ __('Kaldığınız yerden devam edin') }}</h2>
+            <ul class="pnl-recent">
+                @foreach ($recent as $item)
+                    <li>
+                        <a href="{{ $item['url'] }}">{{ $item['title'] }}</a>
+                        <span>{{ $item['kind'] }}@unless ($item['live']), {{ __('taslak') }}@endunless</span>
+                        <time datetime="{{ $item['at']->toIso8601String() }}">{{ App\Support\SiteTime::local($item['at'])->diffForHumans() }}</time>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
     @endif
 
     @foreach ($groups as $title => $rows)
