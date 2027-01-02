@@ -406,7 +406,8 @@ class WordPressImportTest extends TestCase
         $this->assertSame([[], 'Blog'], [$design->errors(), $design->category('eski', 'tr')['label']]);
     }
 
-    public function test_language_switch_of_the_old_theme_does_not_enter_the_menu(): void
+    #[Test]
+    public function language_switch_of_the_old_theme_does_not_enter_the_menu(): void
     {
         Http::fake();
         $this->page('Ana sayfa', 'ana-sayfa', ['template' => 'home']);
@@ -418,6 +419,24 @@ class WordPressImportTest extends TestCase
         $settings = app(Settings::class);
         $rows = ($settings->draft('menuler') ?? $settings->live('menuler'))['header'];
         $this->assertSame(['Hakkımızda', 'Başlangıç'], array_map(fn (array $row) => $row['label']['tr'], $rows));
+    }
+
+    #[Test]
+    public function deep_menu_keeps_its_meaning_and_the_old_menu_is_not_suggested(): void
+    {
+        Http::fake();
+        $file = (new WordPressFile)->add(1, 'page', 'Programlar', self::SITE.'/programlar/', '<p>Metin</p>')
+            ->add(2, 'page', 'Kamp 2025', self::SITE.'/kamp-2025/', '<p>Metin</p>')->add(3, 'page', 'Kamp 2024', self::SITE.'/kamp-2024/', '<p>Metin</p>')
+            ->menuItem(60, 'menu', 'Eski', 1, ['_menu_item_type' => 'post_type', '_menu_item_object_id' => 1])
+            ->menuItem(70, 'menu-2', 'Programlar', 1, ['_menu_item_type' => 'post_type', '_menu_item_object_id' => 1])
+            ->menuItem(71, 'menu-2', 'Yaz kampı', 2, ['_menu_item_url' => '#'], parent: 70)
+            ->menuItem(72, 'menu-2', '2025', 3, ['_menu_item_type' => 'post_type', '_menu_item_object_id' => 2], parent: 71)
+            ->menuItem(73, 'menu-2', '2024', 4, ['_menu_item_type' => 'post_type', '_menu_item_object_id' => 3], parent: 71);
+        $this->import($file->xml());
+
+        $this->assertSame(['menu' => null, 'menu-2' => 'header'], array_map(fn (?string $place) => $place ?: null, WordPressImport::query()->latest('id')->first()->option('menuler')));
+        $this->assertSame([['Programlar', false], ['Yaz kampı 2025', true], ['Yaz kampı 2024', true]],
+            array_map(fn (array $row) => [$row['label']['tr'], $row['child']], app(Settings::class)->live('menuler')['header']));
     }
 
     private function portfolio(): WordPressFile
