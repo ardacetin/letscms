@@ -106,5 +106,10 @@ class SectionStyleTest extends TestCase
         $this->assertSame([['picture', 'tr'], ['picture', 'en'], ['richtext', null], ['picture', null], ['richtext', null]], array_map(fn (array $block) => [$block['type'], $block['plain']['only_locale'] ?? null], $blocks));
         $this->assertSame(['tr' => '<p>Bir</p>', 'en' => '<p>One</p>'], $blocks[2]['texts']['text']);
         $this->assertArrayNotHasKey('locales', $blocks[0]);
+
+        // Türkçede görselli, İngilizcede zeminli ve görselsiz kartlar: biri ötekinin çevirisi sayılmaz.
+        $cards = fn (string $title, array $medias, array $plain) => ['type' => 'columns', 'texts' => [], 'plain' => $plain, 'medias' => [], 'rows' => ['columns' => [['texts' => ['title' => $title], 'plain' => [], 'medias' => $medias]]]];
+        $blocks = Translations::merge(['tr' => [$cards('Bağ', ['column_image' => [['id' => 5, 'alt' => '', 'caption' => '']]], [])], 'en' => [$cards('Connect', [], ['ground' => 'custom', 'ground_color' => '#550066'])]]);
+        $this->assertSame([['tr' => 'Bağ'], ['en' => 'Connect']], array_map(fn (array $block) => $block['rows']['columns'][0]['texts']['title'], $blocks));
     }
 }

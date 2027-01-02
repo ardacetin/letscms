@@ -353,6 +353,21 @@ class WordPressImportTest extends TestCase
         Http::assertNotSent(fn ($request) => str_contains($request->url(), '/themes/'));
     }
 
+    public function test_a_cover_that_opens_the_text_is_shown_once(): void
+    {
+        Http::fake(['*.jpg' => Http::response($this->jpeg()), self::SITE.'/*' => Http::response('', 404)]);
+        $picture = fn (int $id, string $file, string $caption = '') => "<figure class=\"wp-block-image\"><img class=\"wp-image-$id\" src=\"".self::SITE."/wp-content/uploads/2024/03/$file\" alt=\"\">".($caption === '' ? '' : "<figcaption>$caption</figcaption>").'</figure>';
+        $this->import((new WordPressFile)->attachment(10, 'salon.jpg')->attachment(11, 'bahce.jpg')
+            ->add(1, 'post', 'Salon', self::SITE.'/salon/', '<p>Giriş</p>'.$picture(10, 'salon.jpg').'<p>Devam</p>'.$picture(11, 'bahce.jpg'), ['meta' => ['_thumbnail_id' => 10]])
+            ->add(2, 'post', 'Alt yazılı', self::SITE.'/alt-yazili/', '<p>Giriş</p>'.$picture(10, 'salon.jpg', 'Salonun yeni hâli').'<p>Devam</p>', ['meta' => ['_thumbnail_id' => 10]])
+            ->add(3, 'page', 'Sayfa', self::SITE.'/sayfa/', '<p>Giriş</p>'.$picture(10, 'salon.jpg').'<p>Devam</p>', ['meta' => ['_thumbnail_id' => 10]])->xml());
+
+        $types = fn (string $source) => WordPressRecord::query()->where('source', $source)->sole()->target()->blocks()->whereNull('parent_id')->orderBy('position')->pluck('type')->all();
+        $this->assertSame(['app-richtext', 'app-richtext', 'app-picture'], $types('wp:1'));
+        $this->assertSame(['app-richtext', 'app-picture', 'app-richtext'], $types('wp:2'));
+        $this->assertSame(['app-richtext', 'app-picture', 'app-richtext'], $types('wp:3'));
+    }
+
     public function test_an_old_address_that_opens_another_page_is_not_imported(): void
     {
         Http::fake(['*/wp-json/*' => Http::response('', 404), '*/program/' => Http::response('<body class="home page-id-99"><div class="entry-content"><p>Bambaşka sayfa</p></div></body>')]);

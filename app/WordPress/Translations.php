@@ -38,7 +38,9 @@ class Translations
     /** Sırası tutan aynı türden bloklar birleşir; yalnızca bir dilde bulunan blok yerini korur. */
     private static function join(array $main, array $other): array
     {
-        $fits = fn (array $a, array $b) => $a['type'] === $b['type'] && array_map(count(...), $a['rows']) === array_map(count(...), $b['rows'])
+        // Zemini veya görsel düzeni farklı bölümler birbirinin çevirisi değildir; birleşirse bir dil ötekinin görselini alır.
+        $ground = fn (array $block) => [$block['plain']['ground'] ?? '', $block['plain']['ground_color'] ?? ''];
+        $fits = fn (array $a, array $b) => $a['type'] === $b['type'] && self::shape($a) === self::shape($b) && $ground($a) === $ground($b)
             && ($a['texts'] !== [] || $a['rows'] !== [] || self::pictures($a) === self::pictures($b) && $a['plain'] === $b['plain']);
         $length = array_fill(0, count($main) + 1, array_fill(0, count($other) + 1, 0));
 
@@ -103,6 +105,12 @@ class Translations
         $block['rows'] = array_map(fn (array $rows) => array_map(fn (array $row) => self::translate($row, $locale), $rows), $block['rows'] ?? []);
 
         return $block;
+    }
+
+    /** @return array<mixed> satırların ve görsellerin sayısı */
+    private static function shape(array $block): array
+    {
+        return [count(self::pictures($block)), array_map(fn (array $rows) => array_map(fn (array $row) => count(self::pictures($row)), $rows), $block['rows'] ?? [])];
     }
 
     /** @return list<int> */

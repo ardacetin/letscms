@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use ImageService;
 use PHPUnit\Framework\Attributes\Test;
@@ -49,5 +50,17 @@ class ImageAddressTest extends TestCase
         $this->get(str_replace('/gorsel?', '?', $url))->assertOk();
         $this->get(str_replace('w=300', 'w=301', $url))->assertNotFound();
         $this->get('/img/deneme/foto.jpg/gorsel')->assertNotFound();
+    }
+
+    #[Test]
+    public function images_open_without_touching_the_database(): void
+    {
+        $url = ImageService::getUrl('deneme/foto.jpg', ['w' => 300]);
+        DB::listen(fn ($query) => $this->fail("Görsel isteği sorgu çalıştırdı: $query->sql"));
+
+        $response = $this->get($url)->assertOk();
+        $this->assertSame([], $response->headers->getCookies());
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+        $this->get(ImageService::getUrl('deneme/yok.jpg', ['w' => 300]))->assertNotFound();
     }
 }
