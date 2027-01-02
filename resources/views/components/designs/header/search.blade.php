@@ -14,7 +14,7 @@
     </div>
     @if ($site->menu)
         <nav aria-label="{{ __('site.main_navigation') }}" class="hidden border-y border-line bg-tint lg:block">
-            <x-ui.nav :items="$site->menu" gap="gap-x-10" class="wrap min-h-14 font-semibold" />
+            <x-ui.nav :items="$site->menu" gap="gap-x-10" class="wrap relative min-h-14 font-semibold" />
         </nav>
     @endif
 </header>

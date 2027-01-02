@@ -81,6 +81,12 @@ class MenuImporter
             usort($children, fn (array $a, array $b) => $a['order'] <=> $b['order']);
 
             foreach ($children as $link) {
+                if ($this->isLanguageSwitch($link)) {
+                    $link['record']->finish(WordPressRecord::SKIPPED, __('Dil düğmesi sitede kendiliğinden var.'));
+
+                    continue;
+                }
+
                 $row = $this->row($link, $locale) ?? $this->heading($link, $links, $locale);
 
                 if ($row === null) {
@@ -215,6 +221,15 @@ class MenuImporter
         }
 
         return $row['page'] === '' && $row['file'] === '' && $row['url'] === '' || $label === '' ? null : $row + ['label' => [$locale => $label]];
+    }
+
+    /** Eski temanın menüye elle koyduğu "English" bağlantısı; burada aynı sayfanın dilleri arasında dolaşır ve ana sayfayı yanlış adla gösterir. */
+    private function isLanguageSwitch(array $link): bool
+    {
+        $names = collect(glob(lang_path('*/site.php')) ?: [])->map(fn (string $file) => basename(dirname($file)))
+            ->flatMap(fn (string $code) => [$code, mb_strtolower((string) __('site.language_name', [], $code))]);
+
+        return $link['target'] instanceof Page && $link['target']->isHome() && $names->contains(mb_strtolower(trim($link['label'])));
     }
 
     private function isOld(WordPressImport $import, string $url): bool

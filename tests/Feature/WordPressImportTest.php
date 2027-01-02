@@ -406,6 +406,20 @@ class WordPressImportTest extends TestCase
         $this->assertSame([[], 'Blog'], [$design->errors(), $design->category('eski', 'tr')['label']]);
     }
 
+    public function test_language_switch_of_the_old_theme_does_not_enter_the_menu(): void
+    {
+        Http::fake();
+        $this->page('Ana sayfa', 'ana-sayfa', ['template' => 'home']);
+        $this->import((new WordPressFile)->add(1, 'page', 'Hakkımızda', self::SITE.'/hakkimizda/', '<p>Metin</p>')
+            ->menuItem(70, 'ust', '', 1, ['_menu_item_type' => 'post_type', '_menu_item_object_id' => 1])
+            ->menuItem(71, 'ust', 'Başlangıç', 2, ['_menu_item_type' => 'custom', '_menu_item_url' => self::SITE.'/'])
+            ->menuItem(72, 'ust', 'English', 3, ['_menu_item_type' => 'custom', '_menu_item_url' => self::SITE.'/'])->xml());
+
+        $settings = app(Settings::class);
+        $rows = ($settings->draft('menuler') ?? $settings->live('menuler'))['header'];
+        $this->assertSame(['Hakkımızda', 'Başlangıç'], array_map(fn (array $row) => $row['label']['tr'], $rows));
+    }
+
     private function portfolio(): WordPressFile
     {
         $acf = fn (array $values) => $values + collect($values)->mapWithKeys(fn ($value, string $name) => ["_$name" => 'field_'.substr(md5($name), 0, 13)])->all();

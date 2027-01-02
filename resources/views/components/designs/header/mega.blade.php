@@ -12,7 +12,7 @@
                                     {{-- Panel, konumlandırılmış en yakın üst öğe olan başlık satırının genişliğini alır. --}}
                                     <details class="nav-drop" data-dropdown>
                                         <summary class="nav-link">{{ $item['label'] }}<x-ui.icon name="chevron" class="size-4!" /></summary>
-                                        <div class="absolute inset-x-0 top-full z-40 bg-tint text-ink shadow-[0_2.5rem_3rem_-2rem_rgb(0_0_0/.4)]">
+                                        <div class="absolute inset-x-0 top-full z-40 max-h-[calc(100svh-9rem)] overflow-y-auto bg-tint text-ink shadow-[0_2.5rem_3rem_-2rem_rgb(0_0_0/.4)]">
                                             <div class="grid lg:grid-cols-[1fr_2fr_1fr]">
                                                 <div class="flex flex-col justify-between gap-8 bg-brand p-8 text-on-brand xl:p-10">
                                                     <div>
