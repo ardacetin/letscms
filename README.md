@@ -88,7 +88,7 @@ Aynı uygulama, aynı içerik modeli; fark yalnızca paneldeki seçimlerdir. "Da
 | Kurmak ve işletmek | Kullanmak | Bağlamak |
 | --- | --- | --- |
 | [Kurulum ve sürüm yükleme](docs/dagitim.md) | [Tasarım kütüphanesi](docs/tasarim-kutuphanesi.md) | [API](docs/api.md) |
-| [Hostinger ve Plesk](docs/hosting.md) | [Formlar](docs/formlar.md) | [Webhook](docs/webhook.md) |
+| [cPanel, Plesk ve Hostinger](docs/hosting.md) | [Formlar](docs/formlar.md) | [Webhook](docs/webhook.md) |
 | [Kararlar ve bilinen eksikler](docs/kararlar.md) | [E-posta servisleri](docs/eposta.md) | [MCP](docs/mcp.md) |
 | [Yol haritası](docs/yol-haritasi.md) | [Bülten](docs/bulten.md), [Diller](docs/diller.md), [Arama](docs/arama.md), [Belgeler](docs/belgeler.md), [İçerik blokları](docs/bloklar.md), [İçerik türleri](docs/icerik-turleri.md), [İki aşamalı giriş](docs/giris.md), [Yedekler](docs/yedekler.md), [WordPress'ten aktarma](docs/wordpress-aktarimi.md) | [Yapay zekâ yardımı](docs/yapay-zeka.md) |
 

@@ -87,11 +87,15 @@ class InstallScreenTest extends TestCase
     public function test_console_finds_the_web_root_of_the_flat_layout(): void
     {
         File::ensureDirectoryExists($this->directory.'/uygulama/bootstrap');
-        File::ensureDirectoryExists($this->directory.'/public_html');
         File::copy(base_path('bootstrap/app.php'), $this->directory.'/uygulama/bootstrap/app.php');
 
         try {
-            $this->assertSame($this->directory.'/public_html', (require $this->directory.'/uygulama/bootstrap/app.php')->publicPath());
+            foreach (['ozel-kok', 'httpdocs', 'public_html'] as $root) {
+                File::ensureDirectoryExists($this->directory."/$root/build");
+                File::put($this->directory."/$root/build/site.json", '{}');
+                $this->assertSame($this->directory."/$root", (require $this->directory.'/uygulama/bootstrap/app.php')->publicPath());
+            }
+
             File::ensureDirectoryExists($this->directory.'/uygulama/public');
             $this->assertSame($this->directory.'/uygulama/public', (require $this->directory.'/uygulama/bootstrap/app.php')->publicPath());
         } finally {

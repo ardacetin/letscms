@@ -6,6 +6,7 @@ use App\Design\DesignRegistry;
 use App\Design\Family;
 use App\Enums\PanelAction;
 use App\Enums\PanelArea;
+use App\Forms\Upload;
 use App\Models\Article;
 use App\Models\Entry;
 use App\Models\Form;
@@ -70,6 +71,8 @@ class OverviewController
             'recent' => $sees(PanelArea::Content) ? $this->recent() : [],
             'drafts' => array_intersect_key($visible, array_flip($settings->drafts())),
             'mailMissing' => $sees(PanelArea::Administration) && ! $mail->ready(),
+            // Panelin yükleme sınırı 16 MB'dir; hosting daha azına izin veriyorsa yönetici bilsin.
+            'uploadLimit' => $sees(PanelArea::Administration) && ($limit = Upload::server()) < 16 ? $limit : null,
             'reviewNeeded' => $sees(PanelArea::Privacy) && ! $settings->live('gizlilik')['reviewed'],
             'unsent' => $sees(PanelArea::Entries) ? FormEntry::query()->whereNull('read_at')->where('mailed', false)->count() : 0,
             'log' => SettingLog::query()->whereIn('section', array_keys($visible))->latest('id')->limit(8)->get(),

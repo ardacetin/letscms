@@ -26,6 +26,9 @@
     @if ($mailMissing)
         <p class="pnl-note pnl-note--warn">{{ __('Site şu an e-posta gönderemiyor: gönderim hesabı tanımlı değil. Form bildirimleri ve "parolamı unuttum" iletileri gitmez.') }} <a href="{{ route('twill.ayar.edit', 'eposta') }}">{{ __('E-posta hesabını tanımla') }}</a></p>
     @endif
+    @if ($uploadLimit)
+        <p class="pnl-note pnl-note--warn">{{ __('Sunucu en çok :size MB dosya kabul ediyor; büyük fotoğraflar yüklenemez. Hosting panelindeki PHP ayarlarında upload_max_filesize ve post_max_size değerlerini 64M yapın.', ['size' => $uploadLimit]) }}</p>
+    @endif
     @if ($reviewNeeded)
         <p class="pnl-note pnl-note--warn">{{ __('Çerez kategorileri, hukuki dayanaklar, süreler ve aydınlatma metinleri bu site için henüz gözden geçirilmedi.') }} <a href="{{ route('twill.ayar.edit', 'gizlilik') }}">{{ __('Çerez tercihlerini aç') }}</a></p>
     @endif

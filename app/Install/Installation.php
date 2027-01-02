@@ -29,6 +29,9 @@ class Installation
             return true;
         }
 
+        // Yeni kurulum veya yeni sürüm: rota kuralları formdan önce yerinde olmalıdır.
+        WebRules::sync();
+
         try {
             $ready = $this->hasAdmin() && ! $this->hasPendingMigrations();
         } catch (Throwable) {

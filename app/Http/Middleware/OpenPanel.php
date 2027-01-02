@@ -20,6 +20,10 @@ class OpenPanel
     {
         // Twill, panelin kök adresini kendi isteği saymaz.
         if (TwillRoutes::isTwillRequest() || $request->is(config('twill.admin_app_path'))) {
+            // Panel PUT ve DELETE yerine "_method" taşıyan POST gönderir (twill.js). Bu değer içeriğe karışmaz.
+            $request->setMethod($request->getMethod());
+            $request->query->remove('_method');
+
             $user = Auth::guard('twill_users')->user();
             PanelLanguage::use($user?->language ?: config('twill.locale'));
 

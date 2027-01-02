@@ -34,6 +34,10 @@ Başka bir yazılımın (stok programı, mobil uygulama, otomasyon) siteyle konu
 | `GET /api/v1/settings`, `GET …/settings/{bölüm}` | Bölümler, alanlar, yayındaki değer ve taslak |
 | `PATCH /api/v1/settings/{bölüm}` | `{"version": 3, "values": {"phone": "…"}}` ile taslak yazar |
 
+### Güvenlik duvarı
+
+Kimi hosting `PATCH` ve `DELETE` isteklerini 403 ile keser. O zaman `POST` gönderip asıl yöntemi adrese ekleyin: `POST /api/v1/pages/12?_method=PATCH`.
+
 Metinler dil koduyla gönderilir:
 
 ```bash

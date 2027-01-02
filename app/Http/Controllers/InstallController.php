@@ -76,7 +76,8 @@ class InstallController
             'email' => ['required', 'email', 'max:190'],
         ], [], __('kurulum.fields'))->validate();
 
-        @set_time_limit(300);
+        // Kimi hosting bu işlevi kapatır; kapalı işlevi çağırmak PHP 8'de hatadır.
+        function_exists('set_time_limit') && @set_time_limit(300);
 
         if (! $update) {
             $this->useInstallDefaults($request, $data, $named);
