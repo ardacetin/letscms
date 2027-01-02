@@ -9,16 +9,15 @@ use App\Http\Middleware\OpenPanel;
 use App\Http\Middleware\RequireSecondStep;
 use App\Http\Middleware\RunDueWork;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\ServeImages;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 use Illuminate\Validation\ValidationException;
-use League\Glide\Signatures\SignatureException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -28,7 +27,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend([SecurityHeaders::class, EnsureValidSite::class, EnsureInstalled::class, ApplySiteSettings::class]);
+        $middleware->prepend([SecurityHeaders::class, EnsureValidSite::class, EnsureInstalled::class, ServeImages::class, ApplySiteSettings::class]);
         $middleware->append(RunDueWork::class);
         $middleware->appendToGroup('web', [OpenPanel::class, RequireSecondStep::class, AuthorizePanel::class]);
         // Ziyaretçinin tarayıcısındaki betik yazar ve okur.
@@ -39,9 +38,6 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
         // Yanlış girilen parola ve giriş kodu, form yeniden açılsın diye oturuma yazılmaz.
         $exceptions->dontFlash(['parola', 'kod']);
-
-        // İmzası geçersiz görsel adresi sunucu hatası değildir.
-        $exceptions->map(fn (SignatureException $e) => new NotFoundHttpException('Görsel bulunamadı.', $e));
 
         // Twill formu doğrulama hatalarını alan adına göre düz bir listede bekler.
         $exceptions->render(fn (ValidationException $e, Request $request) => TwillRoutes::isTwillRequest() && $request->expectsJson()

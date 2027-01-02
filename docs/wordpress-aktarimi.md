@@ -44,6 +44,8 @@ Sayfa oluşturucuyla (WPBakery, Elementor, Divi) veya Gutenberg sütunlarıyla y
 - Yazı tipi, üst menü ve alt bilgi alınmaz; bunlar Görünüm bölümünden gelir. Sekmeler akordeona döner.
 - Kendi başlığı olan sayfada "Sayfa başlığını gösterme" işaretli gelir.
 - Görseli veya videosu dile göre değişen bölüm yalnızca kendi dilinde görünür.
+- İki dilde zemini veya görselleri farklı olan bölümler birleştirilmez; her dil kendi bölümünü gösterir.
+- Haberin ilk görseli kapağıyla aynıysa bir kez gösterilir. Alt yazılı görsel yerinde kalır.
 - Degrade zemin ilk rengiyle gelir. Zemin görselinin üstünde başka görsel veya sütun varsa zemin görseli ayrı bölüm olur.
 
 Her oluşturucunun gerçek çıktısından alınmış bir örneği `WordPressImportTest::builders()` içinde durur. Yeni bir sitede düzen bozuk gelirse önce o sayfanın kısaltılmış, kurgusal metinli örneğini oraya ekleyin, sonra `app/WordPress/Layout.php` veya `Stylesheet.php` dosyasını düzeltin; böylece aynı sorun sonraki sitede tekrarlanmaz. Canlı sitede sayfayı elle düzeltmek sonraki aktarımı düzeltmez.

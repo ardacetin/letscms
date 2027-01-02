@@ -225,7 +225,19 @@ class ContentImporter
         // Panelde bunu denetleyici yapar: blok içi tekrarlı alanları tanıtır.
         TwillBlocks::discoverDynamicRepeaters(TwillBlocks::getBlocks());
 
-        return array_map(fn (array $block) => $this->block($block, 'a17-block-app-'), Translations::merge($blocks));
+        $merged = Translations::merge($blocks);
+
+        // Haberin ve kaydın kapağı zaten başında görünür; metnin ilk görseli aynıysa bir kez yeter.
+        if (reset($versions)->target_type !== 'pages' && ($cover = $this->cover($import, $versions)) !== null) {
+            $first = array_find_key($merged, fn (array $block) => $block['type'] === 'picture' && $block['medias']['picture'][0]['id'] === $cover
+                && $block['medias']['picture'][0]['caption'] === [] && array_filter($block['texts']) === []);
+
+            if ($first !== null && $first < 3) {
+                array_splice($merged, $first, 1);
+            }
+        }
+
+        return array_map(fn (array $block) => $this->block($block, 'a17-block-app-'), $merged);
     }
 
     private function repository(string $target): PageRepository|ArticleRepository|EntryRepository
