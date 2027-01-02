@@ -158,8 +158,11 @@ final class Field
         return $field;
     }
 
-    /** @param list<self> $fields */
-    public static function repeater(string $name, string $label, array $fields, string $titleField, int $max = 40): self
+    /**
+     * @param  list<self>  $fields
+     * @param  int|null  $max  boşsa satır sayısı sınırsızdır
+     */
+    public static function repeater(string $name, string $label, array $fields, string $titleField, ?int $max = null): self
     {
         $field = new self('repeater', $name, $label);
         $field->fields = $fields;
@@ -286,8 +289,8 @@ final class Field
             'color' => Color::make(),
             'date' => DatePicker::make()->time24h()->allowClear()->withoutTime(! $this->time)->altFormat($this->time ? 'j F Y H:i' : 'j F Y'),
             'media' => Medias::make()->withoutVideoUrl()->withoutCaption()->max(1),
-            'repeater' => InlineRepeater::make()->triggerText($this->trigger === null ? __(':name ekle', ['name' => $this->label]) : __($this->trigger))
-                ->titleField($this->titleField)->hideTitlePrefix()->max($this->max)
+            'repeater' => ($this->max === null ? InlineRepeater::make() : InlineRepeater::make()->max($this->max))->triggerText($this->trigger === null ? __(':name ekle', ['name' => $this->label]) : __($this->trigger))
+                ->titleField($this->titleField)->hideTitlePrefix()
                 ->fields(array_map(fn (self $child) => $child->toTwill(true), $this->fields)),
         };
 
@@ -354,7 +357,7 @@ final class Field
             'color' => ['nullable', 'regex:/^#[0-9a-f]{6}$/i'],
             'date' => ['nullable', 'date'],
             'media' => ['nullable', 'array', 'max:1'],
-            'repeater' => ['nullable', 'array', 'max:'.$this->max],
+            'repeater' => ['nullable', 'array', ...($this->max === null ? [] : ['max:'.$this->max])],
         };
 
         // "required" gibi kurallar "nullable" ile birlikte de çalışır.

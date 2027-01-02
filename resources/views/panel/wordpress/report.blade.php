@@ -47,7 +47,6 @@
         @if ($info['sayac']['yorum'] ?? 0)<li>{{ __(':count yorum aktarılmadı; sitede yorum özelliği yok.', ['count' => $info['sayac']['yorum']]) }}</li>@endif
         @if ($info['etiket'] ?? 0)<li>{{ __(':count etiket aktarılmadı; etiket sayfaları haber listesine yönlenir.', ['count' => $info['etiket']]) }}</li>@endif
         @if ($info['sayac']['cop'] ?? 0)<li>{{ __(':count çöpteki veya boş kayıt atlandı.', ['count' => $info['sayac']['cop']]) }}</li>@endif
-        @if ($info['sigmayan_kategori'] ?? [])<li>{{ __('Sınır aşıldığı için eklenmeyen kategoriler: :names', ['names' => implode(', ', $info['sigmayan_kategori'])]) }}</li>@endif
         @if ($info['teknik'] ?? [])<li>{{ __('Atlanan eklenti ve sistem kayıtları: :names', ['names' => collect($info['teknik'])->map(fn ($count, $type) => "$type ($count)")->implode(', ')]) }}</li>@endif
     </ul>
 

@@ -170,6 +170,22 @@ class PanelTest extends TestCase
         $this->get('/biz-kimiz')->assertDontSee('https://example.com/');
     }
 
+    /** WordPress'ten gelen uzun menü de kaydedilir; bağlantı sayısının sınırı yoktur. */
+    public function test_a_menu_has_no_link_limit(): void
+    {
+        $this->page('Hakkımızda', 'hakkimizda');
+        $this->actingAs($this->admin(), 'twill_users');
+        $links = array_map(fn (int $i) => ['id' => $i, 'label' => ['tr' => "Bağlantı $i"], 'url' => "https://example.com/$i", 'page' => null], range(1, 120));
+
+        $this->putJson('/admin/ayarlar/menuler', ['repeaters' => ['header' => $links, 'utility' => $links, 'footer' => $links]])->assertOk();
+        $this->post('/admin/ayarlar/menuler/yayin')->assertSessionHasNoErrors();
+        $this->get('/hakkimizda')->assertOk()->assertSee('https://example.com/120');
+
+        // "Bağlantı ekle" düğmesi de bir sayıdan sonra kapanmaz.
+        $this->assertSame(1, preg_match('/<a17-repeater[^>]*name="header"[^>]*>/', $this->get('/admin/ayarlar/menuler')->assertOk()->getContent(), $list));
+        $this->assertStringNotContainsString(':max', $list[0]);
+    }
+
     public static function forbiddenForEditor(): array
     {
         return [

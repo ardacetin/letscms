@@ -61,7 +61,7 @@ class ContentOptions extends Section
                     Field::text('name', 'Kategori adı', 60)->translatable(),
                     Field::text('slug', 'Adres adı', 40)->slugOf('name')->rules('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', 'distinct')
                         ->note('Boşsa addan üretilir. Küçük harf, rakam ve tire. Yayındaki haberler bu adla bağlıdır; değiştirirseniz haberlerin kategorisi boşa düşer.'),
-                ], 'name', 24)->trigger('Kategori ekle'),
+                ], 'name')->trigger('Kategori ekle'),
                 Field::number('news_per_page', 'Haber listesinde sayfa başına kayıt', 3, 48)->default(9),
             ],
             'Editör' => [

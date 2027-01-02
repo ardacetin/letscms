@@ -23,7 +23,7 @@ Aktarım pencere açıkken birkaç saniyelik adımlarla sürer. Pencere kapanır
 | Sayfalar ve üst sayfaları | Sayfalar; adres en fazla üç düzey |
 | Yazılar, tarihleri, yazar adları | Haberler ve duyurular |
 | Eklentilerin kendi içerik türleri (etkinlik, proje, ürün tanıtımı) | Kendi [içerik türü](icerik-turleri.md); isterseniz sayfa, haber veya duyuru |
-| Kategoriler | Haber kategorileri; en çok kullanılanlar, toplam en fazla 24 |
+| Kategoriler | Haber kategorileri; çok kullanılan önce gelir |
 | Görseller, alternatif metin, açıklama, öne çıkan görsel | Medya kütüphanesi ve kapak |
 | PDF, Word, Excel, PowerPoint | Dosyalar ve "Belgeler" bloğu |
 | Gutenberg, klasik düzenleyici, WPBakery, Divi, Elementor metinleri | Metin, galeri, tablo, alıntı, akordeon, sütun, metin ve görsel, video, belge, form blokları |
