@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Twill;
 
 use A17\Twill\Http\Controllers\Admin\ModuleController;
 use A17\Twill\Models\Contracts\TwillModelContract;
+use A17\Twill\Services\Forms\Fields\Checkbox;
 use A17\Twill\Services\Forms\Fields\Input;
 use A17\Twill\Services\Forms\Fields\Select;
 use A17\Twill\Services\Forms\Form;
@@ -81,6 +82,11 @@ class PageController extends ModuleController
                 ->maxLength(300)
                 ->note(__('Sayfa başlığının altında ve arama sonuçlarında kullanılır.'))
                 ->translatable(),
+            Checkbox::make()
+                ->name('hide_title')
+                ->label(__('Sayfa başlığını gösterme'))
+                ->note(__('Sayfa bir görselle veya kendi başlığıyla açılıyorsa işaretleyin. Başlık arama motorlarına ve ekran okuyuculara yine bildirilir; kapak görseli ve özet de sayfada görünmez.'))
+                ->connectedTo('template', PageTemplate::Standard->value, ['keepAlive' => true]),
         ], __('İç sayfalarda başlığın yanında, paylaşımlarda önizleme olarak görünür.'));
     }
 

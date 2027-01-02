@@ -21,21 +21,31 @@ class Converter
 {
     private const INLINE = ['a', 'strong', 'b', 'em', 'i', 'span', 'u', 's', 'strike', 'small', 'sub', 'sup', 'code', 'abbr', 'mark', 'del', 'ins', 'label', 'time', 'cite', 'q', 'font', 'big', 'tt', 'kbd', 'var', 'samp', 'dfn', 'bdi', 'bdo', 'acronym', 'button'];
 
-    private const SPECIAL = 'img,picture,iframe,embed,object,video,audio,table,figure,details,form,blockquote,x-galeri,x-form,x-ortam,x-son-haberler';
+    private const SPECIAL = 'img,picture,iframe,embed,object,video,audio,table,figure,details,form,blockquote,x-galeri,x-form,x-ortam,x-son-haberler,x-yazilar,x-kart,x-dugme';
 
     private const BLOCK_LEVEL = self::SPECIAL.',p,div,section,ul,ol,h1,h2,h3,h4,h5,h6';
 
     /** Temizleyici 200.000 karakterden sonrasını keser; uzun metin birden çok bloğa bölünür. */
     private const PROSE = 60_000;
 
+    /** "Bölüm zemini" ve "Üstteki bölüme yakın dursun" alanları olmayan bloklar. */
+    public const PLAIN = ['latestnews', 'servicecards', 'calltoaction', 'newsletter', 'hero'];
+
+    /** Art arda iki satırın arası bundan darsa aynı konunun devamı sayılır (piksel). */
+    private const NEAR = 75;
+
     /** @var list<array<string, mixed>> */
     private array $blocks = [];
+
+    /** Bir önceki satırın altındaki boşluk. */
+    private int $below = 0;
 
     private string $prose = '';
 
     private string $inline = '';
 
-    public function __construct(private readonly Library $library) {}
+    /** @param string $measure "Zengin metin" bloğunun yerleşimi */
+    public function __construct(private readonly Library $library, private readonly string $measure = '') {}
 
     /** @return list<array<string, mixed>> */
     public function convert(string $content): array
@@ -43,7 +53,10 @@ class Converter
         $shortcodes = new Shortcodes($this->library->reusable(...));
         $html = $shortcodes->html($content);
         $document = HTMLDocument::createFromString('<!doctype html><meta charset=utf-8><body>'.$html, LIBXML_NOERROR);
+        Layout::prepare($document->body);
         $blocks = $this->within($document->body);
+
+        $blocks = array_map(self::settle(...), $blocks);
 
         if ($unknown = $shortcodes->unknown()) {
             $this->library->note(__('Karşılığı olmayan kısa kod: :names. İçindeki metin alındı.', ['names' => implode(', ', array_slice($unknown, 0, 10))]));
@@ -58,13 +71,15 @@ class Converter
         $this->walk($parent);
         $this->flush();
 
-        return $this->blocks;
+        // Art arda gelen parçalar tek akıştır; büyük boşluk yalnızca satırlar ayrıldığında kalır.
+        return array_map(fn (int $index, array $block) => $index === 0 || in_array($block['type'], self::PLAIN, true) ? $block
+            : array_replace($block, ['plain' => $block['plain'] + ['attached' => true]]), array_keys($this->blocks), $this->blocks);
     }
 
     /** @return list<array<string, mixed>> */
-    private function apart(Node $parent): array
+    private function apart(Node $parent, string $measure = ''): array
     {
-        return (new self($this->library))->within($parent);
+        return (new self($this->library, $measure))->within($parent);
     }
 
     private function walk(Node $parent): void
@@ -149,12 +164,297 @@ class Converter
             $name === 'x-galeri' => $this->pictures($node->getAttribute('tumu') ? $this->library->attached() : array_filter(array_map(intval(...), explode(',', (string) $node->getAttribute('no'))))),
             $name === 'x-form' => $this->form($node),
             $name === 'x-son-haberler' => $this->push(['type' => 'latestnews']),
+            $name === 'x-yazilar' => $this->posts($node),
+            $name === 'x-kart' => $this->card($node),
+            $name === 'x-dugme' => $this->button($node),
+            $name === 'form' && preg_match('/mc4wp|mailpoet|mailchimp|newsletter/i', $class.$node->getAttribute('id')) => $this->newsletter(),
             $name === 'form' => $this->library->note(__('Metnin içindeki form aktarılmadı; Formlar bölümünden ekleyin.')),
             $has('wp-block-file') => $this->file($node),
             $has('wp-block-media-text') => $this->mediaText($node, $has('has-media-on-the-right')),
-            $has('wp-block-columns') => $this->columns($node),
+            ($section = Layout::section($node)) !== null => $this->section($node, $section),
             default => $this->walk($node),
         };
+    }
+
+    /** Sayfa oluşturucunun satırı: zemini, yan yana sütunları ve satırlar arası boşluğu korunur. */
+    private function section(Element $node, array $layout): void
+    {
+        $this->flush();
+        $columns = [];
+
+        foreach ($layout['columns'] as $column) {
+            $centered = Layout::centered($column['node']);
+            $alone = count($layout['columns']) === 1;
+            $measure = $centered ? 'orta' : ($alone && $layout['built'] ? 'genis' : '');
+            $inner = $column['node'] === $node ? $this->inside($node, $measure) : $this->apart($column['node'], $measure);
+            $inner === [] || $columns[] = ['blocks' => $inner, 'centered' => $centered] + $column;
+        }
+
+        $image = $layout['image'] === null ? null : $this->library->image(0, $layout['image']);
+        $blocks = match (count($columns)) {
+            0 => [],
+            1 => $this->alone($columns[0], $layout),
+            default => $this->beside($columns, $layout['middle']),
+        };
+
+        if ($image !== null) {
+            $blocks = ($banner = self::banner($blocks, $image)) ? [$banner] : [self::pictured($image, 'tam'), ...$blocks];
+        }
+
+        $ground = $layout['color'] ?? (count($columns) === 1 ? $columns[0]['color'] : null);
+        $near = $this->below + $layout['top'] < self::NEAR;
+        $this->below = $layout['bottom'];
+
+        foreach ($blocks as $index => $block) {
+            $styled = ! in_array($block['type'], self::PLAIN, true);
+            $index > 0 || ! $styled || $block['plain']['attached'] = $near;
+
+            if ($styled && $ground !== null && ! isset($block['plain']['ground'])) {
+                $block['plain'] += $ground === 'tint' ? ['ground' => 'tint'] : ['ground' => 'custom', 'ground_color' => $ground];
+            }
+
+            $this->join($block);
+        }
+    }
+
+    /** Öğenin kendi zemini okunmuştur; içindekiler yeniden bölüm sayılmadan çevrilir. */
+    private function inside(Element $node, string $measure): array
+    {
+        $copy = $node->cloneNode(true);
+        $copy->removeAttribute('style');
+        $copy->removeAttribute('class');
+
+        return $this->apart($copy, $measure);
+    }
+
+    /** Tek dolu sütun: yanındaki boş sütunlar içeriği daraltmak içindir. */
+    private function alone(array $column, array $layout): array
+    {
+        $width = $column['width'] ?? 12;
+
+        return array_map(function (array $block) use ($width, $layout) {
+            if ($block['type'] === 'picture' && $block['plain']['width'] === 'genis') {
+                $block['plain']['width'] = match (true) {
+                    $width <= 4 => 'kucuk', $width <= 8 => 'orta', $layout['full'] => 'tam', default => 'genis'
+                };
+            }
+
+            return $block;
+        }, $column['blocks']);
+    }
+
+    /** Başlık, metin, görsel ve düğmeden oluşan sütunlar yan yana kalır; karmaşık olanlar alt alta dizilir. */
+    private function beside(array $columns, bool $middle): array
+    {
+        $rows = array_map(fn (array $column) => self::cell($column['blocks']), $columns);
+
+        if (in_array(null, $rows, true) || count($rows) > 24) {
+            return array_merge(...array_column($columns, 'blocks'));
+        }
+
+        $widths = array_column($columns, 'width');
+        $equal = count(array_unique($widths)) === 1 && ($widths[0] === null || $widths[0] * count($rows) >= 12 && $widths[0] * count($rows) <= 13);
+        $looks = array_filter(array_column($rows, 'look'));
+        $colors = array_filter(array_map(fn (array $row, array $column) => $row['color'] ?? $column['color'], $rows, $columns));
+        $pictured = count(array_filter($rows, fn (array $row) => $row['medias'] !== []));
+        $look = reset($looks) ?: ($colors ? 'kutu' : 'dogal');
+
+        foreach ($rows as $index => $row) {
+            unset($rows[$index]['look'], $rows[$index]['color']);
+            $equal || $rows[$index]['plain']['width'] = (string) ($widths[$index] ?? '');
+        }
+
+        return [[
+            'type' => 'columns', 'texts' => [], 'medias' => [], 'rows' => ['columns' => $rows],
+            'plain' => ['look' => $look, 'centered' => array_all($columns, fn (array $column) => $column['centered']), 'middle' => $middle || count($rows) === 2 && $pictured === 1]
+                + ($look === 'kutu' && $colors && reset($colors) !== 'tint' ? ['box_color' => reset($colors)] : []),
+        ]];
+    }
+
+    /** Sütunun bloklarını tek hücreye indirir; sığmıyorsa null. */
+    private static function cell(array $blocks): ?array
+    {
+        $cell = ['texts' => ['title' => '', 'text' => '', 'link_label' => '', 'link_url' => ''], 'plain' => [], 'medias' => [], 'look' => null, 'color' => null];
+
+        if (count($blocks) === 1 && $blocks[0]['type'] === 'columns' && count($blocks[0]['rows']['columns']) === 1) {
+            return $blocks[0]['rows']['columns'][0] + ['look' => $blocks[0]['plain']['look'], 'color' => $blocks[0]['plain']['box_color'] ?? null];
+        }
+
+        foreach ($blocks as $block) {
+            if (isset($block['plain']['ground']) && count($blocks) > 1) {
+                return null;
+            }
+
+            if ($block['type'] === 'richtext') {
+                $cell['texts']['text'] .= $block['texts']['text'];
+            } elseif ($block['type'] === 'picture' && $cell['medias'] === [] && ! isset($cell['plain']['video']) && ($block['texts']['title'] ?? '') === '') {
+                $cell['medias'] = ['column_image' => $block['medias']['picture']];
+                $cell['texts']['link_url'] = $cell['texts']['link_url'] ?: ($block['texts']['link_url'] ?? '');
+            } elseif ($block['type'] === 'textimage' && $block['medias'] === [] && ($block['texts']['text'] ?? '') === '' && $cell['medias'] === [] && ! isset($cell['plain']['video'])) {
+                $cell['plain']['video'] = $block['plain']['video'];
+            } elseif ($block['type'] === 'buttons') {
+                foreach ($block['rows']['buttons'] as $button) {
+                    if ($cell['texts']['link_label'] === '') {
+                        $cell['texts'] = $button['texts'] + $cell['texts'];
+                    } else {
+                        $cell['texts']['text'] .= '<p><a href="'.e($button['texts']['link_url']).'">'.e($button['texts']['link_label']).'</a></p>';
+                    }
+                }
+            } else {
+                return null;
+            }
+
+            $cell['color'] ??= ($block['plain']['ground'] ?? '') === 'custom' ? $block['plain']['ground_color'] : null;
+        }
+
+        [$cell['texts']['title'], $cell['texts']['text']] = self::split($cell['texts']['text'], 160, '3');
+
+        return $cell;
+    }
+
+    /** Arka plan görselinin üstündeki kısa metin. */
+    private static function banner(array $blocks, int $image): ?array
+    {
+        $cell = self::cell($blocks);
+
+        if ($cell === null || $cell['medias'] !== [] || isset($cell['plain']['video'])) {
+            return null;
+        }
+
+        [$title, $text] = $cell['texts']['title'] !== '' ? [$cell['texts']['title'], $cell['texts']['text']] : self::split($cell['texts']['text'], 160);
+        $text = Export::plain((string) preg_replace('#</(p|li|h\d)>|<br>#', "$0\n", $text));
+
+        return mb_strlen($text) > 600 || str_contains($cell['texts']['text'], '<a ') || $title.$text === '' ? null : self::pictured($image, 'tam', ['title' => $title, 'text' => $text] + $cell['texts']);
+    }
+
+    /** Tek başına kalan görselli kutu bir kart değil, üzerinde yazı olan görseldir. */
+    private static function settle(array $block): array
+    {
+        $cards = $block['type'] === 'columns' && $block['plain']['look'] === 'kart' ? $block['rows']['columns'] : [];
+
+        if (count($cards) !== 1 || ($cards[0]['medias'] ?? []) === []) {
+            return $block;
+        }
+
+        $text = Export::plain((string) preg_replace('#</(p|li|h\d)>|<br>#', "$0\n", $cards[0]['texts']['text']));
+
+        return mb_strlen($text) > 600 ? $block : ['texts' => ['text' => $text] + $cards[0]['texts'], 'type' => 'picture',
+            'medias' => ['picture' => $cards[0]['medias']['column_image']], 'rows' => [], 'plain' => ['width' => 'genis'] + array_intersect_key($block['plain'], ['attached' => 1, 'ground' => 1, 'ground_color' => 1])];
+    }
+
+    /** @param array<string, string> $texts */
+    private static function pictured(int $media, string $width, array $texts = [], string $alt = '', string $caption = ''): array
+    {
+        return ['type' => 'picture', 'texts' => $texts, 'plain' => ['width' => $width], 'rows' => [],
+            'medias' => ['picture' => [['id' => $media, 'alt' => Str::limit($alt, 300, ''), 'caption' => Str::limit($caption, 300, '')]]]];
+    }
+
+    /** Aynı görünümdeki ardışık metinler ve aynı dizilimdeki satırlar tek blokta toplanır. */
+    private function join(array $block): void
+    {
+        $last = array_key_last($this->blocks);
+        $same = $last !== null && $this->blocks[$last]['type'] === $block['type'] && ($block['plain']['attached'] ?? false)
+            && array_diff_key($this->blocks[$last]['plain'], ['attached' => 1]) == array_diff_key($block['plain'], ['attached' => 1]);
+
+        if ($same && $block['type'] === 'richtext' && strlen($this->blocks[$last]['texts']['text']) < self::PROSE) {
+            $this->blocks[$last]['texts']['text'] .= $block['texts']['text'];
+        } elseif ($same && $block['type'] === 'columns' && count($this->blocks[$last]['rows']['columns']) + count($block['rows']['columns']) <= 24 && ($widths = self::widths($block)) !== null && self::widths($this->blocks[$last]) === $widths) {
+            $this->blocks[$last]['rows']['columns'] = [...self::spread($this->blocks[$last]['rows']['columns']), ...self::spread($block['rows']['columns'])];
+        } else {
+            $this->push($block);
+        }
+    }
+
+    /** Satırı dolduran genişlikler; aynı yerden bölünen satırlar tek blokta toplanabilir. */
+    private static function widths(array $block): ?string
+    {
+        $line = [];
+
+        foreach (self::spread($block['rows']['columns']) as $row) {
+            $line[] = (int) ($row['plain']['width'] ?? 0);
+
+            if (array_sum($line) >= 12) {
+                return array_sum($line) === 12 ? implode('-', $line) : null;
+            }
+        }
+
+        $count = count($block['rows']['columns']);
+
+        return array_sum($line) > 0 ? null : 'esit-'.($count % 5 === 0 ? 5 : $count);
+    }
+
+    /** Eşit sütunların genişliği yazılır; yoksa satırlar birleşince sütun sayısıyla birlikte değişirdi. */
+    private static function spread(array $rows): array
+    {
+        $count = count($rows);
+
+        return in_array($count, [2, 3, 4, 6], true) && ! array_filter($rows, fn (array $row) => ($row['plain']['width'] ?? '') !== '')
+            ? array_map(fn (array $row) => array_replace_recursive($row, ['plain' => ['width' => (string) intdiv(12, $count)]]), $rows) : $rows;
+    }
+
+    private function card(Element $node): void
+    {
+        $this->flush();
+        $image = ($url = (string) $node->getAttribute('resim')) === '' ? null : $this->library->image(0, $url);
+        $cell = self::cell($this->apart($node, Layout::centered($node) ? 'orta' : ''));
+
+        if ($cell === null) {
+            $this->walk($node);
+
+            return;
+        }
+
+        $cell['texts']['title'] === '' && [$cell['texts']['title'], $cell['texts']['text']] = self::split($cell['texts']['text'], 160);
+        $cell['texts']['link_url'] = $cell['texts']['link_url'] ?: (string) $this->library->link((string) $node->getAttribute('href'));
+        $image === null || $cell['medias'] = ['column_image' => [['id' => $image, 'alt' => '', 'caption' => '']]];
+        $color = Layout::hex((string) $node->getAttribute('renk'));
+
+        if (implode('', $cell['texts']) === '' && $cell['medias'] === []) {
+            return;
+        }
+
+        unset($cell['look'], $cell['color']);
+        $this->push(['type' => 'columns', 'rows' => ['columns' => [$cell]],
+            'plain' => ['look' => $image !== null ? 'kart' : ($color ? 'kutu' : 'dogal')] + ($color && $image === null ? ['box_color' => $color] : [])]);
+    }
+
+    private function button(Element $node): void
+    {
+        $url = $this->library->link(trim((string) $node->getAttribute('href')));
+        $label = Str::squish($node->textContent);
+
+        if ($url === null || mb_strlen($label) > 90) {
+            $label === '' || $this->add($url === null ? '<p>'.e($label).'</p>' : '<p><a href="'.e($url).'">'.e($label).'</a></p>');
+
+            return;
+        }
+
+        $this->row('buttons', 'buttons', 12, ['texts' => ['link_label' => $label, 'link_url' => $url]], $this->measure === 'orta' ? ['align' => 'orta'] : []);
+    }
+
+    /** Eski sitenin yazı listesi: haberlere gidiyorsa kendini güncelleyen "Son haberler" bloğu, değilse kartlar. */
+    private function posts(Element $node): void
+    {
+        $this->flush();
+        $cards = iterator_to_array($node->querySelectorAll('x-kart'));
+        $news = count(array_filter($cards, fn (Element $card) => $this->library->isNews((string) $card->getAttribute('href'))));
+
+        if ($news * 2 > count($cards)) {
+            $this->push(['type' => 'latestnews', 'plain' => ['count' => max(3, min(12, count($cards)))]]);
+
+            return;
+        }
+
+        $blocks = array_merge(...array_map(function (Element $card) {
+            $part = new self($this->library);
+            $part->card($card);
+
+            return $part->blocks;
+        }, $cards));
+
+        foreach (array_chunk(array_merge(...array_map(fn (array $block) => $block['rows']['columns'] ?? [], $blocks)), 24) as $rows) {
+            $this->push(['type' => 'columns', 'plain' => ['look' => ''], 'rows' => ['columns' => $rows]]);
+        }
     }
 
     private function paragraph(Element $node): void
@@ -177,7 +477,9 @@ class Converter
         $tag = $name <= 'h2' ? 'h2' : 'h3';
         $text = trim($node->textContent);
         $link = $node->querySelector('a[href]');
-        $text === '' || $this->add("<$tag>".($link ? $this->inner($node) : e($text))."</$tag>");
+        // Sayfa oluşturucularda paragraf da başlık etiketiyle büyütülür.
+        $tag = mb_strlen($text) > 160 ? 'p' : $tag;
+        $text === '' || $this->add("<$tag>".($link ? $this->inner($node) : e(Str::squish($text)))."</$tag>");
     }
 
     private function list(Element $node, string $name): void
@@ -256,17 +558,29 @@ class Converter
 
         $id = preg_match('/wp-image-(\d+)/', $class, $match) ? (int) $match[1] : (int) $node->getAttribute('data-id');
         $media = $this->library->image($id, $url);
+        // Büyük hâline giden bağlantının yerini galerinin büyük görünümü tutar.
+        $target = (string) $link === '' || preg_match('/\.(jpe?g|png|gif|webp|avif|bmp|svg)([?#]|$)|attachment_id=|^#|^javascript:/i', (string) $link) ? null : $this->library->link((string) $link);
 
         if ($media !== null) {
-            $this->picture($media, $alt, $caption);
-        } elseif ($alt !== '' || $caption !== '') {
+            $frame = $class.' '.$node->closest('figure')?->getAttribute('class');
+            $shown = min((int) $node->getAttribute('width') ?: 9999, $this->library->width($media));
+            $width = match (true) {
+                str_contains($frame, 'alignfull') => 'tam',
+                $shown <= 420, preg_match('/size-(thumbnail|medium)(?![\w-])/', $frame) === 1 => 'kucuk',
+                $shown <= 800 => 'orta',
+                default => 'genis',
+            };
+            $this->picture($media, $alt, $caption, $target, $width);
+
+            return;
+        }
+
+        if ($alt !== '' || $caption !== '') {
             $this->add('<p>'.e($caption ?: $alt).'</p>');
         }
 
-        // Büyük hâline giden bağlantının yerini galerinin büyük görünümü tutar.
-        if ((string) $link !== '' && ! preg_match('/\.(jpe?g|png|gif|webp|avif|bmp|svg)([?#]|$)|attachment_id=|^#|^javascript:/i', (string) $link)
-            && $this->library->link((string) $link) !== null) {
-            $this->add('<p><a href="'.e($this->library->link((string) $link)).'">'.e($caption ?: $alt ?: preg_replace('#^(https?:)?//(www\.)?|/$#', '', (string) $link)).'</a></p>');
+        if ($target !== null) {
+            $this->add('<p><a href="'.e($target).'">'.e($caption ?: $alt ?: preg_replace('#^(https?:)?//(www\.)?|/$#', '', (string) $link)).'</a></p>');
         }
     }
 
@@ -278,25 +592,67 @@ class Converter
         }
     }
 
-    /** Art arda gelen görseller tek galeride toplanır. */
-    private function picture(int $media, string $alt = '', string $caption = ''): void
+    /** Tek görsel kendi genişliğinde durur; art arda gelenler galeride toplanır, bağlantılı görsel ayrı kalır. */
+    private function picture(int $media, string $alt = '', string $caption = '', ?string $link = null, string $width = 'genis'): void
     {
         $this->endParagraph();
         $this->flush();
         $last = array_key_last($this->blocks);
+        $before = $last === null ? null : $this->blocks[$last];
+        $picture = ['id' => $media, 'alt' => Str::limit($alt, 300, ''), 'caption' => Str::limit($caption, 300, '')];
 
-        if ($last === null || $this->blocks[$last]['type'] !== 'gallery' || count($this->blocks[$last]['medias']['gallery']) >= 60) {
-            $this->push(['type' => 'gallery', 'plain' => ['layout' => 'oranli', 'captions' => false], 'medias' => ['gallery' => []]]);
-            $last = array_key_last($this->blocks);
+        if ($link !== null || ! in_array($before['type'] ?? null, ['picture', 'gallery'], true) || ! empty($before['texts']) || isset($before['plain']['ground'])) {
+            $this->beforeLinked($media, $alt, $caption, $link) || $this->push(self::pictured($media, $width, $link === null ? [] : ['link_url' => $link], $alt, $caption));
+
+            return;
         }
 
-        $this->blocks[$last]['medias']['gallery'][] = ['id' => $media, 'alt' => Str::limit($alt, 300, ''), 'caption' => Str::limit($caption, 300, '')];
-        $this->blocks[$last]['plain']['captions'] = $this->blocks[$last]['plain']['captions'] || $caption !== '';
+        $pictures = [...$before['medias']['gallery'] ?? $before['medias']['picture'], $picture];
+
+        if (count($pictures) > 60) {
+            $this->push(self::pictured($media, $width, [], $alt, $caption));
+
+            return;
+        }
+
+        $this->blocks[$last] = ['type' => 'gallery', 'medias' => ['gallery' => $pictures], 'texts' => [], 'rows' => [],
+            'plain' => ['layout' => 'oranli', 'captions' => array_any($pictures, fn (array $picture) => $picture['caption'] !== '')]];
+    }
+
+    /** Art arda gelen bağlantılı görseller (destekçi logoları, kişiler) yan yana dizilir; her biri kendi adresine gider. */
+    private function beforeLinked(int $media, string $alt, string $caption, ?string $link): bool
+    {
+        $last = array_key_last($this->blocks);
+        $before = $last === null ? null : $this->blocks[$last];
+        $cell = fn (array $pictures, string $url) => ['texts' => ['title' => '', 'text' => '', 'link_label' => '', 'link_url' => $url], 'plain' => [], 'medias' => ['column_image' => $pictures]];
+        $linked = fn (array $row) => $row['medias'] !== [] && $row['texts']['link_url'] !== '' && $row['texts']['title'].$row['texts']['text'] === '';
+
+        if ($link === null || $before === null || isset($before['plain']['ground'])) {
+            return false;
+        }
+
+        $rows = match (true) {
+            $before['type'] === 'picture' && array_keys(array_filter($before['texts'])) === ['link_url'] => [$cell($before['medias']['picture'], $before['texts']['link_url'])],
+            $before['type'] === 'columns' && $before['plain'] === ['look' => 'dogal', 'centered' => true] && array_all($before['rows']['columns'], $linked) && count($before['rows']['columns']) < 24 => $before['rows']['columns'],
+            default => [],
+        };
+
+        if ($rows === []) {
+            return false;
+        }
+
+        $this->blocks[$last] = ['type' => 'columns', 'texts' => [], 'medias' => [], 'plain' => ['look' => 'dogal', 'centered' => true],
+            'rows' => ['columns' => [...$rows, $cell(self::pictured($media, 'genis', [], $alt, $caption)['medias']['picture'], $link)]]];
+
+        return true;
     }
 
     private function quote(Element $node): void
     {
-        if ($node->querySelector(self::SPECIAL) !== null) {
+        // Eski temalar ara başlığı çizgili göstermek için alıntı içine yazar.
+        $titled = $node->querySelector('h1,h2,h3,h4,h5,h6') !== null && mb_strlen(trim($node->textContent)) <= 160;
+
+        if ($titled || $node->querySelector(self::SPECIAL) !== null) {
             $this->walk($node);
 
             return;
@@ -398,13 +754,33 @@ class Converter
         } elseif (preg_match('/\.(mp4|webm|mov|m4v|mp3|m4a|ogg|wav)([?#]|$)/i', $url)) {
             $this->library->note(__('Video veya ses dosyası aktarılmadı: :url', ['url' => Str::limit($url, 300)]));
         } elseif (preg_match('#^https?://([^/]+)#i', $url, $match)) {
-            $this->add('<p><a href="'.e($url).'">'.e(preg_replace('/^(www|player)\./', '', $match[1])).'</a></p>');
+            [$url, $name] = self::page($url, (string) preg_replace('/^(www|player|open)\./', '', $match[1]));
+            $this->add('<p><a href="'.e($url).'">'.e($name).'</a></p>');
             $this->library->note(__('Gömülü içerik bağlantıya çevrildi: :url', ['url' => Str::limit($url, 300)]));
         }
     }
 
+    /** Gömme adresi tek başına açılmaz; aynı içeriğin sayfası açılır. @return array{string, string} adres, ad */
+    private static function page(string $url, string $name): array
+    {
+        if (preg_match('#google\.[a-z.]+/maps/embed#', $url)) {
+            $place = preg_match('/!1s0x[^!]*!2s([^!]+)/', $url, $match) ? urldecode($match[1]) : '';
+
+            return $place === '' ? [$url, 'Google Maps'] : ['https://www.google.com/maps/search/?api=1&query='.rawurlencode($place), "$place (Google Maps)"];
+        }
+
+        return str_contains($url, 'spotify.com/embed') ? [(string) preg_replace('/\?.*$/', '', str_replace('/embed/', '/', $url)), 'Spotify'] : [$url, $name];
+    }
+
     private function form(Element $node): void
     {
+        // Bülten kaydı ayrı bir bloktur; servisi panelden bağlanınca görünür.
+        if (str_starts_with((string) $node->getAttribute('tur'), 'mc4wp')) {
+            $this->newsletter();
+
+            return;
+        }
+
         $form = $this->library->form((string) $node->getAttribute('tur'), (string) $node->getAttribute('no'), (string) $node->getAttribute('ad'));
 
         if ($form === null) {
@@ -415,6 +791,13 @@ class Converter
 
         $this->flush();
         $this->push(['type' => 'form', 'plain' => ['form' => (string) $form]]);
+    }
+
+    private function newsletter(): void
+    {
+        $this->flush();
+        $this->push(['type' => 'newsletter']);
+        $this->library->note(__('Bülten kaydı, Entegrasyonlar bölümünden servis bağlanınca görünür.'));
     }
 
     private function file(Element $node): void
@@ -451,49 +834,18 @@ class Converter
             'medias' => ['text_image' => [['id' => $media, 'alt' => trim((string) $image->getAttribute('alt')), 'caption' => '']]]]);
     }
 
-    /** Başlık, metin ve tek görselden oluşan sütunlar yan yana kalır; karmaşık olanlar alt alta dizilir. */
-    private function columns(Element $node): void
-    {
-        $columns = array_values(array_filter(array_map(
-            fn (Node $child) => $child instanceof Element && trim((string) $child->innerHTML) !== '' ? $this->apart($child) : [],
-            iterator_to_array($node->childNodes),
-        )));
-        $rows = [];
-
-        foreach ($columns as $blocks) {
-            $texts = array_values(array_filter($blocks, fn (array $block) => $block['type'] === 'richtext'));
-            $pictures = array_merge(...array_map(fn (array $block) => $block['medias']['gallery'] ?? [], $blocks));
-
-            if (count($texts) !== 1 || count($pictures) > 1 || count($blocks) !== 1 + count($pictures)) {
-                $rows = [];
-                break;
-            }
-
-            [$title, $text] = self::split($texts[0]['texts']['text'], 90);
-            $rows[] = ['texts' => ['title' => $title, 'text' => $text]] + ($pictures ? ['medias' => ['column_image' => $pictures]] : []);
-        }
-
-        $this->flush();
-
-        if (count($rows) >= 2 && count($rows) <= 4) {
-            $this->push(['type' => 'columns', 'rows' => ['columns' => $rows]]);
-        } else {
-            $this->append(array_merge(...$columns));
-        }
-    }
-
     /** Metnin başındaki başlığı ayırır. @return array{string, string} */
-    private static function split(string $html, int $limit): array
+    private static function split(string $html, int $limit, string $levels = '23'): array
     {
-        if (preg_match('#^\s*<h[23]>(.*?)</h[23]>(.*)$#s', $html, $match) && mb_strlen($title = Export::plain($match[1])) <= $limit) {
-            return [$title, trim($match[2])];
+        if (preg_match('#^\s*<h(['.$levels.'])>(?<title>.*?)</h\1>(?<rest>.*)$#s', $html, $match) && mb_strlen($title = Export::plain($match['title'])) <= $limit && ! str_contains($match['title'], '<a ')) {
+            return [$title, trim($match['rest'])];
         }
 
         return ['', $html];
     }
 
     /** Art arda gelen alıntılar, açılır satırlar ve belgeler tek blokta toplanır. */
-    private function row(string $type, string $name, int $limit, array $row): void
+    private function row(string $type, string $name, int $limit, array $row, array $plain = []): void
     {
         $this->endParagraph();
         $this->flush();
@@ -502,7 +854,7 @@ class Converter
         if ($last !== null && $this->blocks[$last]['type'] === $type && count($this->blocks[$last]['rows'][$name]) < $limit) {
             $this->blocks[$last]['rows'][$name][] = $row;
         } else {
-            $this->push(['type' => $type, 'rows' => [$name => [$row]]]);
+            $this->push(['type' => $type, 'plain' => $plain, 'rows' => [$name => [$row]]]);
         }
     }
 
@@ -511,8 +863,6 @@ class Converter
         foreach ($blocks as $block) {
             if ($block['type'] === 'richtext') {
                 $this->add($block['texts']['text']);
-            } elseif ($block['type'] === 'gallery') {
-                array_map(fn (array $media) => $this->picture($media['id'], $media['alt'], $media['caption']), $block['medias']['gallery']);
             } else {
                 $this->flush();
                 $this->push($block);
@@ -550,7 +900,7 @@ class Converter
     {
         $text = self::clean($this->prose);
         $this->prose = '';
-        $text === '' || $this->push(['type' => 'richtext', 'texts' => ['text' => $text]]);
+        $text === '' || $this->push(['type' => 'richtext', 'texts' => ['text' => $text], 'plain' => $this->measure === '' ? [] : ['measure' => $this->measure]]);
     }
 
     /** Sitenin gösterirken uyguladığı temizlik; hedefi kalmayan bağlantının yalnızca metni kalır. */

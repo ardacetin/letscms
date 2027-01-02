@@ -1,13 +1,13 @@
 @php $single = count($quotes) === 1; @endphp
 @if ($quotes)
-    <section class="wrap section-gap">
+    <x-ui.section :section="$section ?? null">
         @if ($title !== '')
             <x-ui.heading class="mb-10 max-w-[20ch] lg:mb-14">{{ $title }}</x-ui.heading>
         @endif
         <div @class(['grid gap-x-14 gap-y-12 md:grid-cols-2' => ! $single, 'xl:grid-cols-3' => count($quotes) % 3 === 0])>
             @foreach ($quotes as $quote)
-                <figure @class(['flex flex-col', 'max-w-5xl' => $single, 'border-t-2 border-brand pt-6' => ! $single])>
-                    <blockquote class="{{ $single ? 'type-heading' : 'text-lead' }} whitespace-pre-line text-pretty before:content-[open-quote] after:content-[close-quote]">{{ $quote['text'] }}</blockquote>
+                <figure @class(['flex flex-col', 'quote-single' => $single, 'border-t-2 border-brand pt-6' => ! $single])>
+                    <blockquote class="{{ match (true) { ! $single => 'text-lead', mb_strlen($quote['text']) > 160 => 'text-lead font-semibold', default => 'type-heading' } }} whitespace-pre-line text-pretty before:content-[open-quote] after:content-[close-quote]">{{ $quote['text'] }}</blockquote>
                     @if ($quote['name'] !== '' || $quote['role'] !== '')
                         <figcaption class="mt-6 flex items-center gap-4 {{ $single ? 'lg:mt-8' : 'md:mt-auto md:pt-6' }}">
                             @if ($quote['picture'])
@@ -22,5 +22,5 @@
                 </figure>
             @endforeach
         </div>
-    </section>
+    </x-ui.section>
 @endif

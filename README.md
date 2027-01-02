@@ -199,6 +199,8 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | İçerik türünün kayıtları ve kategorileri | İçerik ve menüler > türün adı | İçerik | Kayıt taslak açılır | O, T geçti |
 | İçerik listesi bloğu | Sayfalar, Haberler ve kayıtlar > İçerik Ekle | İçerik | Blok eklenmedikçe sitede bir şey değişmez | O, T geçti |
 | Fotoğraf galerisi bloğu: üç dizilim, açıklama, büyük görünüm ([docs/bloklar.md](docs/bloklar.md)) | Sayfalar ve Haberler > İçerik Ekle | İçerik | Blok eklenmedikçe dosyası yüklenmez | O, T geçti |
+| Tek görsel (kenardan kenara dâhil) ve düğme blokları; her blokta bölüm zemini, boşluk ve görüneceği dil ([docs/bloklar.md](docs/bloklar.md)) | Sayfalar ve Haberler > İçerik Ekle | İçerik | Zeminsiz; blok eklenmedikçe sitede bir şey değişmez | O, T geçti |
+| Sayfa başlığını gizleme ([docs/bloklar.md](docs/bloklar.md)) | Sayfalar > sayfa | İçerik | Kapalı; başlık görünür | O, T geçti |
 | Tablo, sütun, alıntı ve akordeon blokları; Excel ve Word'den tablo yapıştırma ([docs/bloklar.md](docs/bloklar.md)) | Sayfalar ve Haberler > İçerik Ekle | İçerik | Blok eklenmedikçe sitede bir şey değişmez | O, T geçti |
 | Alt sayfalar: `/kurumsal/ekibimiz` gibi üç düzeye kadar adres, sayfa yolu, eski adresten yönlendirme ([docs/bloklar.md](docs/bloklar.md#alt-sayfalar)) | Sayfalar > sayfa > Üst sayfa | İçerik | Bütün sayfalar ana düzeydedir | O, T geçti |
 | Sayfa ve haber kopyalama ([docs/bloklar.md](docs/bloklar.md#kopyalama)) | Sayfalar ve Haberler listesi > satır menüsü > Çoğalt | İçerik (düzenleme) | Kopya taslaktır, kendi adresini alır | O, T geçti |
@@ -222,7 +224,8 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Rol yetkileri | Kullanıcılar ve geçmiş > Roller ve yetkiler | Yalnızca yönetici | Editör: İçerik | O, T geçti |
 | İki aşamalı giriş ([docs/giris.md](docs/giris.md)) | Özet > Hesabınız > İki aşamalı giriş; zorunluluk: Kullanıcılar ve geçmiş > Giriş güvenliği | Herkes kendi hesabı; zorunluluk ve sıfırlama yalnızca yönetici | İsteğe bağlı | O, T geçti |
 | Yedek alma ve geri yükleme ([docs/yedekler.md](docs/yedekler.md)) | Kullanıcılar ve geçmiş > Yedekler; Otomatik yedek | Yalnızca yönetici | Otomatik yedek kapalı; açılınca son 5 | O, T geçti |
-| WordPress'ten aktarma: sayfa, yazı, medya, menü, form, SEO, çeviri, eski adresler, özel yazı türleri ve ACF alanları ([docs/wordpress-aktarimi.md](docs/wordpress-aktarimi.md)) | Kullanıcılar ve geçmiş > WordPress'ten aktar | Yalnızca yönetici | Kendiliğinden çalışmaz; önce yedek alır | O, T geçti; gerçek bir WordPress dosyasıyla denenmedi |
+| WordPress'ten aktarma: sayfa, yazı, medya, menü, form, SEO, çeviri, eski adresler, özel yazı türleri ve ACF alanları ([docs/wordpress-aktarimi.md](docs/wordpress-aktarimi.md)) | Kullanıcılar ve geçmiş > WordPress'ten aktar | Yalnızca yönetici | Kendiliğinden çalışmaz; önce yedek alır | O, T geçti; gerçek bir WordPress sitesiyle denendi |
+| WordPress'ten gelen sayfaların tasarımını yeniden alma ([docs/wordpress-aktarimi.md](docs/wordpress-aktarimi.md#tasarımı-yeniden-almak)) | Kullanıcılar ve geçmiş > WordPress'ten aktar | Yalnızca yönetici | Kendiliğinden çalışmaz; önce yedek alır, panelde düzenlenen sayfaya dokunmaz | O, T geçti |
 | Geçmiş (kullanıcı, işlem, bölüm ve tarih süzgeci) ve sürümler | Kullanıcılar ve geçmiş > Geçmiş; her bölümde Sürümler | Bölümün geri alma yetkisi | Açık | O, T geçti |
 | Ayar paketi dışa ve içe aktarma | Kullanıcılar ve geçmiş > Ayar paketi | Yalnızca yönetici | - | O, T geçti |
 

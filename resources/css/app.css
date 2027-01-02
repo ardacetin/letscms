@@ -168,6 +168,201 @@
         padding-block: var(--spacing-section);
     }
 
+    /* Sayfa başlığı, zeminli ilk bölüme yapışmaz. */
+    header:has(+ .section-band) {
+        padding-bottom: 3rem;
+    }
+
+    /* "Üstteki bölüme yakın dursun": aynı konunun parçaları arasındaki boşluk kapanır. */
+    .section-gap:has(+ .section-gap.section-attached) {
+        margin-bottom: 0;
+    }
+
+    .section-gap + .section-gap.section-attached {
+        margin-top: 2.25rem;
+    }
+
+    .section-band:has(+ .section-band.section-attached) {
+        padding-bottom: 1.125rem;
+    }
+
+    .section-band + .section-band.section-attached {
+        padding-top: 1.125rem;
+    }
+
+    /* Panelden seçilen bölüm zemini. İçindeki bütün renkler zemine göre okunacak biçimde döner. */
+    .ground {
+        background: var(--ground);
+        color: var(--ground-ink);
+    }
+
+    .ground-tint { --ground: var(--color-tint); --ground-ink: var(--color-ink); }
+    .ground-brand { --ground: var(--color-brand); --ground-ink: var(--color-on-brand); }
+    .ground-accent { --ground: var(--color-accent); --ground-ink: var(--color-on-accent); }
+
+    .ground:not(.ground-tint) > * {
+        --color-ink: var(--ground-ink);
+        --color-muted: var(--ground-ink);
+        --color-brand: var(--ground-ink);
+        --color-on-brand: var(--ground);
+        --color-danger: var(--ground-ink);
+        --color-line: color-mix(in srgb, var(--ground-ink) 30%, transparent);
+        --color-tint: color-mix(in srgb, var(--ground-ink) 10%, var(--ground));
+    }
+
+    /* Açık zeminde düğme sitenin vurgu renginde kalır, koyu zeminde ters döner. */
+    .ground:is(.ground-brand, .ground-accent, .ground-dark) > * {
+        --color-paper: var(--ground);
+        --color-accent: var(--ground-ink);
+        --color-on-accent: var(--ground);
+    }
+
+    .ground .field {
+        color: #14181c;
+    }
+
+    .columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        column-gap: 2.5rem;
+        row-gap: 3rem;
+
+        @media (width >= 48rem) {
+            grid-template-columns: repeat(min(var(--across), 2), minmax(0, 1fr));
+        }
+
+        @media (width >= 64rem) {
+            grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+            column-gap: clamp(1.5rem, calc(5.5rem - var(--across) * 0.75rem), 3.5rem);
+        }
+    }
+
+    .columns-own {
+        @media (width >= 48rem) {
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+
+            > * {
+                grid-column: span max(var(--span), 6);
+            }
+        }
+
+        @media (width >= 64rem) {
+            column-gap: 2rem;
+
+            > * {
+                grid-column: span var(--span);
+            }
+        }
+    }
+
+    .columns-tight {
+        gap: clamp(1rem, 2vw, 1.5rem);
+    }
+
+    /* Logolar telefonda da ikişer ikişer durur. */
+    .columns-pictures {
+        align-items: center;
+
+        @media (width < 48rem) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .column-box {
+        --box: var(--color-tint);
+        --box-ink: var(--color-ink);
+    }
+
+    .columns[style*='--box:'] > .column-box {
+        --box: inherit;
+        --box-ink: inherit;
+        --color-ink: var(--box-ink);
+        --color-muted: var(--box-ink);
+        --color-brand: var(--box-ink);
+        --color-accent: var(--box-ink);
+        --color-on-accent: var(--box);
+    }
+
+    .column-box {
+        @apply rounded-media p-6 lg:p-8;
+        background: var(--box);
+        color: var(--box-ink);
+    }
+
+    .column-card,
+    .picture-over {
+        @apply grid overflow-hidden;
+        background: #14181c;
+        color: #fff;
+
+        > * {
+            grid-area: 1 / 1;
+        }
+
+        > img {
+            @apply absolute inset-0 size-full rounded-none object-cover;
+        }
+
+        .prose a {
+            color: inherit;
+        }
+    }
+
+    .column-card {
+        @apply relative rounded-media;
+        min-height: 20rem;
+    }
+
+    .column-text,
+    .picture-text {
+        --color-paper: #fff;
+        --color-ink: #14181c;
+        --color-accent: #fff;
+        --color-on-accent: #14181c;
+
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: end;
+        align-items: start;
+        padding-block: 1.5rem;
+        background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.55));
+    }
+
+    .column-text {
+        padding-inline: 1.5rem;
+        background: linear-gradient(to top, rgb(0 0 0 / 0.8) 35%, rgb(0 0 0 / 0.3));
+    }
+
+    .text-center > .column-card .column-text {
+        align-items: center;
+    }
+
+    .picture-over {
+        position: relative;
+        min-height: clamp(20rem, 42vw, 40rem);
+
+        .picture-text {
+            max-width: none;
+            justify-content: center;
+            padding-block: var(--spacing-section);
+            padding-inline: max(var(--spacing-gutter), calc((100% - var(--container-content)) / 2 + var(--spacing-gutter)));
+            background: rgb(0 0 0 / 0.55);
+        }
+    }
+
+    .quote-single {
+        max-width: 64rem;
+    }
+
+    .section-gap.picture-full {
+        margin-block: 0;
+    }
+
+    .section-band:has(> .picture-full) {
+        padding-block: 0;
+    }
+
     .prose {
         max-width: 68ch;
 
@@ -439,6 +634,34 @@
         }
     }
 
+    .watch {
+        @apply relative grid aspect-video overflow-clip rounded-media bg-tint text-ink;
+
+        > * {
+            grid-area: 1 / 1;
+        }
+
+        > img {
+            @apply size-full object-cover;
+        }
+
+        > .watch-note {
+            @apply z-10 flex flex-col items-center justify-center gap-3 p-3 text-center font-semibold leading-snug;
+        }
+
+        > img + .watch-note {
+            @apply m-3 self-end justify-self-start bg-paper;
+        }
+
+        svg {
+            @apply size-12 shrink-0 text-accent transition-transform;
+        }
+
+        &:hover .watch-note > span {
+            @apply underline underline-offset-4;
+        }
+    }
+
     .nav-drop[open] > summary .icon-chevron {
         rotate: 180deg;
     }
@@ -523,7 +746,7 @@
 
 @layer components {
     /* Haber metni, başlıkla aynı dar sütunda durur. */
-    .article-body .prose {
+    .article-body :is(.prose, .quote-single) {
         max-width: 48rem;
         margin-inline: auto;
     }

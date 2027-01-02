@@ -53,12 +53,14 @@ class TextImage extends BlockComponent
             Radios::make()->name('side')->label(__('Görselin yeri'))->inline()
                 ->options(Options::make([Option::make('right', __('Sağda')), Option::make('left', __('Solda'))]))
                 ->default('right'),
+            ...static::sectionFields(),
         ]);
     }
 
     public function getValidationRules(): array
     {
         return [
+            ...static::sectionRules(),
             'side' => ['nullable', 'in:left,right'],
             'video' => ['nullable', 'string', fn (string $attribute, mixed $value, Closure $fail) => VideoUrl::id($value) ?? $fail(__('YouTube video sayfasının adresini yapıştırın.'))],
         ];
@@ -67,6 +69,7 @@ class TextImage extends BlockComponent
     public function render(): View
     {
         return view('blocks.text-image', [
+            'section' => $this->section(),
             'title' => $this->text('title'),
             'html' => RichTextRenderer::render($this->text('text')),
             'picture' => $this->picture('text_image'),

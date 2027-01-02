@@ -2,6 +2,16 @@
 
 Sayfa ve haberlerde **İçerik Ekle** düğmesiyle eklenir, sürüklenerek sıralanır. Metinler her dilde ayrı yazılır; bir dilde boş kalan blok o dilde görünmez.
 
+## Her bloktaki bölüm ayarları
+
+| Alan | Açıklama |
+| --- | --- |
+| Bölüm zemini | Yok (varsayılan), açık bant, marka rengi, vurgu rengi veya başka renk. Yazının rengi okunacak biçimde kendiliğinden seçilir |
+| Üstteki bölüme yakın dursun | İki bölüm arasındaki boşluğu azaltır |
+| Görüneceği dil | Birden çok dilli sitede çıkar; görseli veya videosu dile göre değişen bölümler içindir |
+
+Sayfa bir görselle veya kendi başlığıyla açılıyorsa sayfadaki **Sayfa başlığını gösterme** kutusu işaretlenir. Başlık arama motorlarına ve ekran okuyuculara yine bildirilir.
+
 Güncellemeden önce kurulmuş sitede editörün blok listesi korunur. Yeni gelen bloğu editöre yönetici **İçerik seçenekleri > Editörün ekleyebileceği bloklar** altında açar.
 
 ## Fotoğraf galerisi
@@ -29,7 +39,23 @@ Araç çubuğundaki tablo düğmesi üç satır, üç sütun ekler. Excel, Word 
 
 ## Sütunlar
 
-Yan yana en fazla dört sütun. Her sütunda başlık, biçimli metin ve görsel vardır; üçü de isteğe bağlıdır, başlığı ve metni boş sütun gösterilmez. Telefonda alt alta dizilir.
+Bir blokta en fazla 24 sütun. Her sütunda başlık, biçimli metin, görsel veya YouTube videosu ve bağlantı vardır; hepsi isteğe bağlıdır, boş sütun gösterilmez. Telefonda alt alta, yalnızca görselden (ör. logo) oluşanlar ikişer ikişer dizilir.
+
+| Alan | Açıklama |
+| --- | --- |
+| Görsellerin yeri | Metnin üstünde 4:3 kırpılmış (varsayılan), metnin üstünde kendi oranında, metnin arkasında (kart) veya renkli kutuda |
+| Genişlik | Eşit (varsayılan) veya on iki parça üzerinden. Satır dolunca sonraki sütun alta geçer |
+| Düğme metni | Yazılırsa düğme çıkar; boşsa başlık ve görsel bağlantı olur |
+
+Video, YouTube servisi açıksa ve ziyaretçi izin verdiyse yerinde oynar. Servis kapalıysa kutu videoyu yeni sekmede açar.
+
+## Görsel
+
+Küçük, orta, sayfa genişliğinde veya kenardan kenara tek görsel. Üzerine başlık, metin ve düğme yazılabilir; yazı okunsun diye görsel koyulaşır. Görselin kendisi de bir adrese bağlanabilir.
+
+## Düğmeler
+
+Yan yana en fazla on iki düğme; satır başında veya ortada durur. Adresi geçersiz düğme gösterilmez.
 
 ## Alıntı
 

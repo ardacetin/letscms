@@ -28,17 +28,19 @@ class Form extends BlockComponent
                 // Bloklar kurulumda, tablolar oluşmadan önce de tanıtılır.
                 ->options(fn () => Options::make(FormModel::query()->orderBy('id')->get()
                     ->map(fn (FormModel $form) => Option::make($form->id, $form->title.($form->published ? '' : __(' (yayında değil)'))))->all())),
+            ...static::sectionFields(),
         ]);
     }
 
     public function getValidationRules(): array
     {
-        return ['form' => ['nullable', Rule::exists('forms', 'id')->whereNull('deleted_at')]];
+        return [...static::sectionRules(), 'form' => ['nullable', Rule::exists('forms', 'id')->whereNull('deleted_at')]];
     }
 
     public function render(): View
     {
         return view('blocks.form', [
+            'section' => $this->section(),
             'form' => FormModel::query()->where('published', true)->find((int) $this->block->input('form')),
             'preview' => Newsletter::isPreview(),
         ]);

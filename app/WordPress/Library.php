@@ -3,6 +3,7 @@
 namespace App\WordPress;
 
 use A17\Twill\Models\File;
+use A17\Twill\Models\Media;
 use App\Models\Article;
 use App\Models\Entry;
 use App\Models\Page;
@@ -47,6 +48,20 @@ class Library
         $record = ($id > 0 ? $this->source("wp:$id") : null) ?? ($url === '' ? null : $this->byFile($url) ?? $this->fetch($url));
 
         return $record?->target_type === 'medias' ? $record->target_id : null;
+    }
+
+    /** Görselin gerçek genişliği; küçük görsel sayfada büyütülmez. */
+    public function width(int $media): int
+    {
+        return (int) Media::query()->whereKey($media)->value('width');
+    }
+
+    /** Adres, haber veya duyuru olarak aktarılan bir yazıya mı ait? */
+    public function isNews(string $url): bool
+    {
+        $address = $this->isOld($url) ? Address::content($url) : null;
+
+        return $address !== null && WordPressRecord::query()->where(['site' => $this->import->site, 'address' => $address, 'target_type' => 'articles'])->exists();
     }
 
     public function document(string $url): ?int

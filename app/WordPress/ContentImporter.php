@@ -27,8 +27,8 @@ use Illuminate\Support\Str;
  */
 class ContentImporter
 {
-    /** Görselin panelde seçilmiş gibi kırpılacağı oran; listede olmayan rol kırpılmaz. */
-    private const RATIOS = ['cover' => 16 / 9, 'text_image' => 4 / 3, 'column_image' => 4 / 3];
+    /** Görselin panelde seçilmiş gibi kırpılacağı oranlar; listede olmayan rol ve 0 kırpılmaz. */
+    private const RATIOS = ['cover' => ['default' => 16 / 9], 'text_image' => ['default' => 4 / 3], 'column_image' => ['default' => 4 / 3, 'dogal' => 0]];
 
     private const SEO_TITLES = ['_yoast_wpseo_title', 'rank_math_title', '_aioseo_title', '_seopress_titles_title'];
 
@@ -45,6 +45,7 @@ class ContentImporter
         private readonly TypeImporter $typed,
         private readonly MediaStore $store,
         private readonly SiteUrls $urls,
+        private readonly Source $source,
     ) {}
 
     /** Kaydın sitedeki dili; o dil aktarılmıyorsa boş metin. */
@@ -105,21 +106,17 @@ class ContentImporter
             return;
         }
 
-        $blocks = [];
+        $built = Layout::built(implode('', array_map(fn (WordPressRecord $version) => $version->data['content'], $versions)))
+            || array_any($versions, fn (WordPressRecord $version) => isset($version->data['meta']['_elementor_edit_mode']));
+        $live = $built || array_any($versions, fn (WordPressRecord $version) => Layout::arranged($version->data['content']));
+        $contents = array_map(function (WordPressRecord $version) use ($import, $live, $deadline) {
+            $live && microtime(true) >= $deadline && throw new Paused;
+            $left = TypeImporter::typeId($import->option('turler')[$version->type] ?? '') === null ? array_keys($version->data['acf'] ?? []) : [];
+            $left === [] || $version->remark(__('Özel alanları aktarılmadı: :names', ['names' => implode(', ', $left)]));
 
-        foreach ($versions as $locale => $version) {
-            $library = new Library($import, $version, $locale, $this->store, $this->urls, $deadline);
-            $blocks[$locale] = (new Converter($library))->convert($version->data['content']);
-
-            if ($import->option('alanlar') && ! $item instanceof Entry && $version->data['fields'] !== []) {
-                $blocks[$locale][] = $this->extraFields($version->data['fields'], $locale);
-            }
-
-            array_map($version->remark(...), $library->notes());
-        }
-
-        // Panelde bunu denetleyici yapar: blok içi tekrarlı alanları tanıtır.
-        TwillBlocks::discoverDynamicRepeaters(TwillBlocks::getBlocks());
+            return ($live ? $this->source->html($import, $version) : null) ?? $version->data['content'];
+        }, $versions);
+        $blocks = $this->convert($import, $versions, $contents, $deadline);
         $target = match (true) {
             $item instanceof Page => 'page',
             $item instanceof Entry => "tur-$item->type_id",
@@ -129,12 +126,106 @@ class ContentImporter
         // Adres başka kayıtla çakıştığında sonuna sayı eklenmiş olabilir.
         $fields['slug'] = collect($versions)->map(fn (WordPressRecord $version, string $locale) => $item->getSlug($locale))->all();
         $fields['published'] = $item->published;
-        $fields['blocks'] = array_map(fn (array $block) => $this->block($block, 'a17-block-app-'), Translations::merge($blocks));
+        $fields['blocks'] = $blocks;
+        $fields['hide_title'] = $item instanceof Page && ($built || Layout::titled(reset($contents)));
 
         DB::transaction(function () use ($item, $fields, $versions, $target) {
             $this->repository($target)->update($item->id, $fields + ($item instanceof Page ? $item->only('template', 'parent_id') : []));
             array_map(fn (WordPressRecord $version) => $version->finish(WordPressRecord::DONE), $versions);
         });
+    }
+
+    /** Aktarılmış kaydın yalnızca bloklarını eski sitedeki görünümüyle yeniler; başlık, adres ve yayın durumu değişmez. */
+    public function refresh(WordPressImport $import, WordPressRecord $record, float $deadline): void
+    {
+        $item = $record->target();
+
+        if ((! $item instanceof Page && ! $item instanceof Article && ! $item instanceof Entry) || $item->trashed()) {
+            return;
+        }
+
+        $versions = [];
+
+        foreach ($import->records()->where(['target_type' => $record->target_type, 'target_id' => $record->target_id, 'status' => WordPressRecord::DONE])->orderBy('id')->get() as $version) {
+            $locale = $this->locale($import, $version);
+            $locale === '' || $versions[$locale] ??= $version;
+        }
+
+        $main = (string) config('site.default_locale');
+        $versions = isset($versions[$main]) ? [$main => $versions[$main]] + $versions : $versions;
+
+        // Çevirileri aynı sayfada duran kayıtlar bir kez işlenir.
+        if ($versions === [] || reset($versions)->id !== $record->id) {
+            return;
+        }
+
+        $key = "$record->target_type:$record->target_id";
+        $revision = $item->revisions()->reorder('id', 'desc')->first();
+
+        if ($revision === null || $revision->isDraft() || $revision->id !== ($import->info['surumler'][$key] ?? null) && $revision->created_at->gt($import->finished_at)) {
+            $import->count('yenilenmedi');
+            $record->finish(WordPressRecord::DONE, __('Panelde düzenlendiği için tasarımı yenilenmedi.'));
+
+            return;
+        }
+
+        $contents = [];
+
+        foreach ($versions as $locale => $version) {
+            microtime(true) < $deadline || throw new Paused;
+            $contents[$locale] = $this->source->html($import, $version);
+        }
+
+        // Bir dili alınamayan sayfa o dilde boş kalmasın.
+        if (in_array(null, $contents, true)) {
+            $import->count('yenilenmedi');
+            $record->finish(WordPressRecord::DONE, __('Eski sitede açık olmadığı için tasarımı yenilenmedi.'));
+
+            return;
+        }
+
+        $blocks = $this->convert($import, $versions, $contents, $deadline);
+        $payload = json_decode($revision->payload, true);
+        unset($payload['cmsSaveType']);
+        $payload['slug'] = $item->slugs->where('active', true)->pluck('slug', 'locale')->all();
+        $built = $item instanceof Page && (Layout::built(implode('', $contents)) || Layout::titled(reset($contents)));
+
+        DB::transaction(function () use ($import, $key, $item, $payload, $blocks, $built, $versions) {
+            $this->repository(match (true) {
+                $item instanceof Page => 'page',
+                $item instanceof Entry => "tur-$item->type_id",
+                default => (string) $item->type,
+            })->update($item->id, ['blocks' => $blocks, 'published' => (bool) $item->published] + ($item instanceof Page ? ['hide_title' => $built] + $item->only('template', 'parent_id') : []) + $payload);
+            $import->info = ['surumler' => [$key => $item->revisions()->max('id')] + ($import->info['surumler'] ?? [])] + $import->info;
+            $import->count('yenilenen');
+            array_map(fn (WordPressRecord $version) => $version->finish(WordPressRecord::DONE), $versions);
+        });
+    }
+
+    /**
+     * @param  array<string, WordPressRecord>  $versions
+     * @param  array<string, string>  $contents  dil => içerik
+     * @return list<array> panelden gönderilmiş biçimde bloklar
+     */
+    private function convert(WordPressImport $import, array $versions, array $contents, float $deadline): array
+    {
+        $blocks = [];
+
+        foreach ($versions as $locale => $version) {
+            $library = new Library($import, $version, $locale, $this->store, $this->urls, $deadline);
+            $blocks[$locale] = (new Converter($library))->convert($contents[$locale]);
+            array_map($version->remark(...), $library->notes());
+
+            // Düz yazıda görsel metin sütunuyla aynı genişliktedir.
+            if ($version->target_type === 'articles' && ! Layout::built($contents[$locale])) {
+                $blocks[$locale] = array_map(fn (array $block) => $block['type'] === 'picture' && $block['plain']['width'] === 'genis' ? array_replace_recursive($block, ['plain' => ['width' => 'orta']]) : $block, $blocks[$locale]);
+            }
+        }
+
+        // Panelde bunu denetleyici yapar: blok içi tekrarlı alanları tanıtır.
+        TwillBlocks::discoverDynamicRepeaters(TwillBlocks::getBlocks());
+
+        return array_map(fn (array $block) => $this->block($block, 'a17-block-app-'), Translations::merge($blocks));
     }
 
     private function repository(string $target): PageRepository|ArticleRepository|EntryRepository
@@ -399,23 +490,20 @@ class ContentImporter
     private function picture(array $picture, string $role): array
     {
         $media = Media::query()->findOrFail($picture['id']);
-        $ratio = self::RATIOS[$role] ?? $media->width / $media->height;
-        $width = min($media->width, (int) round($media->height * $ratio));
-        $height = min($media->height, (int) round($width / $ratio));
+        $crop = function (string $name, float $ratio) use ($media): array {
+            $ratio = $ratio ?: $media->width / $media->height;
+            $width = min($media->width, (int) round($media->height * $ratio));
+            $height = min($media->height, (int) round($width / $ratio));
+
+            return ['name' => $name, 'x' => intdiv($media->width - $width, 2), 'y' => intdiv($media->height - $height, 2), 'width' => $width, 'height' => $height];
+        };
+        $ratios = self::RATIOS[$role] ?? ['default' => 0];
 
         return [
             'id' => $media->id,
-            'crops' => ['default' => ['name' => 'default', 'x' => intdiv($media->width - $width, 2), 'y' => intdiv($media->height - $height, 2), 'width' => $width, 'height' => $height]],
+            'crops' => array_combine(array_keys($ratios), array_map($crop, array_keys($ratios), $ratios)),
             // Sayfada ayrıca yazılmamışsa kütüphanedeki alternatif metin geçerlidir.
             'metadatas' => ['custom' => ['altText' => ($picture['alt'] ?? []) ?: null, 'caption' => ($picture['caption'] ?? []) ?: null, 'video' => null]],
         ];
-    }
-
-    /** Eklentilerin sayfaya yazdığı okunabilir alanlar tabloya dökülür; adları teknik olabilir. */
-    private function extraFields(array $fields, string $locale): array
-    {
-        $rows = collect($fields)->map(fn (string $value, string $name) => '<tr><td>'.e(Str::headline($name)).'</td><td>'.nl2br(e(Str::limit(strip_tags($value), 1000)), false).'</td></tr>')->implode('');
-
-        return ['type' => 'table', 'texts' => ['title' => __('Ek bilgiler', [], $locale), 'table' => "<table><tbody>$rows</tbody></table>"], 'plain' => ['column_headers' => false, 'row_headers' => true], 'medias' => [], 'rows' => []];
     }
 }

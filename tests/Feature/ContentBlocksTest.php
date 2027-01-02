@@ -82,7 +82,7 @@ class ContentBlocksTest extends TestCase
         ]);
 
         $html = $this->get('/sayfa')->assertOk()->assertSee('<strong>konuşuruz</strong>', false)->assertSee('Başlıksız sütun')->assertDontSee('alert(1)')->getContent();
-        $this->assertSame(2, substr_count($html, '<div class="min-w-0">'));
+        $this->assertSame(2, substr_count($html, '<div class="min-w-0"'));
         $this->assertMatchesRegularExpression('~<h3[^>]*>Dinleme</h3>~', $html);
     }
 

@@ -234,6 +234,133 @@ class WordPressImportTest extends TestCase
         ], app(Settings::class)->live('menuler')['header']));
     }
 
+    /** Sayfa oluşturucunun sitede ürettiği HTML; dışa aktarım dosyasında yalnızca kısa kodları vardır. */
+    private function built(string $extra = ''): string
+    {
+        $uploads = self::SITE.'/wp-content/uploads/2024/03';
+        $row = fn (string $style, string $columns) => "<div class=\"wpb_row vc_row\" style=\"$style\"><div class=\"row-bg-wrap\"><div class=\"row-bg\"></div></div><div class=\"row_col_wrap_12\">$columns</div></div>";
+        $column = fn (int $width, string $html) => "<div class=\"vc_col-sm-$width wpb_column\"><div class=\"wpb_wrapper\">$html</div></div>";
+
+        return $row('padding-top: 0px; --row-bg-color: #0b3d2e', $column(12, "<img src=\"$uploads/salon-1024x683.jpg\" width=\"1200\" height=\"800\" alt=\"Açılış\">"))
+            .$row('padding-top: 80px; padding-bottom: 80px', $column(3, '<h3>Kimler için?</h3>').$column(9, '<ul><li>Gönüllüler</li></ul>'))
+            .$row('', $column(6, "<a href=\"https://ortak.example.net/\"><img src=\"$uploads/bahce.jpg\" width=\"300\" alt=\"Ortak\"></a>").$column(6, '<p>Sağdaki metin</p><a class="nectar-button" href="'.self::SITE.'/gizlilik/"><span>Katılın</span></a>'))
+            .'<style>.x{}</style>'.$extra;
+    }
+
+    public function test_page_builder_layout_is_taken_from_the_live_site_and_can_be_renewed(): void
+    {
+        $live = ['1' => $this->built(), '3' => ''];
+        Http::fake(['*/wp-json/wp/v2/pages/*' => function ($request) use (&$live) {
+            $html = $live[basename((string) parse_url($request->url(), PHP_URL_PATH))] ?? '';
+
+            return $html === '' ? Http::response('', 404) : Http::response(['content' => ['rendered' => $html, 'protected' => false]]);
+        }, '*/program/' => Http::response('<html><body class="page page-id-1"><header><h1>Kurum</h1></header><div id="page-header-wrap"><div id="page-header-bg" style="background-color: #6c0167"><h1>Program Hakkında</h1><span class="subheader">Alt başlık</span></div></div><main>İçerik</main></body></html>'),
+            '*.jpg' => Http::response($this->jpeg()), self::SITE.'/*' => Http::response('', 404)]);
+        $codes = '[vc_row bg_color="#0b3d2e"][vc_column width="1/3"][vc_column_text]<h3>Kısa kod</h3>[/vc_column_text][/vc_column][vc_column width="2/3"][vc_column_text]<p>Yedek metin</p>[/vc_column_text][/vc_column][/vc_row]';
+        $file = (new WordPressFile)->attachment(10, 'salon.jpg')->attachment(11, 'bahce.jpg')
+            ->add(1, 'page', 'Program', self::SITE.'/program/', $codes, ['meta' => ['site-post-title' => 'disabled', 'rank_math_seo_score' => '12']])
+            ->add(2, 'page', 'Gizlilik', self::SITE.'/gizlilik/', '<p>Düz metin</p>')
+            ->add(3, 'page', 'Kapalı', self::SITE.'/kapali/', $codes)
+            ->add(5, 'page', 'Ana sayfa taslağı', self::SITE.'/?page_id=5', '<p>x</p>', ['status' => 'draft'])
+            ->add(6, 'page', 'Ana sayfa', self::SITE.'/anasayfa/', '<p>Karşılama</p>');
+        $this->import($file->xml());
+
+        $page = $this->pageOf(1);
+        $blocks = $page->blocks->whereNull('parent_id')->sortBy('position')->values();
+        $this->assertSame(['app-richtext', 'app-picture', 'app-columns', 'app-columns'], $blocks->pluck('type')->all());
+        $this->assertSame(['custom', '#6c0167'], [$blocks[0]->content['ground'], $blocks[0]->content['ground_color']]);
+        $blocks->shift();
+        $this->assertSame(['genis', 'custom', '#0b3d2e'], [$blocks[0]->content['width'], $blocks[0]->content['ground'], $blocks[0]->content['ground_color']]);
+        $this->assertSame([['3', '9'], false], [$blocks[1]->children->sortBy('position')->map(fn ($row) => $row->content['width'])->values()->all(), $blocks[1]->content['attached']]);
+        $this->assertEqualsCanonicalizing(['default', 'dogal'], $blocks[2]->children->first()->medias->pluck('pivot.crop')->all());
+        $this->get('/program')->assertOk()->assertSee('<h1 class="sr-only">Program</h1>', false)->assertSee('--ground: #0b3d2e; --ground-ink: #ffffff', false)
+            ->assertSeeInOrder(['Program Hakkında', 'Alt başlık', 'alt="Açılış"', 'Kimler için?', 'Gönüllüler', 'href="https://ortak.example.net/"', 'alt="Ortak"', 'Sağdaki metin', 'href="/gizlilik"', 'Katılın'], false)
+            ->assertDontSee('rank', false)->assertDontSee('Ek bilgiler')->assertDontSee('.x{}', false);
+        // Eski sitede açılamayan sayfa, dosyadaki kısa kodlardan kurulur.
+        $this->get('/kapali')->assertOk()->assertSeeInOrder(['--ground: #0b3d2e', '--span: 4', 'Kısa kod', '--span: 8', 'Yedek metin'], false);
+        $this->get('/gizlilik')->assertOk()->assertDontSee('class="sr-only">Gizlilik', false);
+        $this->get('/')->assertOk()->assertSee('Karşılama');
+
+        // Panelde düzenlenen sayfaya dokunulmaz; ötekiler eski sitedeki hâliyle yeniden kurulur.
+        $this->travel(5)->minutes();
+        $private = $this->pageOf(2);
+        $live = ['1' => $this->built('<p>Sonradan eklenen</p>'), '2' => '<p>Eski sitedeki yeni metin</p>', '6' => '<p>Yeni karşılama</p>'];
+        app(PageRepository::class)->update($private->id, ['title' => ['tr' => 'Gizlilik'], 'slug' => ['tr' => 'gizlilik'], 'template' => 'standard', 'published' => true, 'languages' => [['value' => 'tr', 'published' => true]], 'blocks' => [$this->textBlock(1, 'Panelde yazıldı')]]);
+        $this->get(self::SCREEN)->assertOk()->assertSee('Tasarımı yeniden al');
+
+        foreach ([1, 2] as $round) {
+            $this->travel(5)->minutes();
+            $this->post(self::SCREEN.'/yenile')->assertRedirect(self::SCREEN);
+            $this->get(self::SCREEN)->assertOk()->assertSee('Yedek alınıyor');
+            $this->finishSteps();
+            $this->get(self::SCREEN)->assertOk()->assertSee('Son yenilemede 2 sayfa yenilendi, 3 sayfa olduğu gibi kaldı');
+        }
+
+        $this->get('/program')->assertOk()->assertSee('Sonradan eklenen')->assertSee('Kimler için?');
+        $this->get('/gizlilik')->assertOk()->assertSee('Panelde yazıldı');
+        $this->get('/kapali')->assertOk()->assertSee('Yedek metin');
+        $this->get('/')->assertOk()->assertSee('Yeni karşılama');
+        $this->assertSame([5, 2], [Page::query()->count(), Media::query()->count()]);
+        $this->assertSame([WordPressRecord::DONE, 'Panelde düzenlendiği için tasarımı yenilenmedi.'], [$this->record(2)->status, $this->record(2)->note]);
+    }
+
+    /** Elementor, Divi ve Gutenberg'in gerçek çıktısının kısaltılmışı: düzen stil dosyasında, içerik REST'te veya yalnızca sayfada. */
+    public static function builders(): array
+    {
+        $uploads = self::SITE.'/wp-content/uploads';
+
+        return [
+            'Elementor bölümleri, renkler ayrı dosyada' => [
+                '<div data-elementor-type="wp-page" data-elementor-id="1" class="elementor elementor-1"><section class="elementor-section elementor-element elementor-element-aa1"><div class="elementor-container"><div class="elementor-column elementor-col-33 elementor-element elementor-element-bb1"><div class="elementor-widget-wrap elementor-element-populated"><div class="elementor-widget-container"><h3 class="elementor-heading-title">Sol</h3></div></div></div><div class="elementor-column elementor-col-66 elementor-element elementor-element-bb2"><div class="elementor-widget-wrap elementor-element-populated"><p>Sağ</p><a class="elementor-button" href="/iletisim/"><span>Yazın</span></a></div></div></div></section></div>',
+                "<link rel=\"stylesheet\" href=\"$uploads/elementor/css/post-1.css?ver=1\"><link rel=\"stylesheet\" href=\"".self::SITE.'/wp-content/themes/tema/style.css">',
+                '.elementor-kit-5{--e-global-color-primary:#123456}.elementor-1 .elementor-element.elementor-element-aa1:not(.elementor-motion-effects-element-type-background){background-color:var( --e-global-color-primary );}.elementor-element-aa1:hover{background-color:#ff0000}@media(max-width:767px){.elementor-element-aa1{background-color:#00ff00}}',
+                true,
+            ],
+            'Elementor kapsayıcıları, REST kapalı' => [
+                '<div data-elementor-type="wp-page" data-elementor-id="1" class="elementor elementor-1"><div class="elementor-element elementor-element-aa1 e-flex e-con e-parent"><div class="e-con-inner"><div class="elementor-element elementor-element-bb1 e-con e-child"><h3>Sol</h3></div><div class="elementor-element elementor-element-bb2 e-con e-child"><p>Sağ</p><a class="elementor-button" href="/iletisim/">Yazın</a></div></div></div></div>',
+                "<link rel=\"stylesheet\" href=\"$uploads/elementor/css/post-1.css\">",
+                '.elementor-1 .elementor-element.elementor-element-aa1{background-color:#123456FF;}@media(min-width:768px){.elementor-1 .elementor-element.elementor-element-bb1{--width:33.3%;}.elementor-1 .elementor-element.elementor-element-bb2{--width:66.6%;}}',
+                false,
+            ],
+            'Divi, degrade zemin ertelenen dosyada' => [
+                '<div class="et_pb_section et_pb_section_0 et_pb_with_background et_section_regular"><div class="et_pb_row et_pb_row_0"><div class="et_pb_column et_pb_column_1_3 et_pb_column_0"><div class="et_pb_module et_pb_text"><div class="et_pb_text_inner"><h3>Sol</h3></div></div></div><div class="et_pb_column et_pb_column_2_3 et_pb_column_1 et-last-child"><div class="et_pb_module et_pb_text"><div class="et_pb_text_inner"><p>Sağ</p></div></div><div class="et_pb_button_module_wrapper"><a class="et_pb_button" href="/iletisim/">Yazın</a></div></div></div></div>',
+                "<link rel=\"preload\" as=\"style\" href=\"/wp-content/et-cache/1/et-core-unified-deferred-1.min.css\" onload=\"this.rel='stylesheet'\">",
+                '.et_pb_section_0.et_pb_section{background-color:#ff0000;background-image:linear-gradient(90deg,#123456 0%,#654321 100%)!important}@media only screen and (max-width:980px){.et_pb_section_0.et_pb_section{background-color:#00ff00!important}}',
+                true,
+            ],
+            'Gutenberg, renk temanın adıyla' => [
+                '<div class="wp-block-group alignfull has-koyu-background-color has-background"><div class="wp-block-columns"><div class="wp-block-column" style="flex-basis:33.33%"><h3>Sol</h3></div><div class="wp-block-column" style="flex-basis:66.66%"><p>Sağ</p><div class="wp-block-buttons"><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/iletisim/">Yazın</a></div></div></div></div></div>',
+                '<style>:root{--wp--preset--color--koyu: #123456}.has-koyu-background-color{background-color: var(--wp--preset--color--koyu) !important;}</style>',
+                '',
+                true,
+            ],
+        ];
+    }
+
+    #[DataProvider('builders')]
+    public function test_layout_survives_whichever_page_builder_the_old_site_used(string $html, string $head, string $css, bool $rest): void
+    {
+        Http::fake([
+            '*/wp-json/*' => $rest ? Http::response(['content' => ['rendered' => $html, 'protected' => false]]) : Http::response(['code' => 'rest_disabled'], 401),
+            '*.css*' => Http::response($css),
+            '*/program/' => Http::response("<html><head>$head</head><body class=\"page page-id-1\"><header><nav>Eski menü</nav></header><div id=\"et-boc\"><main><div class=\"entry-content\">$html</div></main></div><footer>Eski altlık</footer></body></html>"),
+        ]);
+        $file = str_contains($html, 'wp-block-group') ? "<!-- wp:group -->$html<p>Dosyadaki eksik hâl</p><!-- /wp:group -->" : '[vc_row][vc_column][vc_column_text]<p>Dosyadaki eksik hâl</p>[/vc_column_text][/vc_column][/vc_row]';
+        $this->import((new WordPressFile)->add(1, 'page', 'Program', self::SITE.'/program/', $file)->add(2, 'page', 'İletişim', self::SITE.'/iletisim/', '<p>x</p>')->xml());
+
+        $this->get('/program')->assertOk()->assertSeeInOrder(['--ground: #123456; --ground-ink: #ffffff', '--span: 4', 'Sol', '--span: 8', 'Sağ', 'href="/iletisim"', 'Yazın'], false)
+            ->assertDontSee('Dosyadaki eksik')->assertDontSee('Eski menü')->assertDontSee('Eski altlık');
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), '/themes/'));
+    }
+
+    public function test_an_old_address_that_opens_another_page_is_not_imported(): void
+    {
+        Http::fake(['*/wp-json/*' => Http::response('', 404), '*/program/' => Http::response('<body class="home page-id-99"><div class="entry-content"><p>Bambaşka sayfa</p></div></body>')]);
+        $this->import((new WordPressFile)->add(1, 'page', 'Program', self::SITE.'/program/', '[vc_row][vc_column][vc_column_text]<p>Dosyadaki metin</p>[/vc_column_text][/vc_column][/vc_row]')->xml());
+
+        $this->get('/program')->assertOk()->assertSee('Dosyadaki metin')->assertDontSee('Bambaşka');
+    }
+
     public function test_translated_posts_become_languages_of_one_page_and_menus_merge(): void
     {
         Http::fake();
@@ -392,7 +519,7 @@ class WordPressImportTest extends TestCase
         $home = $this->page('Benim ana sayfam', 'benim', ['template' => 'home']);
         $this->publishSettings('menuler', ['header' => [['page' => (string) $home->id]]]);
         $file = (new WordPressFile)->add(1, 'page', 'Eski ana sayfa', self::SITE.'/', '<p>Eski</p>', ['slug' => 'eski-ana'])
-            ->add(2, 'portfolio', 'Proje', self::SITE.'/portfolio/proje/', '<p>Proje</p>', ['meta' => ['yuklenici' => 'Örnek Yapı', 'kod' => '12']])
+            ->add(2, 'portfolio', 'Proje', self::SITE.'/portfolio/proje/', '<p>Proje</p>', ['meta' => ['yuklenici' => 'Örnek Yapı', '_yuklenici' => 'field_65f0c1a2b3c4d', 'site-sidebar-layout' => 'no-sidebar', 'rank_math_seo_score' => '12']])
             ->menuItem(70, 'ana', 'Proje', 1, ['_menu_item_type' => 'post_type', '_menu_item_object_id' => 2]);
         $this->import($file->xml(), ['yayin' => 'taslak', 'alanlar' => '1', 'turler' => ['page' => 'page', 'portfolio' => 'announcement']]);
 
@@ -400,7 +527,9 @@ class WordPressImportTest extends TestCase
         $this->assertSame([0, 0], [Page::query()->whereKeyNot($home->id)->where('published', true)->count(), Article::query()->where('published', true)->count()]);
         $article = Article::query()->firstOrFail();
         $this->assertSame('announcement', $article->type);
-        $this->assertStringContainsString('Örnek Yapı', json_encode($article->blocks->last()->content, JSON_UNESCAPED_UNICODE));
+        // Eklenti ayarları sayfaya dökülmez; aktarılmayan özel alan raporda adıyla durur.
+        $this->assertSame(['app-richtext'], $article->blocks->pluck('type')->all());
+        $this->assertSame('Özel alanları aktarılmadı: yuklenici', $this->record(2)->note);
         // Taslak aktarımda menü de taslaktır; yayındaki menü değişmez.
         $this->assertSame((string) $home->id, app(Settings::class)->live('menuler')['header'][0]['page']);
         $this->assertSame('Proje', app(Settings::class)->draft('menuler')['header'][0]['label']['tr']);
@@ -618,7 +747,7 @@ class WordPressImportTest extends TestCase
         $this->actingAs($this->editor(), 'twill_users');
         $this->get(self::SCREEN)->assertForbidden();
 
-        foreach ([['post', '/dosya'], ['delete', '/dosya/eski.xml'], ['post', '/oku'], ['post', '/basla'], ['post', '/adim'], ['delete', '']] as [$method, $path]) {
+        foreach ([['post', '/dosya'], ['delete', '/dosya/eski.xml'], ['post', '/oku'], ['post', '/basla'], ['post', '/adim'], ['post', '/yenile'], ['delete', '']] as [$method, $path]) {
             $this->$method(self::SCREEN.$path)->assertForbidden();
         }
 
@@ -684,7 +813,7 @@ class WordPressImportTest extends TestCase
 
     private function fakeMedia(): void
     {
-        Http::fake(['*.pdf' => Http::response("%PDF-1.4\n%âãÏÓ\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"), '*.jpg' => Http::response($this->jpeg())]);
+        Http::fake(['*/wp-json/*' => Http::response('', 404), self::SITE.'/*/' => Http::response('', 404), '*.pdf' => Http::response("%PDF-1.4\n%âãÏÓ\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"), '*.jpg' => Http::response($this->jpeg())]);
     }
 
     private function jpeg(): string

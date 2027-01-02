@@ -34,11 +34,11 @@ class Page extends Model
     /** Adresin üretilmesi için gereken ilişkiler; listelerde önceden yüklenir. */
     public const ADDRESS = ['slugs', 'parent.slugs', 'parent.parent.slugs'];
 
-    protected $fillable = ['published', 'template', 'parent_id', 'card_design', 'form_id', 'noindex'];
+    protected $fillable = ['published', 'template', 'parent_id', 'card_design', 'form_id', 'noindex', 'hide_title'];
 
     protected $attributes = ['template' => 'standard'];
 
-    protected $casts = ['noindex' => 'boolean'];
+    protected $casts = ['noindex' => 'boolean', 'hide_title' => 'boolean'];
 
     public $translatedAttributes = ['title', 'summary', 'seo_title', 'seo_description'];
 

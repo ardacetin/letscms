@@ -39,12 +39,19 @@ class Accordion extends BlockComponent
                     Input::make()->name('title')->label(__('Soru veya başlık'))->maxLength(200)->translatable(),
                     Wysiwyg::make()->name('text')->label(__('Açılınca görünen metin'))->toolbarOptions(RichTextRenderer::TOOLBAR)->translatable(),
                 ]),
+            ...static::sectionFields(),
         ]);
+    }
+
+    public function getValidationRules(): array
+    {
+        return static::sectionRules();
     }
 
     public function render(): View
     {
         return view('blocks.accordion', [
+            'section' => $this->section(),
             'title' => $this->text('title'),
             'rows' => $this->repeater('rows')->map(fn ($item) => $item->renderData->block)
                 ->map(fn ($row) => [

@@ -1,5 +1,5 @@
 @if ($cards)
-    <section class="wrap section-gap">
+    <x-ui.section :section="$section ?? null">
         @if ($title !== '' || $all)
             <div class="mb-10 flex flex-wrap items-baseline justify-between gap-4">
                 @if ($title !== '')
@@ -11,5 +11,5 @@
             </div>
         @endif
         @include('partials.entry-cards', ['heading' => $title !== '' ? 'h3' : 'h2'])
-    </section>
+    </x-ui.section>
 @endif

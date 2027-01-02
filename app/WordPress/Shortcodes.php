@@ -60,8 +60,11 @@ class Shortcodes
             return $all;
         }
 
+        $layout = preg_match('/(^|_)(row|row_inner|column|column_inner|section)$/', $name, $part) === 1 && isset($closed[$match[2]]) ? $part[2] : '';
+
         if ($closing !== '') {
             return match (true) {
+                $layout !== '' => "\n\n</div>\n\n",
                 $name === 'caption', $name === 'wp_caption' => '</figure>',
                 $toggle => '</details>',
                 default => "\n\n",
@@ -69,6 +72,7 @@ class Shortcodes
         }
 
         return match (true) {
+            $layout !== '' => "\n\n".self::box($layout, $attributes)."\n\n",
             $name === 'caption', $name === 'wp_caption' => '<figure>',
             $name === 'embed', ! $toggle && preg_match('/_(column_text|text|code|row|row_inner|column|column_inner|section|group|slider|accordion|tabs|tta_accordion|tta_tabs|divider|separator|empty_space)$/', $name) === 1 => "\n\n",
             in_array($name, self::FORMS, true) => self::tag('x-form', ['tur' => $name, 'no' => $attributes['id'] ?? '', 'ad' => $attributes['title'] ?? '']),
@@ -76,6 +80,16 @@ class Shortcodes
             $name === 'gallery' => self::tag('x-galeri', ['no' => $attributes['ids'] ?? $attributes['include'] ?? '', 'tumu' => isset($attributes['ids']) ? '' : '1']),
             default => $this->generic($name, $attributes),
         };
+    }
+
+    /** Satır ve sütun, Layout'un tanıdığı adlarla yazılır. */
+    private static function box(string $part, array $attributes): string
+    {
+        preg_match('#^(\d)[/_](\d)$#', $attributes['width'] ?? $attributes['type'] ?? '', $width);
+        $class = str_starts_with($part, 'column') ? ($width && $width[2] > 0 ? 'vc_col-sm-'.(int) round(12 * $width[1] / $width[2]) : 'vc_column_container') : ($part === 'section' ? 'section' : 'vc_row');
+        $color = $attributes['bg_color'] ?? $attributes['background_color'] ?? (preg_match('/background(?:-color)?:\s*(#[0-9a-f]{3,6}|rgba?\([^)]*\))/i', $attributes['css'] ?? '', $match) ? $match[1] : '');
+
+        return '<div class="'.$class.'"'.(Layout::hex($color) === null ? '' : ' style="background-color: '.Layout::hex($color).'"').'>';
     }
 
     private function generic(string $name, array $attributes): string

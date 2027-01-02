@@ -34,6 +34,9 @@ class Importer
         'kimlik' => 'Site adı taslağa yazılıyor', 'yonlendirme' => 'Eski adresler yönlendiriliyor',
     ];
 
+    /** Aktarılmış sayfaların yalnızca tasarımını yenileyen kısa iş. */
+    public const REFRESH = ['yedek' => 'Yedek alınıyor', 'yenile' => 'Sayfaların tasarımı eski siteden alınıyor'];
+
     private const SECONDS = 8;
 
     /** Arka arkaya bu kadar dosyada bağlantı kurulamazsa kalanlar denenmez. */
@@ -60,6 +63,21 @@ class Importer
     {
         $import->forceFill(['status' => 'calisiyor', 'phase' => 'yedek', 'position' => 0, 'options' => $options])->save();
         $this->publisher->log('wordpress', 'wordpress-basla', [$import->site]);
+    }
+
+    /** Bitmiş aktarımın sayfalarını eski sitedeki görünümüyle yeniden kurar; panelde düzenlenenlere dokunmaz. */
+    public function refresh(WordPressImport $import): void
+    {
+        $info = $import->info;
+        unset($info['sayac']['yenilenen'], $info['sayac']['yenilenmedi'], $info['ulasilamiyor']);
+        $import->forceFill(['status' => 'calisiyor', 'phase' => 'yedek', 'position' => 0, 'info' => ['yenile' => true] + $info])->save();
+        $this->publisher->log('wordpress', 'wordpress-yenile', [$import->site]);
+    }
+
+    /** @return array<string, string> işin adımları */
+    public static function phases(WordPressImport $import): array
+    {
+        return ($import->info['yenile'] ?? false) ? self::REFRESH : self::PHASES;
     }
 
     /** @return bool başka bir pencere aynı işi sürdürüyorsa false */
@@ -99,6 +117,7 @@ class Importer
                 'form' => $this->each($import, $import->records()->whereIn('type', FormConverter::TYPES)->where('status', WordPressRecord::WAITING), $this->form(...)),
                 'icerik' => $this->each($import, $import->records()->whereNotIn('type', Plan::HANDLED)->where('status', WordPressRecord::WAITING), $this->contents->open(...)),
                 'govde' => $this->each($import, $import->records()->where('status', WordPressRecord::OPENED), fn (WordPressImport $import, WordPressRecord $record) => $this->contents->fill($import, $record, $this->deadline)),
+                'yenile' => $this->each($import, $import->records()->where('status', WordPressRecord::DONE)->whereIn('target_type', ['pages', 'articles', 'entries']), fn (WordPressImport $import, WordPressRecord $record) => $this->contents->refresh($import, $record, $this->deadline)),
                 'menu' => $this->menus($import),
                 'kimlik' => $this->identity($import),
                 'yonlendirme' => $this->each($import, $import->records()->where('status', WordPressRecord::DONE)->whereIn('target_type', ['pages', 'articles', 'entries']), $this->redirects(...)),
@@ -111,7 +130,7 @@ class Importer
 
     private function next(WordPressImport $import): void
     {
-        $phases = array_keys(self::PHASES);
+        $phases = array_keys(self::phases($import));
         $import->forceFill(['phase' => $phases[array_search($import->phase, $phases, true) + 1] ?? 'bitti', 'position' => 0])->save();
     }
 
@@ -126,20 +145,23 @@ class Importer
             return;
         }
 
+        // Tasarımı yenilenemeyen kayıt sitede eski hâliyle durur; aktarılmış sayılır.
+        $failed = $import->phase === 'yenile' ? WordPressRecord::DONE : WordPressRecord::FAILED;
+
         // Bellek veya süre aşımı süreci öldürür ve hata yakalanamaz; aynı kayıt üçüncü kez denenmez.
         if ($this->attempts($import, $record->id) > 2) {
-            $record->finish(WordPressRecord::FAILED, __('Sunucunun bellek veya süre sınırı yetmedi.'));
+            $record->finish($failed, __('Sunucunun bellek veya süre sınırı yetmedi.'));
         } else {
             try {
                 $work($import, $record);
             } catch (Paused $pause) {
                 throw $pause;
             } catch (ImportFailed $problem) {
-                $record->finish(WordPressRecord::FAILED, $problem->getMessage());
+                $record->finish($failed, $problem->getMessage());
             } catch (Throwable $problem) {
                 // Günlüğe içerik yazılmaz; yalnızca hatanın yeri.
                 logger()->error('WordPress kaydı aktarılamadı.', ['kayit' => $record->source, 'hata' => $problem::class, 'yer' => basename($problem->getFile()).':'.$problem->getLine()]);
-                $record->refresh()->finish(WordPressRecord::FAILED, __('Beklenmeyen bir hata oluştu; ayrıntısı uygulama günlüğünde.'));
+                $record->refresh()->finish($failed, __('Beklenmeyen bir hata oluştu; ayrıntısı uygulama günlüğünde.'));
             }
         }
 
@@ -161,7 +183,7 @@ class Importer
         try {
             $name = $this->backups->create('aktarim', false);
         } catch (BackupFailed $problem) {
-            $import->forceFill(['status' => 'hazir', 'phase' => null, 'info' => ['sorun' => $problem->getMessage()] + $import->info])->save();
+            $import->forceFill(['status' => ($import->info['yenile'] ?? false) ? 'bitti' : 'hazir', 'phase' => null, 'info' => ['sorun' => $problem->getMessage(), 'yenile' => false] + $import->info])->save();
 
             return;
         }
@@ -340,6 +362,13 @@ class Importer
 
     private function finish(WordPressImport $import): void
     {
+        if ($import->info['yenile'] ?? false) {
+            $this->close($import);
+            $this->publisher->log('wordpress', 'wordpress-bitti', [$import->site]);
+
+            return;
+        }
+
         $tags = $import->records()->whereNotNull('data')->lazyById(200)->flatMap(fn (WordPressRecord $record) => array_column(array_filter($record->data['terms'] ?? [], fn (array $term) => $term[0] === 'post_tag'), 1));
         $import->info = ['etiket' => $tags->unique()->count()] + $import->info;
         $this->close($import);
@@ -350,7 +379,8 @@ class Importer
     private function close(WordPressImport $import): void
     {
         $import->records()->whereNotNull('data')->update(['data' => null]);
-        $import->forceFill(['status' => 'bitti', 'phase' => null, 'finished_at' => now()])->save();
+        // Panelde sonradan düzenlenen sayfa, ilk aktarımın bitişinden sonraki kaydıyla tanınır.
+        $import->forceFill(['status' => 'bitti', 'phase' => null, 'finished_at' => ($import->info['yenile'] ?? false) ? $import->finished_at : now(), 'info' => ['yenile' => false] + $import->info])->save();
         $this->files->clear();
     }
 }

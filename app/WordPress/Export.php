@@ -17,7 +17,7 @@ class Export
 {
     /** Kayıtla birlikte saklanan ek bilgiler. Gerisi eklentilerin kendi verisidir. */
     private const META = [
-        '_wp_attachment_image_alt', '_thumbnail_id', '_wp_page_template', '_hash',
+        '_wp_attachment_image_alt', '_thumbnail_id', '_elementor_edit_mode', '_wp_page_template', '_hash',
         '_menu_item_type', '_menu_item_menu_item_parent', '_menu_item_object', '_menu_item_object_id', '_menu_item_url',
         '_yoast_wpseo_title', '_yoast_wpseo_metadesc', '_yoast_wpseo_meta-robots-noindex', '_yoast_wpseo_primary_category',
         'rank_math_title', 'rank_math_description', 'rank_math_robots', 'rank_math_primary_category',

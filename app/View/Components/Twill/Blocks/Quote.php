@@ -47,12 +47,19 @@ class Quote extends BlockComponent
                     Input::make()->name('role')->label(__('Görevi'))->maxLength(120)->translatable(),
                     Medias::make()->name('person_image')->label(__('Fotoğraf'))->withoutVideoUrl()->withoutCaption()->max(1),
                 ]),
+            ...static::sectionFields(),
         ]);
+    }
+
+    public function getValidationRules(): array
+    {
+        return static::sectionRules();
     }
 
     public function render(): View
     {
         return view('blocks.quote', [
+            'section' => $this->section(),
             'title' => $this->text('title'),
             'quotes' => $this->repeater('quotes')->map(fn ($item) => $item->renderData->block)
                 ->map(fn ($quote) => [

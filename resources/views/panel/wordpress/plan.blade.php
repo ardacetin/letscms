@@ -47,7 +47,7 @@
                     @else
                         <select id="{{ $field }}" name="{{ $field }}">
                             <option value="">{{ __('Seçilmedi') }}</option>
-                            @foreach ($pages as $page)<option value="{{ $page->id }}" @selected((int) $chosen[$field] === $page->id)>{{ $page->title ?: $page->link }}</option>@endforeach
+                            @foreach ($pages as $page)<option value="{{ $page->id }}" @selected((int) $chosen[$field] === $page->id)>{{ $page->title ?: $page->link }}{{ $page->durum === 'publish' ? '' : ' ('.__('taslak').')' }} {{ parse_url((string) $page->link, PHP_URL_PATH) }}</option>@endforeach
                         </select>
                     @endif</div>
             @endforeach
@@ -76,7 +76,7 @@
             </fieldset>
             <div class="pnl-form">
                 <label class="pnl-check"><input type="checkbox" name="kimlik" value="1" @checked($chosen['kimlik'])> <span>{{ __('Site adını ve kısa tanıtımı Genel ayarlar taslağına yaz') }}</span></label>
-                <label class="pnl-check"><input type="checkbox" name="alanlar" value="1" @checked($chosen['alanlar'])> <span>{{ __('Eklentilerin (ör. ACF) özel alanlarını da aktar: içerik türünde ayrı alan, sayfa ve haberde tablo olur') }}</span></label>
+                <label class="pnl-check"><input type="checkbox" name="alanlar" value="1" @checked($chosen['alanlar'])> <span>{{ __('Eklentilerin (ör. ACF) özel alanlarını içerik türlerine aktar: her biri ayrı alan olur') }}</span></label>
                 <span class="pnl-muted">{{ __('Özel alanlarda ziyaretçiye gösterilmeyen notlar da olabilir; işaretlerseniz önce taslak olarak aktarın.') }}</span>
             </div>
         </section>
