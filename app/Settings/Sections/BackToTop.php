@@ -21,6 +21,15 @@ class BackToTop extends Tool
         return __('Uzun sayfada başa döndüren düğme. Hareketi azaltan ziyaretçide sayfa kaymadan başa gelir.');
     }
 
+    protected function places(): array
+    {
+        return [
+            'Durum' => ['yok', 'Aracı açıp kapatır ve hangi dillerde görüneceğini belirler.'],
+            'Kapsam ve zaman' => ['yok', 'Aracın hangi sayfalarda ve hangi tarihler arasında görüneceği.'],
+            'Düğme' => ['kose', 'Sayfanın köşesinde duran düğmenin metni, simgesi ve yeri.'],
+        ];
+    }
+
     protected function groups(): array
     {
         return [

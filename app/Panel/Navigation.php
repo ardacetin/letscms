@@ -9,113 +9,146 @@ use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Models\Type;
 use App\Settings\SectionRegistry;
+use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\Auth;
 
-/** Panel menüsü. Adlar kullanıcının dilinde kurulduğu için oturum açıldıktan sonra kurulur (OpenPanel). */
+/**
+ * Panel menüsü: her gün kullanılan içerik üstte, sitenin görünümü ortada, seyrek açılan sistem ekranları altta.
+ * Adlar ve yetkiler kullanıcıya göre değiştiği için oturum açıldıktan sonra kurulur (OpenPanel).
+ */
+#[Singleton]
 class Navigation
 {
+    /** @var array<string, list<NavigationLink>> başlık => bağlantılar */
+    public private(set) array $groups = [];
+
+    /** @var list<string> menüde yeri belirlenmiş ayar bölümleri */
+    private array $placed = [];
+
     public function build(): void
     {
         TwillNavigation::swap(new \A17\Twill\TwillNavigation);
+        $this->placed = [];
+        $this->groups = array_filter(array_map(fn (array $links) => array_values(array_filter($links)), $this->tree()));
 
-        foreach ($this->navigation() as $link) {
-            TwillNavigation::addLink($link);
-        }
-    }
-
-    /** @return list<NavigationLink> panel belgesindeki bölümler; ayrı yetkisi olan alt bağlantılar başka başlığın altında durabilir */
-    private function navigation(): array
-    {
-        $links = [];
-
-        foreach (PanelArea::cases() as $area) {
-            $sections = $this->sections($area);
-            $children = [...$this->before($area), ...array_column($sections, 1), ...$this->after($area)];
-            $title = $area === PanelArea::Content ? __('İçerik ve menüler') : $area->label();
-            // Alt bölümlerin yetkisi ayrı olabilir; başlık, kullanıcının açabildiği ilk sayfaya gider.
-            $entries = [[$area, $children[0] ?? null], ...$sections];
-            $earlier = [];
-
-            foreach (array_filter($entries, fn (array $entry) => $entry[1] !== null) as [$needed, $target]) {
-                if (in_array($needed, $earlier, true)) {
-                    continue;
-                }
-
-                $link = clone $target;
-                $before = $earlier;
-                $links[] = $link->title($title)
-                    ->onlyWhen(fn () => $this->sees($needed) && ! collect($before)->contains(fn (PanelArea $other) => $this->sees($other)))
-                    ->setChildren(count($children) > 1 ? $children : [])->doNotAddSelfAsFirstChild();
-                $earlier[] = $needed;
+        foreach ($this->groups as $links) {
+            foreach ($links as $link) {
+                TwillNavigation::addLink($link);
             }
         }
-
-        return $links;
     }
 
-    /** @return list<NavigationLink> */
-    private function before(PanelArea $area): array
+    /** @return array<string, list<NavigationLink|null>> */
+    private function tree(): array
     {
-        return match ($area) {
-            PanelArea::Content => [$this->module('pages', __('Sayfalar')), $this->module('articles', __('Haberler ve duyurular')), ...$this->contentTypes()],
-            PanelArea::Forms => [$this->module('forms', __('Formlar'))],
-            PanelArea::Administration => [$this->module('users', __('Kullanıcılar'))],
-            default => [],
-        };
+        $administers = PanelArea::Administration;
+
+        $tree = [
+            '' => [
+                PanelLink::to(__('Özet'), 'dashboard'),
+                NavigationLink::make()->title(__('Siteyi aç'))->toExternalUrl(url('/'))->shouldOpenInNewWindow(),
+            ],
+            __('İçerik') => [
+                $this->module('pages', __('Sayfalar')),
+                $this->module('articles', __('Haberler ve duyurular')),
+                ...$this->contentTypes(),
+                $this->media(),
+                $this->folder(__('Formlar'), [
+                    $this->module('forms', __('Formlar'), PanelArea::Forms),
+                    $this->screen(__('Form yanıtları'), 'yanitlar', PanelArea::Entries, true),
+                    $this->section('form-yanitlari'),
+                ]),
+            ],
+            __('Site') => [
+                $this->section('menuler'),
+                $this->folder(__('Görünüm'), [$this->section('gorunum'), $this->screen(__('Tasarım kütüphanesi'), 'kutuphane', PanelArea::Appearance, true)]),
+                $this->folder(__('Site araçları'), [
+                    ...array_map($this->section(...), array_keys(app(SectionRegistry::class)->area(PanelArea::Tools))),
+                    $this->section('gizlilik'),
+                    $this->screen(__('Tercih kayıtları'), 'tercih-kayitlari', PanelArea::Privacy),
+                ]),
+                $this->folder(__('SEO ve yönlendirmeler'), [
+                    $this->section('seo'),
+                    $this->module('redirects', __('Yönlendirmeler'), PanelArea::Seo),
+                    $this->screen(__('Bulunamayan sayfalar'), 'bulunamayanlar', PanelArea::Seo, true),
+                ]),
+                $this->folder(__('Genel ayarlar'), [
+                    $this->section('genel'),
+                    $this->section('icerik'),
+                    $this->module('types', __('İçerik türleri'), PanelArea::General),
+                ]),
+            ],
+            __('Sistem') => [
+                $this->folder(__('Entegrasyonlar'), [
+                    $this->section('entegrasyonlar'),
+                    $this->section('eposta'),
+                    $this->section('yapay-zeka'),
+                    $this->section('api'),
+                    $this->screen(__('API anahtarları'), 'api-anahtarlari', $administers),
+                    $this->section('webhook'),
+                    $this->screen(__('Bildirim kayıtları'), 'bildirimler', $administers),
+                ]),
+                $this->folder(__('Kullanıcılar'), [
+                    $this->module('users', __('Kullanıcılar'), $administers),
+                    $this->section('yetkiler'),
+                    $this->section('giris-guvenligi'),
+                    $this->screen(__('İki aşamalı giriş'), 'iki-asama', $administers),
+                    $this->screen(__('Geçmiş'), 'gecmis', $administers),
+                ]),
+                $this->folder(__('Bakım'), [
+                    $this->screen(__('Yedekler'), 'yedekler', $administers, true),
+                    $this->section('yedekleme'),
+                    $this->screen(__('WordPress\'ten aktar'), 'wordpress', $administers, true),
+                    $this->screen(__('Ayar paketi'), 'paket', $administers, true),
+                    $this->sees($administers) ? PanelLink::to(__('Siteyi sıfırla'), 'sifirla.show') : null,
+                ]),
+            ],
+        ];
+
+        // Menüye yazılması unutulan yeni bölüm de bulunabilsin.
+        return $tree + [__('Diğer') => array_map($this->section(...), array_diff(array_keys(app(SectionRegistry::class)->all()), $this->placed))];
+    }
+
+    /** Aynı işin ekranları tek başlıkta; başlık, kullanıcının açabildiği ilk ekrana gider. */
+    private function folder(string $title, array $children): ?NavigationLink
+    {
+        $children = array_values(array_filter($children));
+
+        return count($children) < 2 ? $children[0] ?? null
+            : (clone $children[0])->title($title)->setChildren($children)->doNotAddSelfAsFirstChild();
     }
 
     /** @return list<NavigationLink> panelden tanımlanan her içerik türü kendi bağlantısını alır */
     private function contentTypes(): array
     {
-        return app(Types::class)->all()->map(fn (Type $type) => PanelLink::to((string) $type->title, 'entries.index', ['tur' => $type->id])
+        return ! $this->sees(PanelArea::Content) ? [] : app(Types::class)->all()->map(fn (Type $type) => PanelLink::to((string) $type->title, 'entries.index', ['tur' => $type->id])
             ->activeWhen(fn () => request()->routeIs('twill.entries.*', 'twill.terms.*') && request()->attributes->get('icerik-turu') === $type->id))->values()->all();
     }
 
-    /** @return list<array{PanelArea, NavigationLink}> bölümün gerektirdiği yetki ve bağlantısı */
-    private function sections(PanelArea $area): array
+    /** Medya kütüphanesi bulunulan ekranın üstünde pencere olarak açılır. */
+    private function media(): ?NavigationLink
     {
-        $links = $area === PanelArea::Forms
-            ? [[PanelArea::Entries, PanelLink::to(__('Form yanıtları'), 'yanitlar.index', prefix: 'yanitlar.')->onlyWhen(fn () => $this->sees(PanelArea::Entries))]] : [];
-
-        foreach (app(SectionRegistry::class)->all() as $key => $section) {
-            if ($section->menuArea() === $area) {
-                $links[] = [$section->area(), PanelLink::to($section->title(), 'ayar.edit', ['section' => $key], 'ayar.')->onlyWhen(fn () => $this->sees($section->area()))];
-            }
-        }
-
-        return $links;
+        return Auth::guard('twill_users')->user()?->can('access-media-library')
+            ? NavigationLink::make()->title(__('Medya'))->withAttributes(['data-medialib-btn', 'data-closenav-btn']) : null;
     }
 
-    /** @return list<NavigationLink> */
-    private function after(PanelArea $area): array
+    private function section(string $key): ?NavigationLink
     {
-        return match ($area) {
-            PanelArea::Content => [$this->module('types', __('İçerik türleri'))->onlyWhen(fn () => $this->sees(PanelArea::General))],
-            PanelArea::Appearance => [PanelLink::to(__('Tasarım kütüphanesi'), 'kutuphane.index', prefix: 'kutuphane.')],
-            PanelArea::Tools => [PanelLink::to(__('Tercih kayıtları'), 'tercih-kayitlari.index')->onlyWhen(fn () => $this->sees(PanelArea::Privacy))],
-            PanelArea::Integrations => array_map(fn (PanelLink $link) => $link->onlyWhen(fn () => $this->sees(PanelArea::Administration)), [
-                PanelLink::to(__('API anahtarları'), 'api-anahtarlari.index'),
-                PanelLink::to(__('Bildirim kayıtları'), 'bildirimler.index'),
-            ]),
-            PanelArea::Seo => [
-                $this->module('redirects', __('Yönlendirmeler')),
-                PanelLink::to(__('Bulunamayan sayfalar'), 'bulunamayanlar.index', prefix: 'bulunamayanlar.'),
-            ],
-            PanelArea::Administration => [
-                PanelLink::to(__('İki aşamalı giriş'), 'iki-asama.index'),
-                PanelLink::to(__('Geçmiş'), 'gecmis.index'),
-                PanelLink::to(__('Yedekler'), 'yedekler.index', prefix: 'yedekler.'),
-                PanelLink::to(__('WordPress\'ten aktar'), 'wordpress.index', prefix: 'wordpress.'),
-                PanelLink::to(__('Ayar paketi'), 'paket.index', prefix: 'paket.'),
-                PanelLink::to(__('Siteyi sıfırla'), 'sifirla.show'),
-            ],
-            default => [],
-        };
+        $this->placed[] = $key;
+        $section = app(SectionRegistry::class)->find($key);
+
+        return $this->sees($section->area()) ? PanelLink::to($section->title(), 'ayar.edit', ['section' => $key], 'ayar.') : null;
     }
 
-    private function module(string $module, string $title): NavigationLink
+    /** @param bool $nested alt adresleri de bu bağlantıyı seçili tutar */
+    private function screen(string $title, string $route, PanelArea $area, bool $nested = false): ?NavigationLink
     {
-        return NavigationLink::make()->forModule($module)->title($title);
+        return $this->sees($area) ? PanelLink::to($title, "$route.index", prefix: $nested ? "$route." : null) : null;
+    }
+
+    private function module(string $module, string $title, PanelArea $area = PanelArea::Content): ?NavigationLink
+    {
+        return $this->sees($area) ? NavigationLink::make()->forModule($module)->title($title) : null;
     }
 
     private function sees(PanelArea $area): bool

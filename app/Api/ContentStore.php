@@ -386,6 +386,14 @@ class ContentStore
         // Panel formu adresi her kayıtta gönderir; başlık değişince adres kendiliğinden değişmesin.
         $payload['slug'] = array_replace((array) ($payload['slug'] ?? []), $item->slugs->where('active', true)->pluck('slug', 'locale')->all());
 
+        // Panel formu üst sayfayı iki adla kaydeder; eski seçim, API'nin yazdığı yeni üst sayfanın denetimini atlatmasın.
+        unset($payload['ust_sayfa']);
+        $payload = ($item instanceof Page ? ['parent_id' => $item->parent_id] : []) + $payload;
+
+        if (! $item instanceof Entry) {
+            $payload = $this->repository($item->getTable())->known($payload);
+        }
+
         // Yayın durumu listeden de değiştirilebilir; o işlem sürüm oluşturmaz.
         return ['published' => (bool) $item->published] + $payload;
     }

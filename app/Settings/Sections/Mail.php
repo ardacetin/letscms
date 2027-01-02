@@ -84,6 +84,15 @@ class Mail extends Section
         return parent::complete($content);
     }
 
+    protected function places(): array
+    {
+        return [
+            'Gönderici' => ['eposta', 'Sitenin gönderdiği e-postalarda "Kimden" satırında görünür.'],
+            'Gönderim servisi' => ['eposta', 'E-postaları gönderen hesap. Tanımlanmazsa form bildirimleri gitmez.'],
+            'Bildirim şablonu' => ['eposta', 'Form bildirimlerinde yanıtların üstünde ve altında yazan metin.'],
+        ];
+    }
+
     protected function groups(): array
     {
         $secret = 'Şifreli saklanır ve bir daha gösterilmez. Değiştirmek için yenisini yazın, boş bırakırsanız kayıtlı değer kalır.';

@@ -24,6 +24,9 @@ class Menus extends Section
 
     public const LABEL = 150;
 
+    /** Bağlantının türü => adresini veren alan */
+    private const KINDS = ['sayfa' => 'page', 'belge' => 'file', 'adres' => 'url', 'baslik' => null];
+
     /** @var array<string, string>|null */
     private ?array $titles = null;
 
@@ -42,14 +45,18 @@ class Menus extends Section
         return PanelArea::Menus;
     }
 
-    public function menuArea(): PanelArea
-    {
-        return PanelArea::Content;
-    }
-
     public function description(): string
     {
         return __('Sıra, sürükleyerek değiştirilir. Seçilen sayfanın adresi değişse de bağlantı çalışır; o dilde yayında olmayan sayfa menüde görünmez.');
+    }
+
+    protected function places(): array
+    {
+        return [
+            'Üst menü' => ['ust', 'Sayfanın üstündeki ana menü; dar ekranda menü düğmesinin içindedir.'],
+            'Yardımcı menü' => ['bant', 'Bazı üst menü görünümlerinde ana menünün üstündeki küçük satır. Diğer görünümlerde kullanılmaz.'],
+            'Alt menü' => ['alt', 'Her sayfanın altındaki bağlantı listesi.'],
+        ];
     }
 
     protected function groups(): array
@@ -64,7 +71,7 @@ class Menus extends Section
     {
         $label = ($row['label'][config('site.default_locale')] ?? '') ?: ($this->titles ??= $this->pages())[$row['page'] ?? ''] ?? $row['url'] ?? '';
 
-        return $row + ['summary' => str_repeat('– ', self::level($row)).$label];
+        return $row + ['summary' => str_repeat("\u{2003}\u{2003}", self::level($row)).$label];
     }
 
     /** v1.0.14 ve öncesinde satırda yalnızca "alt bağlantı" işareti vardı. */
@@ -85,9 +92,32 @@ class Menus extends Section
 
     public function validated(array $payload, array $current = []): array
     {
-        $payload['repeaters'] = self::withLevels($payload['repeaters'] ?? []);
+        $payload['repeaters'] = self::withLevels(array_map(self::onlyChosen(...), $payload['repeaters'] ?? []));
 
         return self::withLevels(parent::validated($payload, $current));
+    }
+
+    /** Türü değiştirilen satırda ekrandan kalkan eski seçim sitede kalmaz. */
+    private static function onlyChosen(mixed $rows): mixed
+    {
+        return ! is_array($rows) ? $rows : array_map(fn (mixed $row) => is_array($row) && self::named($row)
+            ? array_replace($row, array_fill_keys(array_diff(['page', 'file', 'url'], [self::KINDS[$row['kind']]]), null)) : $row, $rows);
+    }
+
+    /** Dördüncü türün alanı yoktur; isset() onu tanımsız sayar. */
+    private static function named(array $row): bool
+    {
+        return is_string($row['kind'] ?? null) && array_key_exists($row['kind'], self::KINDS);
+    }
+
+    private static function kind(array $row, string $place): string
+    {
+        return match (true) {
+            filled($row['page'] ?? null) => 'sayfa',
+            filled($row['file'] ?? null) => 'belge',
+            filled($row['url'] ?? null) => 'adres',
+            default => self::named($row) ? $row['kind'] : ($place === 'header' ? 'baslik' : 'adres'),
+        };
     }
 
     /** "child", sürüm geri alınırsa eski kodun menüyü iki kademeli göstermesi için saklanır. */
@@ -98,6 +128,12 @@ class Menus extends Section
                 ? ['level' => (string) self::level($row), 'child' => self::level($row) > 0] + $row : $row, $content['header']);
         }
 
+        foreach (array_keys(self::PLACES) as $place) {
+            if (is_array($content[$place] ?? null)) {
+                $content[$place] = array_map(fn (mixed $row) => is_array($row) ? ['kind' => self::kind($row, $place)] + $row : $row, $content[$place]);
+            }
+        }
+
         return $content;
     }
 
@@ -105,18 +141,21 @@ class Menus extends Section
     private function linkFields(bool $withChildren): array
     {
         return [
-            Field::select('page', 'İç sayfa', fn () => ['' => 'Seçilmedi'] + $this->pages())->note('İçerik türlerinin liste sayfaları da burada seçilir.'),
-            Field::select('file', 'Belge', fn () => ['' => 'Seçilmedi'] + $this->files())->note('Yalnızca iç sayfa seçilmediğinde kullanılır. Belgeler medya kütüphanesinin "Dosyalar" sekmesine yüklenir.'),
-            Field::text('label', 'Menü metni', self::LABEL)->translatable()->note('İç sayfada boş bırakılırsa sayfa başlığı kullanılır. Belgede ve dış adreste zorunludur.'),
-            Field::text('url', 'Dış adres', 500)->placeholder('https://')->note($withChildren ? 'Yalnızca iç sayfa ve belge seçilmediğinde kullanılır. Üçü de boşsa satır, altındakileri açan bir başlık olur.' : 'Yalnızca iç sayfa ve belge seçilmediğinde kullanılır.')
+            Field::select('kind', 'Bağlantı neye gitsin?', ['sayfa' => 'Sitedeki bir sayfaya', 'belge' => 'Bir belgeye (PDF gibi)', 'adres' => 'Başka bir siteye', ...($withChildren ? ['baslik' => 'Hiçbir yere, yalnızca altını açan başlık'] : [])])->default('sayfa'),
+            ...($withChildren ? [
+                Field::select('level', 'Menüdeki yeri', ['0' => 'Ana başlık', '1' => '1. alt kademe', '2' => '2. alt kademe', '3' => '3. alt kademe'])->default('0')
+                    ->note('Alt kademe, listede üstünde duran satırın altında açılır.'),
+            ] : []),
+            Field::select('page', 'Sayfa', fn () => ['' => 'Seçilmedi'] + $this->pages())->showWhen('kind', 'sayfa'),
+            Field::select('file', 'Belge', fn () => ['' => 'Seçilmedi'] + $this->files())->note('Belgeler medya kütüphanesinin "Dosyalar" sekmesine yüklenir.')->showWhen('kind', 'belge'),
+            Field::text('url', 'Dış adres', 500)->placeholder('https://')->showWhen('kind', 'adres')
                 ->rules(function (string $attribute, mixed $value, Closure $fail) {
                     if (ExternalUrl::clean($value) === null) {
-                        $fail('Dış adres https:// ile başlamalı.');
+                        $fail(__('Dış adres https:// ile başlamalı.'));
                     }
                 }),
+            Field::text('label', 'Menüde yazacak metin', self::LABEL)->translatable()->note('Sayfada boş bırakılırsa sayfanın başlığı yazılır.'),
             ...($withChildren ? [
-                Field::select('level', 'Kademe', ['0' => 'Ana başlık', '1' => '1. alt kademe', '2' => '2. alt kademe', '3' => '3. alt kademe'])->default('0')
-                    ->note('Bağlantı, listede kendisinden önce gelen bir üst kademedeki satırın altında açılır.'),
                 Field::text('description', 'Kısa açıklama', 90)->translatable()->note('Yalnızca geniş açılır menüde görünür.'),
             ] : []),
         ];
@@ -142,13 +181,17 @@ class Menus extends Section
 
         foreach (array_keys(self::PLACES) as $place) {
             foreach ($payload[$place] ?? [] as $index => $link) {
-                if (blank($link['page'] ?? null)) {
-                    $opens = $place === 'header' && self::level($payload[$place][$index + 1] ?? []) > self::level($link);
+                $field = self::KINDS[$kind = self::kind($link, $place)];
 
-                    if (blank($link['file'] ?? null) && ! $opens) {
-                        $rules["repeaters.$place.$index.url"] = ['required'];
-                    }
+                if ($field !== null && blank($link[$field] ?? null)) {
+                    $rules["repeaters.$place.$index.$field"] = ['required'];
+                }
 
+                if ($kind === 'baslik' && self::level($payload[$place][$index + 1] ?? []) <= self::level($link)) {
+                    $rules["repeaters.$place.$index.kind"] = [fn (string $attribute, mixed $value, Closure $fail) => $fail(__('":label" başlığının altında bağlantı yok. Altına bir alt kademe satırı ekleyin veya başlığa sayfa seçin.', ['label' => collect($link['label'] ?? [])->filter()->first()]))];
+                }
+
+                if ($kind !== 'sayfa') {
                     if (collect($link['label'] ?? [])->filter()->isEmpty()) {
                         $rules["repeaters.$place.$index.label.".config('site.default_locale')] = ['required'];
                     }

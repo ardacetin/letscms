@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Twill;
 use A17\Twill\Http\Controllers\Admin\ModuleController;
 use A17\Twill\Models\Contracts\TwillModelContract;
 use A17\Twill\Services\Forms\Fields\Input;
-use A17\Twill\Services\Forms\Fieldset;
 use A17\Twill\Services\Forms\Form;
 use A17\Twill\Services\Listings\Columns\Text;
 use A17\Twill\Services\Listings\TableColumns;
@@ -17,6 +16,7 @@ use App\Forms\Upload;
 use App\Http\Controllers\Twill\Concerns\WorksInPanel;
 use App\Models\Form as FormModel;
 use App\Models\Page;
+use App\Panel\FormGroup;
 use App\Settings\Field;
 use App\Support\Seo;
 
@@ -28,6 +28,16 @@ class FormController extends ModuleController
     protected $moduleName = 'forms';
 
     protected $modelTitle = 'Form';
+
+    /** Bölümün alanları nerede işe yarar? (FormGroup) */
+    private const PLACES = [
+        'Sorular' => ['icerik', 'Ziyaretçinin dolduracağı alanlar. Formu bir sayfada göstermek için sayfaya "Form" bloğu ekleyin.'],
+        'Bildirim e-postası' => ['eposta', 'Form doldurulunca size gelen e-posta.'],
+        'Otomatik yanıt' => ['eposta', 'Formu dolduran kişiye giden teşekkür e-postası.'],
+        'Yanıtların saklanması' => ['panel', 'Yanıtlar panelde Form yanıtları ekranında durur.'],
+        'Süre ve sınır' => ['icerik', 'Süre dolunca veya sınıra ulaşılınca sitede formun yerine kapanış metni görünür.'],
+        'Ziyaretçinin gördüğü metinler' => ['icerik', 'Formun üstünde, düğmesinde ve gönderimden sonra görünen metinler.'],
+    ];
 
     protected function panelArea(): PanelArea
     {
@@ -77,8 +87,8 @@ class FormController extends ModuleController
             Field::select('width', 'Genişlik', ['' => 'Tam satır', 'yarim' => 'Yarım satır']),
             Field::select('when_field', 'Şu soruya bağlı göster', fn () => ['' => 'Her zaman göster'] + self::sources($form))
                 ->note('Listede formun kayıtlı soruları görünür; yeni eklenen soru için önce formu kaydedin. Bağlı olunan soru bu alandan önce gelmelidir.'),
-            Field::select('when_rule', 'Koşul', Condition::RULES)->default('esit'),
-            Field::textarea('when_value', 'Beklenen yanıtlar', 500, 2)->note('Her satıra bir yanıt; seçenekleri varsayılan dildeki yazılışıyla yazın. "Yanıtlandıysa" ve "yanıtlanmadıysa" için boş bırakın.'),
+            Field::select('when_rule', 'Koşul', Condition::RULES)->default('esit')->showWhenFilled('when_field'),
+            Field::textarea('when_value', 'Beklenen yanıtlar', 500, 2)->note('Her satıra bir yanıt; seçenekleri varsayılan dildeki yazılışıyla yazın. "Yanıtlandıysa" ve "yanıtlanmadıysa" için boş bırakın.')->showWhenFilled('when_field'),
         ];
     }
 
@@ -140,10 +150,10 @@ class FormController extends ModuleController
     public function getForm(TwillModelContract $model): Form
     {
         $form = parent::getForm($model);
-        $form->add(Field::repeater('fields', 'Alan', self::questionFields($model instanceof FormModel ? $model : null), 'label', FormModel::MAX_FIELDS)->trigger('Alan ekle')->toTwill());
+        $questions = Field::repeater('fields', 'Alan', self::questionFields($model instanceof FormModel ? $model : null), 'label', FormModel::MAX_FIELDS)->trigger('Alan ekle');
 
-        foreach (self::groups() as $title => $fields) {
-            $form->addFieldset(Fieldset::make()->title(__($title))->id(str($title)->slug())->fields(array_map(fn (Field $field) => $field->toTwill(true), $fields)));
+        foreach (['Sorular' => [$questions]] + self::groups() as $title => $fields) {
+            $form->addFieldset(FormGroup::make($title, $fields, self::PLACES[$title], true));
         }
 
         return $form;
@@ -152,7 +162,7 @@ class FormController extends ModuleController
     protected function formData($request): array
     {
         // Metinler ayrı çeviri tablosunda değil, formun kendi kaydında dile göre durur.
-        return ['translate' => true, 'translateTitle' => false, 'controlLanguagesPublication' => false];
+        return ['disableContentFieldset' => true, 'translate' => true, 'translateTitle' => false, 'controlLanguagesPublication' => false];
     }
 
     protected function previewData($item): array

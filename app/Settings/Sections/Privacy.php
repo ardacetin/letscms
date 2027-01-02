@@ -34,11 +34,6 @@ class Privacy extends Section
         return PanelArea::Privacy;
     }
 
-    public function menuArea(): PanelArea
-    {
-        return PanelArea::Tools;
-    }
-
     public function description(): string
     {
         return __('Çerez bildirimi, tercih penceresi, kategoriler ve çerez envanteri. Buradaki metinler başlangıç önerisidir; her site için hukuk danışmanınızla gözden geçirin. Sistem mevzuata uygunluk garantisi vermez.');
@@ -47,6 +42,18 @@ class Privacy extends Section
     public static function preferenceCookie(Site $site): string
     {
         return 'tercih_'.str_replace('-', '_', $site->key());
+    }
+
+    protected function places(): array
+    {
+        return [
+            'Bildirim' => ['pencere', 'Ziyaretçinin siteye ilk girişinde gördüğü çerez bildirimi.'],
+            'Metinler' => ['pencere', 'Çerez bildiriminde ve tercih penceresinde yazanlar.'],
+            'Politikalar ve süreler' => ['pencere alt', 'Bildirimde bağlantısı verilen sayfalar ve ziyaretçinin kararının ne kadar geçerli olacağı.'],
+            'Kategoriler' => ['pencere', 'Ziyaretçinin tercih penceresinde tek tek açıp kapatabildiği gruplar.'],
+            'Çerez envanteri' => ['pencere', 'Her kategorinin altında listelenen çerezler.'],
+            'Gözden geçirme' => ['panel', 'Yalnızca panelde görünür. Metinleri kimin ne zaman kontrol ettiğini kaydedin.'],
+        ];
     }
 
     protected function groups(): array

@@ -26,14 +26,16 @@ class ApiAccess extends Section
         return PanelArea::Administration;
     }
 
-    public function menuArea(): PanelArea
-    {
-        return PanelArea::Integrations;
-    }
-
     public function description(): string
     {
         return __('Başka yazılımların siteye anahtarla bağlanması. Anahtarlar "API anahtarları" ekranında açılır ve iptal edilir. Kapatınca anahtarlar silinmez, çalışmaz.');
+    }
+
+    protected function places(): array
+    {
+        return [
+            'Bağlantı' => ['yok', 'Ziyaretçi bir değişiklik görmez; yalnızca anahtar verdiğiniz yazılımlar bağlanır.'],
+        ];
     }
 
     protected function groups(): array

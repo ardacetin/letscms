@@ -12,6 +12,7 @@ use App\Models\Type;
 use App\Repositories\EntryRepository;
 use App\Repositories\TermRepository;
 use App\Repositories\TypeRepository;
+use App\Support\SiteUrls;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -69,6 +70,16 @@ class ContentTypesTest extends TestCase
     {
         $response->assertUnprocessable();
         $this->assertArrayHasKey($field, $response->json());
+    }
+
+    #[Test]
+    public function a_subheading_stays_above_a_gallery(): void
+    {
+        $type = $this->type('Projeler', [$this->field(Kind::Heading, 'Uygulama'), $this->field(Kind::Gallery, 'Fotoğraflar'), $this->field(Kind::Heading, 'Boş kalan')]);
+        $name = collect($type->definition()->fields)->firstWhere('type', Kind::Gallery)->name;
+        $entry = $this->entry($type, 'Bahçe', 'bahce', ['medias' => [$name => [$this->photo('bahce', 'Bahçe')]]]);
+
+        $this->get(app(SiteUrls::class)->entry($entry, 'tr'))->assertOk()->assertSee('Uygulama')->assertDontSee('Boş kalan');
     }
 
     #[Test]

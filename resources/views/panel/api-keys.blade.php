@@ -32,7 +32,7 @@
                         <td data-label="{{ __('Açan') }}">{{ $key->owner?->name ?? __('Silinmiş kullanıcı') }}</td>
                         <td data-label="{{ __('Son kullanım') }}">{{ App\Support\SiteTime::local($key->last_used_at)?->translatedFormat('j F Y H:i') ?? __('Hiç') }}</td>
                         <td data-label="{{ __('Durum') }}">{{ $state }}</td>
-                        <td>@if (! $key->revoked_at)<form method="post" action="{{ route('twill.api-anahtarlari.revoke', $key->id) }}">@csrf @method('delete')<button class="pnl-button pnl-button--quiet" aria-label="{{ __(':name anahtarını iptal et', ['name' => $key->name]) }}">{{ __('İptal et') }}</button></form>@endif</td>
+                        <td>@if (! $key->revoked_at)<x-panel-confirm :label="__('İptal et')" :text="__('Bu anahtarı kullanan yazılım hemen durur. Anahtar yeniden açılamaz.')" :name="__(':name anahtarını iptal et', ['name' => $key->name])"><form method="post" action="{{ route('twill.api-anahtarlari.revoke', $key->id) }}">@csrf @method('delete')<button class="pnl-button pnl-button--danger">{{ __('Anahtarı iptal et') }}</button></form></x-panel-confirm>@endif</td>
                     </tr>
                 @endforeach
             </tbody>

@@ -13,6 +13,7 @@ use App\Models\DesignPreset;
 use App\Panel\EditGuard;
 use App\Settings\Publisher;
 use App\Settings\SectionRegistry;
+use App\Settings\Settings;
 use App\Site\Site;
 use App\Support\PreviewResponse;
 use Illuminate\Contracts\View\View;
@@ -162,7 +163,18 @@ class LibraryController
     }
 
     /** "Uygula ve yayınla" siteyi hemen değiştirir; "Taslağa uygula" yalnızca Tema ayarları taslağına yazar. */
-    public function apply(Request $request, Publisher $publisher): RedirectResponse
+    public function apply(Request $request, Publisher $publisher, Settings $settings): RedirectResponse
+    {
+        return EditGuard::exclusive('ayar:gorunum', function () use ($request, $publisher, $settings) {
+            $settings->reload();
+
+            return ($conflict = EditGuard::conflict('ayar:gorunum')) === null
+                ? $this->applyNow($request, $publisher)
+                : redirect()->route('twill.kutuphane.builder')->withErrors(['kimlik' => $conflict]);
+        });
+    }
+
+    private function applyNow(Request $request, Publisher $publisher): RedirectResponse
     {
         $publish = $request->boolean('yayinla');
         abort_if($publish && ! $request->user('twill_users')->can('panel', [PanelArea::Appearance, PanelAction::Publish]), 403);

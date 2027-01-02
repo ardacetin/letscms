@@ -10,6 +10,7 @@ use App\Design\Family;
 use App\Models\Page;
 use App\Models\Redirect;
 use App\Repositories\PageRepository;
+use App\Settings\Publisher;
 use App\Settings\SectionRegistry;
 use App\Settings\Settings;
 use App\Support\MenuBuilder;
@@ -200,6 +201,35 @@ class PanelTest extends TestCase
             $this->useDesign(['header' => $design]);
             $this->get('/kamp-2025')->assertOk()->assertSeeInOrder(['Ne yapıyoruz?', 'Girişimcilik', 'Yaz kampı', '2025'])->assertDontSee('Kurum')->assertDontSee('href=""', false);
         }
+    }
+
+    public function test_an_untranslated_heading_still_holds_its_links(): void
+    {
+        $page = $this->page('Kamp', 'kamp');
+        app(Publisher::class)->saveDraft('menuler', ['header' => [['level' => '0', 'label' => ['en' => 'Programmes'], 'url' => '', 'page' => '', 'file' => ''], ['level' => '1', 'label' => ['tr' => 'Kamp'], 'page' => (string) $page->id, 'url' => '', 'file' => '']]] + app(Settings::class)->live('menuler'));
+        app(Publisher::class)->publish(['menuler']);
+
+        $items = app(MenuBuilder::class)->items('header');
+        $this->assertSame([['Programmes'], ['Kamp']], [array_column($items, 'label'), array_column($items[0]['children'], 'label')]);
+    }
+
+    /** Satırda yalnızca seçilen hedef kalır; eski seçim sessizce bağlantıyı değiştiremez. */
+    public function test_a_menu_row_goes_only_where_it_says(): void
+    {
+        $page = $this->page('Kamp', 'kamp');
+        $this->actingAs($this->admin(), 'twill_users');
+        $row = fn (string $kind, array $rest = []) => ['kind' => $kind, 'level' => '0', 'label' => ['tr' => 'Satır'], 'url' => 'https://example.com', 'page' => (string) $page->id, ...$rest];
+        $save = fn (array $rows, string $place = 'header') => $this->putJson('/admin/ayarlar/menuler', ['repeaters' => [$place => $rows]]);
+
+        $save([$row('sayfa'), $row('adres'), $row('baslik'), $row('sayfa', ['level' => '1'])])->assertOk();
+        $this->post('/admin/ayarlar/menuler/yayin')->assertSessionHasNoErrors();
+        $this->assertSame(['/kamp', 'https://example.com', null], array_column(app(MenuBuilder::class)->items('header'), 'url'));
+
+        // Hata, kullanıcının gördüğü alanın altına yazılır.
+        $save([$row('adres', ['url' => ''])])->assertUnprocessable()->assertSee('repeaters.header.0.url');
+        $save([$row('sayfa', ['page' => null])])->assertUnprocessable()->assertSee('repeaters.header.0.page');
+        $save([$row('baslik')])->assertUnprocessable()->assertSee('repeaters.header.0.kind');
+        $save([$row('baslik')], 'footer')->assertUnprocessable();
     }
 
     /** v1.0.14 ve öncesinin kayıtları olduğu gibi okunur. */

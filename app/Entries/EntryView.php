@@ -55,16 +55,16 @@ final class EntryView
      */
     public function bands(): array
     {
+        $sections = array_values(array_filter(array_map(fn (EntryField $field) => $field->type->isFact() ? null : $this->section($field), $this->fields())));
         $bands = [];
 
-        foreach ($this->fields() as $field) {
-            $section = $field->type->isFact() ? null : $this->section($field);
-
-            if ($section === null) {
+        foreach ($sections as $index => $section) {
+            // Altında içerik kalmayan ara başlık görünmez.
+            if ($section['kind'] === 'heading' && ($sections[$index + 1]['kind'] ?? 'heading') === 'heading') {
                 continue;
             }
 
-            $wide = in_array($field->type, [Kind::Image, Kind::Gallery], true);
+            $wide = in_array($section['kind'], ['picture', 'gallery'], true);
             $last = array_key_last($bands);
 
             if ($wide || $last === null || $bands[$last]['wide']) {
@@ -74,10 +74,7 @@ final class EntryView
             }
         }
 
-        // Altında içerik kalmayan ara başlık görünmez.
-        $bands = array_map(fn (array $band) => ['items' => array_values(array_filter($band['items'], fn (array $item, int $index) => $item['kind'] !== 'heading' || (isset($band['items'][$index + 1]) && $band['items'][$index + 1]['kind'] !== 'heading'), ARRAY_FILTER_USE_BOTH))] + $band, $bands);
-
-        return array_values(array_filter($bands, fn (array $band) => $band['items'] !== []));
+        return $bands;
     }
 
     /** @return array<string, mixed>|null */

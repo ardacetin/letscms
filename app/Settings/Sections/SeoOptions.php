@@ -30,6 +30,17 @@ class SeoOptions extends Section
         return __('Kendi değeri olmayan sayfaların üst verileri, arama motoru görünürlüğü ve site haritası. Tek bir sayfanın değerleri o sayfanın formundadır.');
     }
 
+    protected function places(): array
+    {
+        return [
+            'Varsayılan üst veriler' => ['arama', 'Google sonuçlarında ve bağlantı paylaşılınca görünen başlık, açıklama ve görsel. Kendi değeri olan sayfa onu kullanır.'],
+            'Arama motoru görünürlüğü' => ['arama', 'Sitenin Google ve benzerlerinde çıkıp çıkmayacağı.'],
+            'Bulunamayan sayfalar' => ['panel', 'Ziyaretçinin açmaya çalıştığı ama sitede olmayan adreslerin listesi.'],
+            'Yapısal veri' => ['arama', 'Arama motorlarının kurumunuzu ve haberlerinizi tanıması için sayfaya eklenen görünmez bilgi.'],
+            'Site haritası' => ['arama', 'Arama motorlarına verilen sayfa listesi. Ziyaretçi görmez.'],
+        ];
+    }
+
     protected function groups(): array
     {
         return [
@@ -37,7 +48,7 @@ class SeoOptions extends Section
                 Field::text('title_pattern', 'Başlık biçimi', 80)->translatable()->default(array_map(fn () => '{baslik} | {site}', Languages::available()))
                     ->note('{baslik} sayfanın başlığı, {site} site adıdır.')
                     ->rules(fn (string $attribute, mixed $value, Closure $fail) => str_contains((string) $value, '{baslik}') || blank($value)
-                        ? null : $fail('Başlık biçiminde {baslik} yer almalı.')),
+                        ? null : $fail(__('Başlık biçiminde {baslik} yer almalı.'))),
                 Field::text('description', 'Varsayılan açıklama', 300)->translatable()->siteOnly()->note('Özeti ve SEO açıklaması olmayan sayfalarda kullanılır.'),
                 Field::media('share', 'Varsayılan paylaşım görseli', 1200 / 630)->note('1200 × 630 piksel. Kendi görseli olmayan sayfalarda kullanılır.'),
             ],

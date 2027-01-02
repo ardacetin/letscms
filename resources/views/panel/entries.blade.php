@@ -18,6 +18,7 @@
         <p class="pnl-actions"><a class="pnl-button" href="{{ route('twill.yanitlar.export', $filter) }}">{{ __(':count yanıtı CSV olarak indir', ['count' => $entries->total()]) }}</a></p>
         <form method="post" action="{{ route('twill.yanitlar.destroy', $filter) }}">
             @csrf @method('delete')
+            <input type="hidden" name="son" value="{{ $last }}">
             @php $deletes = auth('twill_users')->user()->can('panel', [App\Enums\PanelArea::Entries, App\Enums\PanelAction::Edit]); @endphp
             <table class="pnl-table">
                 <thead><tr>

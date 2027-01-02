@@ -21,6 +21,16 @@ class QuickContact extends Tool
         return __('Telefon, e-posta ve WhatsApp bağlantıları. Ziyaretçi bağlantıya basmadan hiçbir dış hizmete istek gitmez.');
     }
 
+    protected function places(): array
+    {
+        return [
+            'Durum' => ['yok', 'Aracı açıp kapatır ve hangi dillerde görüneceğini belirler.'],
+            'Kapsam ve zaman' => ['yok', 'Aracın hangi sayfalarda ve hangi tarihler arasında görüneceği.'],
+            'Düğme' => ['kose', 'Sayfanın köşesinde duran düğmenin metni, simgesi ve yeri.'],
+            'Kanallar' => ['kose', 'Düğmeye basınca açılan telefon, e-posta ve WhatsApp bağlantıları. Yalnızca açtığınız kanallar görünür.'],
+        ];
+    }
+
     protected function groups(): array
     {
         return [

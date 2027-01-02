@@ -26,14 +26,16 @@ class EntryOptions extends Section
         return PanelArea::Entries;
     }
 
-    public function menuArea(): PanelArea
-    {
-        return PanelArea::Forms;
-    }
-
     public function description(): string
     {
         return __('Formlara yazılanların panelde ne kadar duracağı. Yanıtlar kişisel veridir: aydınlatma metninizde sakladığınızı ve süresini belirtin.');
+    }
+
+    protected function places(): array
+    {
+        return [
+            'Saklama' => ['panel', 'Form yanıtları ekranında duran kayıtlar.'],
+        ];
     }
 
     protected function groups(): array

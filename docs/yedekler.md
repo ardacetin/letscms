@@ -1,6 +1,6 @@
 # Panelden yedekler
 
-**Kullanıcılar ve geçmiş > Yedekler.** Yalnızca yönetici açar. Terminal, cron ve `mysqldump` gerekmez; PHP'nin `zip` eklentisi gerekir.
+**Bakım > Yedekler.** Yalnızca yönetici açar. Terminal, cron ve `mysqldump` gerekmez; PHP'nin `zip` eklentisi gerekir.
 
 ## Ne girer, ne girmez
 
@@ -38,7 +38,7 @@ Açılmayan yedekler:
 
 ## Siteyi sıfırlama
 
-**Kullanıcılar ve geçmiş > Siteyi sıfırla.** Siteyi ilk kurulduğu güne döndürür. Üç ekranda üç kez "Emin misiniz?" diye sorar; sonuncusu sitenin adını ve panel parolanızı ister. Onaylar 10 dakika geçerlidir, sırası sunucuda denetlenir.
+**Bakım > Siteyi sıfırla.** Siteyi ilk kurulduğu güne döndürür. Üç ekranda üç kez "Emin misiniz?" diye sorar; sonuncusu sitenin adını ve panel parolanızı ister. Onaylar 10 dakika geçerlidir, sırası sunucuda denetlenir.
 
 | Silinir | Kalır |
 | --- | --- |

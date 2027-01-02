@@ -79,7 +79,8 @@ class MenuImporter
 
         $links = array_map(fn (array $link) => $link + ['target' => $this->target($import, $link)], $links);
         $locale = $this->locale($import, $links);
-        $add = function (string|int $parent, int $depth, string $above = '') use (&$add, &$rows, $links, $locale, $withChildren): void {
+        $last = null;
+        $add = function (string|int $parent, int $depth, string $above = '') use (&$add, &$rows, &$last, $links, $locale, $withChildren): void {
             $children = array_filter($links, fn (array $link) => (string) $link['parent'] === (string) $parent);
             usort($children, fn (array $a, array $b) => $a['order'] <=> $b['order']);
 
@@ -118,7 +119,8 @@ class MenuImporter
                         $key .= '+';
                     }
 
-                    $rows[$key] = isset($rows[$key]) ? ['label' => $rows[$key]['label'] + $row['label']] + $rows[$key] : $row;
+                    $rows = isset($rows[$key]) ? array_replace($rows, [$key => ['label' => $rows[$key]['label'] + $row['label']] + $rows[$key]]) : self::insertAfter($rows, $last, $key, $row);
+                    $last = $key;
                     $link['record']->finish(WordPressRecord::DONE, str_starts_with($row['url'], $this->urls->absolute('/'))
                         ? __('Bağlantı bu sitenin tam adresiyle yazıldı; alan adı değişirse menüde güncelleyin.') : null);
                 }
@@ -127,6 +129,19 @@ class MenuImporter
             }
         };
         $add(0, 0);
+    }
+
+    /** Yalnızca ikinci dilin menüsünde olan satır, o menüdeki komşusunun yanına girer; sona eklenirse başka başlığın altında kalır. */
+    private static function insertAfter(array $rows, int|string|null $last, int|string $key, array $row): array
+    {
+        $position = $last === null ? count($rows) : array_search((string) $last, array_map(strval(...), array_keys($rows)), true) + 1;
+        $next = array_values($rows);
+
+        while (isset($next[$position]) && Menus::level($next[$position]) > Menus::level($row)) {
+            $position++;
+        }
+
+        return array_slice($rows, 0, $position, true) + [$key => $row] + array_slice($rows, $position, null, true);
     }
 
     private function link(WordPressRecord $record): array

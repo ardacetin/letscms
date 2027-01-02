@@ -5,6 +5,7 @@ namespace App\Providers;
 use A17\Twill\Facades\TwillConfig;
 use A17\Twill\Facades\TwillPermissions;
 use A17\Twill\Http\Controllers\Admin\MediaLibraryController as TwillMediaLibraryController;
+use A17\Twill\Http\Controllers\Admin\UserController as TwillUserController;
 use A17\Twill\Http\Requests\Admin\FileRequest;
 use A17\Twill\Http\Requests\Admin\MediaRequest;
 use A17\Twill\Models\User;
@@ -15,6 +16,7 @@ use App\Enums\PanelArea;
 use App\Enums\PanelRole;
 use App\Forms\Upload;
 use App\Http\Controllers\Twill\MediaLibraryController;
+use App\Http\Controllers\Twill\UserController;
 use App\Http\Requests\Twill\DocumentUploadRequest;
 use App\Http\Requests\Twill\MediaUploadRequest;
 use App\Panel\Look;
@@ -34,6 +36,7 @@ class PanelServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(TwillMediaLibraryController::class, MediaLibraryController::class);
+        $this->app->bind(TwillUserController::class, UserController::class);
         $this->app->bind(MediaRequest::class, MediaUploadRequest::class);
         $this->app->bind(FileRequest::class, DocumentUploadRequest::class);
         $this->app->bind(MailChannel::class, NoticeChannel::class);
@@ -56,6 +59,7 @@ class PanelServiceProvider extends ServiceProvider
         // Panelin görünümü Twill'in stilinden sonra yüklenir; renk, sitenin yayındaki marka rengidir.
         View::composer('twill::partials.head', fn (\Illuminate\View\View $view) => $view->getFactory()->startPush('extra_css',
             app(Vite::class)('resources/panel/twill.css').'<style>'.app(Look::class)->css().'</style><meta name="panel-not-saved" content="'.e(__('Kaydedilemedi.')).'">'
+            .'<meta name="panel-words" content="'.e(json_encode(['tabs' => __('Form bölümleri'), 'error' => __('hata var'), 'icons' => ['expand' => __('Satırı aç veya kapat'), 'add' => __('Altına satır ekle'), 'more-dots' => __('Satır işlemleri')]])).'">'
             .'<meta name="panel-blocked" content="'.e(__('Sunucunun güvenlik duvarı bu isteği engelledi; değişiklik kaydedilmedi. Hosting sağlayıcınızdan ModSecurity\'yi /admin adresi için kapatmasını isteyin.')).'">'));
 
         View::composer('twill::layouts.main', function (\Illuminate\View\View $view) {

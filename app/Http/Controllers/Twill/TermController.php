@@ -19,6 +19,9 @@ class TermController extends ModuleController
         WorksInPanel::callAction as private callInPanel;
     }
 
+    /** @var array<int, int>|null */
+    private ?array $counts = null;
+
     protected $moduleName = 'terms';
 
     protected $modelTitle = 'Kategori';
@@ -61,9 +64,15 @@ class TermController extends ModuleController
         return [['name' => __(':type listesine dön', ['type' => $this->type->title]), 'link' => route('twill.entries.index', ['tur' => $this->type->id]), 'size' => 'small', 'variant' => 'secondary', 'type' => 'a']];
     }
 
+    /** @return array<int, int> kategori => kayıt; liste bütün satırlar için tek sorgu yapar */
+    private function counts(): array
+    {
+        return $this->counts ??= array_count_values(Entry::query()->where('type_id', $this->type->id)->pluck('terms')->flatten()->filter()->map(intval(...))->all());
+    }
+
     protected function additionalIndexTableColumns(): TableColumns
     {
         return parent::additionalIndexTableColumns()->add(Text::make()->field('type_id')->title(__('Kayıt sayısı'))
-            ->customRender(fn (Term $term) => (string) Entry::query()->where('type_id', $term->type_id)->whereJsonContains('terms', $term->id)->count()));
+            ->customRender(fn (Term $term) => (string) ($this->counts()[$term->id] ?? 0)));
     }
 }

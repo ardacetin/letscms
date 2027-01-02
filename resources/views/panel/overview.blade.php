@@ -6,7 +6,6 @@
             <a class="pnl-button pnl-button--main" href="{{ route('twill.pages.index', ['openCreate' => 1]) }}">{{ __('Sayfa ekle') }}</a>
             <a class="pnl-button" href="{{ route('twill.articles.index', ['openCreate' => 1]) }}">{{ __('Haber ekle') }}</a>
         @endif
-        <a class="pnl-button" href="{{ url('/') }}" target="_blank" rel="noopener">{{ __('Siteyi aç') }}</a>
         @if ($drafts !== [])<a class="pnl-button" href="{{ route('twill.onizleme.cerceve') }}" target="_blank" rel="noopener">{{ __('Taslakları önizle') }}</a>@endif
     </p>
 

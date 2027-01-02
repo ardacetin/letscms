@@ -38,7 +38,7 @@
                                 <div class="pnl-actions">
                                     <a class="pnl-button" href="{{ route('twill.yedekler.download', $name) }}" aria-label="{{ __(':name yedeğini indir', ['name' => $label]) }}">{{ __('İndir') }}</a>
                                     @if (! is_string($backup))<a class="pnl-button" href="{{ route('twill.yedekler.confirm', $name) }}" aria-label="{{ __(':name yedeğini geri yükle', ['name' => $label]) }}">{{ __('Geri yükle') }}</a>@endif
-                                    <form method="post" action="{{ route('twill.yedekler.destroy', $name) }}">@csrf @method('delete')<button class="pnl-button pnl-button--quiet" aria-label="{{ __(':name yedeğini sil', ['name' => $label]) }}">{{ __('Sil') }}</button></form>
+                                    <x-panel-confirm :label="__('Sil')" :text="__('Yedek dosyası silinir ve geri getirilemez.')" :name="__(':name yedeğini sil', ['name' => $label])"><form method="post" action="{{ route('twill.yedekler.destroy', $name) }}">@csrf @method('delete')<button class="pnl-button pnl-button--danger">{{ __('Yedeği sil') }}</button></form></x-panel-confirm>
                                 </div>
                             </td>
                         </tr>

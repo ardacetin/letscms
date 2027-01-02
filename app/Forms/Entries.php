@@ -100,7 +100,12 @@ class Entries
     public function prune(): void
     {
         $options = $this->settings->live('form-yanitlari');
-        $options['forever'] || $this->delete(self::expired($options['days']));
+
+        if (! $options['forever']) {
+            $this->delete(self::expired($options['days']));
+            $this->deleteOldFiles($options['days']);
+        }
+
         $this->schedule();
     }
 
@@ -133,6 +138,16 @@ class Entries
         }
 
         return $name;
+    }
+
+    /** APP_KEY değiştiyse kayıttaki dosya adları okunamaz; süresi dolan dosya yine de diskte kalmaz. */
+    private function deleteOldFiles(int $days): void
+    {
+        foreach (is_dir($this->directory) ? File::files($this->directory) : [] as $file) {
+            if ($file->getMTime() < now()->subDays($days)->getTimestamp()) {
+                File::delete($file->getPathname());
+            }
+        }
     }
 
     /** @param list<?string> $names */

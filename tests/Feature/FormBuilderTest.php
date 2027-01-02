@@ -403,10 +403,20 @@ class FormBuilderTest extends TestCase
         $this->submit($form, ['alan_1' => 'üç'])->assertTooManyRequests();
     }
 
+    public function test_the_last_place_is_given_once_and_returned_when_undelivered(): void
+    {
+        $form = $this->form([['type' => 'metin']], ['options' => ['max_submissions' => 1]]);
+        $late = Form::query()->find($form->id);
+
+        $this->assertSame([true, false], [$form->reserveSubmission(), $late->reserveSubmission()]);
+        $form->releaseSubmission();
+        $this->assertTrue($late->reserveSubmission());
+    }
+
     public function test_copy_is_a_draft_with_its_own_counter_and_needs_permission(): void
     {
         $form = $this->form([['type' => 'metin']]);
-        $form->countSubmission();
+        $this->assertTrue($form->reserveSubmission());
 
         $this->actingAs($this->editor(), 'twill_users');
         $this->putJson("/admin/forms/duplicate/$form->id")->assertForbidden();

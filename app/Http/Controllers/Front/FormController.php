@@ -37,6 +37,10 @@ class FormController
             return $this->failed($request, $form);
         }
 
+        if (! $form->reserveSubmission()) {
+            return $this->back($form, 'closed');
+        }
+
         $answers = $request->answers();
         $entry = $entries->store($form, $answers, $request->files());
 
@@ -49,12 +53,13 @@ class FormController
 
             // Panelde duran yanıt kaybolmadı; ziyaretçi aynı şeyi yeniden göndermesin. Özet ekranı yöneticiyi uyarır.
             if ($entry === null) {
+                $form->releaseSubmission();
+
                 return $this->failed($request, $form);
             }
         }
 
         // Yanıt kuruma ulaştı; bundan sonraki aksaklık ziyaretçiye "gönderilemedi" dedirtmez.
-        $form->countSubmission();
         $outbox->form($form);
 
         $first = fn (FormFieldType $type) => collect($answers)->firstWhere('type', $type)['value'] ?? '';

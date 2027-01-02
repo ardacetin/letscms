@@ -30,7 +30,7 @@ enum PanelArea: string
             self::Forms => __('Formlar'),
             self::Entries => __('Form yanıtları'),
             self::Seo => __('SEO ve yönlendirmeler'),
-            self::Administration => __('Kullanıcılar ve geçmiş'),
+            self::Administration => __('Kullanıcılar ve bakım'),
         };
     }
 

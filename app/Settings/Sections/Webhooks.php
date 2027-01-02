@@ -29,14 +29,14 @@ class Webhooks extends Section
         return PanelArea::Administration;
     }
 
-    public function menuArea(): PanelArea
-    {
-        return PanelArea::Integrations;
-    }
-
     public function description(): string
     {
         return __('Seçilen olaylarda verdiğiniz adrese imzalı bir bildirim gider. Form bildiriminde yalnızca formun adı ve zamanı bulunur, ziyaretçinin yazdıkları bulunmaz. Gidenler "Bildirim kayıtları" ekranındadır.');
+    }
+
+    protected function places(): array
+    {
+        return array_fill_keys(array_keys($this->groups()), ['yok', 'Seçtiğiniz olaylar olunca bildirimin gideceği yazılım.']);
     }
 
     protected function groups(): array
@@ -54,7 +54,7 @@ class Webhooks extends Section
                 Field::secret("secret_$slot", "$slot. imza anahtarı")
                     ->rules(function (string $attribute, mixed $value, Closure $fail) {
                         if (! preg_match('/^whsec_[A-Za-z0-9+\/]{32,88}={0,2}$/', (string) $value)) {
-                            $fail('İmza anahtarı whsec_ ile başlamalı ve ardından base64 metin gelmeli.');
+                            $fail(__('İmza anahtarı whsec_ ile başlamalı ve ardından base64 metin gelmeli.'));
                         }
                     })
                     ->note('Alıcı, bildirimin bu siteden geldiğini bununla doğrular. Alıcı bir anahtar vermediyse şunu hem buraya hem alıcıya yazın: :key (her açılışta yenisi önerilir; kaydettikten sonra gösterilmez).', ['key' => 'whsec_'.base64_encode(random_bytes(32))]),

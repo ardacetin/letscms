@@ -84,6 +84,17 @@ class Appearance extends Section
         return array_filter($defaults, fn (mixed $value) => $value !== null);
     }
 
+    protected function places(): array
+    {
+        return [
+            'Üst menü ve alt bilgi' => ['ust alt', 'Her sayfanın en üstündeki ve en altındaki bölümün görünümü.'],
+            'Açılış alanı ve haber görünümleri' => ['acilis icerik', 'Sayfa başındaki büyük alanın ve haber listesindeki kartların görünümü.'],
+            'Renk paleti' => ['hepsi', 'Bütün sayfalarda kullanılan renkler. Boş bırakılan renk temanın rengine döner.'],
+            'Yazı tipleri' => ['hepsi', 'Bütün sayfalardaki başlıkların ve metinlerin yazı tipi.'],
+            'Ölçüler, boşluklar ve köşeler' => ['hepsi', 'Bütün sayfalardaki yazı boyutu, boşluk ve köşe yuvarlaklığı.'],
+        ];
+    }
+
     protected function groups(): array
     {
         $names = fn (Family $family) => array_column($this->registry->family($family), 'name');

@@ -279,6 +279,16 @@ class ApiTest extends TestCase
         $version = $this->api($key, 'get', "pages/$about->id")->json('version');
         $this->api($key, 'delete', "pages/$about->id", ['version' => $version])->assertUnprocessable()->assertJsonPath('message', 'Alt sayfası olan sayfa silinemez. Önce alt sayfalarını taşıyın veya silin.');
         $this->api($key, 'patch', "pages/{$team['id']}", ['version' => $team['version'], 'parent_id' => null])->assertOk()->assertJsonPath('parent_id', null);
+
+        // Panelden kaydedilmiş sayfada da yeni üst sayfa denetlenir.
+        $this->actingAs($this->owner, 'twill_users')->putJson("/admin/pages/{$team['id']}", ['title' => ['tr' => 'Ekip'], 'slug' => ['tr' => 'ekip'], 'template' => 'standard', 'published' => true, 'parent_id' => 0, 'ust_sayfa' => $about->id, 'languages' => [['value' => 'tr', 'published' => true]], 'blocks' => []])->assertOk();
+        $read = fn () => $this->api($key, 'get', "pages/{$team['id']}")->assertJsonPath('parent_id', $about->id)->json('version');
+
+        foreach ([$team['id'], $home->id, 999999] as $wrong) {
+            $this->api($key, 'patch', "pages/{$team['id']}", ['version' => $read(), 'parent_id' => $wrong])->assertUnprocessable();
+        }
+
+        $this->api($key, 'patch', "pages/{$team['id']}", ['version' => $read(), 'title' => ['tr' => 'Ekibimiz']])->assertOk()->assertJsonPath('parent_id', $about->id);
         $this->api($key, 'get', 'pages/999')->assertNotFound()->assertJsonStructure(['message']);
         $this->api($key, 'get', 'olmayan')->assertNotFound();
     }

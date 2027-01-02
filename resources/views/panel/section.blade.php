@@ -30,7 +30,7 @@
         <div class="pnl-aside pnl-aside--box" v-pre>
             @foreach ($secrets as $name => $secret)
                 <p><strong>{{ $secret['label'] }}</strong> {{ __('kayıtlı: :mask', ['mask' => $secret['mask']]) }}</p>
-                @if ($canPublish)<button type="submit" class="pnl-button" form="gizli-{{ $name }}">{{ __('Kayıtlı değeri sil') }}</button>@endif
+                @if ($canPublish)<x-panel-confirm :label="__('Kayıtlı değeri sil')" :text="__('Değer yayından, taslaktan ve eski sürümlerden silinir; bu servis durur. Kaydetmediğiniz değişiklikler de kaybolur.')"><button type="submit" class="pnl-button pnl-button--danger" form="gizli-{{ $name }}">{{ __('Değeri sil') }}</button></x-panel-confirm>@endif
             @endforeach
         </div>
     @endsection

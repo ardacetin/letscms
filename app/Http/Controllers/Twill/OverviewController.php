@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\Twill;
 
-use App\Design\DesignRegistry;
-use App\Design\Family;
 use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Forms\Upload;
@@ -24,37 +22,21 @@ use App\Site\Release;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
-/** Panelin açılış ekranı: temanın, araçların ve bekleyen işlerin özeti. */
+/** Panelin açılış ekranı: yapılacaklar, son düzenlenenler ve sitenin durumu. */
 class OverviewController
 {
-    public function __invoke(Request $request, Settings $settings, SectionRegistry $sections, DesignRegistry $designs, ConsentServices $services, MailTransport $mail, TwoFactor $twoFactor): View
+    public function __invoke(Request $request, Settings $settings, SectionRegistry $sections, ConsentServices $services, MailTransport $mail, TwoFactor $twoFactor): View
     {
         $user = $request->user('twill_users');
         $sees = fn (PanelArea $area, PanelAction $action = PanelAction::View) => $user->can('panel', [$area, $action]);
         $visible = array_filter($sections->all(), fn (Section $section) => $sees($section->area()));
         $on = fn (bool $state) => mb_ucfirst($state ? __('açık') : __('kapalı'));
         $edit = fn (string $key) => route('twill.ayar.edit', $key);
-        $look = $settings->live('gorunum');
-        $name = fn (Family $family, string $id) => $designs->find($family, $id)['name'] ?? __('Bulunamadı');
         $services = array_map(fn (array $service) => $service['label'].(ConsentServices::missing($service, $settings->live('gizlilik')) === [] ? '' : ' ('.__('eksik bilgi var').')'), $services->opened($settings->live('entegrasyonlar')));
         $newsletter = $settings->live('entegrasyonlar');
         $forms = $sees(PanelArea::Forms) ? Form::query()->where('published', true)->get() : collect();
 
         $groups = array_filter([
-            'Hesabınız' => [[__('İki aşamalı giriş'), $on($twoFactor->enabled($user)), route('twill.iki-asama.index')]],
-            'Görünüm' => $sees(PanelArea::Appearance) ? [
-                [__('Üst menü'), $name(Family::Header, $look['header']), $edit('gorunum')],
-                [__('Alt bilgi'), $name(Family::Footer, $look['footer']), $edit('gorunum')],
-                [__('Varsayılan açılış alanı'), $name(Family::Hero, $look['hero_default']), $edit('gorunum')],
-                [__('Varsayılan haber görünümü'), $name(Family::Card, $look['card_default']), $edit('gorunum')],
-            ] : null,
-            'Site araçları' => $sees(PanelArea::Tools) ? collect($sections->area(PanelArea::Tools))
-                ->map(fn (Section $section, string $key) => [$section->title(), $on($settings->live($key)['enabled']), $edit($key)])->values()->all() : null,
-            'Gizlilik ve servisler' => $sees(PanelArea::Privacy) || $sees(PanelArea::Integrations) ? array_values(array_filter([
-                $sees(PanelArea::Privacy) ? [__('Çerez bildirimi'), $on($settings->live('gizlilik')['enabled']), $edit('gizlilik')] : null,
-                $sees(PanelArea::Integrations) ? [__('İzin isteyen servisler'), $services === [] ? __('Açık servis yok') : implode(', ', $services), $edit('entegrasyonlar')] : null,
-                $sees(PanelArea::Integrations) ? [__('Bülten servisi'), $sections->find('entegrasyonlar')->fields()['newsletter_provider']->describe($newsletter['newsletter_provider']).(Newsletter::missing($newsletter) === null ? '' : ' ('.__('eksik bilgi var').')'), $edit('entegrasyonlar')] : null,
-            ])) : null,
             'Site' => array_values(array_filter([
                 $sees(PanelArea::General) ? [__('Durum'), $settings->live('genel')['maintenance'] ? __('Bakım modunda') : __('Yayında'), $edit('genel')] : null,
                 $sees(PanelArea::Seo) ? [__('Arama motorları'), $settings->live('seo')['indexable'] ? __('Siteyi dizine ekleyebilir') : __('Siteyi dizine eklemesi istenmiyor'), $edit('seo')] : null,
@@ -62,6 +44,14 @@ class OverviewController
                 $sees(PanelArea::Entries) ? [__('Form yanıtları'), __(':count yeni', ['count' => FormEntry::query()->whereNull('read_at')->count()]), route('twill.yanitlar.index')] : null,
                 $sees(PanelArea::Content) ? [__('Yayındaki içerik'), __(':pages sayfa, :articles haber ve duyuru', ['pages' => Page::query()->where('published', true)->count(), 'articles' => Article::query()->where('published', true)->count()]), route('twill.pages.index')] : null,
             ])),
+            'Site araçları' => $sees(PanelArea::Tools) ? collect($sections->area(PanelArea::Tools))
+                ->map(fn (Section $section, string $key) => [$section->title(), $on($settings->live($key)['enabled']), $edit($key)])->values()->all() : null,
+            'Gizlilik ve servisler' => $sees(PanelArea::Privacy) || $sees(PanelArea::Integrations) ? array_values(array_filter([
+                $sees(PanelArea::Privacy) ? [__('Çerez bildirimi'), $on($settings->live('gizlilik')['enabled']), $edit('gizlilik')] : null,
+                $sees(PanelArea::Integrations) ? [__('İzin isteyen servisler'), $services === [] ? __('Açık servis yok') : implode(', ', $services), $edit('entegrasyonlar')] : null,
+                $sees(PanelArea::Integrations) ? [__('Bülten servisi'), $sections->find('entegrasyonlar')->fields()['newsletter_provider']->describe($newsletter['newsletter_provider']).(Newsletter::missing($newsletter) === null ? '' : ' ('.__('eksik bilgi var').')'), $edit('entegrasyonlar')] : null,
+            ])) : null,
+            'Hesabınız' => [[__('İki aşamalı giriş'), $on($twoFactor->enabled($user)), route('twill.iki-asama.index')]],
         ]);
 
         return view('panel.overview', [
@@ -75,7 +65,7 @@ class OverviewController
             'uploadLimit' => $sees(PanelArea::Administration) && ($limit = Upload::server()) < 16 ? $limit : null,
             'reviewNeeded' => $sees(PanelArea::Privacy) && ! $settings->live('gizlilik')['reviewed'],
             'unsent' => $sees(PanelArea::Entries) ? FormEntry::query()->whereNull('read_at')->where('mailed', false)->count() : 0,
-            'log' => SettingLog::query()->whereIn('section', array_keys($visible))->latest('id')->limit(8)->get(),
+            'log' => SettingLog::query()->whereIn('section', array_keys($visible))->whereNotNull('user_id')->latest('id')->limit(4)->get(),
             'titles' => array_map(fn (Section $section) => $section->title(), $sections->all()),
             'release' => Release::current(),
         ]);

@@ -6,6 +6,7 @@ use App\Panel\EditGuard;
 use App\Settings\Package;
 use App\Settings\Publisher;
 use App\Settings\SectionRegistry;
+use App\Settings\Settings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,7 +42,16 @@ class PackageController
         return view('panel.package', ['result' => $result, 'titles' => array_map(fn ($section) => $section->title(), $sections->all())]);
     }
 
-    public function import(Request $request, Publisher $publisher): RedirectResponse
+    public function import(Request $request, Publisher $publisher, Settings $settings, SectionRegistry $sections): RedirectResponse
+    {
+        return EditGuard::exclusive(array_map(fn (string $key) => "ayar:$key", array_keys($sections->all())), function () use ($request, $publisher, $settings) {
+            $settings->reload();
+
+            return $this->importNow($request, $publisher);
+        });
+    }
+
+    private function importNow(Request $request, Publisher $publisher): RedirectResponse
     {
         $pending = $request->session()->pull(self::PENDING);
         abort_if($pending === null, 419);

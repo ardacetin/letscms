@@ -35,11 +35,6 @@ class ContentOptions extends Section
         return PanelArea::General;
     }
 
-    public function menuArea(): PanelArea
-    {
-        return PanelArea::Content;
-    }
-
     public function description(): string
     {
         return __('Haber kategorileri, liste uzunluğu ve editörün kullanabileceği bloklar. Ana sayfa, Sayfalar bölümünde "Ana sayfa" düzeni verilen sayfadır.');
@@ -51,6 +46,14 @@ class ContentOptions extends Section
             fn (array $category) => ['slug' => $category['key'], 'name' => $category['label']],
             $this->site->section('categories'),
         )];
+    }
+
+    protected function places(): array
+    {
+        return [
+            'Haberler' => ['icerik', 'Haber listesindeki kategori adları ve bir sayfada kaç haber görüneceği.'],
+            'Editör' => ['panel', 'Sayfa ve haber düzenlerken "İçerik Ekle" düğmesinde çıkan bloklar. Kapatılan blok eski sayfalarda görünmeye devam eder.'],
+        ];
     }
 
     protected function groups(): array

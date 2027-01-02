@@ -407,6 +407,23 @@ class WordPressImportTest extends TestCase
         $this->assertSame([[], 'Blog'], [$design->errors(), $design->category('eski', 'tr')['label']]);
     }
 
+    public function test_a_link_only_one_language_has_stays_under_its_own_heading(): void
+    {
+        Http::fake();
+        $group = fn (string $locale, string $name) => ['terms' => [['language', $locale, $locale], ['post_translations', $name, $name]]];
+        $page = fn (int $id) => ['_menu_item_type' => 'post_type', '_menu_item_object_id' => $id];
+        $this->import((new WordPressFile)
+            ->add(1, 'page', 'Hakkımızda', self::SITE.'/hakkimizda/', '<p>Metin</p>', $group('tr', 'pll_1'))->add(2, 'page', 'About', self::SITE.'/en/about/', '<p>Text</p>', $group('en', 'pll_1'))
+            ->add(3, 'page', 'Ekip', self::SITE.'/ekip/', '<p>Metin</p>', $group('tr', 'pll_2'))->add(4, 'page', 'Team', self::SITE.'/en/team/', '<p>Text</p>', $group('en', 'pll_2'))
+            ->add(5, 'page', 'İletişim', self::SITE.'/iletisim/', '<p>Metin</p>', $group('tr', 'pll_3'))->add(6, 'page', 'Contact', self::SITE.'/en/contact/', '<p>Text</p>', $group('en', 'pll_3'))
+            ->menuItem(70, 'ust-tr', '', 1, $page(1))->menuItem(71, 'ust-tr', '', 2, $page(3), parent: 70)->menuItem(72, 'ust-tr', '', 3, $page(5))
+            ->menuItem(80, 'ust-en', '', 1, $page(2))->menuItem(81, 'ust-en', '', 2, $page(4), parent: 80)
+            ->menuItem(82, 'ust-en', 'Annual report', 3, ['_menu_item_url' => 'https://example.org/report'], parent: 80)->menuItem(83, 'ust-en', '', 4, $page(6))->xml());
+
+        $rows = (app(Settings::class)->draft('menuler') ?? app(Settings::class)->live('menuler'))['header'];
+        $this->assertSame([['About', '0'], ['Team', '1'], ['Annual report', '1'], ['Contact', '0']], array_map(fn (array $row) => [$row['label']['en'], $row['level']], $rows));
+    }
+
     public function test_language_switch_of_the_old_theme_does_not_enter_the_menu(): void
     {
         Http::fake();
