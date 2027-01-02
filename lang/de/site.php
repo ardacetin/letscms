@@ -9,6 +9,7 @@ return [
     'close' => 'Schließen',
     'main_navigation' => 'Hauptmenü',
     'main_navigation_more' => 'Weitere Punkte im Hauptmenü',
+    'submenu' => 'Untermenü: :label',
     'utility_navigation' => 'Hilfsmenü',
     'section_home' => 'Startseite des Bereichs',
     'footer_navigation' => 'Fußmenü',

@@ -184,7 +184,7 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Yetersiz kontrastı yayından önce engelleme | Görünüm > Tema ayarları > Yayına hazırla | Görünüm | Her zaman açık | O geçti |
 | Sayfa, haber, duyuru, blok, ana sayfa atama, yayın tarihi | İçerik ve menüler > Sayfalar / Haberler ve duyurular | İçerik | Boş | O, T geçti |
 | Medya, kırpma, alternatif metin | Medya | İçerik | Boş; JPG, PNG, WebP, GIF ve temizlenerek saklanan SVG | O geçti, T kısmen |
-| Üst, yardımcı ve alt menü | İçerik ve menüler > Menüler | Menüler | Boş | O, T geçti |
+| Üst, yardımcı ve alt menü; üst menüde başlığın altında üç kademe ve bir yere gitmeyen başlık | İçerik ve menüler > Menüler | Menüler | Boş; eski menüler olduğu gibi kalır | O, T geçti |
 | Erişilebilirlik paneli | Site araçları > Erişilebilirlik | Site araçları | Kapalı | O, T geçti |
 | Duyuru bandı | Site araçları > Duyuru bandı | Site araçları | Kapalı | O, T geçti |
 | Hızlı iletişim | Site araçları > Hızlı iletişim | Site araçları | Kapalı | O, T geçti |

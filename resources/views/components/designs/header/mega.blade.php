@@ -21,17 +21,20 @@
                                                             <p class="mt-4">{{ $item['description'] }}</p>
                                                         @endif
                                                     </div>
-                                                    <p><a class="font-semibold underline" href="{{ $item['url'] }}">{{ __('site.section_home') }}<span class="sr-only">: {{ $item['label'] }}</span></a></p>
+                                                    @if ($item['url'] !== null)<p><a class="font-semibold underline" href="{{ $item['url'] }}">{{ __('site.section_home') }}<span class="sr-only">: {{ $item['label'] }}</span></a></p>@endif
                                                 </div>
                                                 <ul class="grid content-start gap-x-8 gap-y-2 p-8 sm:grid-cols-2 xl:p-10 {{ $feature ? '' : 'lg:col-span-2' }}">
                                                     @foreach ($item['children'] as $child)
                                                         <li>
-                                                            <a href="{{ $child['url'] }}" @if ($child['active']) aria-current="page" @endif class="group block border-t border-line py-4 no-underline">
-                                                                <span class="type-small block text-lg leading-snug group-hover:underline group-aria-[current=page]:underline">{{ $child['label'] }}</span>
+                                                            <{{ $child['url'] === null ? 'div' : 'a' }} @if ($child['url'] !== null) href="{{ $child['url'] }}" @endif @if ($child['active']) aria-current="page" @endif class="group block border-t border-line py-4 no-underline">
+                                                                <span class="type-small block text-lg leading-snug {{ $child['url'] === null ? '' : 'group-hover:underline' }} group-aria-[current=page]:underline">{{ $child['label'] }}</span>
                                                                 @if ($child['description'] !== '')
                                                                     <span class="mt-1 block text-note leading-snug text-muted">{{ $child['description'] }}</span>
                                                                 @endif
-                                                            </a>
+                                                            </{{ $child['url'] === null ? 'div' : 'a' }}>
+                                                            @if ($child['children'])
+                                                                <x-ui.menu-list :items="$child['children']" class="-mt-2 mb-3" />
+                                                            @endif
                                                         </li>
                                                     @endforeach
                                                 </ul>

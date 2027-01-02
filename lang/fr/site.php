@@ -9,6 +9,7 @@ return [
     'close' => 'Fermer',
     'main_navigation' => 'Menu principal',
     'main_navigation_more' => 'Suite du menu principal',
+    'submenu' => 'Sous-menu : :label',
     'utility_navigation' => 'Menu secondaire',
     'section_home' => 'Accueil de la rubrique',
     'footer_navigation' => 'Menu de pied de page',

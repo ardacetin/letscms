@@ -35,8 +35,44 @@ document.addEventListener('click', (event) => {
     });
 });
 
+/* Alt kademelerin hepsi sığıyorsa liste o yana açılır; hiçbir yanda yer yoksa kademe satırın altında kalır. */
+function chooseSide(root) {
+    delete root.dataset.side;
+    const panel = root.querySelector('ul').getBoundingClientRect();
+    const needed = (root.dataset.levels - 1) * (panel.width + 8);
+    const room = { right: document.documentElement.clientWidth - panel.right, left: panel.left };
+    const order = getComputedStyle(root).direction === 'rtl' ? ['left', 'right'] : ['right', 'left'];
+    const side = order.find((name) => room[name] >= needed);
+
+    if (side) {
+        root.dataset.side = side;
+    }
+}
+
+/* Yana açılan liste ekranın altından taşarsa yukarı kayar. */
+function keepInView(list) {
+    list.style.marginTop = '';
+    const { top, bottom } = list.getBoundingClientRect();
+    const over = Math.min(bottom + 8 - innerHeight, top - 8);
+
+    if (over > 0) {
+        list.style.marginTop = `${-over}px`;
+    }
+}
+
 document.querySelectorAll(dropdowns).forEach((details) => {
     details.addEventListener('toggle', () => {
+        if (!details.open) {
+            delete details.dataset.hovered;
+            details.querySelectorAll(dropdowns).forEach((inner) => {
+                inner.open = false;
+            });
+        } else if (details.dataset.levels) {
+            chooseSide(details);
+        } else if (details.closest('[data-side]')) {
+            keepInView(details.querySelector('ul'));
+        }
+
         if (details.open) {
             document.querySelectorAll(dropdowns).forEach((other) => {
                 if (other !== details && !other.contains(details)) {
@@ -49,6 +85,40 @@ document.querySelectorAll(dropdowns).forEach((details) => {
     details.addEventListener('focusout', (event) => {
         if (event.relatedTarget && !details.contains(event.relatedTarget)) {
             details.open = false;
+        }
+    });
+});
+
+/*
+ * Fareyle üzerine gelince de açılır. Dokunmada ve klavyede düğme kullanılır; satırın
+ * altına inen kademe fareyle açılmaz, yoksa liste imlecin altından kayar.
+ */
+document.querySelectorAll('[data-hover]').forEach((item) => {
+    const details = item.querySelector(':scope > details');
+    let timer;
+
+    item.addEventListener('pointerenter', (event) => {
+        clearTimeout(timer);
+
+        if (event.pointerType === 'mouse' && !details.open && (!item.closest('.nav-panel') || item.closest('[data-side]'))) {
+            details.open = true;
+            details.dataset.hovered = '';
+        }
+    });
+
+    item.addEventListener('pointerleave', () => {
+        timer = setTimeout(() => {
+            if ('hovered' in details.dataset) {
+                details.open = false;
+            }
+        }, 250);
+    });
+
+    // Fareyle açılmış listeye tıklamak onu kapatmaz, sabitler.
+    details.querySelector('summary').addEventListener('click', (event) => {
+        if ('hovered' in details.dataset) {
+            event.preventDefault();
+            delete details.dataset.hovered;
         }
     });
 });

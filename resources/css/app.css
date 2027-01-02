@@ -666,6 +666,46 @@
         rotate: 180deg;
     }
 
+    .nav-panel {
+        @apply absolute top-full z-40 border border-line bg-paper text-base font-normal text-ink shadow-[0_1.5rem_3rem_-1.5rem_rgb(0_0_0/.35)];
+    }
+
+    /* Çok kademeli açılır liste: site.js ekranda yer bulursa yana açar, bulamazsa satırın altında kalır. */
+    .nav-sub {
+        @apply ms-3 mb-2 border-s border-line;
+    }
+
+    [data-levels]:not([data-side]) > .nav-panel {
+        @apply max-h-[calc(100svh-9rem)] overflow-y-auto;
+    }
+
+    [data-side] .nav-sub {
+        @apply absolute top-[calc(-.5rem-1px)] z-40 m-0 w-64 border border-line bg-paper p-2 shadow-[0_1.5rem_3rem_-1.5rem_rgb(0_0_0/.35)];
+    }
+
+    /* Açık dal, listeler yan yana durduğunda da izlenebilsin. */
+    [data-side] li:has(> [open]) {
+        @apply bg-tint;
+    }
+
+    [data-side='right'] .nav-sub {
+        left: calc(100% + .5rem);
+    }
+
+    [data-side='left'] .nav-sub {
+        right: calc(100% + .5rem);
+    }
+
+    [data-side='right'] .nav-panel .icon-chevron,
+    [data-side='right'] .nav-panel [open] > summary .icon-chevron {
+        rotate: -90deg;
+    }
+
+    [data-side='left'] .nav-panel .icon-chevron,
+    [data-side='left'] .nav-panel [open] > summary .icon-chevron {
+        rotate: 90deg;
+    }
+
     /* Üst menü bağlantısı: etkin sayfa ve üzerine gelme aynı çizgiyi kullanır. */
     .nav-link {
         @apply inline-flex min-h-11 items-center gap-1.5 font-medium no-underline decoration-accent decoration-[3px] underline-offset-8;

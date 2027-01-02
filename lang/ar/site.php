@@ -9,6 +9,7 @@ return [
     'close' => 'إغلاق',
     'main_navigation' => 'القائمة الرئيسية',
     'main_navigation_more' => 'بقية القائمة الرئيسية',
+    'submenu' => 'القائمة الفرعية: :label',
     'utility_navigation' => 'القائمة المساعدة',
     'section_home' => 'الصفحة الرئيسية للقسم',
     'footer_navigation' => 'القائمة السفلية',

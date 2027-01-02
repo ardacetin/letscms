@@ -10,12 +10,8 @@
         <div class="grid gap-x-grid gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
             @foreach ($sections as $section)
                 <nav aria-label="{{ $section['label'] }}">
-                    <p class="type-small mb-3 text-lg"><a class="text-link" href="{{ $section['url'] }}">{{ $section['label'] }}</a></p>
-                    <ul class="space-y-1">
-                        @foreach ($section['children'] as $child)
-                            <li><a class="text-link text-muted" href="{{ $child['url'] }}">{{ $child['label'] }}</a></li>
-                        @endforeach
-                    </ul>
+                    <p class="type-small mb-3 text-lg"><x-ui.menu-link :item="$section" class="{{ $section['url'] === null ? 'inline-block py-1' : 'text-link' }}" /></p>
+                    <x-ui.menu-list :items="$section['children']" class="space-y-1" />
                 </nav>
             @endforeach
             @if ($single->isNotEmpty())

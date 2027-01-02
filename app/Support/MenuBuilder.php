@@ -14,7 +14,11 @@ class MenuBuilder
 {
     public function __construct(private readonly SiteUrls $urls, private readonly Settings $settings) {}
 
-    /** @return list<array{label: string, url: string, external: bool, active: bool, description: string, children: list<array>}> */
+    /**
+     * Adresi olmayan satır yalnızca altındakileri açan başlıktır.
+     *
+     * @return list<array{label: string, url: ?string, external: bool, active: bool, open: bool, description: string, children: list<array>}>
+     */
     public function items(string $key): array
     {
         $locale = app()->getLocale();
@@ -29,31 +33,46 @@ class MenuBuilder
             ->keyBy('id');
 
         $files = File::query()->findMany($items->pluck('file')->filter()->unique())->keyBy('id');
-        $menu = [];
-        $parent = null;
+        $nodes = $path = [];
 
         foreach ($items as $item) {
+            $level = Menus::level($item);
+            $path = array_filter($path, fn (int $above) => $above < $level, ARRAY_FILTER_USE_KEY);
             $link = $this->link($item, $pages, $files, $locale, $current);
-            $isChild = (bool) ($item['child'] ?? false);
 
-            if ($link === null) {
-                // Gizlenen başlığın alt bağlantıları bir önceki başlığa kaymaz, kendi başına durur.
-                $parent = $isChild ? $parent : null;
-            } elseif ($isChild && $parent !== null) {
-                $menu[$parent]['children'][] = $link;
-            } else {
-                $menu[] = $link;
-                $parent = $isChild ? null : array_key_last($menu);
+            // Gizlenen satırın altındakiler komşu başlığa kaymaz; bir üst kademeye, yoksa menünün kendisine bağlanır.
+            if ($link !== null) {
+                $shown = array_filter($path, is_int(...));
+                $nodes[] = ['parent' => $shown === [] ? null : end($shown)] + $link;
+            }
+
+            $path[$level] = $link === null ? null : array_key_last($nodes);
+        }
+
+        return $this->tree($nodes, null);
+    }
+
+    private function tree(array $nodes, ?int $parent): array
+    {
+        $branch = [];
+
+        foreach (array_filter($nodes, fn (array $node) => $node['parent'] === $parent) as $index => $node) {
+            $children = $this->tree($nodes, $index);
+
+            // Altında bu dilde bağlantı kalmayan başlık gösterilmez.
+            if ($node['url'] !== null || $children !== []) {
+                unset($node['parent']);
+                $branch[] = ['children' => $children, 'open' => $node['active'] || in_array(true, array_column($children, 'open'), true)] + $node;
             }
         }
 
-        return $menu;
+        return $branch;
     }
 
     private function link(array $item, Collection $pages, Collection $files, string $locale, string $current): ?array
     {
         $label = trim((string) ($item['label'][$locale] ?? ''));
-        $rest = ['description' => trim((string) ($item['description'][$locale] ?? '')), 'children' => []];
+        $rest = ['description' => trim((string) ($item['description'][$locale] ?? ''))];
 
         if ($pageId = self::pageId($item)) {
             // Yayında olmayan sayfa veya çeviri menüde yer almaz.
@@ -73,6 +92,10 @@ class MenuBuilder
                     && ! in_array($url, ['/'.$locale], true)),
                 ...$rest,
             ];
+        }
+
+        if (blank($item['file'] ?? null) && blank($item['url'] ?? null)) {
+            return $label === '' ? null : ['label' => $label, 'url' => null, 'external' => false, 'active' => false, ...$rest];
         }
 
         // Silinen belgenin yerine dış adres geçmez; bağlantı kalkar.

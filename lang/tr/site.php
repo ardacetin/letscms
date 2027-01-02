@@ -9,6 +9,7 @@ return [
     'close' => 'Kapat',
     'main_navigation' => 'Ana menü',
     'main_navigation_more' => 'Ana menünün devamı',
+    'submenu' => ':label alt menüsü',
     'utility_navigation' => 'Yardımcı menü',
     'section_home' => 'Bölümün ana sayfası',
     'footer_navigation' => 'Alt menü',

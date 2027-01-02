@@ -14,14 +14,11 @@
                             <ul class="space-y-2">
                                 @foreach ($site->menu as $item)
                                     <li class="lg:grid lg:grid-cols-[minmax(0,3fr)_2fr] lg:items-baseline lg:gap-10">
-                                        <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
-                                           class="type-title block w-fit no-underline decoration-accent decoration-4 underline-offset-[.14em] hover:underline aria-[current=page]:underline {{ count($site->menu) > 6 ? 'text-[clamp(1.75rem,4vw,3rem)]!' : '' }}">{{ $item['label'] }}</a>
-                                        @if ($item['children'])
-                                            <ul class="flex flex-wrap gap-x-6 py-1">
-                                                @foreach ($item['children'] as $child)
-                                                    <li><a class="text-link" href="{{ $child['url'] }}">{{ $child['label'] }}</a></li>
-                                                @endforeach
-                                            </ul>
+                                        <x-ui.menu-link :$item class="type-title block w-fit decoration-accent decoration-4 underline-offset-[.14em] aria-[current=page]:underline {{ $item['url'] === null ? '' : 'hover:underline' }} {{ count($site->menu) > 6 ? 'text-[clamp(1.75rem,4vw,3rem)]!' : '' }}" />
+                                        @if (collect($item['children'])->contains(fn (array $child) => $child['children'] !== []))
+                                            <x-ui.menu-tree :items="$item['children']" link="hover:underline" class="py-1" />
+                                        @elseif ($item['children'])
+                                            <x-ui.menu-list :items="$item['children']" link="text-link" class="flex flex-wrap gap-x-6 py-1" />
                                         @endif
                                     </li>
                                 @endforeach

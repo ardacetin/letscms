@@ -11,6 +11,7 @@ use App\Models\Type;
 use App\Models\WordPressImport;
 use App\Models\WordPressRecord;
 use App\Settings\Publisher;
+use App\Settings\Sections\Menus;
 use App\Settings\Settings;
 use App\Support\ExternalUrl;
 use App\Support\SiteUrls;
@@ -50,9 +51,11 @@ class MenuImporter
                 $this->collect($import, $records, $place === 'header', $rows);
             }
 
+            $rows = $this->withoutEmptyHeadings(array_values($rows));
+
             // Hiçbir bağlantısı aktarılamayan menü, var olanı boşaltmaz.
             if ($rows !== []) {
-                $content[$place] = array_values($rows);
+                $content[$place] = $rows;
                 $changed = true;
             }
         }
@@ -88,9 +91,9 @@ class MenuImporter
                 }
 
                 // Alt alta açılan listede "2025" tek başına neyin yılı olduğunu söylemez; başına üstündeki başlık gelir.
-                $flat = $withChildren ? 2 : 1;
+                $flat = $withChildren ? Menus::DEPTH + 1 : 1;
                 $link['label'] = $depth >= $flat && $above !== '' && self::isYear($link['label'])
-                    ? Str::limit($above, 59 - mb_strlen($link['label']), '').' '.$link['label'] : $link['label'];
+                    ? Str::limit($above, Menus::LABEL - 1 - mb_strlen($link['label']), '').' '.$link['label'] : $link['label'];
                 $row = $this->row($link, $locale);
 
                 if ($row === null && $depth + 1 >= $flat && $this->holdsYears($link, $links)) {
@@ -100,13 +103,16 @@ class MenuImporter
                     continue;
                 }
 
-                $row ??= $this->heading($link, $links, $locale);
+                $first = $row === null ? $this->heading($link, $links, $locale) : null;
+                // Üst menüde başlık kendi kademesinde durur; düz listede ilk alt bağlantısına gider.
+                $row ??= $withChildren && $first !== null ? ['page' => '', 'file' => '', 'url' => ''] + $first : $first;
 
                 if ($row === null) {
                     $link['record']->finish(WordPressRecord::SKIPPED, __('Menü bağlantısının hedefi aktarılmadı.'));
                 } else {
-                    $key = $row['page'] ?: ($row['file'] === '' ? $row['url'] : 'belge-'.$row['file']);
-                    $row += $withChildren ? ['child' => $depth > 0] : [];
+                    $key = fn (array $row) => $row['page'] ?: ($row['file'] === '' ? $row['url'] : 'belge-'.$row['file']);
+                    $key = $key($row) ?: 'baslik-'.$key($first);
+                    $row += $withChildren ? ['level' => (string) min($depth, Menus::DEPTH)] : [];
                     // Aynı sayfa menüde iki kez geçebilir; yalnızca başka dildeki karşılığı birleşir.
                     while (isset($rows[$key]['label'][$locale])) {
                         $key .= '+';
@@ -202,15 +208,29 @@ class MenuImporter
         return (string) ($locales->keys()->first() ?? $default);
     }
 
-    /** WordPress'te "#" adresli başlık yalnızca alt menüyü açar; burada ilk alt bağlantısına gider. */
+    /** Altındaki bağlantıların hiçbiri aktarılmayan başlık, sondan başa doğru ayıklanır. */
+    private function withoutEmptyHeadings(array $rows): array
+    {
+        for ($index = count($rows) - 1, $kept = []; $index >= 0; $index--) {
+            $row = $rows[$index];
+
+            if ($row['page'] !== '' || $row['file'] !== '' || $row['url'] !== '' || ($kept !== [] && Menus::level($kept[0]) > Menus::level($row))) {
+                array_unshift($kept, $row);
+            }
+        }
+
+        return $kept;
+    }
+
+    /** WordPress'te "#" adresli başlık yalnızca alt menüyü açar: kendi adı, ilk alt bağlantısının hedefiyle. */
     private function heading(array $link, array $links, string $locale): ?array
     {
         $children = array_filter($links, fn (array $child) => (string) $child['parent'] === (string) $link['id']);
         usort($children, fn (array $a, array $b) => $a['order'] <=> $b['order']);
 
         foreach ($link['label'] === '' ? [] : $children as $child) {
-            if ($row = $this->row($child, $locale)) {
-                return ['label' => [$locale => Str::limit($link['label'], 60, '')]] + $row;
+            if ($row = $this->row($child, $locale) ?? $this->heading($child, $links, $locale)) {
+                return ['label' => [$locale => Str::limit($link['label'], Menus::LABEL, '')]] + $row;
             }
         }
 
@@ -233,7 +253,7 @@ class MenuImporter
     private function row(array $link, string $locale): ?array
     {
         $target = $link['target'];
-        $label = Str::limit($link['label'] ?: (string) ($target instanceof Type ? $target->listTitle($locale) : $target?->translateOrDefault($locale)?->title), 60, '');
+        $label = Str::limit($link['label'] ?: (string) ($target instanceof Type ? $target->listTitle($locale) : $target?->translateOrDefault($locale)?->title), Menus::LABEL, '');
         $row = ['page' => match (true) {
             $target instanceof Page => (string) $target->id,
             $target instanceof Type => "t$target->id",
