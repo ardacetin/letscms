@@ -1,6 +1,6 @@
 @php $heading = $title !== '' ? 'h3' : 'h2'; @endphp
 @if ($documents)
-    <section class="wrap section-gap">
+    <x-ui.section :section="$section ?? null">
         @if ($title !== '')
             <x-ui.heading class="mb-8 max-w-[20ch] lg:mb-10">{{ $title }}</x-ui.heading>
         @endif
@@ -20,5 +20,5 @@
                 </li>
             @endforeach
         </ul>
-    </section>
+    </x-ui.section>
 @endif

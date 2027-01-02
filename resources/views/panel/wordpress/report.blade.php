@@ -39,6 +39,12 @@
         <li><a href="{{ route('twill.yedekler.index') }}">{{ __('Sonuç istediğiniz gibi değilse "WordPress aktarımından önce" yedeğini geri yükleyin') }}</a></li>
     </ul>
 
+    <h3>{{ __('Tasarımı eski siteden yeniden al') }}</h3>
+    <p>{{ __('Sayfaların, haberlerin ve içerik türü kayıtlarının metin ve görsel düzeni eski sitedeki hâliyle yeniden kurulur. Başlık, adres, menü ve yayın durumu değişmez; panelde düzenlediğiniz sayfalara dokunulmaz. Önce yedek alınır. Eski sitenin açık olması gerekir.') }}</p>
+    @if ($info['sorun'] ?? null)<p class="pnl-note pnl-note--warn" role="alert">{{ $info['sorun'] }}</p>@endif
+    @if (isset($info['sayac']['yenilenen']) || isset($info['sayac']['yenilenmedi']))<p class="pnl-note">{{ __('Son yenilemede :done sayfa yenilendi, :left sayfa olduğu gibi kaldı; nedenleri aşağıdaki notlarda.', ['done' => $info['sayac']['yenilenen'] ?? 0, 'left' => $info['sayac']['yenilenmedi'] ?? 0]) }}</p>@endif
+    <form method="post" action="{{ route('twill.wordpress.refresh') }}">@csrf<button class="pnl-button">{{ __('Tasarımı yeniden al') }}</button></form>
+
     <h3>{{ __('Sayılar') }}</h3>
     <ul class="pnl-list">
         <li>{{ __(':count eski adres yeni adrese yönlendirildi.', ['count' => $info['sayac']['yonlendirme'] ?? 0]) }}</li>

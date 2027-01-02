@@ -42,7 +42,7 @@ class WordPressController
             ]);
         }
 
-        $last = WordPressImport::query()->where('status', 'bitti')->whereNotNull('options')->latest('id')->first();
+        $last = self::last();
 
         return view('panel.wordpress.index', [
             'exports' => $this->files->exports(), 'archives' => $this->files->archives(), 'uploadLimit' => (int) UploadedFile::getMaxFilesize(),
@@ -100,6 +100,23 @@ class WordPressController
         return redirect()->route('twill.wordpress.index');
     }
 
+    /** Aktarılmış sayfaların tasarımını eski siteden yeniden alır. */
+    public function refresh(): RedirectResponse
+    {
+        $last = self::last();
+
+        if (WordPressImport::current() === null && $last !== null) {
+            $this->importer->refresh($last);
+        }
+
+        return redirect()->route('twill.wordpress.index');
+    }
+
+    private static function last(): ?WordPressImport
+    {
+        return WordPressImport::query()->where('status', 'bitti')->whereNotNull('options')->whereNotNull('finished_at')->latest('id')->first();
+    }
+
     /** Betik bu adresi iş bitene kadar çağırır; betik çalışmıyorsa "Devam et" düğmesi aynı işi yapar. */
     public function step(Request $request): JsonResponse|RedirectResponse
     {
@@ -137,14 +154,17 @@ class WordPressController
     /** @return array{asama: string, sira: int, toplam: int, yuzde: int, ayrinti: string} */
     private function progress(WordPressImport $import): array
     {
-        $phases = array_keys(Importer::PHASES);
+        $names = Importer::phases($import);
+        $phases = array_keys($names);
         $counts = $import->records()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $reading = $import->status === 'okunuyor';
         $index = (int) array_search($import->phase, $phases, true);
-        $left = (int) $counts->only([WordPressRecord::WAITING, WordPressRecord::OPENED])->sum();
+        $refreshing = $import->phase === 'yenile';
+        $left = $refreshing ? $import->records()->where('status', WordPressRecord::DONE)->whereIn('target_type', ['pages', 'articles', 'entries'])->where('id', '>', $import->position)->count()
+            : (int) $counts->only([WordPressRecord::WAITING, WordPressRecord::OPENED])->sum();
 
         return [
-            'asama' => $reading ? __('Dosya okunuyor') : __(Importer::PHASES[$import->phase] ?? 'Bitiyor'),
+            'asama' => $reading ? __('Dosya okunuyor') : __($names[$import->phase] ?? 'Bitiyor'),
             'sira' => $reading ? 1 : $index + 1,
             'toplam' => $reading ? 1 : count($phases),
             'yuzde' => $reading || $counts->sum() === 0 ? 0 : min(99, (int) round(($counts->sum() - $left) / $counts->sum() * 100)),

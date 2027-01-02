@@ -3,6 +3,8 @@
 namespace App\View\Components\Twill;
 
 use A17\Twill\Services\Forms\Fields\Browser;
+use A17\Twill\Services\Forms\Fields\Checkbox;
+use A17\Twill\Services\Forms\Fields\Color;
 use A17\Twill\Services\Forms\Fields\Files;
 use A17\Twill\Services\Forms\Fields\Input;
 use A17\Twill\Services\Forms\Fields\Select;
@@ -12,6 +14,7 @@ use A17\Twill\View\Components\Blocks\TwillBlockComponent;
 use App\Design\Family;
 use App\Design\SiteDesign;
 use App\Models\Page;
+use App\Support\Contrast;
 use App\Support\Document;
 use App\Support\ExternalUrl;
 use App\Support\Picture;
@@ -26,6 +29,9 @@ use Closure;
  */
 abstract class BlockComponent extends TwillBlockComponent
 {
+    /** Açık zemindeki yazı; sitenin yazı rengi her zemin renginde okunmayabilir. */
+    private const DARK = '#14181c';
+
     /** @return list<object> iç sayfa, belge veya dış adres seçilebilen bağlantı alanları */
     protected static function linkFields(?string $labelTitle = null): array
     {
@@ -106,6 +112,80 @@ abstract class BlockComponent extends TwillBlockComponent
         }
 
         return $label === '' || $url === null ? null : compact('label', 'url');
+    }
+
+    /** Adresin kendisi yazılan bağlantı; tekrarlı satırlarda sayfa seçimi gerektirmez. */
+    protected static function addressField(string $label, ?string $note = null): Input
+    {
+        return Input::make()->name('link_url')->label($label)->placeholder('/iletisim')->maxLength(500)->translatable()
+            ->note($note ?? __('Bu siteden /iletisim gibi, başka siteden https:// ile başlayan bir adres.'));
+    }
+
+    /** @return array<string, list<mixed>> çevrilen adres alanının kuralı */
+    protected static function addressRules(): array
+    {
+        return ['link_url' => ['nullable', 'string', 'max:500', function (string $attribute, mixed $value, Closure $fail) {
+            if (filled($value) && ExternalUrl::orLocal($value) === null) {
+                $fail(__('Adres "/" veya https:// ile başlamalı.'));
+            }
+        }]];
+    }
+
+    /** Tekrarlı satırın metni ve yazılan adresi. @return array{label: string, url: string}|null */
+    protected static function addressFor($block): ?array
+    {
+        $label = trim((string) $block->translatedInput('link_label'));
+        $url = ExternalUrl::orLocal($block->translatedInput('link_url'));
+
+        return $url === null ? null : compact('label', 'url');
+    }
+
+    /** Bölümün zemini ve üstündeki bölüme uzaklığı. @return list<object> */
+    protected static function sectionFields(): array
+    {
+        return [
+            Select::make()->name('ground')->label(__('Bölüm zemini'))->default('')->options(Options::make([
+                Option::make('', __('Yok')), Option::make('tint', __('Açık bant')), Option::make('brand', __('Marka rengi')),
+                Option::make('accent', __('Vurgu rengi')), Option::make('custom', __('Başka renk')),
+            ])),
+            Color::make()->name('ground_color')->label(__('Zemin rengi'))->note(__('Yazının rengi okunacak biçimde kendiliğinden seçilir.'))
+                ->connectedTo('ground', 'custom', ['keepAlive' => true]),
+            Checkbox::make()->name('attached')->label(__('Üstteki bölüme yakın dursun')),
+            ...(count(getLocales()) < 2 ? [] : [Select::make()->name('only_locale')->label(__('Görüneceği dil'))->default('')
+                ->note(__('Görselin veya videonun her dilde ayrı olduğu sayfalarda kullanılır.'))->options(Options::make([
+                    Option::make('', __('Bütün diller')), ...array_map(fn (string $code) => Option::make($code, trans('site.language_name', [], $code)), getLocales()),
+                ]))]),
+        ];
+    }
+
+    /** @return array<string, list<mixed>> */
+    protected static function sectionRules(): array
+    {
+        return ['ground' => ['nullable', 'in:tint,brand,accent,custom'], 'ground_color' => ['nullable', 'regex:/^#[0-9a-f]{6}$/i']];
+    }
+
+    /** @return array{ground: string, color: ?string, ink: ?string, attached: bool, hidden: bool} x-ui.section için */
+    protected function section(): array
+    {
+        $ground = (string) $this->input('ground');
+        $own = $ground === 'custom' ? static::colors((string) $this->input('ground_color')) : null;
+        $locale = (string) $this->input('only_locale');
+
+        return [
+            'ground' => $own || in_array($ground, ['tint', 'brand', 'accent'], true) ? $ground : '',
+            'color' => $own['color'] ?? null,
+            'ink' => $own['ink'] ?? null,
+            'attached' => (bool) $this->input('attached'),
+            'hidden' => in_array($locale, getLocales(), true) && $locale !== app()->getLocale(),
+        ];
+    }
+
+    /** Panelden yazılan zemin ve üzerinde okunan yazı rengi. @return array{color: string, ink: string}|null */
+    protected static function colors(string $color): ?array
+    {
+        // Orta tonlarda koyu yazı 4,5 oranına yetmeyebilir; siyah ile beyazdan biri her renkte yeter.
+        return preg_match('/^#[0-9a-f]{6}$/i', $color) !== 1 ? null : ['color' => strtolower($color),
+            'ink' => array_find([self::DARK, '#ffffff'], fn (string $ink) => Contrast::ratio($color, $ink) >= 4.5) ?? '#000000'];
     }
 
     /** Ana sayfayı açan blok sayfanın h1 başlığını taşır, diğerleri h2 olur. */

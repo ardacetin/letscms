@@ -38,12 +38,19 @@ class Table extends BlockComponent
             Checkbox::make()->name('column_headers')->label(__('İlk satır sütun başlığıdır'))->default(true),
             Checkbox::make()->name('row_headers')->label(__('İlk sütun satır başlığıdır')),
             Input::make()->name('note')->label(__('Tablonun altındaki not'))->maxLength(300)->translatable(),
+            ...static::sectionFields(),
         ]);
+    }
+
+    public function getValidationRules(): array
+    {
+        return static::sectionRules();
     }
 
     public function render(): View
     {
         return view('blocks.table', [
+            'section' => $this->section(),
             'title' => $this->text('title'),
             'table' => RichTextTable::render(
                 $this->text('table'),

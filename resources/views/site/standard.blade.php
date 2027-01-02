@@ -1,7 +1,11 @@
 @extends('layouts.site')
 
 @section('content')
-    @include('partials.page-header')
+    @if ($item->hide_title)
+        <h1 class="sr-only">{{ $item->title }}</h1>
+    @else
+        @include('partials.page-header')
+    @endif
     {!! $item->renderBlocks() !!}
     @if ($form)
         <div class="wrap section-gap">@include('partials.form')</div>

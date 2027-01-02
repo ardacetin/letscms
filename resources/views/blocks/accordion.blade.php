@@ -1,6 +1,6 @@
 @php $heading = $title !== '' ? 'h3' : 'h2'; @endphp
 @if ($rows)
-    <section class="wrap section-gap {{ $title !== '' ? 'grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_2fr]' : '' }}">
+    <x-ui.section :section="$section ?? null" class="{{ $title !== '' ? 'grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_2fr]' : '' }}">
         @if ($title !== '')
             <x-ui.heading class="max-w-[16ch]">{{ $title }}</x-ui.heading>
         @endif
@@ -15,5 +15,5 @@
                 </details>
             @endforeach
         </div>
-    </section>
+    </x-ui.section>
 @endif

@@ -136,6 +136,7 @@ Route::controller(WordPressController::class)->prefix('wordpress-aktarimi')->nam
     Route::delete('dosya/{file}', 'forget')->name('forget');
     Route::post('oku', 'read')->name('read');
     Route::post('basla', 'start')->name('start');
+    Route::post('yenile', 'refresh')->name('refresh');
     Route::post('adim', 'step')->name('step');
     Route::delete('/', 'stop')->name('stop');
 });

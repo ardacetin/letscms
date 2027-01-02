@@ -26,15 +26,31 @@ Aktarım pencere açıkken birkaç saniyelik adımlarla sürer. Pencere kapanır
 | Kategoriler | Haber kategorileri; çok kullanılan önce gelir |
 | Görseller, alternatif metin, açıklama, öne çıkan görsel | Medya kütüphanesi ve kapak |
 | PDF, Word, Excel, PowerPoint | Dosyalar ve "Belgeler" bloğu |
-| Gutenberg, klasik düzenleyici, WPBakery, Divi, Elementor metinleri | Metin, galeri, tablo, alıntı, akordeon, sütun, metin ve görsel, video, belge, form blokları |
+| Gutenberg, klasik düzenleyici, WPBakery, Divi, Elementor metinleri | Aynı sırada bloklar: metin, tek görsel, sütun, kart, düğme, galeri, tablo, alıntı, akordeon, video, belge, form. Sütun genişliği, zemin rengi ve görselin sayfadaki genişliği korunur |
 | Contact Form 7 ve WPForms | Formlar; sorular, seçenekler, alıcı, sayfadaki yeri |
 | Menüler, alt bağlantılar | Menüler; seçilen yerdeki bağlantıların yerine geçer ve yayımlanır. "Hepsi taslak olsun" seçildiyse taslağa yazılır |
 | Yoast, Rank Math, AIOSEO, SEOPress başlık ve açıklaması, "dizine ekleme" işareti | SEO alanları |
 | Polylang ve WPML çevirileri | Aynı sayfanın dilleri |
 | Eski adresler, eski kısa adlar, kategori sayfaları | 301 yönlendirmeleri |
 | Metin içindeki iç bağlantılar | Yeni adresler |
-| Eklentilerin özel alanları | İsteğe bağlı: içerik türünde ayrı alan, sayfa ve haberde tablo |
+| Eklentilerin özel alanları | İsteğe bağlı: içerik türünde ayrı alan. Sayfa ve haberde yeri olmayan alanlar raporda adıyla yazılır; tema ve SEO eklentisinin teknik ayarları alınmaz |
 | Site adı ve kısa tanıtım | Genel ayarlar taslağı |
+
+## Sayfa düzeni
+
+Sayfa oluşturucuyla (WPBakery, Elementor, Divi) veya Gutenberg sütunlarıyla yapılmış sayfanın satırı, rengi ve görsel genişliği XML dosyasında eksiktir. Aktarım bu yüzden eski sitenin herkese açık sayfasını ve o sayfa için üretilmiş stil dosyasını da okur; eski site aktarım boyunca açık kalmalıdır. WordPress REST API'si kapalıysa içerik sayfanın kendisinden alınır. Okunamayan sayfa dosyadaki metinden kurulur.
+
+- Kenardan kenara görsel kenardan kenara, yarım sütun yarım sütun kalır. Temanın sayfa başındaki renkli veya görselli başlık bandı ilk bölüm olur.
+- Yazı tipi, üst menü ve alt bilgi alınmaz; bunlar Görünüm bölümünden gelir. Sekmeler akordeona döner.
+- Kendi başlığı olan sayfada "Sayfa başlığını gösterme" işaretli gelir.
+- Görseli veya videosu dile göre değişen bölüm yalnızca kendi dilinde görünür.
+- Degrade zemin ilk rengiyle gelir. Zemin görselinin üstünde başka görsel veya sütun varsa zemin görseli ayrı bölüm olur.
+
+Her oluşturucunun gerçek çıktısından alınmış bir örneği `WordPressImportTest::builders()` içinde durur. Yeni bir sitede düzen bozuk gelirse önce o sayfanın kısaltılmış, kurgusal metinli örneğini oraya ekleyin, sonra `app/WordPress/Layout.php` veya `Stylesheet.php` dosyasını düzeltin; böylece aynı sorun sonraki sitede tekrarlanmaz. Canlı sitede sayfayı elle düzeltmek sonraki aktarımı düzeltmez.
+
+### Tasarımı yeniden almak
+
+Aktarım bittikten sonra aynı ekranda **Tasarımı yeniden al** düğmesi durur. Sayfa, haber ve içerik türü kayıtlarının blokları eski sitedeki hâliyle yeniden kurulur. Başlık, adres, menü ve yayın durumu değişmez; dosya yüklemek gerekmez. Önce yedek alınır. Panelde düzenlediğiniz ve eski sitede açık olmayan sayfalar olduğu gibi kalır, nedenleri raporda yazar.
 
 ## Özel yazı türleri
 
@@ -48,7 +64,7 @@ Taslak, özel ve parolalı içerik taslak olarak gelir. İleri tarihli yazı ken
 
 - Kullanıcı hesapları ve parolalar. Yazının yazar adı taşınır, hesabı taşınmaz.
 - Yorumlar ve etiketler; sitede karşılıkları yoktur. Etiket sayfaları haber listesine yönlenir.
-- Tema tasarımı, bileşenler (widget), açılır pencereler, kaydırmalı alanların düzeni. İçlerindeki metin ve görsel alınır.
+- Yazı tipleri, üst menü ve alt bilgi tasarımı, bileşenler (widget), açılır pencereler, hareketler. Kaydırmalı alanın içindeki metin ve görsel alınır.
 - Siteye yüklenmiş video ve ses dosyaları. YouTube videoları taşınır.
 - Sipariş, üyelik, form yanıtı ve ürün stoğu gibi eklenti verileri. Dosyada varsa okunmaz, yalnızca türü ve sayısı raporda yazar.
 - Contact Form 7 ve WPForms dışındaki formlar; rapor hangi sayfada olduklarını yazar.

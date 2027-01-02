@@ -35,6 +35,9 @@ class TypeImporter
     /** Kategori sayılmayan sınıflamalar: dil, çeviri, biçim ve etiket. */
     private const NOT_CATEGORIES = '/^(post_tag|post_format|language|nav_menu|term_language|.*_translations|translation_priority|.*[_-]tags?)$/';
 
+    /** Özel alan gibi duran tema, sayfa oluşturucu ve SEO ayarları. */
+    private const TECHNICAL = '/^(site|ast|theme|astra|nectar|salient|elementor|et_pb|et|fusion|avada|wpb|vc|rank_math|yoast|aioseo|seopress|litespeed|inline_featured|stretched|footer-sml|adv-header|header-|sidebar|portfolio_extra|slide_template|rs_page|wp-|post_views|ppma)[_-]|^(footnotes|views|slide_template|stretched|inline_featured_image|ppma_authors_name)$/i';
+
     public function __construct(
         private readonly Types $types,
         private readonly TypeRepository $repository,
@@ -211,7 +214,8 @@ class TypeImporter
     /** @return array<string, string|list<string>> */
     private static function values(array $data): array
     {
-        return ($data['acf'] ?? []) + $data['fields'];
+        // Tema ve SEO eklentilerinin ayarları içerik değildir.
+        return ($data['acf'] ?? []) + array_filter($data['fields'], fn (string $key) => preg_match(self::TECHNICAL, $key) !== 1, ARRAY_FILTER_USE_KEY);
     }
 
     /** @param array<string, array<string, int>> $bases dil => adresin ilk bölümü => sayı */

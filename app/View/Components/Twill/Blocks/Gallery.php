@@ -52,12 +52,13 @@ class Gallery extends BlockComponent
             ])),
             Checkbox::make()->name('captions')->label(__('Açıklamaları fotoğrafların altında da göster'))
                 ->note(__('Kapalıyken açıklama yalnızca fotoğraf büyütülünce görünür.')),
+            ...static::sectionFields(),
         ]);
     }
 
     public function getValidationRules(): array
     {
-        return ['layout' => ['nullable', Rule::in(self::LAYOUTS)]];
+        return [...static::sectionRules(), 'layout' => ['nullable', Rule::in(self::LAYOUTS)]];
     }
 
     public function render(): View
@@ -65,6 +66,7 @@ class Gallery extends BlockComponent
         $layout = $this->input('layout');
 
         return view('blocks.gallery', [
+            'section' => $this->section(),
             'title' => $this->text('title'),
             'layout' => in_array($layout, self::LAYOUTS, true) ? $layout : self::LAYOUTS[0],
             'captions' => (bool) $this->input('captions'),

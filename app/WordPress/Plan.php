@@ -25,6 +25,9 @@ class Plan
     /** Kendi yolu olan kayıt türleri; içerik türü listesinde sorulmaz. */
     public const HANDLED = ['attachment', 'nav_menu_item', 'wp_navigation', 'wp_block', ...FormConverter::TYPES];
 
+    /** Tema ve eklentilerin kendi kayıtları; ziyaretçinin gördüğü içerik değildir. */
+    private const TECHNICAL = '/^(salient_|nectar_|elementor_|e-|et_|fusion_|avada_|astra-|wpmtk_|wpcode|ct_|ppress|rank_math|aioseo|acf-|wp_|oembed_|custom_css|customize_)|(snippet|shortcoder|popup|template|template_part|global_styles|font_face|font_family)s?$/';
+
     public function __construct(private readonly Settings $settings) {}
 
     /** @return array<string, string> eski türün gidebileceği yerler */
@@ -50,6 +53,7 @@ class Plan
         return match (true) {
             $type === 'page', $known instanceof Page => 'page',
             $type === 'post' => 'news',
+            preg_match(self::TECHNICAL, $type) === 1 => '',
             $known instanceof Article => $known->type,
             $known instanceof Entry && app(Types::class)->find((int) $known->type_id) !== null => "tur-$known->type_id",
             default => TypeImporter::NEW,
@@ -111,7 +115,7 @@ class Plan
     /** @return Collection<int, WordPressRecord> */
     public function pages(WordPressImport $import): Collection
     {
-        return $import->records()->where('type', 'page')->orderBy('title')->get(['id', 'title', 'link', 'locale']);
+        return $import->records()->where('type', 'page')->orderBy('title')->select(['id', 'title', 'link', 'locale'])->selectRaw("json_unquote(json_extract(data, '$.status')) as durum")->get();
     }
 
     public function existing(PageTemplate $template): ?Page
@@ -129,8 +133,10 @@ class Plan
         $pages = $this->pages($import);
         $default = self::defaultLanguage($import);
         $main = $pages->filter(fn (WordPressRecord $page) => ($page->locale ?? $default) === $default);
-        $home = $main->first(fn (WordPressRecord $page) => rtrim((string) $page->link, '/') === $import->site);
-        $news = $main->first(fn (WordPressRecord $page) => preg_match('#/(haberler|haber|blog|news|duyurular|yazilar|guncel)/?$#', (string) $page->link) === 1);
+        $open = $main->where('durum', 'publish');
+        $home = $open->first(fn (WordPressRecord $page) => rtrim((string) $page->link, '/') === $import->site)
+            ?? $open->first(fn (WordPressRecord $page) => preg_match('#/(anasayfa|ana-sayfa|home|homepage|home-page)/?$#', (string) $page->link) === 1);
+        $news = $open->first(fn (WordPressRecord $page) => preg_match('#/(haberler|haber|blog|news|duyurular|yazilar|guncel)/?$#', (string) $page->link) === 1);
         $guess = [];
 
         foreach ($menus as $key => $menu) {

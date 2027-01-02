@@ -27,6 +27,8 @@ class TwoFactorTest extends TestCase
 
     public function test_setup_needs_password_and_code_then_sign_in_asks_for_it(): void
     {
+        // Kod 30 saniyede bir değişir; test sınıra denk gelirse "aynı kod" aynı kalmaz.
+        $this->freezeTime();
         $user = $this->withPassword($this->editor());
         $this->login($user)->assertRedirect();
         $this->get('/admin')->assertOk()->assertSee('İki aşamalı giriş');

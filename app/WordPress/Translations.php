@@ -14,11 +14,25 @@ class Translations
         $merged = null;
 
         foreach ($versions as $locale => $blocks) {
-            $blocks = array_map(fn (array $block) => self::translate($block, $locale), $blocks);
+            $blocks = array_map(fn (array $block) => ['locales' => [$locale]] + self::translate($block, $locale), $blocks);
             $merged = $merged === null ? $blocks : self::join($merged, $blocks);
         }
 
-        return $merged ?? [];
+        // Yalnızca bir dilde bulunan görsel, video ve form öteki dilde görünmez. Metin zaten yazıldığı dilde görünür.
+        return array_map(function (array $block) use ($versions) {
+            $locales = array_unique($block['locales']);
+            unset($block['locales']);
+
+            return count($versions) > 1 && count($locales) === 1 && ! in_array($block['type'], Converter::PLAIN, true) && ! self::wordsOnly($block) ? array_replace_recursive($block, ['plain' => ['only_locale' => reset($locales)]]) : $block;
+        }, $merged ?? []);
+    }
+
+    private static function wordsOnly(array $block): bool
+    {
+        $plain = [$block, ...array_merge(...array_values($block['rows'] ?? []))];
+
+        return in_array($block['type'], ['richtext', 'columns', 'accordion', 'quote', 'buttons', 'table'], true)
+            && array_all($plain, fn (array $part) => ($part['medias'] ?? []) === [] && ! isset($part['plain']['video']));
     }
 
     /** Sırası tutan aynı türden bloklar birleşir; yalnızca bir dilde bulunan blok yerini korur. */
@@ -51,6 +65,8 @@ class Translations
 
     private static function combine(array $main, array $other): array
     {
+        isset($main['locales']) && $main['locales'] = [...$main['locales'], ...$other['locales']];
+
         foreach ($other['texts'] as $name => $texts) {
             $main['texts'][$name] = ($main['texts'][$name] ?? []) + $texts;
         }

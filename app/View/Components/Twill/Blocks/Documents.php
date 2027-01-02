@@ -38,7 +38,13 @@ class Documents extends BlockComponent
                     static::documentField('document', __('Dosya')),
                     Input::make()->name('text')->label(__('Açıklama'))->type('textarea')->rows(2)->maxLength(240)->translatable(),
                 ]),
+            ...static::sectionFields(),
         ]);
+    }
+
+    public function getValidationRules(): array
+    {
+        return static::sectionRules();
     }
 
     /** @return list<array{title: string, text: string, file: array}> */
@@ -56,6 +62,6 @@ class Documents extends BlockComponent
 
     public function render(): View
     {
-        return view('blocks.documents', ['title' => $this->text('title'), 'documents' => $this->documents()]);
+        return view('blocks.documents', ['section' => $this->section(), 'title' => $this->text('title'), 'documents' => $this->documents()]);
     }
 }

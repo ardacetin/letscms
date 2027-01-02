@@ -52,12 +52,14 @@ class Entries extends BlockComponent
                 ->options(Options::make([Option::make('', __('Türün kendi dizilimi')), ...array_map(fn (string $id, string $name) => Option::make($id, __($name)), array_keys(Type::LAYOUTS), Type::LAYOUTS)]))->default(''),
             Input::make()->name('count')->label(__('Gösterilecek kayıt sayısı'))->type('number')->min(1)->max(self::MAX)->default(6),
             Checkbox::make()->name('all_link')->label(__('Bütün listeye giden bağlantıyı göster'))->default(true),
+            ...static::sectionFields(),
         ]);
     }
 
     public function getValidationRules(): array
     {
         return [
+            ...static::sectionRules(),
             'content_type' => ['nullable', Rule::in(app(Types::class)->all()->keys()->map(strval(...))->all())],
             'layout' => ['nullable', Rule::in(array_keys(Type::LAYOUTS))],
             'count' => ['nullable', 'integer', 'between:1,'.self::MAX],
@@ -74,6 +76,7 @@ class Entries extends BlockComponent
             ->limit(min(self::MAX, max(1, (int) ($this->input('count') ?: 6))))->get();
 
         return view('blocks.entries', [
+            'section' => $this->section(),
             'title' => $this->text('title'),
             'cards' => $type === null ? [] : EntryCard::list($entries, $type),
             'layout' => $this->input('layout') ?: $type?->option('layout'),

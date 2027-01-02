@@ -2,7 +2,7 @@
 @if ($pictures)
     {{-- Yerleşim, büyük görünümü ve betiğini yalnızca bu işaret varken yükler. --}}
     @php request()->attributes->set('has-gallery', true); @endphp
-    <section class="{{ $layout === 'serit' ? 'edges' : 'wrap' }} section-gap">
+    <x-ui.section :section="$section ?? null" :wrap="$layout === 'serit' ? 'edges' : 'wrap'">
         @if ($title !== '')
             <x-ui.heading class="mb-8 max-w-[20ch] lg:mb-10 {{ $layout === 'serit' ? 'mx-(--edge)' : '' }}">{{ $title }}</x-ui.heading>
         @endif
@@ -32,5 +32,5 @@
                 </li>
             @endforeach
         </ul>
-    </section>
+    </x-ui.section>
 @endif

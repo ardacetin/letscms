@@ -25,7 +25,7 @@
             @if ($section['consent'])
                 @include('tools.embed', ['service' => 'youtube', 'url' => 'https://www.youtube-nocookie.com/embed/'.$section['video'], 'link' => $watch, 'title' => $section['label'], 'picture' => null] + $section['consent'])
             @else
-                <p><a class="text-link" href="{{ $watch }}" target="_blank" rel="noopener noreferrer">{{ __('site.consent.blocked.watch') }}</a></p>
+                <x-ui.watch :video="$section['video']" />
             @endif
         </section>
         @break
