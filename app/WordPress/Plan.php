@@ -100,6 +100,32 @@ class Plan
         return $menus;
     }
 
+    /**
+     * Eski temadan kalan menüler dışa aktarma dosyasında durur. Aynı dilde birden çok üst menü adayı varsa
+     * adı ana menü olan, yoksa en son düzenlenen önerilir; ötekilerin yeri boş kalır.
+     *
+     * @param  array<string, string>  $guess
+     * @return array<string, string>
+     */
+    private function onlyCurrent(WordPressImport $import, array $guess): array
+    {
+        $locales = $import->records()->whereNotNull('locale')->pluck('locale', 'source');
+        $facts = [];
+
+        foreach ($import->records()->whereIn('type', ['nav_menu_item', 'wp_navigation'])->lazyById(200) as $record) {
+            [$key, $name] = self::menuOf($record);
+            $fact = $facts[$key] ?? ['main' => preg_match('/ana|main|primary|header|üst/iu', $key.$name), 'last' => 0, 'locales' => []];
+            $fact['last'] = max($fact['last'], (int) $record->data['id']);
+            $fact['locales'][] = $locales['wp:'.($record->data['meta']['_menu_item_object_id'] ?? '')] ?? null;
+            $facts[$key] = $fact;
+        }
+
+        return collect($guess)->filter(fn (string $place) => $place === 'header')->keys()
+            ->groupBy(fn (int|string $key) => collect($facts[$key]['locales'])->filter()->countBy()->sortDesc()->keys()->first() ?? self::defaultLanguage($import))
+            ->flatMap(fn (Collection $keys) => $keys->sortByDesc(fn (int|string $key) => [$facts[$key]['main'], $facts[$key]['last']])->slice(1))
+            ->reduce(fn (array $kept, int|string $key) => [$key => ''] + $kept, $guess);
+    }
+
     /** @return array{string, string} */
     public static function menuOf(WordPressRecord $record): array
     {
@@ -147,6 +173,8 @@ class Plan
                 default => 'header',
             };
         }
+
+        $guess = $this->onlyCurrent($import, $guess);
 
         return [
             'turler' => array_map(fn (string $type) => $this->guess($import, $type), array_combine($types = array_keys($this->types($import)), $types)),

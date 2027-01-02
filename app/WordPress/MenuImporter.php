@@ -76,7 +76,7 @@ class MenuImporter
 
         $links = array_map(fn (array $link) => $link + ['target' => $this->target($import, $link)], $links);
         $locale = $this->locale($import, $links);
-        $add = function (string|int $parent, int $depth) use (&$add, &$rows, $links, $locale, $withChildren): void {
+        $add = function (string|int $parent, int $depth, string $above = '') use (&$add, &$rows, $links, $locale, $withChildren): void {
             $children = array_filter($links, fn (array $link) => (string) $link['parent'] === (string) $parent);
             usort($children, fn (array $a, array $b) => $a['order'] <=> $b['order']);
 
@@ -87,7 +87,20 @@ class MenuImporter
                     continue;
                 }
 
-                $row = $this->row($link, $locale) ?? $this->heading($link, $links, $locale);
+                // Alt alta açılan listede "2025" tek başına neyin yılı olduğunu söylemez; başına üstündeki başlık gelir.
+                $flat = $withChildren ? 2 : 1;
+                $link['label'] = $depth >= $flat && $above !== '' && self::isYear($link['label'])
+                    ? Str::limit($above, 59 - mb_strlen($link['label']), '').' '.$link['label'] : $link['label'];
+                $row = $this->row($link, $locale);
+
+                if ($row === null && $depth + 1 >= $flat && $this->holdsYears($link, $links)) {
+                    $link['record']->finish(WordPressRecord::DONE, __('Başlık, altındaki yılların adına eklendi.'));
+                    $add($link['id'], $depth + 1, $link['label']);
+
+                    continue;
+                }
+
+                $row ??= $this->heading($link, $links, $locale);
 
                 if ($row === null) {
                     $link['record']->finish(WordPressRecord::SKIPPED, __('Menü bağlantısının hedefi aktarılmadı.'));
@@ -104,7 +117,7 @@ class MenuImporter
                         ? __('Bağlantı bu sitenin tam adresiyle yazıldı; alan adı değişirse menüde güncelleyin.') : null);
                 }
 
-                $depth < 10 && $add($link['id'], $row === null ? $depth : $depth + 1);
+                $depth < 10 && $add($link['id'], $row === null ? $depth : $depth + 1, $link['label']);
             }
         };
         $add(0, 0);
@@ -202,6 +215,19 @@ class MenuImporter
         }
 
         return null;
+    }
+
+    private static function isYear(string $label): bool
+    {
+        return preg_match('/^\d{4}(\s*[-–\/]\s*\d{2,4})?$/u', trim($label)) === 1;
+    }
+
+    /** Yalnızca yılları toplayan, kendi sayfası olmayan başlık. */
+    private function holdsYears(array $link, array $links): bool
+    {
+        $children = array_filter($links, fn (array $child) => (string) $child['parent'] === (string) $link['id']);
+
+        return $link['label'] !== '' && $children !== [] && array_all($children, fn (array $child) => self::isYear($child['label']));
     }
 
     private function row(array $link, string $locale): ?array
