@@ -28,7 +28,7 @@ Aktarım pencere açıkken birkaç saniyelik adımlarla sürer. Pencere kapanır
 | PDF, Word, Excel, PowerPoint | Dosyalar ve "Belgeler" bloğu |
 | Gutenberg, klasik düzenleyici, WPBakery, Divi, Elementor metinleri | Aynı sırada bloklar: metin, tek görsel, sütun, kart, düğme, galeri, tablo, alıntı, akordeon, video, belge, form. Sütun genişliği, zemin rengi ve görselin sayfadaki genişliği korunur |
 | Contact Form 7 ve WPForms | Formlar; sorular, seçenekler, alıcı, sayfadaki yeri |
-| Menüler, alt bağlantılar | Menüler; seçilen yerdeki bağlantıların yerine geçer ve yayımlanır. "Hepsi taslak olsun" seçildiyse taslağa yazılır |
+| Menüler, alt bağlantılar | Menüler; seçilen yerdeki bağlantıların yerine geçer ve yayımlanır. "Hepsi taslak olsun" seçildiyse taslağa yazılır. Eski temanın elle konmuş dil düğmesi ("English") alınmaz, sitede kendiliğinden vardır |
 | Yoast, Rank Math, AIOSEO, SEOPress başlık ve açıklaması, "dizine ekleme" işareti | SEO alanları |
 | Polylang ve WPML çevirileri | Aynı sayfanın dilleri |
 | Eski adresler, eski kısa adlar, kategori sayfaları | 301 yönlendirmeleri |
