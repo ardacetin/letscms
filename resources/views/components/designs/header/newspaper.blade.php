@@ -1,9 +1,13 @@
-@php $strip = $site->categories ?: $site->menu; @endphp
+@php
+    // Alt bağlantısı olan menü renkli şeride sığmaz; kategori olmasa da üstteki satırda açılır.
+    $opens = collect($site->menu)->contains(fn (array $item) => $item['children'] !== []);
+    $strip = $site->categories ?: ($opens ? [] : $site->menu);
+@endphp
 <header class="bg-paper">
     <div class="wrap">
         <div class="relative flex min-h-14 max-lg:-mx-(--spacing-gutter) max-lg:px-gutter items-center justify-between gap-6 text-note">
             <x-ui.date :date="App\Support\SiteTime::now()" format="j F Y, l" class="font-semibold lg:flex-1" />
-            @if ($site->categories && $site->menu)
+            @if (($site->categories || $opens) && $site->menu)
                 <nav aria-label="{{ __('site.main_navigation') }}" class="hidden lg:block"><x-ui.nav :items="$site->menu" gap="gap-x-6" class="justify-center" /></nav>
             @endif
             <div class="flex items-center justify-end gap-6 lg:flex-1">

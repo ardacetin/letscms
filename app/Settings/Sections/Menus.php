@@ -19,6 +19,11 @@ class Menus extends Section
     /** Sayfa numaralarından ayırmak için içerik türünün önüne gelir: "t5". */
     public const TYPE = 't';
 
+    /** Ana başlığın altında açılabilen kademe sayısı. */
+    public const DEPTH = 3;
+
+    public const LABEL = 150;
+
     /** @var array<string, string>|null */
     private ?array $titles = null;
 
@@ -59,7 +64,41 @@ class Menus extends Section
     {
         $label = ($row['label'][config('site.default_locale')] ?? '') ?: ($this->titles ??= $this->pages())[$row['page'] ?? ''] ?? $row['url'] ?? '';
 
-        return $row + ['summary' => (($row['child'] ?? false) ? '– ' : '').$label];
+        return $row + ['summary' => str_repeat('– ', self::level($row)).$label];
+    }
+
+    /** v1.0.14 ve öncesinde satırda yalnızca "alt bağlantı" işareti vardı. */
+    public static function level(array $row): int
+    {
+        return min(self::DEPTH, max(0, (int) ($row['level'] ?? ($row['child'] ?? false))));
+    }
+
+    public function complete(?array $content): array
+    {
+        return self::withLevels(parent::complete($content));
+    }
+
+    public function normalized(array $content): array
+    {
+        return self::withLevels(parent::normalized($content));
+    }
+
+    public function validated(array $payload, array $current = []): array
+    {
+        $payload['repeaters'] = self::withLevels($payload['repeaters'] ?? []);
+
+        return self::withLevels(parent::validated($payload, $current));
+    }
+
+    /** "child", sürüm geri alınırsa eski kodun menüyü iki kademeli göstermesi için saklanır. */
+    private static function withLevels(array $content): array
+    {
+        if (is_array($content['header'] ?? null)) {
+            $content['header'] = array_map(fn (mixed $row) => is_array($row)
+                ? ['level' => (string) self::level($row), 'child' => self::level($row) > 0] + $row : $row, $content['header']);
+        }
+
+        return $content;
     }
 
     /** @return list<Field> */
@@ -68,15 +107,16 @@ class Menus extends Section
         return [
             Field::select('page', 'İç sayfa', fn () => ['' => 'Seçilmedi'] + $this->pages())->note('İçerik türlerinin liste sayfaları da burada seçilir.'),
             Field::select('file', 'Belge', fn () => ['' => 'Seçilmedi'] + $this->files())->note('Yalnızca iç sayfa seçilmediğinde kullanılır. Belgeler medya kütüphanesinin "Dosyalar" sekmesine yüklenir.'),
-            Field::text('label', 'Menü metni', 60)->translatable()->note('İç sayfada boş bırakılırsa sayfa başlığı kullanılır. Belgede ve dış adreste zorunludur.'),
-            Field::text('url', 'Dış adres', 500)->placeholder('https://')->note('Yalnızca iç sayfa ve belge seçilmediğinde kullanılır.')
+            Field::text('label', 'Menü metni', self::LABEL)->translatable()->note('İç sayfada boş bırakılırsa sayfa başlığı kullanılır. Belgede ve dış adreste zorunludur.'),
+            Field::text('url', 'Dış adres', 500)->placeholder('https://')->note($withChildren ? 'Yalnızca iç sayfa ve belge seçilmediğinde kullanılır. Üçü de boşsa satır, altındakileri açan bir başlık olur.' : 'Yalnızca iç sayfa ve belge seçilmediğinde kullanılır.')
                 ->rules(function (string $attribute, mixed $value, Closure $fail) {
                     if (ExternalUrl::clean($value) === null) {
                         $fail('Dış adres https:// ile başlamalı.');
                     }
                 }),
             ...($withChildren ? [
-                Field::toggle('child', 'Üstündeki başlığın alt bağlantısı')->note('Bağlantı, listede kendisinden önce gelen ilk başlığın altında açılır.'),
+                Field::select('level', 'Kademe', ['0' => 'Ana başlık', '1' => '1. alt kademe', '2' => '2. alt kademe', '3' => '3. alt kademe'])->default('0')
+                    ->note('Bağlantı, listede kendisinden önce gelen bir üst kademedeki satırın altında açılır.'),
                 Field::text('description', 'Kısa açıklama', 90)->translatable()->note('Yalnızca geniş açılır menüde görünür.'),
             ] : []),
         ];
@@ -103,7 +143,9 @@ class Menus extends Section
         foreach (array_keys(self::PLACES) as $place) {
             foreach ($payload[$place] ?? [] as $index => $link) {
                 if (blank($link['page'] ?? null)) {
-                    if (blank($link['file'] ?? null)) {
+                    $opens = $place === 'header' && self::level($payload[$place][$index + 1] ?? []) > self::level($link);
+
+                    if (blank($link['file'] ?? null) && ! $opens) {
                         $rules["repeaters.$place.$index.url"] = ['required'];
                     }
 

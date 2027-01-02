@@ -8,6 +8,8 @@
     $search = $search && $site->searchUrl();
     $design = app(App\Design\SiteDesign::class);
     $full = $design->option('mobile_menu') === 'tam-ekran';
+    // Uzun veya çok kademeli menü telefonda kapalı gelir; kısa menünün alt bağlantıları açık durur.
+    $folded = collect($items)->contains(fn (array $item) => count($item['children'] ?? []) > 8 || collect($item['children'] ?? [])->contains(fn (array $child) => $child['children'] !== []));
     $face = $design->option('mobile_button') ?? 'ikisi';
 @endphp
 @if ($items || $site->languages || $search)
@@ -23,16 +25,21 @@
             <nav aria-label="{{ __('site.main_navigation') }}">
                 <ul class="divide-y divide-line">
                     @foreach ($items as $item)
-                        <li>
-                            <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
-                               class="block py-4 text-lg font-medium no-underline aria-[current=page]:font-bold">{{ $item['label'] }}</a>
+                        <li class="relative">
                             @if ($item['children'] ?? [])
-                                <ul class="pb-3 ps-4">
-                                    @foreach ($item['children'] as $child)
-                                        <li><a href="{{ $child['url'] }}" @if ($child['active']) aria-current="page" @endif
-                                               class="block py-2.5 text-muted no-underline aria-[current=page]:font-bold aria-[current=page]:text-ink">{{ $child['label'] }}</a></li>
-                                    @endforeach
-                                </ul>
+                                @if ($item['url'] !== null || ! $folded)
+                                    <x-ui.menu-link :$item class="block py-4 pe-12 text-lg font-medium aria-[current=page]:font-bold" />
+                                @endif
+                                @if ($folded)
+                                    <details class="nav-drop" @if ($item['open'] ?? false) open @endif>
+                                        <x-ui.menu-toggle :$item class="{{ $item['url'] === null ? 'flex items-center justify-between py-4 pe-3.5 text-lg font-medium' : 'absolute end-0 top-2 grid size-11 place-items-center' }}" />
+                                        <x-ui.menu-tree :items="$item['children']" class="pb-3 ps-4" />
+                                    </details>
+                                @else
+                                    <x-ui.menu-tree :items="$item['children']" class="pb-3 ps-4" />
+                                @endif
+                            @else
+                                <x-ui.menu-link :item="$item + ['active' => false]" class="block py-4 text-lg font-medium aria-[current=page]:font-bold" />
                             @endif
                         </li>
                     @endforeach

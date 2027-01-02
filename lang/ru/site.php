@@ -9,6 +9,7 @@ return [
     'close' => 'Закрыть',
     'main_navigation' => 'Главное меню',
     'main_navigation_more' => 'Продолжение главного меню',
+    'submenu' => 'Подменю: :label',
     'utility_navigation' => 'Дополнительное меню',
     'section_home' => 'Главная страница раздела',
     'footer_navigation' => 'Нижнее меню',

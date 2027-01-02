@@ -9,6 +9,7 @@ return [
     'close' => 'Close',
     'main_navigation' => 'Main menu',
     'main_navigation_more' => 'More of the main menu',
+    'submenu' => 'Submenu: :label',
     'utility_navigation' => 'Utility menu',
     'section_home' => 'Section home',
     'footer_navigation' => 'Footer menu',

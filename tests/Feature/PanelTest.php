@@ -5,18 +5,24 @@ namespace Tests\Feature;
 use A17\Twill\Models\Media;
 use A17\Twill\Models\User;
 use A17\Twill\Services\MediaLibrary\ImageService;
+use App\Design\DesignRegistry;
+use App\Design\Family;
+use App\Models\Page;
 use App\Models\Redirect;
 use App\Repositories\PageRepository;
 use App\Settings\SectionRegistry;
+use App\Settings\Settings;
+use App\Support\MenuBuilder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\ChoosesDesigns;
 use Tests\Support\MakesContent;
 use Tests\TestCase;
 
 class PanelTest extends TestCase
 {
-    use MakesContent;
+    use ChoosesDesigns, MakesContent;
 
     private function payload(array $fields): array
     {
@@ -168,6 +174,43 @@ class PanelTest extends TestCase
         $save([])->assertOk();
         $this->post('/admin/ayarlar/menuler/yayin')->assertSessionHasNoErrors();
         $this->get('/biz-kimiz')->assertDontSee('https://example.com/');
+    }
+
+    public function test_menu_opens_three_levels_and_headings_need_no_page(): void
+    {
+        [$what, $camp, $year, $hidden] = [$this->page('Programlar', 'programlar'), $this->page('Kamp', 'kamp'), $this->page('Kamp 2025', 'kamp-2025'), $this->page('Kapalı', 'kapali', ['published' => false])];
+        $row = fn (int $level, string $label, ?Page $page = null) => ['level' => (string) $level, 'label' => ['tr' => $label], 'url' => null, 'page' => $page === null ? null : (string) $page->id];
+        $this->actingAs($this->admin(), 'twill_users');
+        $save = fn (array $items) => $this->putJson('/admin/ayarlar/menuler', ['repeaters' => ['header' => $items]]);
+        $tree = function (array $items) use (&$tree) {
+            return array_map(fn (array $item) => [$item['label'], $item['url'], ...$tree($item['children'])], $items);
+        };
+
+        // Altında satır olmayan başlık bir yere gitmez; kaydedilmez.
+        $save([$row(0, 'Boş başlık')])->assertUnprocessable();
+        $save([$row(0, 'Ne yapıyoruz?', $what), $row(1, 'Girişimcilik'), $row(2, 'Yaz kampı', $camp), $row(3, '2025', $year), $row(1, 'Diğer', $camp), $row(0, 'Kurum'), $row(1, 'Gizli', $hidden)])->assertOk();
+        $this->get('/kamp')->assertDontSee('Girişimcilik');
+        $this->post('/admin/ayarlar/menuler/yayin')->assertSessionHasNoErrors();
+
+        // Altındaki tek sayfası yayında olmayan "Kurum" başlığı sitede durmaz.
+        $this->assertSame([['Ne yapıyoruz?', '/programlar', ['Girişimcilik', null, ['Yaz kampı', '/kamp', ['2025', '/kamp-2025']]], ['Diğer', '/kamp']]], $tree(app(MenuBuilder::class)->items('header')));
+        $this->assertSame([false, true, true, true, true, false, true], array_column(app(Settings::class)->live('menuler')['header'], 'child'));
+
+        foreach (array_keys(app(DesignRegistry::class)->family(Family::Header)) as $design) {
+            $this->useDesign(['header' => $design]);
+            $this->get('/kamp-2025')->assertOk()->assertSeeInOrder(['Ne yapıyoruz?', 'Girişimcilik', 'Yaz kampı', '2025'])->assertDontSee('Kurum')->assertDontSee('href=""', false);
+        }
+    }
+
+    /** v1.0.14 ve öncesinin kayıtları olduğu gibi okunur. */
+    public function test_old_menu_rows_keep_their_place(): void
+    {
+        $page = $this->page('Kurumsal', 'kurumsal');
+        $menus = app(SectionRegistry::class)->find('menuler');
+        $old = ['header' => [['page' => (string) $page->id, 'label' => ['tr' => 'A'], 'child' => false], ['page' => (string) $page->id, 'label' => ['tr' => 'B'], 'child' => true]]];
+
+        $this->assertSame(['0', '1'], array_column($menus->complete($old)['header'], 'level'));
+        $this->assertSame([], $menus->changes($menus->complete($old), $menus->normalized($menus->complete($old))));
     }
 
     /** WordPress'ten gelen uzun menü de kaydedilir; bağlantı sayısının sınırı yoktur. */

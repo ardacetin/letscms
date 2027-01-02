@@ -5,16 +5,12 @@
             <nav aria-label="{{ __('site.main_navigation') }}" class="hidden xl:block">
                 <ul class="-mx-8">
                     @foreach ($site->menu as $item)
-                        @php $open = $item['active'] || collect($item['children'])->contains('active', true); @endphp
+                        @php $open = $item['open'] ?? $item['active']; @endphp
                         <li class="border-t border-line last:border-b">
                             @if ($item['children'])
                                 <details class="nav-drop" @if ($open) open @endif>
                                     <summary class="flex min-h-14 items-center justify-between gap-3 px-8 text-lg font-semibold hover:bg-tint">{{ $item['label'] }}<x-ui.icon name="chevron" class="size-4!" /></summary>
-                                    <ul class="px-8 pb-4">
-                                        @foreach ([$item, ...$item['children']] as $child)
-                                            <li><a href="{{ $child['url'] }}" @if ($child['active']) aria-current="page" @endif class="block py-2 text-muted no-underline hover:underline aria-[current=page]:font-bold aria-[current=page]:text-ink">{{ $child['label'] }}</a></li>
-                                        @endforeach
-                                    </ul>
+                                    <x-ui.menu-tree :items="[...($item['url'] === null ? [] : [['children' => []] + $item]), ...$item['children']]" class="px-8 pb-4" />
                                 </details>
                             @else
                                 <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif

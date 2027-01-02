@@ -161,7 +161,8 @@ class WordPressImportTest extends TestCase
             ['Kurumsal', (string) $about->id, false], ['Ekip', (string) $team->id, true], ['Bağış', '', false],
             ['Yayınlar', '', false], ['Faaliyet raporu', '', true], ['Etkinlikler', (string) $this->pageOf(21)->id, false],
         ], array_map(fn (array $row) => [$row['label']['tr'], (string) $row['page'], (bool) $row['child']], $menu['header']));
-        $this->assertSame([(string) LibraryFile::query()->value('id')], array_unique(array_column(array_slice($menu['header'], 3, 2), 'file')));
+        // WordPress'te "#" adresli başlık bir yere gitmez, altındakini açar.
+        $this->assertSame([null, (string) LibraryFile::query()->value('id')], array_column(array_slice($menu['header'], 3, 2), 'file'));
         $this->assertSame('https://bagis.example.net/', $menu['header'][2]['url']);
         $this->assertSame((string) $about->id, (string) $menu['footer'][0]['page']);
         $this->assertNull(app(Settings::class)->draft('menuler'));
@@ -229,7 +230,7 @@ class WordPressImportTest extends TestCase
         $this->get('/divi')->assertOk()->assertSeeInOrder(['Divi metni', 'Soru', 'Yanıt'])->assertSee('noindex')->assertDontSee('et_pb');
         $this->get('/elementor')->assertOk()->assertSeeInOrder(['Başlık', 'Elementor metni', 'Ad Soyad', 'Üyelik', 'Yolla']);
         $this->assertSame([1, 'form@ornek.test'], [Media::query()->count(), Form::query()->findOrFail($this->record(5)->target_id)->recipients]);
-        $this->assertSame([['Divi', 2, false], ['Diğer', 3, false], ['Elementor', 3, true]], array_map(fn (array $row) => [
+        $this->assertSame([['Divi', 2, false], ['Diğer', 0, false], ['Elementor', 3, true]], array_map(fn (array $row) => [
             $row['label']['tr'], (int) substr(WordPressRecord::query()->where(['type' => 'page', 'target_id' => $row['page']])->value('source'), 3), (bool) $row['child'],
         ], app(Settings::class)->live('menuler')['header']));
     }
@@ -433,8 +434,15 @@ class WordPressImportTest extends TestCase
         $this->import($file->xml());
 
         $this->assertSame(['menu' => null, 'menu-2' => 'header'], array_map(fn (?string $place) => $place ?: null, WordPressImport::query()->latest('id')->first()->option('menuler')));
-        $this->assertSame([['Programlar', false], ['Yaz kampı 2025', true], ['Yaz kampı 2024', true]],
-            array_map(fn (array $row) => [$row['label']['tr'], $row['child']], app(Settings::class)->live('menuler')['header']));
+        $rows = app(Settings::class)->live('menuler');
+        $this->assertSame([['Programlar', '0', false], ['Yaz kampı', '1', true], ['2025', '2', false], ['2024', '2', false]],
+            array_map(fn (array $row) => [$row['label']['tr'], $row['level'], blank($row['page']) && blank($row['url'])], $rows['header']));
+
+        // Alt menü düz listedir: yıl tek başına anlamsız kalır, adresi olmayan başlık da gösterilemez.
+        $this->import($file->menuItem(80, 'footer', 'Yaz kampı', 1, ['_menu_item_url' => '#'])
+            ->menuItem(81, 'footer', '2025', 2, ['_menu_item_type' => 'post_type', '_menu_item_object_id' => 2], parent: 80)->xml(), ['menuler' => ['footer' => 'footer']]);
+        $footer = (app(Settings::class)->draft('menuler') ?? app(Settings::class)->live('menuler'))['footer'];
+        $this->assertSame(['Yaz kampı 2025'], array_map(fn (array $row) => $row['label']['tr'], $footer));
     }
 
     private function portfolio(): WordPressFile
