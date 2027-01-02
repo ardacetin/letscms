@@ -84,8 +84,9 @@ return new class extends Migration
             $table->json('categories');
             $table->string('policy', 40);
             $table->string('locale', 10);
-            $table->timestamp('decided_at')->index();
-            $table->timestamp('expires_at');
+            // "timestamp" değil: MariaDB 10.9 ve öncesi boş bırakılamayan ikinci timestamp sütununu reddeder, ilkini her güncellemede değiştirir.
+            $table->dateTime('decided_at')->index();
+            $table->dateTime('expires_at');
         });
     }
 

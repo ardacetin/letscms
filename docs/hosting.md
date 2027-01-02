@@ -82,7 +82,7 @@ Diğer kısıtlar:
 - CDN, `.jpg`, `.jpeg` ve `.png` ile biten adreslerin sorgu kısmını siler. Görsel adresleri bu yüzden `/img/foto.jpg/gorsel?…` biçimindedir; adresi yeniden uzantıyla bitirmeyin.
 - SSH Single planda yoktur, Premium ve üzeri gerekir. ([kaynak](https://www.hostinger.com/support/1583245-how-to-connect-to-a-hosting-plan-via-ssh-in-hostinger/))
 - Komut satırındaki `php` panelde seçilen sürümden farklı olabilir. `PHP=/opt/alt/php84/usr/bin/php ./site ...` kullanın. ([kaynak](https://www.hostinger.com/support/5792082-how-to-solve-common-composer-issues-at-hostinger/))
-- Veritabanı MySQL değil **MariaDB**'dir. ([kaynak](https://www.hostinger.com/support/1583226-which-database-management-system-is-used-at-hostinger/)) Denenen sunucuda 12.3.4'tü. Sürümü `site:check` çıktısında görünür; 11.8'den eskiyse önce testleri o sürümde çalıştırın.
+- Veritabanı MySQL değil **MariaDB**'dir. ([kaynak](https://www.hostinger.com/support/1583226-which-database-management-system-is-used-at-hostinger/)) Denenen sunucuda 12.3.4'tü. Sürümü `site:check` çıktısında görünür; 10.6'dan eskiyse önce testleri o sürümde çalıştırın.
 - `exec`, `proc_open`, `symlink` gibi PHP işlevleri kapalı olabilir. Betik bunlar kapalıyken de çalışır (yerelde denendi).
 
 ## Bilinmesi gerekenler
