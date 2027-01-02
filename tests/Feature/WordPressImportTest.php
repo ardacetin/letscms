@@ -406,8 +406,7 @@ class WordPressImportTest extends TestCase
         $this->assertSame([[], 'Blog'], [$design->errors(), $design->category('eski', 'tr')['label']]);
     }
 
-    #[Test]
-    public function language_switch_of_the_old_theme_does_not_enter_the_menu(): void
+    public function test_language_switch_of_the_old_theme_does_not_enter_the_menu(): void
     {
         Http::fake();
         $this->page('Ana sayfa', 'ana-sayfa', ['template' => 'home']);
@@ -421,8 +420,7 @@ class WordPressImportTest extends TestCase
         $this->assertSame(['Hakkımızda', 'Başlangıç'], array_map(fn (array $row) => $row['label']['tr'], $rows));
     }
 
-    #[Test]
-    public function deep_menu_keeps_its_meaning_and_the_old_menu_is_not_suggested(): void
+    public function test_deep_menu_keeps_its_meaning_and_the_old_menu_is_not_suggested(): void
     {
         Http::fake();
         $file = (new WordPressFile)->add(1, 'page', 'Programlar', self::SITE.'/programlar/', '<p>Metin</p>')
