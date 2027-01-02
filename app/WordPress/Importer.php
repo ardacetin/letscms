@@ -39,8 +39,6 @@ class Importer
     /** Arka arkaya bu kadar dosyada bağlantı kurulamazsa kalanlar denenmez. */
     private const UNREACHABLE = 8;
 
-    private const MAX_CATEGORIES = 24;
-
     private float $deadline = 0;
 
     public function __construct(
@@ -236,7 +234,7 @@ class Importer
         $content = $draft ?? $this->settings->live('icerik');
         $known = array_column($content['categories'], 'slug');
         arsort($used);
-        $new = array_slice(array_diff(array_keys($used), $known), 0, max(0, self::MAX_CATEGORIES - count($known)));
+        $new = array_values(array_diff(array_keys($used), $known));
 
         if ($new !== []) {
             $content['categories'] = [...$content['categories'], ...array_map(fn (string $slug) => ['slug' => $slug, 'name' => $names[$slug]], $new)];
@@ -251,7 +249,7 @@ class Importer
             $import->count('kategori', count($new));
         }
 
-        $import->info = ['kategoriler' => [...$known, ...$new], 'sigmayan_kategori' => array_values(array_diff(array_keys($used), $known, $new))] + $import->info;
+        $import->info = ['kategoriler' => [...$known, ...$new]] + $import->info;
         $this->next($import);
     }
 
