@@ -4,6 +4,7 @@ namespace App\Settings\Sections;
 
 use App\Enums\PanelArea;
 use App\Settings\Field;
+use App\Settings\MailTransport;
 use App\Settings\Secrets;
 use App\Settings\Section;
 use App\Site\Languages;
@@ -137,6 +138,7 @@ class Mail extends Section
 
         return match (true) {
             ($missing = self::missing($content)) !== null => [__(':service henüz kullanılmıyor, e-postalar sunucunun kendi ayarıyla gidiyor. Eksik: :missing.', ['service' => $service, 'missing' => __($missing)])],
+            $content['provider'] === 'sunucu' && ! app(MailTransport::class)->ready() => [__('Sunucuda e-posta hesabı tanımlı değil; form bildirimleri ve parola sıfırlama iletileri gitmez. Yukarıdan bir gönderim servisi seçin.')],
             $content['provider'] !== 'sunucu' && blank($content['from_address']) => [__('Gönderici adresi boş; kurulumdaki adres kullanılıyor. :service bu adresi kabul etmezse e-posta gitmez.', ['service' => $service])],
             default => [],
         };

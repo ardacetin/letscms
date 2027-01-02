@@ -57,7 +57,7 @@ class OverviewController
             'Site' => array_values(array_filter([
                 $sees(PanelArea::General) ? [__('Durum'), $settings->live('genel')['maintenance'] ? __('Bakım modunda') : __('Yayında'), $edit('genel')] : null,
                 $sees(PanelArea::Seo) ? [__('Arama motorları'), $settings->live('seo')['indexable'] ? __('Siteyi dizine ekleyebilir') : __('Siteyi dizine eklemesi istenmiyor'), $edit('seo')] : null,
-                $sees(PanelArea::Forms) ? [__('Form bildirimleri'), $forms->contains(fn (Form $form) => $form->recipientList() === []) ? __('Alıcısı olmayan form var') : (($service = $mail->service()) ? __(':service ile', ['service' => $service]) : __('Sunucu ayarıyla')), route('twill.forms.index')] : null,
+                $sees(PanelArea::Forms) ? [__('Form bildirimleri'), $forms->contains(fn (Form $form) => $form->recipientList() === []) ? __('Alıcısı olmayan form var') : (($service = $mail->service()) ? __(':service ile', ['service' => $service]) : ($mail->ready() ? __('Sunucu ayarıyla') : __('E-posta hesabı tanımlı değil'))), route('twill.forms.index')] : null,
                 $sees(PanelArea::Entries) ? [__('Form yanıtları'), __(':count yeni', ['count' => FormEntry::query()->whereNull('read_at')->count()]), route('twill.yanitlar.index')] : null,
                 $sees(PanelArea::Content) ? [__('Yayındaki içerik'), __(':pages sayfa, :articles haber ve duyuru', ['pages' => Page::query()->where('published', true)->count(), 'articles' => Article::query()->where('published', true)->count()]), route('twill.pages.index')] : null,
             ])),
@@ -69,6 +69,7 @@ class OverviewController
             'adds' => $sees(PanelArea::Content, PanelAction::Edit),
             'recent' => $sees(PanelArea::Content) ? $this->recent() : [],
             'drafts' => array_intersect_key($visible, array_flip($settings->drafts())),
+            'mailMissing' => $sees(PanelArea::Administration) && ! $mail->ready(),
             'reviewNeeded' => $sees(PanelArea::Privacy) && ! $settings->live('gizlilik')['reviewed'],
             'unsent' => $sees(PanelArea::Entries) ? FormEntry::query()->whereNull('read_at')->where('mailed', false)->count() : 0,
             'log' => SettingLog::query()->whereIn('section', array_keys($visible))->latest('id')->limit(8)->get(),

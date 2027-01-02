@@ -64,6 +64,36 @@ class MailServiceTest extends TestCase
         return $this->post("/form/$form->id", ['alan_1' => 'Deniz Kaya', 'alan_2' => 'deniz@example.test', 'alan_3' => 'Merhaba, bilgi almak istiyorum.', 'locale' => 'tr']);
     }
 
+    public function test_a_live_site_without_a_mail_account_says_so(): void
+    {
+        $server = fn (array $smtp) => config(['mail.server_default' => 'smtp', 'mail.mailers.smtp' => $smtp + ['transport' => 'smtp', 'url' => null, 'host' => '127.0.0.1', 'port' => '587', 'username' => null, 'password' => null]]);
+        $warning = 'Site şu an e-posta gönderemiyor';
+        $server([]);
+
+        // Canlı olmayan kurulum zaten e-posta göndermez; uyarı çıkmaz.
+        $admin = $this->admin();
+        $this->actingAs($admin, 'twill_users')->get('/admin')->assertOk()->assertDontSee($warning);
+
+        $this->goLive();
+        $this->get('/admin')->assertOk()->assertSee($warning);
+        $this->artisan('site:check')->expectsOutputToContain('gönderim hesabı tanımlı değil');
+        $this->assertStringContainsString('hesabı tanımlı değil', implode(app(SectionRegistry::class)->find('eposta')->notices(app(Settings::class)->live('eposta'), fn () => [])));
+        $this->actingAs($this->editor(), 'twill_users')->get('/admin')->assertOk()->assertDontSee($warning);
+
+        foreach ([['host' => 'smtp.example.test'], ['username' => 'site'], ['port' => '25'], ['url' => 'smtp://smtp.example.test']] as $smtp) {
+            $server($smtp);
+            $this->assertTrue(app(MailTransport::class)->ready(), json_encode($smtp));
+        }
+
+        $server([]);
+        $this->actingAs($admin, 'twill_users');
+        $this->save('eposta', ['provider' => 'smtp', 'smtp_host' => 'smtp.example.test'])->assertOk();
+        $this->assertFalse(app(MailTransport::class)->ready());
+        $this->publish('eposta')->assertSessionHasNoErrors();
+        $this->assertTrue(app(MailTransport::class)->ready());
+        $this->get('/admin')->assertOk()->assertDontSee($warning);
+    }
+
     #[DataProvider('services')]
     public function test_a_form_goes_through_the_service_chosen_in_the_panel(array $content, string $url): void
     {

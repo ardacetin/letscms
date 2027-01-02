@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use A17\Twill\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\Test;
@@ -84,5 +85,36 @@ class PanelUsersTest extends TestCase
 
         $this->get(route('twill.users.resend.registrationEmail', ['user' => $user->id]))->assertRedirect()
             ->assertSessionHas('status', fn (string $text) => str_contains($text, 'gönderilemedi'));
+    }
+
+    /** Hesabını unutan kullanıcı 500 sayfası değil, ne yapacağını görür. */
+    #[Test]
+    public function a_reset_link_that_cannot_be_sent_is_explained(): void
+    {
+        $user = $this->admin();
+        $this->breakMail();
+        Log::spy();
+
+        $this->from('/admin/password/reset')->post('/admin/password/email', ['email' => $user->email])
+            ->assertRedirect('/admin/password/reset')->assertSessionHasErrors(['email' => __('Parola sıfırlama e-postası gönderilemedi; sitenin e-posta hesabı tanımlı değil veya çalışmıyor. Başka bir yönetici size Kullanıcılar ekranından yeni parola verebilir.')]);
+
+        Log::shouldHaveReceived('warning')->once()->withArgs(fn (string $text, array $context) => ! str_contains($text.json_encode($context), $user->email));
+    }
+
+    /** Kendi profilini kaydetmek parolayı değiştirmez. */
+    #[Test]
+    public function saving_a_profile_keeps_the_password(): void
+    {
+        $user = $this->admin();
+        $user->forceFill(['password' => Hash::make('eski-parolam-2468')])->save();
+
+        $this->actingAs($user, 'twill_users')->putJson("/admin/users/$user->id", [
+            'name' => 'Yeni Ad', 'email' => $user->email, 'published' => true, 'reset_password' => false, 'new_password' => null,
+        ])->assertOk();
+        $this->post('/admin/logout');
+
+        $this->assertSame('Yeni Ad', $user->refresh()->name);
+        $this->post('/admin/login', ['email' => $user->email, 'password' => 'eski-parolam-2468']);
+        $this->assertAuthenticatedAs($user, 'twill_users');
     }
 }

@@ -100,8 +100,9 @@ class CheckSite extends Command
             $this->note($empty->isEmpty(), 'Form alıcısı', $empty->isEmpty() ? 'tanımlı' : 'panelde boş: '.$empty->pluck('title')->implode(', '));
         }
 
-        $mailer = ($service = app(MailTransport::class)->service()) ? "panelden seçilen $service" : config('mail.default');
-        $this->note(! app()->isProduction() || ! in_array($mailer, ['array', 'log'], true), 'E-posta', $mailer);
+        $transport = app(MailTransport::class);
+        $mailer = ($service = $transport->service()) ? "panelden seçilen $service" : config('mail.default');
+        $this->note($transport->ready(), 'E-posta', $transport->ready() ? $mailer : 'gönderim hesabı tanımlı değil; panelde "E-posta gönderimi" bölümünden tanımlayın');
         $this->note(! app()->isProduction() || config('session.secure'), 'Güvenli çerez', config('session.secure') ? 'açık' : 'SESSION_SECURE_COOKIE=false');
     }
 
