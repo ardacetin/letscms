@@ -90,6 +90,11 @@ mkdir -p "$flat"
 cp -a "$package" "$flat/uygulama"
 mv "$flat/uygulama/public" "$flat/public_html"
 rm -rf "$flat/uygulama/bin"
+# Hosting paneli PHP sürümünü public_html/.htaccess dosyasına yazar. Paket o dosyayı ezmez; kuralları uygulama ekler.
+mv "$flat/public_html/.htaccess" "$flat/uygulama/resources/htaccess.conf"
+rm -f "$flat/public_html/.gitkeep"
+# "uygulama" yanlışlıkla web kökünün içine konursa .env ve yedekler inmesin.
+printf '<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n    Deny from all\n</IfModule>\n' > "$flat/uygulama/.htaccess"
 cp "$source/bootstrap/cache/packages.php" "$flat/uygulama/bootstrap/cache/"
 [[ ! -s "$flat/public_html/storage" ]] || fail "Web paketinde medya var."
 sed -i -e "s/^SITE_KEY=.*/SITE_KEY=$site/" -e 's/^APP_ENV=.*/APP_ENV=production/' -e 's/^APP_DEBUG=.*/APP_DEBUG=false/' \

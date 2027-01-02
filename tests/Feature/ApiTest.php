@@ -158,6 +158,8 @@ class ApiTest extends TestCase
 
         // Yalnızca gönderilen alan değişir.
         $edited = $this->api($key, 'patch', "articles/{$made['id']}", ['version' => $live['version'], 'title' => ['tr' => 'Atölye açıldı']])->assertOk()->json();
+        // PATCH'i kesen güvenlik duvarının arkasında aynı istek POST ile gider.
+        $edited = $this->api($key, 'post', "articles/{$made['id']}?_method=PATCH", ['version' => $edited['version'], 'title' => ['tr' => 'Atölye açıldı']])->assertOk()->json();
         $this->assertSame([$live['body'], $live['summary'], $live['slug'], $live['publish_at'], 'published'], [$edited['body'], $edited['summary'], $edited['slug'], $edited['publish_at'], $edited['status']]);
         $this->get('/haberler/yeni-atolye')->assertSee('Atölye açıldı');
 

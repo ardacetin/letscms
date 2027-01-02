@@ -87,7 +87,7 @@ Kısa ömürlü bir dalda:
 ### SSH'sız kurulum
 
 1. Hosting panelinde PHP 8.4'ü seçin, SSL'i açın, siteye ait **boş** bir veritabanı ve kullanıcı oluşturun.
-2. `-web.zip` dosyasını alan adının dizinine (`public_html` dizininin bir üstü) yükleyip açın. Yanında `uygulama` dizini oluşur. Alan adının kökü başka adlıysa (Plesk'te `httpdocs`) kökü hosting panelinden `public_html` olarak değiştirin. `uygulama` dizinini web kökünün içine taşımayın.
+2. `-web.zip` dosyasını alan adının dizinine (`public_html` dizininin bir üstü) yükleyip açın. Yanında `uygulama` dizini oluşur. Alan adının kökü başka adlıysa (Plesk'te `httpdocs`) kökü hosting panelinden `public_html` yapın veya `public_html` içeriğini o dizine taşıyın. `uygulama` dizinini web kökünün içine taşımayın. Panele göre adımlar: [cPanel](hosting.md#cpanel), [Plesk](hosting.md#plesk).
 3. `uygulama/.env.example` dosyasını `.env` adıyla kopyalayıp yalnızca `DB_DATABASE`, `DB_USERNAME` ve `DB_PASSWORD` alanlarını doldurun. Boşluk veya `#` içeren parolayı çift tırnağa alın.
 4. Sitenin adresini açın. Kurulum ekranı önce sunucuyu denetler ve eksik varsa ne yapılacağını yazar; sonra site adını, yönetici hesabını ve veritabanı parolasını sorar.
 
@@ -95,14 +95,14 @@ Tabloları, ayarları, iletişim formunu ve yönetici hesabını ekran oluşturu
 
 Kurulum yarıda kalırsa aynı formu yeniden gönderin; tamamlanan adımlar atlanır. İçinde başka uygulamanın tabloları olan veritabanına kurulmaz.
 
-Yeni sürüm yüklemek için: hosting panelinden veritabanını ve `public_html/storage` dizinini yedekleyin, yeni `-web.zip` dosyasını aynı yere, üzerine yazarak açın ve siteyi açın. Veritabanı değişikliği varsa ekran veritabanı parolasıyla onay ister; onaya kadar site ziyaretçiye kapalıdır. `.env`, medya ve panel ayarları pakette olmadığı için değişmez.
+Yeni sürüm yüklemek için: hosting panelinden veritabanını ve `public_html/storage` dizinini yedekleyin, yeni `-web.zip` dosyasını aynı yere, üzerine yazarak açın ve siteyi açın. Veritabanı değişikliği varsa ekran veritabanı parolasıyla onay ister; onaya kadar site ziyaretçiye kapalıdır. `.env`, medya, panel ayarları ve hosting panelinin `.htaccess` dosyası pakette olmadığı için değişmez.
 
 ### SSH ile kurulum
 
 Hosting panelinde siteye ait boş bir veritabanı ve yalnızca ona yetkili bir kullanıcı açın. Paketi ve `.sha256` dosyasını web köküne değil, hesabın ana dizinine yükleyin.
 
 ```bash
-export PHP=/opt/plesk/php/8.4/bin/php      # hosting'e göre değişir
+export PHP=/opt/plesk/php/8.4/bin/php      # betik bulamazsa; bilinen cPanel, Plesk ve CloudLinux yollarına kendisi bakar
 tar -xzOf yeni-site-v1.0.0.tar.gz yeni-site-v1.0.0/bin/site > site && chmod +x site
 ./site init ~/kurulum yeni-site-v1.0.0.tar.gz
 ```
@@ -149,7 +149,7 @@ Betik sırayla şunları yapar:
 
 Bir adım başarısız olursa eski sürüm açık kalır. O ana kadar çalışan migration'lar geri alınmaz.
 
-Sunucuda `mysqldump` yoksa önce hosting panelinden yedek alın, sonra `SKIP_BACKUP=elle-alindi` ile çalıştırın.
+Sunucuda `mysqldump` veya `mariadb-dump` yoksa önce hosting panelinden yedek alın, sonra `SKIP_BACKUP=elle-alindi` ile çalıştırın.
 
 Yükleme sonrası `deploy/installations.json` içindeki `surum` değerini güncelleyip `main` dalına alın. Sunucudaki gerçek durum:
 

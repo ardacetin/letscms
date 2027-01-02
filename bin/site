@@ -12,7 +12,14 @@
 # alınmış yedek bildirilir. Her işlem yalnızca verilen <kök> altında çalışır.
 set -euo pipefail
 
-PHP="${PHP:-php}"
+# Komut satırındaki php, hosting panelinde seçilen sürüm olmayabilir; cPanel, Plesk ve CloudLinux yollarına da bakılır.
+modern() { command -v "$1" >/dev/null 2>&1 && "$1" -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' 2>/dev/null; }
+if [[ -z "${PHP:-}" ]]; then
+    PHP=php
+    for candidate in php /opt/cpanel/ea-php84/root/usr/bin/php /opt/plesk/php/8.4/bin/php /opt/alt/php84/usr/bin/php; do
+        if modern "$candidate"; then PHP="$candidate"; break; fi
+    done
+fi
 KEEP_RELEASES="${KEEP_RELEASES:-3}"
 
 fail() { echo "HATA: $*" >&2; exit 1; }
@@ -53,12 +60,13 @@ inspect() {
 
 # Veritabanı ve medya. Yarım kalan yedek "başarılı" sayılmaz.
 backup() {
-    local release="$1" target options database
+    local release="$1" target options database dump=mysqldump
+    command -v mysqldump >/dev/null 2>&1 || dump=mariadb-dump # yeni MariaDB paketlerinde eski ad yoktur
     target="$root/backups/$(date +%Y%m%d-%H%M%S)-$(current)"
     (umask 077; mkdir "$target") || return 1
     options="$(umask 077; mktemp)"
     if database="$(artisan "$release" site:db-options "$options")" \
-        && (umask 077; mysqldump --defaults-extra-file="$options" --single-transaction --no-tablespaces \
+        && (umask 077; "$dump" --defaults-extra-file="$options" --single-transaction --no-tablespaces \
             --default-character-set=utf8mb4 "$database" > "$target/database.sql") \
         && tail -n 3 "$target/database.sql" | grep -q 'Dump completed' \
         && gzip "$target/database.sql" \
@@ -72,6 +80,15 @@ backup() {
 switch_to() {
     ln -sfn "releases/$1" "$root/current.next"
     mv -T "$root/current.next" "$root/current"
+}
+
+# cPanel; PHP sürümünü, PHP ayarlarını ve yönlendirmeleri web kökündeki bu dosyalara yazar.
+carry_panel_files() {
+    local from="$root/releases/$1/public" to="$root/releases/$2/public" file
+    for file in .user.ini php.ini; do
+        if [[ -f "$from/$file" ]]; then cp -p "$from/$file" "$to/$file"; fi
+    done
+    artisan "$root/releases/$2" site:web-rules "$from/.htaccess"
 }
 
 cache() {
@@ -137,6 +154,7 @@ release)
     [[ -n "$previous" ]] || artisan "$release" db:seed --force --quiet
     cache "$release"
     artisan "$release" site:check
+    [[ -z "$previous" ]] || carry_panel_files "$previous" "$version"
     switch_to "$version"
     artisan "$root/current" up --quiet
     trap 'rmdir "$root/.lock"' EXIT
@@ -157,6 +175,7 @@ rollback)
     [[ "$(json site < "$root/releases/$to/release.json")" == "$(env_key)" ]] || fail "$to başka bir siteye ait."
     cache "$root/releases/$to"
     artisan "$root/releases/$to" site:check
+    carry_panel_files "$from" "$to" 2>/dev/null || echo "UYARI: hosting panelinin .htaccess satırları taşınmadı; PHP sürümünü panelden yeniden seçin."
     switch_to "$to"
     artisan "$root/current" up --quiet
     log "GERI" "$from" "$to"

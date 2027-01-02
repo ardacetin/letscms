@@ -39,6 +39,7 @@ class Requirements
             $missing === [] ? null : __('Hosting panelinden şu PHP eklentilerini açın: :missing.', ['missing' => implode(', ', $missing)]),
             $image ? null : __('Görselleri işlemek için PHP\'nin gd (WebP ve JPEG destekli) veya imagick eklentisini açın.'),
             $locked === [] ? null : __('PHP şu dizinlere yazamıyor: :locked. Dizinlerin sahibi hosting kullanıcısı, izinleri 755 olmalıdır.', ['locked' => implode(', ', $locked)]),
+            WebRules::sync() ? null : __('Web kökündeki .htaccess dosyasına yazılamıyor. Dosyanın ve dizinin sahibi hosting kullanıcısı olmalıdır.'),
             is_file(public_path('assets/twill/twill-manifest.json')) ? null : __('Panel dosyaları eksik. Paketi yeniden yükleyin.'),
             (Release::build()['site'] ?? null) === $this->site->key() && ($manifest === null || ($manifest['site'] ?? null) === $this->site->key())
                 ? null : __('Yüklenen paket bu SITE_KEY değeri için üretilmemiş. Doğru paketi yükleyin veya .env içindeki SITE_KEY değerini düzeltin.'),

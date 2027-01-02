@@ -19,8 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Hedef MySQL 8'dir; paylaşımlı hostinglerin bir kısmı MariaDB sunar.
-        database: ['mysql:8.0', 'mariadb:11.8']
+        # Hedef MySQL 8'dir; paylaşımlı hostinglerin bir kısmı MariaDB sunar. Plesk ve cPanel'deki uç sürümler.
+        database: ['mysql:8.0', 'mysql:8.4', 'mariadb:10.6', 'mariadb:11.8']
     services:
       database:
         image: ${{ matrix.database }}

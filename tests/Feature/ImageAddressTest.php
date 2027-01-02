@@ -61,6 +61,7 @@ class ImageAddressTest extends TestCase
         $response = $this->get($url)->assertOk();
         $this->assertSame([], $response->headers->getCookies());
         $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+        $this->get($url.'&no-cache')->assertOk();
         $this->get(ImageService::getUrl('deneme/yok.jpg', ['w' => 300]))->assertNotFound();
     }
 }

@@ -32,7 +32,13 @@ class Upload
     /** Panelde seçilen sınır sunucunun izin verdiğinden büyük olamaz. */
     public static function limit(int $megabytes): int
     {
-        return max(1, min($megabytes, self::total(), intdiv(UploadedFile::getMaxFilesize(), 1024 * 1024)));
+        return max(1, min($megabytes, self::total(), self::server()));
+    }
+
+    /** Sunucunun PHP ayarlarının kabul ettiği en büyük dosya (MB). cPanel'de varsayılan 2'dir. */
+    public static function server(): int
+    {
+        return max(1, intdiv((int) UploadedFile::getMaxFilesize(), 1024 * 1024));
     }
 
     /** Bir gönderimdeki bütün dosyaların toplamı (MB). */

@@ -9,7 +9,7 @@
  */
 const HOST = 'prova.example.test';
 // Paylaşımlı hostinglerde kapalı olan işlevler.
-const DISABLED = 'system,exec,shell_exec,passthru,symlink,link,popen,proc_open,dl,chgrp,mb_send_mail';
+const DISABLED = 'system,exec,shell_exec,passthru,symlink,link,popen,proc_open,dl,chgrp,mb_send_mail,set_time_limit,disk_free_space,show_source,putenv';
 
 $package = realpath($argv[1] ?? '') ?: stop('Web paketi bulunamadı.');
 [$host, $name, $user, $password] = array_map(fn (string $key) => (string) getenv($key), ['DB_HOST', 'DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD']);
@@ -34,6 +34,11 @@ foreach (['DB_HOST' => $host, 'DB_DATABASE' => $name, 'DB_USERNAME' => $user, 'D
     $env = preg_replace("/^$key=.*$/m", "$key=$value", $env);
 }
 file_put_contents("$app/.env", $env);
+
+// cPanel, PHP sürümünü web kökündeki .htaccess dosyasına yazar; paket o dosyayı taşımaz.
+check('Paket hostingin .htaccess dosyasını ezmez', ! file_exists("$web/.htaccess") && is_file("$app/.htaccess"));
+$handler = "# php -- BEGIN cPanel-generated handler\nAddHandler application/x-httpd-ea-php84 .php\n# php -- END";
+file_put_contents("$web/.htaccess", "$handler\n");
 
 // PHP'nin sunucusu HTTPS bilmez; hostingdeki gibi gösterilir.
 file_put_contents("$root/yonlendir.php", '<?php
@@ -84,6 +89,9 @@ $artisan = function (string ...$arguments) use ($php, $app, $clean): array {
 
 [$code, $head] = $request('/');
 check('İlk istek kurulum ekranına gider', $code === 302 && preg_match('#^location: https://'.HOST.'/kurulum\r?$#mi', $head), "$code\n$head");
+
+$rules = (string) file_get_contents("$web/.htaccess");
+check('Kurallar hostingin satırlarının yanına eklenir', str_starts_with($rules, $handler) && str_contains($rules, 'RewriteRule ^ index.php [L]'), $rules);
 
 [$code, , $body] = $request('/kurulum');
 check('Sunucu denetimi geçer, form açılır', $code === 200 && preg_match('/name="_token" value="([^"]+)"/', $body, $token), $code.' '.strip_tags($body));

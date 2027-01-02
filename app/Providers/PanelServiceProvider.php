@@ -13,6 +13,7 @@ use App\Assistant\Assistant;
 use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Enums\PanelRole;
+use App\Forms\Upload;
 use App\Http\Controllers\Twill\MediaLibraryController;
 use App\Http\Requests\Twill\DocumentUploadRequest;
 use App\Http\Requests\Twill\MediaUploadRequest;
@@ -42,6 +43,11 @@ class PanelServiceProvider extends ServiceProvider
     {
         TwillPermissions::setRoleEnum(PanelRole::class);
         TwillConfig::maxRevisions(30);
+
+        // Hosting daha küçük dosyaya izin veriyorsa yükleyici bunu baştan söyler; yoksa yükleme nedensiz başarısız olur.
+        foreach (['media_library', 'file_library'] as $library) {
+            config(["twill.$library.filesize_limit" => min((int) config("twill.$library.filesize_limit"), Upload::server())]);
+        }
         User::observe(ProtectAccounts::class);
 
         // @can('panel', [PanelArea::Appearance, PanelAction::Publish])
@@ -49,7 +55,8 @@ class PanelServiceProvider extends ServiceProvider
 
         // Panelin görünümü Twill'in stilinden sonra yüklenir; renk, sitenin yayındaki marka rengidir.
         View::composer('twill::partials.head', fn (\Illuminate\View\View $view) => $view->getFactory()->startPush('extra_css',
-            app(Vite::class)('resources/panel/twill.css').'<style>'.app(Look::class)->css().'</style><meta name="panel-not-saved" content="'.e(__('Kaydedilemedi.')).'">'));
+            app(Vite::class)('resources/panel/twill.css').'<style>'.app(Look::class)->css().'</style><meta name="panel-not-saved" content="'.e(__('Kaydedilemedi.')).'">'
+            .'<meta name="panel-blocked" content="'.e(__('Sunucunun güvenlik duvarı bu isteği engelledi; değişiklik kaydedilmedi. Hosting sağlayıcınızdan ModSecurity\'yi /admin adresi için kapatmasını isteyin.')).'">'));
 
         View::composer('twill::layouts.main', function (\Illuminate\View\View $view) {
             $view->getFactory()->startPush('extra_js', app(Vite::class)('resources/panel/twill.js'));

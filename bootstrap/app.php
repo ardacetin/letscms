@@ -61,8 +61,16 @@ $app = Application::configure(basePath: dirname(__DIR__))
     })->create();
 
 // SSH'sız kurulumda web kökü uygulamanın yanındadır; index.php'den geçmeyen artisan da onu kullanır.
-if (! is_dir($app->basePath('public')) && is_dir($web = dirname($app->basePath()).'/public_html')) {
-    $app->usePublicPath($web);
+// Kök her panelde aynı adı taşımaz: cPanel ve Hostinger'da public_html, Plesk'te httpdocs.
+if (! is_dir($app->basePath('public'))) {
+    $roots = ['public_html', 'httpdocs', ...array_map('basename', glob(dirname($app->basePath()).'/*', GLOB_ONLYDIR) ?: [])];
+
+    foreach ($roots as $root) {
+        if (is_file(dirname($app->basePath())."/$root/build/site.json")) {
+            $app->usePublicPath(dirname($app->basePath())."/$root");
+            break;
+        }
+    }
 }
 
 return $app;
