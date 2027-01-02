@@ -34,6 +34,26 @@ class MailTransport
         return $account['provider'] === 'sunucu' || ! self::sendsRealMail() || MailSection::missing($account) !== null ? null : MailSection::providers()[$account['provider']];
     }
 
+    /**
+     * Canlı sitede ileti gönderecek bir hesap var mı? Paketteki .env, kimsenin dinlemediği 127.0.0.1:587
+     * adresiyle gelir; değiştirilmediyse form bildirimi ve parola sıfırlama iletisi gitmez.
+     */
+    public function ready(): bool
+    {
+        if (! self::sendsRealMail() || $this->service() !== null) {
+            return true;
+        }
+
+        $server = config('mail.mailers.smtp');
+
+        return match (config('mail.server_default')) {
+            'array', 'log' => false,
+            'smtp' => filled($server['url'] ?? null) || filled($server['username']) || (int) $server['port'] === 25
+                || ! in_array($server['host'], [null, '', 'localhost', '127.0.0.1'], true),
+            default => true,
+        };
+    }
+
     /** Ayarlar her uygulandığında çağrılır (Runtime). */
     public function apply(): void
     {
