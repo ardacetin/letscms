@@ -135,6 +135,7 @@ document.querySelectorAll('form[data-form]').forEach((form) => {
     });
     back.addEventListener('click', () => go(-1));
     next.addEventListener('click', () => valid([current]) && go(1));
+    let sending = false;
     form.addEventListener('submit', (event) => {
         const list = open();
 
@@ -144,9 +145,16 @@ document.querySelectorAll('form[data-form]').forEach((form) => {
             next.click();
         } else if (!valid(list)) {
             event.preventDefault();
+        } else if (sending) {
+            // Yavaş sunucuda ikinci tıklama formu iki kez göndermesin.
+            event.preventDefault();
         } else {
+            sending = true;
             find('elapsed').value = Math.round(performance.now() / 1000);
         }
+    });
+    addEventListener('pageshow', () => {
+        sending = false;
     });
 
     update();

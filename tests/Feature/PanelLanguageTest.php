@@ -162,7 +162,7 @@ class PanelLanguageTest extends TestCase
         $this->get("/admin/pages/$page->id/edit")->assertOk()->assertSee('Ana sayfa');
         $this->assertSame('tr', app()->getLocale());
 
-        $this->actingAs($this->editor(), 'twill_users')->get('/admin')->assertSee('İçerik ve menüler')->assertDontSee('Content and menus');
+        $this->actingAs($this->editor(), 'twill_users')->get('/admin')->assertSee('Haberler ve duyurular')->assertDontSee('News and announcements');
     }
 
     public function test_default_panel_language_goes_through_draft_publish_and_revert(): void

@@ -7,6 +7,7 @@ use A17\Twill\Repositories\Behaviors\HandleJsonRepeaters;
 use A17\Twill\Repositories\Behaviors\HandleRevisions;
 use A17\Twill\Repositories\ModuleRepository;
 use App\Forms\Templates;
+use App\Http\Controllers\Twill\FormController;
 use App\Models\Form;
 use App\Repositories\Concerns\TracksBulkEdits;
 use App\Site\Languages;
@@ -51,8 +52,10 @@ class FormRepository extends ModuleRepository
             $fields['translations'][$name] = $object->texts[$name] ?? [];
         }
 
+        $options = collect(FormController::groups())->flatten()->keyBy('name');
+
         foreach (Form::OPTIONS as $name) {
-            $fields[$name] = $object->option($name);
+            $fields[$name] = $options[$name]->known($object->option($name));
         }
 
         return $fields;

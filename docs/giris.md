@@ -12,8 +12,8 @@ Aynı ekrandan yeni yedek kod oluşturulur veya koruma kapatılır; ikisi de kod
 
 ## Yönetici
 
-- **Kullanıcılar ve geçmiş > Giriş güvenliği:** kimse, yöneticiler veya herkes için zorunlu. Yayımlanınca geçerli olur. Kurmamış kullanıcı, kurana kadar başka ekran açamaz.
-- **Kullanıcılar ve geçmiş > İki aşamalı giriş:** kimin kurduğu ve telefonunu kaybeden kullanıcı için **Sıfırla**. Süper yöneticininkini yalnızca başka bir süper yönetici sıfırlar.
+- **Kullanıcılar > Giriş güvenliği:** kimse, yöneticiler veya herkes için zorunlu. Yayımlanınca geçerli olur. Kurmamış kullanıcı, kurana kadar başka ekran açamaz.
+- **Kullanıcılar > İki aşamalı giriş:** kimin kurduğu ve telefonunu kaybeden kullanıcı için **Sıfırla**. Süper yöneticininkini yalnızca başka bir süper yönetici sıfırlar.
 - Açma, kapatma ve sıfırlama Geçmiş ekranında görünür.
 
 Son yönetici telefonunu ve yedek kodlarını kaybederse sunucuda `php artisan site:reset-2fa <e-posta>` çalıştırın. Terminal yoksa phpMyAdmin'de `two_factor_logins` tablosundan o kullanıcının satırını silin.

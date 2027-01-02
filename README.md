@@ -162,13 +162,14 @@ Yayını engelleyen bir sorun (ör. okunmayan renk) varsa veya yayın form yanı
 
 ### Bütün özellikler
 
-Yetki sütunundaki ad, Kullanıcılar ve geçmiş > Roller ve yetkiler ekranındaki bölümdür. Her bölümde görme, düzenleme, yayımlama ve geri alma ayrı ayrı verilir. Başlangıçta yönetici bütün bölümlerde, editör yalnızca İçerik bölümünde yetkilidir.
+Yetki sütunundaki ad, Kullanıcılar > Roller ve yetkiler ekranındaki bölümdür. Her bölümde görme, düzenleme, yayımlama ve geri alma ayrı ayrı verilir. Başlangıçta yönetici bütün bölümlerde, editör yalnızca İçerik bölümünde yetkilidir.
 
 Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium ile gerçek panel ve site denemesi demektir. Tarayıcı denemeleri paketten kurulan temiz bir sitede, canlı kipinde yapıldı.
 
 | Özellik | Panel yolu | Yetki | Varsayılan | Sonuç |
 | --- | --- | --- | --- | --- |
 | İlk kurulum: sunucu denetimi, tablolar, site adı, yönetici | Kurulum bitene kadar bütün adresler | `.env` içindeki veritabanı parolasını bilen | Kurulunca kalkar | O, T geçti; paketten, HTTPS ve Apache ile |
+| Panel menüsü (İçerik, Site, Sistem) ve ayar ekranları: her konu kendi sekmesinde, sekmede alanların sitede göründüğü yer; kapalı aracın alanları gizlidir, değerleri korunur | Bütün ayar ekranları | Giriş yapan herkes (kendi bölümleri) | Açık | O, T geçti |
 | Durum özeti, sayfa ve haber ekleme, son düzenlenen içerik | Panel açılış sayfası | Giriş yapan herkes (kendi bölümleri) | Açık | O, T geçti |
 | Panelin görünümü: solda menü, sitenin marka rengi | Görünüm > Tema ayarları > Marka zemini | Görünüm | Site paletinin rengi; beyazda okunmayan renk panelde kullanılmaz | O, T geçti |
 | Site adı, adres, logo, simge, iletişim, sosyal hesaplar | Genel ayarlar | Genel ayarlar | Ad ve adres kurulumdan, gerisi boş | O, T geçti |
@@ -176,15 +177,15 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Diller, varsayılan dil, saat dilimi: 7 hazır dil, sağdan sola yazım ([docs/diller.md](docs/diller.md)) | Genel ayarlar | Genel ayarlar | Kurulumun dilleri, Türkçe, Europe/Istanbul | O, T geçti |
 | Panelin dili: Türkçe veya İngilizce; kurulum ekranı ve API iletileri de ([docs/diller.md](docs/diller.md)) | Genel ayarlar; kişisel seçim kullanıcı profilinde | Genel ayarlar; profilde kullanıcının kendisi | Kurulum ekranında seçilen dil | O, T geçti |
 | Bakım modu ve erişim mesajı | Genel ayarlar | Genel ayarlar | Kapalı | O geçti |
-| Haber kategorileri, sayfa başına kayıt, editöre açık bloklar | İçerik ve menüler > İçerik seçenekleri | Genel ayarlar | Kategori yok, 9, sekiz blok açık | O geçti |
+| Haber kategorileri, sayfa başına kayıt, editöre açık bloklar | Genel ayarlar > İçerik seçenekleri | Genel ayarlar | Kategori yok, 9, sekiz blok açık | O geçti |
 | Tasarım kütüphanesi, ön ayarlar, ayar grupları | Görünüm > Tasarım kütüphanesi | Görünüm | 43 görünüm, 3 hazır ön ayar | O, T geçti |
 | Üst menü, alt bilgi, mobil menü | Görünüm > Tema ayarları | Görünüm | Sitenin `site.json` seçimi | O, T geçti |
 | Renk, yazı tipi, boyut, boşluk, köşe, genişlik | Görünüm > Tema ayarları | Görünüm | Sitenin `theme.css` değerleri | O, T geçti |
 | Eksik bırakılan servis veya araç yayını durdurmaz; tamamlanana kadar sitede çalışmaz, panel eksiği yazar | Bütün ayar bölümleri | Bölümün yetkisi | Her zaman açık | O, T geçti |
 | Yetersiz kontrastı yayından önce engelleme | Görünüm > Tema ayarları > Yayına hazırla | Görünüm | Her zaman açık | O geçti |
-| Sayfa, haber, duyuru, blok, ana sayfa atama, yayın tarihi | İçerik ve menüler > Sayfalar / Haberler ve duyurular | İçerik | Boş | O, T geçti |
+| Sayfa, haber, duyuru, blok, ana sayfa atama, yayın tarihi | Sayfalar; Haberler ve duyurular | İçerik | Boş | O, T geçti |
 | Medya, kırpma, alternatif metin | Medya | İçerik | Boş; JPG, PNG, WebP, GIF ve temizlenerek saklanan SVG | O geçti, T kısmen |
-| Üst, yardımcı ve alt menü; üst menüde başlığın altında üç kademe ve bir yere gitmeyen başlık | İçerik ve menüler > Menüler | Menüler | Boş; eski menüler olduğu gibi kalır | O, T geçti |
+| Üst, yardımcı ve alt menü; üst menüde başlığın altında üç kademe; her satırda hedefin türü (sayfa, belge, adres, yalnızca başlık) | Menüler | Menüler | Boş; eski menüler olduğu gibi kalır | O, T geçti |
 | Erişilebilirlik paneli | Site araçları > Erişilebilirlik | Site araçları | Kapalı | O, T geçti |
 | Duyuru bandı | Site araçları > Duyuru bandı | Site araçları | Kapalı | O, T geçti |
 | Hızlı iletişim | Site araçları > Hızlı iletişim | Site araçları | Kapalı | O, T geçti |
@@ -195,8 +196,8 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | YouTube, Google Maps | Entegrasyonlar > Bağlı servisler | Entegrasyonlar | Kapalı | O, T geçti; gerçek servisle denenmedi |
 | Bülten: Mailchimp, MailerLite veya dış kayıt adresi; alt bilgide ve sayfa bloğunda ([docs/bulten.md](docs/bulten.md)) | Entegrasyonlar > Bağlı servisler > Bülten | Entegrasyonlar | Kapalı; alan sitede görünmez | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | Belge kütüphanesi, "Belgeler" bloğu, düğme ve menüden belgeye bağlantı ([docs/belgeler.md](docs/belgeler.md)) | Medya > Dosyalar; Sayfalar ve Haberler; Menüler | İçerik; menüde Menüler | Boş; blok eklenmedikçe sitede bir şey değişmez | O, T geçti |
-| İçerik türü tanımlama: özel alanlar, adres, liste görünümü, sıralama ([docs/icerik-turleri.md](docs/icerik-turleri.md)) | İçerik ve menüler > İçerik türleri | Genel ayarlar | Tür yoktur; eklenmedikçe sitede bir şey değişmez | O, T geçti |
-| İçerik türünün kayıtları ve kategorileri | İçerik ve menüler > türün adı | İçerik | Kayıt taslak açılır | O, T geçti |
+| İçerik türü tanımlama: özel alanlar, adres, liste görünümü, sıralama ([docs/icerik-turleri.md](docs/icerik-turleri.md)) | Genel ayarlar > İçerik türleri | Genel ayarlar | Tür yoktur; eklenmedikçe sitede bir şey değişmez | O, T geçti |
+| İçerik türünün kayıtları ve kategorileri | Türün adı | İçerik | Kayıt taslak açılır | O, T geçti |
 | İçerik listesi bloğu | Sayfalar, Haberler ve kayıtlar > İçerik Ekle | İçerik | Blok eklenmedikçe sitede bir şey değişmez | O, T geçti |
 | Fotoğraf galerisi bloğu: üç dizilim, açıklama, büyük görünüm ([docs/bloklar.md](docs/bloklar.md)) | Sayfalar ve Haberler > İçerik Ekle | İçerik | Blok eklenmedikçe dosyası yüklenmez | O, T geçti |
 | Tek görsel (kenardan kenara dâhil) ve düğme blokları; her blokta bölüm zemini, boşluk ve görüneceği dil ([docs/bloklar.md](docs/bloklar.md)) | Sayfalar ve Haberler > İçerik Ekle | İçerik | Zeminsiz; blok eklenmedikçe sitede bir şey değişmez | O, T geçti |
@@ -214,20 +215,20 @@ Sonuç sütunu 31 Aralık 2026 denemesidir. **O** otomatik test, **T** Chromium 
 | Bildirim kayıtları: deneme, yeniden gönderme | Entegrasyonlar > Bildirim kayıtları | Yalnızca yönetici | Kayıtlar 30 gün | O, T geçti |
 | Form oluşturucu: 22 satır türü, hazır şablonlar, koşullu sorular, adımlar, dosya, otomatik yanıt, süre ve sınır, sayfa bloğu ([docs/formlar.md](docs/formlar.md)) | Formlar > Formlar | Formlar | Ad, e-posta, mesaj alanlı bir form | O, T geçti; gerçek posta kutusuyla denenmedi |
 | Form yanıtları: şifreli saklama, okundu durumu, dosya indirme, CSV, silme, saklama süresi ([docs/formlar.md](docs/formlar.md#form-yanıtları)) | Formlar > Form yanıtları ve Yanıtların saklanması | Form yanıtları | Açık, 180 gün; süresiz seçilebilir, form bazında kapatılabilir | O, T geçti |
-| E-posta servisi: SMTP, Resend, Amazon SES veya Unosend; gönderici, bildirim şablonu, deneme iletisi; hesap tanımlı değilse Özet ekranında uyarı ([docs/eposta.md](docs/eposta.md)) | Kullanıcılar ve geçmiş > E-posta gönderimi | Yalnızca yönetici | Sunucudaki `.env` hesabı | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
+| E-posta servisi: SMTP, Resend, Amazon SES veya Unosend; gönderici, bildirim şablonu, deneme iletisi; hesap tanımlı değilse Özet ekranında uyarı ([docs/eposta.md](docs/eposta.md)) | Entegrasyonlar > E-posta gönderimi | Yalnızca yönetici | Sunucudaki `.env` hesabı | O, T geçti; istekler yakalandı, gerçek hesapla denenmedi |
 | Üst veriler, paylaşım görseli, arama motoru, site haritası | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Canlıda açık, diğer ortamlarda kapalı | O, T geçti |
 | Yapısal veri (kurum, haber, sayfa yolu) ve kurum türü | SEO ve yönlendirmeler > Arama motoru ayarları | SEO ve yönlendirmeler | Açık; tür "Kurum veya şirket" | O, T geçti |
 | Bulunamayan sayfalar (404): adres, sayı, nereden; tek tıkla yönlendirme | SEO ve yönlendirmeler > Bulunamayan sayfalar; kapatma Arama motoru ayarları'nda | SEO ve yönlendirmeler | Açık; en çok 1000 adres, 90 gün; kişisel bilgi yok | O, T geçti |
 | 301 yönlendirmeleri | SEO ve yönlendirmeler > Yönlendirmeler | SEO ve yönlendirmeler | Boş | O, T geçti |
-| Kullanıcılar | Kullanıcılar ve geçmiş > Kullanıcılar | Yalnızca yönetici | Kurulumda açılan ilk yönetici | O, T geçti |
-| Siteyi sıfırlama: üç ayrı onay, site adı ve parola; önce yedek ([docs/yedekler.md](docs/yedekler.md#siteyi-sıfırlama)) | Kullanıcılar ve geçmiş > Siteyi sıfırla | Yalnızca yönetici | Yok; her seferinde onaylanır | O, T geçti |
-| Rol yetkileri | Kullanıcılar ve geçmiş > Roller ve yetkiler | Yalnızca yönetici | Editör: İçerik | O, T geçti |
-| İki aşamalı giriş ([docs/giris.md](docs/giris.md)) | Özet > Hesabınız > İki aşamalı giriş; zorunluluk: Kullanıcılar ve geçmiş > Giriş güvenliği | Herkes kendi hesabı; zorunluluk ve sıfırlama yalnızca yönetici | İsteğe bağlı | O, T geçti |
-| Yedek alma ve geri yükleme ([docs/yedekler.md](docs/yedekler.md)) | Kullanıcılar ve geçmiş > Yedekler; Otomatik yedek | Yalnızca yönetici | Otomatik yedek kapalı; açılınca son 5 | O, T geçti |
-| WordPress'ten aktarma: sayfa, yazı, medya, menü, form, SEO, çeviri, eski adresler, özel yazı türleri ve ACF alanları ([docs/wordpress-aktarimi.md](docs/wordpress-aktarimi.md)) | Kullanıcılar ve geçmiş > WordPress'ten aktar | Yalnızca yönetici | Kendiliğinden çalışmaz; önce yedek alır | O, T geçti; gerçek bir WordPress sitesiyle denendi |
-| WordPress'ten gelen sayfaların tasarımını yeniden alma ([docs/wordpress-aktarimi.md](docs/wordpress-aktarimi.md#tasarımı-yeniden-almak)) | Kullanıcılar ve geçmiş > WordPress'ten aktar | Yalnızca yönetici | Kendiliğinden çalışmaz; önce yedek alır, panelde düzenlenen sayfaya dokunmaz | O, T geçti |
-| Geçmiş (kullanıcı, işlem, bölüm ve tarih süzgeci) ve sürümler | Kullanıcılar ve geçmiş > Geçmiş; her bölümde Sürümler | Bölümün geri alma yetkisi | Açık | O, T geçti |
-| Ayar paketi dışa ve içe aktarma | Kullanıcılar ve geçmiş > Ayar paketi | Yalnızca yönetici | - | O, T geçti |
+| Kullanıcılar | Kullanıcılar > Kullanıcılar | Yalnızca yönetici | Kurulumda açılan ilk yönetici | O, T geçti |
+| Siteyi sıfırlama: üç ayrı onay, site adı ve parola; önce yedek ([docs/yedekler.md](docs/yedekler.md#siteyi-sıfırlama)) | Bakım > Siteyi sıfırla | Yalnızca yönetici | Yok; her seferinde onaylanır | O, T geçti |
+| Rol yetkileri | Kullanıcılar > Roller ve yetkiler | Yalnızca yönetici | Editör: İçerik | O, T geçti |
+| İki aşamalı giriş ([docs/giris.md](docs/giris.md)) | Özet > Hesabınız > İki aşamalı giriş; zorunluluk: Kullanıcılar > Giriş güvenliği | Herkes kendi hesabı; zorunluluk ve sıfırlama yalnızca yönetici | İsteğe bağlı | O, T geçti |
+| Yedek alma ve geri yükleme ([docs/yedekler.md](docs/yedekler.md)) | Bakım > Yedekler; Otomatik yedek | Yalnızca yönetici | Otomatik yedek kapalı; açılınca son 5 | O, T geçti |
+| WordPress'ten aktarma: sayfa, yazı, medya, menü, form, SEO, çeviri, eski adresler, özel yazı türleri ve ACF alanları ([docs/wordpress-aktarimi.md](docs/wordpress-aktarimi.md)) | Bakım > WordPress'ten aktar | Yalnızca yönetici | Kendiliğinden çalışmaz; önce yedek alır | O, T geçti; gerçek bir WordPress sitesiyle denendi |
+| WordPress'ten gelen sayfaların tasarımını yeniden alma ([docs/wordpress-aktarimi.md](docs/wordpress-aktarimi.md#tasarımı-yeniden-almak)) | Bakım > WordPress'ten aktar | Yalnızca yönetici | Kendiliğinden çalışmaz; önce yedek alır, panelde düzenlenen sayfaya dokunmaz | O, T geçti |
+| Geçmiş (kullanıcı, işlem, bölüm ve tarih süzgeci) ve sürümler | Kullanıcılar > Geçmiş; her bölümde Sürümler | Bölümün geri alma yetkisi | Açık | O, T geçti |
+| Ayar paketi dışa ve içe aktarma | Bakım > Ayar paketi | Yalnızca yönetici | - | O, T geçti |
 
 Sunucuda kalanlar: `SITE_KEY`, `APP_KEY`, veritabanı bilgileri, dağıtım erişimi ve formun IP başına istek sınırı (`CONTACT_RATE_LIMIT`).
 

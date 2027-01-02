@@ -28,6 +28,16 @@ class Accessibility extends Tool
         return __('Ziyaretçinin kendi tarayıcısında metin boyutu, kontrast ve hareket gibi tercihleri değiştirdiği pencere. Bu araç tek başına erişilebilirlik uygunluğu sağlamaz; sitenin kendisi araç kapalıyken de erişilebilir olmalıdır.');
     }
 
+    protected function places(): array
+    {
+        return [
+            'Durum' => ['yok', 'Aracı açıp kapatır ve hangi dillerde görüneceğini belirler.'],
+            'Kapsam ve zaman' => ['yok', 'Aracın hangi sayfalarda ve hangi tarihler arasında görüneceği.'],
+            'Düğme' => ['kose', 'Sayfanın köşesinde duran düğmenin metni, simgesi ve yeri.'],
+            'Pencere' => ['pencere', 'Ziyaretçi düğmeye basınca açılan tercih penceresi.'],
+        ];
+    }
+
     protected function groups(): array
     {
         return [

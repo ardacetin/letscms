@@ -8,7 +8,7 @@ PDF ve ofis belgeleri medya kütüphanesinin **Dosyalar** sekmesinde durur. Pane
 | --- | --- |
 | "Belgeler" bloğu | Her satıra ad, dosya ve istenirse açıklama yazılır. Sitede türü ve boyutuyla listelenir |
 | Düğme ve bağlantılar | Açılış, kart ve çağrı bloklarında "İç sayfa" yerine "Belge" seçilir |
-| Menüler | İçerik ve menüler > Menüler. Bağlantıda "Belge" listesinden seçilir, menü metni yazılır |
+| Menüler | Menüler. Bağlantıda "Belge" listesinden seçilir, menü metni yazılır |
 
 Güncellemeden önce kurulmuş sitede editörün blok listesi korunur. Editör "Belgeler" bloğunu ancak yönetici **İçerik seçenekleri > Editörün ekleyebileceği bloklar** altında açınca ekler.
 

@@ -34,6 +34,6 @@
             </tbody>
         </table>
         {{ $entries->links('panel.pagination') }}
-        @if ($may)<form method="post" action="{{ route('twill.bulunamayanlar.clear') }}" class="pnl-actions">@csrf @method('delete')<button class="pnl-button pnl-button--quiet">{{ __('Listeyi temizle') }}</button></form>@endif
+        @if ($may)<x-panel-confirm :label="__('Listeyi temizle')" :text="__('Listedeki bütün kayıtlar silinir ve geri getirilemez.')" :name="null"><form method="post" action="{{ route('twill.bulunamayanlar.clear') }}">@csrf @method('delete')<button class="pnl-button pnl-button--danger">{{ __('Bütün kayıtları sil') }}</button></form></x-panel-confirm>@endif
     @endif
 @endsection

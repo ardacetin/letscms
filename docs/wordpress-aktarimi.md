@@ -1,6 +1,6 @@
 # WordPress'ten içerik aktarma
 
-**Kullanıcılar ve geçmiş > WordPress'ten aktar.** Yalnızca yönetici açar. Terminal ve cron gerekmez; PHP'nin `xmlreader`, `dom`, `zip` ve `gd` eklentileri gerekir. Eski siteye yazılmaz, yalnızca dosyaları okunur.
+**Bakım > WordPress'ten aktar.** Yalnızca yönetici açar. Terminal ve cron gerekmez; PHP'nin `xmlreader`, `dom`, `zip` ve `gd` eklentileri gerekir. Eski siteye yazılmaz, yalnızca dosyaları okunur.
 
 ## Adımlar
 

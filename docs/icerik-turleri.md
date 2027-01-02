@@ -4,9 +4,9 @@ Sayfa ve haber dışında kalan içerik (portfolyo, ekip, referans, etkinlik, ü
 
 ## Yeni tür
 
-1. **İçerik ve menüler > İçerik türleri > Yeni ekle.** Adı yazın, hazır şablon seçin (portfolyo, ekip, referans, etkinlik, ürün) veya boş başlayın.
+1. **Genel ayarlar > İçerik türleri > Yeni ekle.** Adı yazın, hazır şablon seçin (portfolyo, ekip, referans, etkinlik, ürün) veya boş başlayın.
 2. Alanları ekleyin, sıralayın, **Kaydet ve yayınla** deyin.
-3. Tür **İçerik ve menüler** bölümünde kendi adıyla görünür. Editör kayıtları oradan ekler.
+3. Tür menünün **İçerik** bölümünde kendi adıyla görünür. Editör kayıtları oradan ekler.
 
 Türü yalnızca genel ayar yetkisi olan kişi tanımlar. Kayıtları ve kategorileri içerik yetkisi olan herkes düzenler.
 

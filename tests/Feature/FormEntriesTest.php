@@ -230,8 +230,15 @@ class FormEntriesTest extends TestCase
 
         $this->delete(self::SCREEN, ['onay' => 1, 'yanit' => [$first]])->assertRedirect(self::SCREEN);
         $this->assertSame([3, 0], [FormEntry::query()->count(), $this->files()]);
-        $this->delete(self::SCREEN.'?form='.$this->form->id, ['onay' => 1, 'hepsi' => 1])->assertRedirect(self::SCREEN.'?form='.$this->form->id);
-        $this->assertSame($other->id, FormEntry::query()->sole()->form_id);
+        // Liste açıkken gelen yanıtı kimse görmedi; silinmez.
+        $seen = FormEntry::query()->where('form_id', $this->form->id)->max('id');
+        $this->get(self::SCREEN.'?form='.$this->form->id)->assertSee('name="son" value="'.$seen.'"', false);
+        $this->submit();
+        $unseen = FormEntry::query()->max('id');
+        $this->delete(self::SCREEN.'?form='.$this->form->id, ['onay' => 1, 'hepsi' => 1])->assertSessionHasErrors('son');
+        $this->delete(self::SCREEN.'?form='.$this->form->id, ['onay' => 1, 'hepsi' => 1, 'son' => $seen])->assertRedirect(self::SCREEN.'?form='.$this->form->id);
+        $this->assertSame([$unseen], FormEntry::query()->where('form_id', $this->form->id)->pluck('id')->all());
+        $this->assertSame(1, FormEntry::query()->where('form_id', $other->id)->count());
         $this->assertSame(2, SettingLog::query()->where('action', 'yanit-sil')->count());
     }
 

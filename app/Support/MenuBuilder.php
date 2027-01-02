@@ -95,6 +95,9 @@ class MenuBuilder
         }
 
         if (blank($item['file'] ?? null) && blank($item['url'] ?? null)) {
+            // Başlık bu dile çevrilmemişse altındakiler başıboş kalmasın; yazıldığı dildeki adıyla durur.
+            $label = $label ?: trim((string) ($item['label'][config('site.default_locale')] ?? '')) ?: trim((string) array_first(array_filter((array) ($item['label'] ?? []))));
+
             return $label === '' ? null : ['label' => $label, 'url' => null, 'external' => false, 'active' => false, ...$rest];
         }
 

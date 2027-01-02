@@ -38,7 +38,7 @@ class Secrets
     {
         $value = self::reveal($id);
 
-        return $value === null ? (self::exists($id) ? __('okunamıyor') : 'silindi') : (mb_strlen($value) >= 12 ? '••••••'.mb_substr($value, -2) : '••••••');
+        return $value === null ? (self::exists($id) ? __('okunamıyor') : __('silindi')) : (mb_strlen($value) >= 12 ? '••••••'.mb_substr($value, -2) : '••••••');
     }
 
     /** Silinen parola yayında, taslakta ve eski sürümlerde de kullanılamaz. */

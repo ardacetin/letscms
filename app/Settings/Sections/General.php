@@ -57,6 +57,18 @@ class General extends Section
         ];
     }
 
+    protected function places(): array
+    {
+        return [
+            'Kurumsal kimlik' => ['sekme ust', 'Ad ve logo üst menüde, site simgesi tarayıcı sekmesinde görünür.'],
+            'Diller ve saat' => ['ust', 'Açık diller üst menüdeki dil seçiminde listelenir. Saat dilimi sitedeki ve paneldeki bütün tarihlere uygulanır.'],
+            'İletişim bilgileri' => ['icerik alt', 'İletişim sayfasında ve alt bilgide görünür. Boş bırakılan satır sitede yer almaz.'],
+            'Sosyal hesaplar' => ['ust alt', 'Seçili görünüme göre üst menüde veya alt bilgide bağlantı olur. Boş bırakılan hesap gösterilmez.'],
+            'Üst menü ve alt bilgi metinleri' => ['ust alt', 'Üst menünün ve alt bilginin bazı görünümlerindeki kısa metinler. Boş bırakılan metin sitede görünmez.'],
+            'Bakım modu' => ['pencere', 'Açıkken ziyaretçi bütün sayfalarda yalnızca bu mesajı görür; panele giriş yapanlar siteyi görür.'],
+        ];
+    }
+
     protected function groups(): array
     {
         return [
@@ -140,7 +152,6 @@ class General extends Section
         return $content['maintenance'] ? [__('Bakım modu açık yayımlanacak: ziyaretçiler siteyi göremez.')] : [];
     }
 
-    /** Başka bir alan adı yazılırsa arama motorları yanlış siteye gider. */
     /**
      * Yönetici yeni alan adını, paneli o adresten açarak tanıtır. Host başlığını istemci yazar; parola
      * sıfırlama bağlantısını yönlendirebileceği için başka kullanıcınınki sayılmaz.
@@ -152,6 +163,7 @@ class General extends Section
         return $user?->can('panel', [PanelArea::Administration, PanelAction::Edit]) ? request()->getHost() : null;
     }
 
+    /** Başka bir alan adı yazılırsa arama motorları yanlış siteye gider. */
     private function ownHost(string $attribute, mixed $value, Closure $fail): void
     {
         $parts = parse_url((string) $value);

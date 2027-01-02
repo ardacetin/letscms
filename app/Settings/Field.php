@@ -241,10 +241,46 @@ final class Field
         return $this;
     }
 
+    /** Dört kısa seçenek (roldeki yetkiler) tek satıra sığar. */
+    private function columns(): int
+    {
+        $labels = $this->options();
+
+        return count($labels) < 4 ? 0 : (count($labels) === 4 && max(array_map(mb_strlen(...), $labels)) < 20 ? 4 : 2);
+    }
+
+    /** Yan yana iki alan sığan formda yarım satır yeten alan. */
+    public function isShort(): bool
+    {
+        return match ($this->type) {
+            'select', 'number', 'decimal', 'color', 'date' => mb_strlen((string) $this->note) < 90,
+            'text' => $this->max <= 255 && mb_strlen((string) $this->note) < 90,
+            default => false,
+        };
+    }
+
     /** Alanı yalnızca başka bir alan verilen değerdeyken gösterir; gizlenen değer silinmez. */
     public function showWhen(string $field, mixed $value): self
     {
         $this->visible = [$field, $value];
+
+        return $this;
+    }
+
+    /** Alanı yalnızca başka bir alanda seçim yapılmışken gösterir. */
+    public function showWhenFilled(string $field): self
+    {
+        $this->visible = [$field, ['', null], false];
+
+        return $this;
+    }
+
+    /** Kapalı bir aracın ayarları formu doldurmaz; kendi koşulu olan alan onu korur. */
+    public function within(self $switch): self
+    {
+        if ($this->visible === null && $this !== $switch && ! in_array($this->type, ['repeater', 'media'], true)) {
+            $this->visible = [$switch->name, true];
+        }
 
         return $this;
     }
@@ -260,6 +296,47 @@ final class Field
     public function options(): array
     {
         return array_map(__(...), $this->options instanceof Closure ? ($this->options)() : $this->options);
+    }
+
+    /**
+     * Seçilen kayıt sonradan silindiyse değer formda görünmez ama geri gönderilir ve bölümün bütün kayıtları reddedilirdi.
+     * Form böyle değerler olmadan açılır: tek seçim "Seçilmedi" veya varsayılan olur, çoklu seçimden düşer.
+     */
+    public function known(mixed $value): mixed
+    {
+        if (blank($value) || ! in_array($this->type, ['select', 'choices', 'repeater'], true)) {
+            return $value;
+        }
+
+        if ($this->type === 'repeater') {
+            foreach ($this->fields as $child) {
+                $options = in_array($child->type, ['select', 'choices'], true) ? $child->options() : null;
+
+                foreach ($options === null ? [] : array_keys($value) as $index) {
+                    if (array_key_exists($child->name, $value[$index])) {
+                        $value[$index][$child->name] = $child->among($value[$index][$child->name], $options);
+                    }
+                }
+            }
+
+            return $value;
+        }
+
+        return $this->among($value, $this->options());
+    }
+
+    private function among(mixed $value, array $options): mixed
+    {
+        if ($this->type === 'choices') {
+            return array_values(array_filter((array) $value, fn (mixed $item) => isset($options[$item])));
+        }
+
+        return match (true) {
+            blank($value) || ! is_scalar($value) || isset($options[$value]) => $value,
+            isset($options['']) => '',
+            isset($options[$this->default]) => $this->default,
+            default => (string) array_key_first($options),
+        };
     }
 
     public function mediaParams(): array
@@ -284,7 +361,7 @@ final class Field
             'decimal' => Input::make()->type('number')->step(0.01),
             'secret' => Input::make()->type('password'),
             'select' => Select::make()->options($this->twillOptions()),
-            'choices' => Checkboxes::make()->options($this->twillOptions())->columns(count($this->options()) > 3 ? 2 : 0),
+            'choices' => Checkboxes::make()->options($this->twillOptions())->columns($this->columns()),
             'toggle' => Checkbox::make(),
             'color' => Color::make(),
             'date' => DatePicker::make()->time24h()->allowClear()->withoutTime(! $this->time)->altFormat($this->time ? 'j F Y H:i' : 'j F Y'),
@@ -323,7 +400,7 @@ final class Field
         }
 
         if ($this->visible !== null) {
-            $field->connectedTo($named($this->visible[0]), $this->visible[1], ['keepAlive' => true]);
+            $field->connectedTo($named($this->visible[0]), $this->visible[1], ['keepAlive' => true, 'isEqual' => $this->visible[2] ?? true]);
         }
 
         return $field;

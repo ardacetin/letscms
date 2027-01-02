@@ -28,6 +28,13 @@ class SignIn extends Section
         return __('Panele girişte paroladan sonra telefondaki uygulamanın ürettiği altı haneli kod da istenebilir. Herkes kendi hesabı için Özet ekranındaki "İki aşamalı giriş" bağlantısından kurar.');
     }
 
+    protected function places(): array
+    {
+        return [
+            'İki aşamalı giriş' => ['panel', 'Panele girerken paroladan sonra istenen telefon kodu.'],
+        ];
+    }
+
     protected function groups(): array
     {
         return [

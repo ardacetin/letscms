@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Twill;
 use A17\Twill\Http\Controllers\Admin\ModuleController;
 use A17\Twill\Models\Contracts\TwillModelContract;
 use A17\Twill\Services\Forms\Fields\Input;
-use A17\Twill\Services\Forms\Fieldset;
 use A17\Twill\Services\Forms\Form;
 use A17\Twill\Services\Listings\Columns\Text;
 use A17\Twill\Services\Listings\TableColumns;
@@ -17,6 +16,7 @@ use App\Enums\PanelArea;
 use App\Http\Controllers\Twill\Concerns\WorksInPanel;
 use App\Models\Entry;
 use App\Models\Type;
+use App\Panel\FormGroup;
 use App\Settings\Field;
 use App\Support\Seo;
 use Illuminate\Contracts\View\View;
@@ -29,6 +29,15 @@ class TypeController extends ModuleController
     protected $moduleName = 'types';
 
     protected $modelTitle = 'İçerik türü';
+
+    /** Bölümün alanları nerede işe yarar? (FormGroup) */
+    private const PLACES = [
+        'Özel alanlar' => ['icerik', 'Her kayıtta doldurulacak alanlar; kaydın sayfasında ve listede görünür.'],
+        'Sitedeki adres ve metinler' => ['acilis', 'Kayıtların listelendiği sayfanın adresi, başlığı ve giriş metni.'],
+        'Liste görünümü' => ['icerik', 'Liste sayfasında kayıtların dizilişi.'],
+        'Kayıt ekranı' => ['panel', 'Panelde kayıt eklerken görünen ad ve bölümler.'],
+        'Arama motoru ve site içi arama' => ['arama', 'Liste sayfasının arama sonuçlarındaki başlığı ve açıklaması.'],
+    ];
 
     protected function panelArea(): PanelArea
     {
@@ -108,11 +117,10 @@ class TypeController extends ModuleController
     public function getForm(TwillModelContract $model): Form
     {
         $form = parent::getForm($model);
-        $fields = Field::repeater('fields', 'Alan', self::fieldFields(), 'label', Type::MAX_FIELDS)->trigger('Alan ekle')->toTwill();
-        $form->addFieldset(Fieldset::make()->title(__('Özel alanlar'))->id('alanlar')->fields([$fields]));
+        $custom = Field::repeater('fields', 'Alan', self::fieldFields(), 'label', Type::MAX_FIELDS)->trigger('Alan ekle');
 
-        foreach (self::groups() as $title => $fields) {
-            $form->addFieldset(Fieldset::make()->title(__($title))->id(str($title)->slug())->fields(array_map(fn (Field $field) => $field->toTwill(true), $fields)));
+        foreach (['Özel alanlar' => [$custom]] + self::groups() as $title => $fields) {
+            $form->addFieldset(FormGroup::make($title, $fields, self::PLACES[$title], true));
         }
 
         return $form;

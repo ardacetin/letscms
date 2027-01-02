@@ -24,6 +24,17 @@ class Announcement extends Tool
         return __('Sayfanın üstünde veya içeriğin hemen önünde duran tek cümlelik bant. Sayfayı örtmez, içeriği aşağı iter.');
     }
 
+    protected function places(): array
+    {
+        return [
+            'Durum' => ['yok', 'Aracı açıp kapatır ve hangi dillerde görüneceğini belirler.'],
+            'Kapsam ve zaman' => ['yok', 'Aracın hangi sayfalarda ve hangi tarihler arasında görüneceği.'],
+            'Metin ve bağlantı' => ['bant', 'Bantta yazan cümle ve yanındaki bağlantı.'],
+            'Görünüm' => ['bant', 'Bandın rengi, simgesi ve sayfadaki yeri.'],
+            'Kapatma ve tekrar' => ['bant', 'Ziyaretçinin bandı kapatıp kapatamayacağı ve ne zaman yeniden göreceği.'],
+        ];
+    }
+
     protected function groups(): array
     {
         return [
@@ -35,7 +46,7 @@ class Announcement extends Tool
                 Field::select('link_page', 'İç sayfa', fn () => ['' => 'Seçilmedi'] + Page::query()->with('translations')->orderBy('id')->get()
                     ->mapWithKeys(fn (Page $page) => [(string) $page->id => (string) $page->title])->all())->siteOnly(),
                 Field::text('link_url', 'Dış adres', 500)->placeholder('https://')->siteOnly()
-                    ->rules(fn (string $attribute, mixed $value, Closure $fail) => ExternalUrl::clean($value) === null ? $fail('Dış adres https:// ile başlamalı.') : null)
+                    ->rules(fn (string $attribute, mixed $value, Closure $fail) => ExternalUrl::clean($value) === null ? $fail(__('Dış adres https:// ile başlamalı.')) : null)
                     ->note('Yalnızca iç sayfa seçilmediğinde kullanılır.'),
             ],
             'Görünüm' => [

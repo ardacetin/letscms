@@ -6,6 +6,7 @@ use A17\Twill\Models\Contracts\TwillModelContract;
 use App\Enums\PanelAction;
 use App\Enums\PanelArea;
 use App\Panel\EditGuard;
+use App\Support\SiteTime;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
@@ -80,7 +81,7 @@ trait WorksInPanel
             request()->merge(['published' => true]);
         }
 
-        return EditGuard::exclusive($record, function () use ($id, $submoduleId, $record, $publish) {
+        return EditGuard::exclusive($record, function () use ($id, $itemId, $submoduleId, $record, $publish) {
             if ($conflict = EditGuard::conflict($record)) {
                 return $this->respondWithError($conflict);
             }
@@ -90,7 +91,10 @@ trait WorksInPanel
             EditGuard::touch($record);
 
             if ($publish) {
-                session()->flash('status', __('Kaydedildi ve yayımlandı.'));
+                $starts = $this->repository->getById($itemId)->publish_start_date ?? null;
+                session()->flash('status', $starts?->isFuture()
+                    ? __('Kaydedildi. Sitede :date tarihinde görünecek.', ['date' => SiteTime::local($starts)->translatedFormat('j F Y H:i')])
+                    : __('Kaydedildi ve yayımlandı.'));
 
                 // Form yeniden açılır; durum anahtarı ve düğmeler yayındaki kayda göre gelir.
                 return response()->json(['redirect' => request()->url().'/edit']);

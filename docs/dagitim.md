@@ -123,8 +123,8 @@ Boş site açıldığında ana sayfa 404 verir. Panelin açılış sayfası eksi
 
 1. Genel ayarlar: ad, temel adres, logo, simge, iletişim.
 2. Görünüm: tasarım, renk, yazı tipi.
-3. İçerik ve menüler: "Sayfa düzeni" alanı "Ana sayfa" olan bir sayfa yayımlayın, menüleri doldurun.
-4. Kullanıcılar ve geçmiş > E-posta gönderimi: servisi ve göndericiyi girin, deneme iletisi gönderin. Formlar: alıcıyı yazın.
+3. Sayfalar ve Menüler: "Sayfa düzeni" alanı "Ana sayfa" olan bir sayfa yayımlayın, menüleri doldurun.
+4. Entegrasyonlar > E-posta gönderimi: servisi ve göndericiyi girin, deneme iletisi gönderin. Formlar: alıcıyı yazın.
 5. Site araçları > Çerez tercihleri: politikayı, kategorileri ve envanteri **bu müşteri için** gözden geçirin. İzin isteyen servis; bildirim açılmadan, politika sayfası seçilmeden ve gözden geçirme işaretlenmeden sitede yüklenmez, panel neyin eksik olduğunu yazar. Uygulama hukuki uygunluk garantisi vermez.
 6. Kullanıcılar: editörleri ekleyin.
 

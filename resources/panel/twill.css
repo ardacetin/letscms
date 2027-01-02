@@ -24,17 +24,16 @@ body.env, .a17 { background: #fff; color: var(--murekkep); }
 .ham__icon::before, .ham__icon::after, .ham__line { background: var(--murekkep) !important; }
 .ham .icon, .ham:hover .icon, .ham:focus .icon { color: var(--murekkep); }
 .headerMobile { background: #fff; color: var(--murekkep); }
-.headerMobile__list > a { height: auto; min-height: 44px; line-height: 1.3; padding: 11px 0; color: var(--murekkep); font-size: 17px; white-space: normal; }
-.headerMobile__list > a:hover { color: var(--murekkep); text-decoration: underline; }
-.headerMobile__list > a.s--on { color: var(--murekkep); font-weight: 600; }
-.headerMobile__list br { display: block; content: ""; }
-.headerMobile__list + .headerMobile__list::before { content: ""; height: 1px; margin: 12px 0; background: var(--cizgi); }
+.headerMobile__nav .container { padding-bottom: 40px; }
+.headerMobile .menu__grup { padding: 20px 0 4px; }
+.headerMobile ul { margin: 0; padding: 0; list-style: none; }
+.headerMobile li a { display: flex; align-items: center; min-height: 44px; padding: 4px 0; color: var(--murekkep); font-size: 16px; line-height: 1.35; text-decoration: none; }
+.headerMobile li a:hover { text-decoration: underline; }
+.headerMobile [aria-current] { font-weight: 600; text-decoration: underline; }
+.headerMobile .header__sub { padding-left: 16px; }
+.headerMobile .mobil__hesap { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--cizgi); }
 .headerSearch__toggle { color: var(--murekkep) !important; }
-.nav { background: #fff; border-bottom: 1px solid var(--cizgi); }
-.nav__item { color: var(--soluk); }
-.nav__item:hover, .nav__item.s--on { color: var(--murekkep); }
-.nav__item.s--on a { font-weight: 600; box-shadow: inset 0 -2px var(--marka); border-color: transparent; }
-.nav__item a::after { display: none !important; }
+.nav { display: none; }
 
 /* Geniş ekran: menü solda durur, çalışma alanı sağdadır */
 @media (min-width: 1040px) {
@@ -62,7 +61,7 @@ body.env, .a17 { background: #fff; color: var(--murekkep); }
   .headerSearch { position: absolute; top: 18px; right: 14px; height: 32px; line-height: 32px; }
   .headerSearch__toggle { height: 32px !important; line-height: 32px !important; }
   .headerSearch__wrapper, .headerSearch__overlay { left: 264px; width: auto; top: 0 !important; }
-  .nav, .navUnder { display: none; }
+  .navUnder { display: none; }
 }
 
 /* Twill sütunları pencereye göre hesaplar; menü yer kapladığı için çalışma alanına göre yeniden kurulur. */
@@ -168,3 +167,73 @@ body.env, .a17 { background: #fff; color: var(--murekkep); }
 .notif[role="alert"] .notif__inner { min-height: 0; padding: .85rem 3rem .85rem 1.25rem; line-height: 1.45; text-align: start; color: #fff; }
 .notif[role="alert"] .notif__close { top: 50%; right: .75rem; transform: translateY(-50%); color: #fff; }
 .notif[role="alert"] .notif__close svg { fill: currentColor; }
+
+/* Uzun form: bölümler sekme, kısa alanlar yan yana (twill.js). Betik çalışmazsa bölümler kutu kutu alt alta durur. */
+.sekmeler { display: flex; flex-wrap: wrap; gap: 0 4px; margin: 0 0 24px; border-bottom: 1px solid var(--cizgi); }
+.sekmeler [role="tab"] { margin: 0 0 -1px; padding: 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--soluk); font: inherit; line-height: 20px; cursor: pointer; }
+.sekmeler [role="tab"]:hover { color: var(--murekkep); }
+.sekmeler [role="tab"][aria-selected="true"] { border-color: var(--marka); color: var(--murekkep); font-weight: 600; }
+.sekmeler [role="tab"][data-hata] { color: #a61b1b; }
+.sekmeler__hata { margin-left: 8px; font-size: 13px; font-weight: 400; }
+[data-sekmeli] .stickyNav__links, [data-sekmeli] .col--primary > .fieldset > .fieldset__header { display: none; }
+[data-sekmeli] .col--primary > .fieldset { margin: 0; border: 0; }
+[data-sekmeli] .col--primary > .fieldset[hidden] { display: none; }
+[data-sekmeli] .col--primary > .fieldset > .fieldset__content { padding: 0; }
+
+.grup:empty { display: none; }
+.grup { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+[data-sekmeli] .grup { margin-top: 0; }
+.grup p { max-width: 62ch; margin: 0; color: var(--soluk); line-height: 1.5; }
+.grup__sema { flex: none; width: 96px; height: 72px; }
+.grup__cerceve { fill: #fff; stroke: var(--alan); }
+.grup__gri { fill: #e0e3e7; }
+.grup__yer { fill: var(--marka); }
+.grup__ust { stroke: #fff; stroke-width: 2; }
+.grup__cizgi { fill: none; stroke: var(--marka); stroke-width: 3; }
+
+@media (min-width: 700px) {
+  .a17 .fieldset .fieldset__content:has(> .grup), .a17 .fieldset__content:has(> .grup) .block__body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; align-items: end; }
+  .fieldset__content:has(> .grup) > *, .fieldset__content:has(> .grup) .block__body > * { grid-column: 1 / -1; min-width: 0; }
+  .fieldset__content:has(> .grup) > [data-yarim], .fieldset__content:has(> .grup) .block__body > [data-yarim] { grid-column: auto; }
+  [data-yarim]:has(> [style*="display: none"]:only-child) { display: none; }
+}
+
+/* Sayaç yalnızca yazarken işe yarar. */
+.a17 .input__limit { opacity: 0; }
+.a17 :focus-within > .input__limit { opacity: 1; }
+/* Satır listeleri: tutamak solda, aç düğmesi hep görünür, satırın her yerine tıklanır. */
+.a17 .form .block__header { padding-left: 40px; }
+.a17 .form .block__header:hover { background: #eceef0; }
+.a17 .form .block__handle, .a17 .form .block__header:hover .block__handle { left: 14px; margin: -8px 0 0; width: 10px; height: 16px; background: radial-gradient(circle, var(--alan) 1.25px, transparent 1.5px) 0 0 / 5px 5px; }
+.a17 .form .block__handle::before { display: none; }
+.a17 .form .block__toggle { max-width: none; min-width: 0; padding-right: 16px; cursor: pointer; }
+.a17 .form .block__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a17 .form .block__actions { flex: none; }
+.a17 .form .block__actions button[data-action]:has(.icon--expand) { visibility: visible; display: inline-block; }
+.a17 .form .block__actions button[data-action]:focus-visible { visibility: visible; }
+
+.a17 .checkbox__icon { background: var(--marka); }
+.a17 .checkbox__icon .icon { color: var(--marka-yazi); }
+.a17 .checkbox__label::before { background: #fff; border-color: var(--alan); }
+.a17 .checkbox__input:focus-visible + .checkbox__label { outline: 2px solid var(--marka); outline-offset: 4px; border-radius: 2px; }
+.a17 .checkbox__note { color: var(--soluk); }
+/* Seçilmemiş onay kutusunun adı da okunur. */
+.a17 .form .checkbox .checkbox__label { color: var(--murekkep); }
+.a17 .footer__version, .a17 .footer .f--tiny { display: none; }
+
+/* Twill boş değerli seçeneği ipucu sayıp soluk yazar; o da geçerli bir seçimdir ("Tam satır"). */
+.a17 .vselect__field .vs__search::placeholder, .a17 .vselect__field input[type="search"]::placeholder { color: var(--murekkep); opacity: 1; }
+
+/* Sol menünün başlıkları */
+.menu__grup { margin: 0; padding: 20px 8px 4px; color: var(--soluk); font-size: 13px; font-weight: 400; line-height: 20px; }
+
+/* Telefon: araç çubuğu alta iner, satır adına yer kalır. */
+@media (max-width: 599px) {
+  .a17 .pnl-status { grid-template-columns: minmax(0, 1fr); }
+  .a17 .filter__search { flex-wrap: wrap; gap: 8px; }
+  .a17 .filter__search input { width: 100%; }
+  .a17 .form .block__counter { display: none; }
+  .a17 .form .block__header { padding-right: 14px; }
+  .a17 .form .block__actions > .button:first-child { display: none; }
+}
+.a17 .media__field .media__note { display: block; float: none; margin: 10px 0 0; padding: 0; text-align: left; color: var(--soluk); }

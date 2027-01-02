@@ -5,7 +5,7 @@
 
 @section('content')
     <main id="icerik" data-olustur data-hazir='@json($presets)'>
-        <form class="parcalar" method="post" action="{{ route('twill.kutuphane.apply', absolute: false) }}" data-parcalar>
+        <form class="parcalar" method="post" action="{{ App\Panel\EditGuard::sign('ayar:gorunum', route('twill.kutuphane.apply', absolute: false)) }}" data-parcalar>
             @csrf
             <input type="hidden" name="kimlik"><input type="hidden" name="renk">
             <h1>{{ __('Sayfa oluştur') }}</h1>

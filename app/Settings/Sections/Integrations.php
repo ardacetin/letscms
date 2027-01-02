@@ -62,12 +62,25 @@ class Integrations extends Section
         return parent::complete($content);
     }
 
+    protected function places(): array
+    {
+        return [
+            'Google Analytics 4' => ['yok', 'Ziyaret ölçümü. Sayfada bir şey göstermez; ziyaretçi izin verince yüklenir.'],
+            'Google Tag Manager' => ['yok', 'Etiketleri yöneten kapsayıcı. Sayfada bir şey göstermez; ziyaretçi izin verince yüklenir.'],
+            'Meta Pixel' => ['yok', 'Facebook ve Instagram reklam ölçümü. Sayfada bir şey göstermez; ziyaretçi izin verince yüklenir.'],
+            'YouTube' => ['icerik', 'Sayfalara eklenen YouTube videoları.'],
+            'Google Maps' => ['icerik', 'İletişim sayfasındaki harita.'],
+            'Bülten' => ['icerik alt', 'Alt bilgideki ve bazı açılış alanlarındaki e-posta kayıt kutusu.'],
+            'Arama ve bağış' => ['ust', 'Üst menüdeki arama büyüteci ve bağış düğmesi.'],
+        ];
+    }
+
     protected function groups(): array
     {
         $category = fn (string $service, string $default) => Field::select($service.'_category', 'Çerez kategorisi', fn () => Privacy::optionalCategories())->default($default);
         $address = function (string $attribute, mixed $value, Closure $fail) {
             if (! preg_match('#^(https://[^\s"<>]+|/(?!/)[^\s"<>]*)$#', (string) $value)) {
-                $fail('Adres https:// veya site içi yol için / ile başlamalı.');
+                $fail(__('Adres https:// veya site içi yol için / ile başlamalı.'));
             }
         };
 

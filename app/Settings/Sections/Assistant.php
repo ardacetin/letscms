@@ -27,14 +27,18 @@ class Assistant extends Section
         return PanelArea::Administration;
     }
 
-    public function menuArea(): PanelArea
-    {
-        return PanelArea::Integrations;
-    }
-
     public function description(): string
     {
         return __('Panelin metin alanlarında yazma, düzeltme, özetleme, çeviri, SEO ve alternatif metin yardımı. Kendi API anahtarınızla çalışır; ücret servisteki hesabınıza yazılır. Sonuç alana siz onaylayınca girer, siz kaydetmeden siteye yansımaz.');
+    }
+
+    protected function places(): array
+    {
+        return [
+            'Yardımcı' => ['panel', 'Açıkken panelin metin alanlarında yazım yardımı düğmesi çıkar.'],
+            'Servis' => ['panel', 'Metinleri yazan servis ve o servisteki hesabınızın anahtarı.'],
+            'Yazım ve sınır' => ['panel', 'Yardımcının hangi dille yazacağı ve ayda en çok kaç kez kullanılacağı.'],
+        ];
     }
 
     protected function groups(): array

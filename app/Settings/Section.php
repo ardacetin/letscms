@@ -2,9 +2,9 @@
 
 namespace App\Settings;
 
-use A17\Twill\Services\Forms\Fieldset;
 use A17\Twill\Services\Forms\Form;
 use App\Enums\PanelArea;
+use App\Panel\FormGroup;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -30,17 +30,21 @@ abstract class Section
         return $row;
     }
 
-    /** Panel menüsünde altında durduğu başlık. Yetkisi area() ile denetlenir. */
-    public function menuArea(): PanelArea
-    {
-        return $this->area();
-    }
-
     /** Bölümün başında görünen açıklama. */
     abstract public function description(): string;
 
     /** @return array<string, list<Field>> form bölümü başlığı => alanlar */
     abstract protected function groups(): array;
+
+    /**
+     * Form sekmesinin başındaki şema ve açıklama: bu alanlar sitede nerede görünür?
+     *
+     * @return array<string, array{string, string}> grup başlığı => [şemada boyanacak yerler, açıklama]
+     */
+    protected function places(): array
+    {
+        return [];
+    }
 
     /** İlk kurulumda alan varsayılanlarının yerine geçen, siteye ait değerler. */
     protected function siteDefaults(): array
@@ -127,10 +131,10 @@ abstract class Section
     public function form(): Form
     {
         $form = Form::make();
+        $places = $this->places();
 
         foreach ($this->groups() as $title => $fields) {
-            $form->addFieldset(Fieldset::make()->title(__($title))->id(str($title)->slug()->value())
-                ->fields(array_map(fn (Field $field) => $field->toTwill(), $fields)));
+            $form->addFieldset(FormGroup::make($title, $fields, $places[$title] ?? null));
         }
 
         return $form;

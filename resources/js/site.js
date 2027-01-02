@@ -23,7 +23,7 @@ document.addEventListener('keydown', (event) => {
     const target = open.findLast((details) => details.contains(document.activeElement)) ?? open.at(-1);
 
     if (target) {
-        close(target, true);
+        close(target, target.contains(document.activeElement));
     }
 });
 
@@ -57,6 +57,12 @@ function keepInView(list) {
 
     if (over > 0) {
         list.style.marginTop = `${-over}px`;
+    }
+
+    // Ekrandan uzun liste yanda okunamaz; kaydırılabilen alt alta düzene döner.
+    if (list.offsetHeight > innerHeight - 16) {
+        list.style.marginTop = '';
+        delete list.closest('[data-side]').dataset.side;
     }
 }
 

@@ -40,7 +40,7 @@ class SettingSectionRepository extends ModuleRepository
         $start = 1;
 
         foreach ($section->fields() as $name => $field) {
-            $value = $content[$name] ?? null;
+            $value = $field->known($content[$name] ?? null);
 
             if ($field->type === 'repeater') {
                 $start += 1000;

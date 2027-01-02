@@ -75,7 +75,7 @@ SITE="$site" TAG="$tag" COMMIT="$commit" DATE="$(git -C "$root" log -1 --format=
 
 # Son denetim: başka sitenin dosyası, Git geçmişi, gizli dosya veya geliştirme aracı yok.
 [[ "$(ls "$package/resources/sites")" == "$site" ]] || fail "Pakette başka site dizini var."
-for path in .git .github .env tests tasarim-kutuphanesi deploy docs node_modules CLAUDE.md vendor/phpunit; do
+for path in .git .github .claude .env tests tasarim-kutuphanesi deploy docs node_modules CLAUDE.md vendor/phpunit; do
     [[ ! -e "$package/$path" ]] || fail "Pakette olmaması gereken dosya: $path"
 done
 for other in ${others[@]+"${others[@]}"}; do

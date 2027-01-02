@@ -28,6 +28,13 @@ class BackupOptions extends Section
         return __('Süresi gelince, paneli açan ilk kullanıcıdan sonra arka planda alınır. Panel hiç açılmadıysa içerik de değişmediği için yedek alınmaz.');
     }
 
+    protected function places(): array
+    {
+        return [
+            'Otomatik yedek' => ['panel', 'Alınan yedekler Yedekler ekranında listelenir.'],
+        ];
+    }
+
     protected function groups(): array
     {
         return [

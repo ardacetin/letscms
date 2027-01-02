@@ -165,10 +165,18 @@ class Form extends Model
         return ($opens === null || $opens <= $now) && ($closes === null || $closes > $now) && ($limit === 0 || $this->submissions < $limit);
     }
 
-    /** Sayaç, formun düzenlenme kaydına ve tarihine dokunmaz. */
-    public function countSubmission(): void
+    /** Sınırlı formda yeri gönderimden önce ayırır; aynı anda gelenler sınırı aşamaz. Formun düzenlenme kaydına dokunmaz. */
+    public function reserveSubmission(): bool
     {
-        DB::table($this->getTable())->where('id', $this->id)->increment('submissions');
+        $limit = (int) $this->option('max_submissions');
+
+        return DB::table($this->getTable())->where('id', $this->id)->when($limit > 0, fn ($query) => $query->where('submissions', '<', $limit))->increment('submissions') === 1;
+    }
+
+    /** Gönderim kuruma ulaşmadıysa ayrılan yer geri verilir. */
+    public function releaseSubmission(): void
+    {
+        DB::table($this->getTable())->where('id', $this->id)->where('submissions', '>', 0)->decrement('submissions');
     }
 
     /** Gönderimden sonra açılacak sayfa; yayında değilse form kendi başarı metnini gösterir. */

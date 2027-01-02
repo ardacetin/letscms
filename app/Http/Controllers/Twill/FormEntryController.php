@@ -28,6 +28,7 @@ class FormEntryController
             'forms' => FormEntry::query()->selectRaw('form_id, max(id) as last')->groupBy('form_id')->pluck('last')
                 ->pipe(fn ($ids) => FormEntry::query()->whereKey($ids)->orderBy('form_title')->pluck('form_title', 'form_id')),
             'form' => $request->integer('form'),
+            'last' => (int) $this->filtered($request)->max('id'),
             'unread' => $request->boolean('yeni'),
             'options' => $settings->live('form-yanitlari'),
         ]);
@@ -77,11 +78,12 @@ class FormEntryController
 
     public function destroy(Request $request): RedirectResponse
     {
+        // Liste açıldıktan sonra gelen yanıtı kimse görmedi; "hepsini sil" ona dokunmaz.
         $request->validate(
-            ['onay' => ['accepted'], 'yanit' => [$request->boolean('hepsi') ? 'nullable' : 'required', 'array'], 'yanit.*' => ['integer']],
+            ['son' => [$request->boolean('hepsi') ? 'required' : 'nullable', 'integer'], 'onay' => ['accepted'], 'yanit' => [$request->boolean('hepsi') ? 'nullable' : 'required', 'array'], 'yanit.*' => ['integer']],
             ['onay.accepted' => __('Silinen yanıtların geri gelmeyeceğini onaylayın.'), 'yanit.required' => __('Silinecek yanıtları seçin.')],
         );
-        $count = $this->entries->delete($request->boolean('hepsi') ? $this->filtered($request) : FormEntry::query()->whereKey($request->input('yanit')));
+        $count = $this->entries->delete($request->boolean('hepsi') ? $this->filtered($request)->where('id', '<=', $request->integer('son')) : FormEntry::query()->whereKey($request->input('yanit')));
         $this->publisher->log('form-yanitlari', 'yanit-sil', [__(':count yanıt', ['count' => $count])]);
 
         return redirect()->route('twill.yanitlar.index', array_filter($request->only(['form', 'yeni'])))->with('durum', __(':count yanıt silindi.', ['count' => $count]));

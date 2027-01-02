@@ -91,7 +91,8 @@ class SettingsController
         foreach ($current->fields() as $name => $field) {
             if ($field->type === 'secret') {
                 $value = $request->input(Field::input($name));
-                $content[$name] = filled($value) ? Secrets::store($section, $name, (string) $value) : $previous[$name];
+                // Form yenilenmeden yeniden kaydedilirse aynı parola yeni bir değişiklik sayılmaz.
+                $content[$name] = filled($value) && (string) $value !== Secrets::reveal($previous[$name]) ? Secrets::store($section, $name, (string) $value) : $previous[$name];
             }
         }
 
